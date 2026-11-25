@@ -94,6 +94,12 @@ docker compose start hort
 Using a bind mount (e.g. `./data:/data`) instead of the named volume? Make it writable for the
 container user: `sudo chown 1000:1000 ./data`.
 
+## Search
+
+Press <kbd>/</kbd> and type. Words match as prefixes, `"phrases"` exactly, `-word` excludes.
+Operators: `tag:`, `site:`, `in:` (collection), `is:unread|read|pinned|catalog|trashed`,
+`after:`/`before:` (dates). Full syntax: [docs/search.md](docs/search.md).
+
 ## Your data
 
 Your bookmarks belong to you. **Settings → Export** downloads everything at any time:

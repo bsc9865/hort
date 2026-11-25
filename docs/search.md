@@ -1,0 +1,36 @@
+# Search
+
+Type into the search field in the header (shortcut: <kbd>/</kbd>). Results appear in the
+library as you type, ranked by relevance, with matches highlighted. The search is part of the
+URL (`/library?q=…`), so you can bookmark it and use back/forward. The same syntax works in the
+API: `GET /api/bookmarks?q=…`.
+
+## Syntax
+
+| Input                                    | Finds                                                                                        |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `rust cli`                               | bookmarks containing **all** words; the start of a word is enough (`typ` finds _TypeScript_) |
+| `"ham radio"`                            | this exact phrase                                                                            |
+| `funk -kurzwelle`                        | _funk_ but not _kurzwelle_ (`-"two words"` excludes a phrase)                                |
+| `tag:dev` · `tag:"mail client"`          | bookmarks with this tag (case-insensitive)                                                   |
+| `site:github.com`                        | bookmarks from this site, including subdomains (`gist.github.com`)                           |
+| `in:Funk` · `in:"Work / Tools"`          | bookmarks in this collection or its sub-collections (name or path)                           |
+| `is:unread` · `is:reading` · `is:read`   | by read state                                                                                |
+| `is:pinned` · `is:catalog`               | pinned bookmarks / bookmarks in the catalog                                                  |
+| `is:trashed`                             | bookmarks in the trash (otherwise the trash is never searched)                               |
+| `after:2024-01-01` · `before:2025-01-01` | by the date the bookmark was saved (UTC)                                                     |
+
+Every operator can be negated (`-tag:contest`, `-site:youtube.com`, `-in:Archive`) and all
+parts combine freely: `site:youtube.com tag:funk -contest after:2025-06-01`.
+
+Searched fields, in order of weight: title, tags, URL, description, note.
+
+## Details
+
+- Accents and umlauts are folded: `cafe` finds _Café_, `uber` finds _über_. **Exception:** `ß`
+  is not turned into `ss` (`strasse` does not find _Straße_; type `straße`).
+- There is no language-specific stemming; prefix matching covers most word forms
+  (`funkger` finds _Funkgerät_ and _Funkgeräte_). Semantic search is planned for phase 3.
+- Anything the parser does not understand (unknown operators, invalid dates) is searched as
+  plain text – a query never fails.
+- Full-text search inside archived page content arrives with the archive (phase 2).

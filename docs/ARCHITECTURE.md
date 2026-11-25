@@ -26,6 +26,7 @@ The web app is just one API client; everything it does goes through the document
 | `packages/db`        | `@hort/db`        | Drizzle schema, migrations (`drizzle/`), connection, UUIDv7                               |
 | `packages/importers` | `@hort/importers` | Bookmark file parsers (Netscape HTML, Hort JSON; [ADR 0012](adr/0012-bookmark-import.md)) |
 | `packages/exporters` | `@hort/exporters` | Netscape HTML, CSV and Markdown from the export model ([ADR 0015](adr/0015-export.md))    |
+| `packages/search`    | `@hort/search`    | Search query parser and FTS5 query builder ([ADR 0016](adr/0016-search.md))               |
 | `packages/jobs`      | `@hort/jobs`      | Durable SQLite job queue and worker ([ADR 0008](adr/0008-sqlite-job-queue.md))            |
 | `e2e`                | –                 | Playwright end-to-end tests                                                               |
 | `docs`               | –                 | Roadmap, ADRs, generated `openapi.json`                                                   |
@@ -34,7 +35,7 @@ Packages are TypeScript project references (`tsc -b`). During development and te
 `source` export condition resolves workspace packages to their `src/*.ts`; production uses
 the compiled `dist/`.
 
-Dependency direction: `web → shared, i18n` · `server → shared, i18n, db, jobs, importers, exporters` · `importers → shared` · `exporters → shared` · `jobs → db` · `db → shared` ·
+Dependency direction: `web → shared, i18n` · `server → shared, i18n, db, jobs, importers, exporters, search` · `importers → shared` · `exporters → shared` · `web → search` (highlights) · `jobs → db` · `db → shared` ·
 `i18n → shared`. `shared` depends only on Zod.
 
 ## Server
@@ -80,20 +81,20 @@ sliding sessions, first user becomes admin, origin check against CSRF, in-memory
   preview shown in the dialog and the job after saving share one fetch.
 - Duplicate detection compares `normalizeUrl()` (in `@hort/shared`, usable by all clients).
 
-| Endpoint                                                                     | Purpose                                                               |
-| ---------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `POST /api/link-preview`                                                     | Metadata of a URL + already-saved check                               |
-| `POST /api/bookmarks`                                                        | Save (metadata follows in the background)                             |
-| `GET /api/bookmarks`                                                         | List, newest first, cursor pagination                                 |
-| `GET/PATCH/DELETE /api/bookmarks/{id}`                                       | Read, update, move to trash                                           |
-| `GET /api/dashboard`                                                         | Whole cockpit (tabs → groups → links) in one request                  |
-| `POST/PATCH/DELETE /api/dashboard/{tabs,groups,items}`                       | Edit the cockpit ([ADR 0013](adr/0013-cockpit.md))                    |
-| `PUT /api/dashboard/tabs/order`, `…/tabs/{id}/layout`, `…/groups/{id}/items` | Reorder and move ([ADR 0014](adr/0014-cockpit-drag-and-drop.md))      |
-| `POST /api/dashboard/from-collections`                                       | Build cockpit tabs from collections                                   |
-| `GET /api/collections`                                                       | Collections (flat, with parent ids and counts)                        |
-| `POST /api/imports`                                                          | Import a Netscape HTML file or restore a Hort JSON export (multipart) |
-| `GET /api/export?format=json\|html\|csv\|markdown`                           | Download all data ([format](export-format.md))                        |
-| `GET /api/assets/{id}`                                                       | Cached favicon / preview image                                        |
+| Endpoint                                                                     | Purpose                                                                          |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `POST /api/link-preview`                                                     | Metadata of a URL + already-saved check                                          |
+| `POST /api/bookmarks`                                                        | Save (metadata follows in the background)                                        |
+| `GET /api/bookmarks`                                                         | List (newest first) or search with `q` (ranked, highlights; [syntax](search.md)) |
+| `GET/PATCH/DELETE /api/bookmarks/{id}`                                       | Read, update, move to trash                                                      |
+| `GET /api/dashboard`                                                         | Whole cockpit (tabs → groups → links) in one request                             |
+| `POST/PATCH/DELETE /api/dashboard/{tabs,groups,items}`                       | Edit the cockpit ([ADR 0013](adr/0013-cockpit.md))                               |
+| `PUT /api/dashboard/tabs/order`, `…/tabs/{id}/layout`, `…/groups/{id}/items` | Reorder and move ([ADR 0014](adr/0014-cockpit-drag-and-drop.md))                 |
+| `POST /api/dashboard/from-collections`                                       | Build cockpit tabs from collections                                              |
+| `GET /api/collections`                                                       | Collections (flat, with parent ids and counts)                                   |
+| `POST /api/imports`                                                          | Import a Netscape HTML file or restore a Hort JSON export (multipart)            |
+| `GET /api/export?format=json\|html\|csv\|markdown`                           | Download all data ([format](export-format.md))                                   |
+| `GET /api/assets/{id}`                                                       | Cached favicon / preview image                                                   |
 
 ## Data model
 
