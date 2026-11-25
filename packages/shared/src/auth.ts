@@ -41,3 +41,20 @@ export const userSchema = z
   })
   .meta({ id: 'User' });
 export type User = z.infer<typeof userSchema>;
+
+export const authResponseSchema = z.object({ user: userSchema }).meta({ id: 'AuthResponse' });
+export type AuthResponse = z.infer<typeof authResponseSchema>;
+
+/** Public information the login/registration screens need before anyone is signed in. */
+export const authStatusSchema = z
+  .object({
+    /** No user exists yet: the next registration creates the administrator. */
+    setupRequired: z.boolean(),
+    registrationOpen: z.boolean(),
+  })
+  .meta({ id: 'AuthStatus' });
+export type AuthStatus = z.infer<typeof authStatusSchema>;
+
+/** Name of the session cookie (with the `__Host-` prefix when served over HTTPS). */
+export const SESSION_COOKIE = 'hort_session';
+export const SESSION_COOKIE_SECURE = `__Host-${SESSION_COOKIE}`;
