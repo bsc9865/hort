@@ -1,6 +1,6 @@
 import type { AuthStatus, LoginRequest, RegisterRequest, User } from '@hort/shared';
 import { queryOptions } from '@tanstack/react-query';
-import { ApiRequestError, api, unwrap } from './client.js';
+import { api, unwrap } from './client.js';
 
 export const authKeys = {
   me: ['auth', 'me'] as const,
@@ -10,14 +10,8 @@ export const authKeys = {
 /** The signed-in user, or `null` when signed out. */
 export const meQuery = queryOptions({
   queryKey: authKeys.me,
-  queryFn: async (): Promise<User | null> => {
-    try {
-      return (await unwrap(api.GET('/auth/me'))).user;
-    } catch (error) {
-      if (error instanceof ApiRequestError && error.code === 'UNAUTHORIZED') return null;
-      throw error;
-    }
-  },
+  // /auth/session answers 200 with `user: null` when signed out (no console error for a 401).
+  queryFn: async (): Promise<User | null> => (await unwrap(api.GET('/auth/session'))).user,
   staleTime: 5 * 60 * 1000,
 });
 
