@@ -29,6 +29,13 @@
       "when": 1795596609085,
       "tag": "0003_job_priority",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1795598025328,
+      "tag": "0004_dashboard",
+      "breakpoints": true
     }
   ]
 }

@@ -2,6 +2,8 @@ import {
   BOOKMARK_SOURCES,
   BOOKMARK_STATUSES,
   BOOKMARK_TYPES,
+  DASHBOARD_COLORS,
+  DASHBOARD_MAX_COLUMNS,
   DEFAULT_LOCALE,
   METADATA_STATES,
   READ_STATES,
@@ -297,6 +299,92 @@ export const bookmarkCollections = sqliteTable(
   (t) => [
     primaryKey({ columns: [t.bookmarkId, t.collectionId] }),
     index('bookmark_collections_collection_idx').on(t.collectionId, t.sortOrder),
+  ],
+);
+
+// ---------- cockpit (dashboard) ----------
+
+const color = (name: string) => text(name, { enum: DASHBOARD_COLORS });
+const colorCheck = (name: string, column: AnySQLiteColumn) =>
+  check(name, sql`${column} is null or ${oneOf(column, DASHBOARD_COLORS)}`);
+
+export const dashboardTabs = sqliteTable(
+  'dashboard_tabs',
+  {
+    id: id(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    color: color('color'),
+    columns: integer('columns').notNull().default(3),
+    sortOrder: integer('sort_order').notNull().default(0),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('dashboard_tabs_user_idx').on(t.userId, t.sortOrder),
+    colorCheck('dashboard_tabs_color_check', t.color),
+    check(
+      'dashboard_tabs_columns_check',
+      sql`${t.columns} between 1 and ${sql.raw(String(DASHBOARD_MAX_COLUMNS))}`,
+    ),
+    check('dashboard_tabs_name_not_empty', sql`length(trim(${t.name})) > 0`),
+  ],
+);
+
+export const dashboardGroups = sqliteTable(
+  'dashboard_groups',
+  {
+    id: id(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    tabId: text('tab_id')
+      .notNull()
+      .references(() => dashboardTabs.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    color: color('color'),
+    /** 1-based column within the tab. */
+    column: integer('column').notNull().default(1),
+    sortOrder: integer('sort_order').notNull().default(0),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('dashboard_groups_tab_idx').on(t.tabId, t.column, t.sortOrder),
+    colorCheck('dashboard_groups_color_check', t.color),
+    check(
+      'dashboard_groups_column_check',
+      sql`${t.column} between 1 and ${sql.raw(String(DASHBOARD_MAX_COLUMNS))}`,
+    ),
+    check('dashboard_groups_name_not_empty', sql`length(trim(${t.name})) > 0`),
+  ],
+);
+
+/** A bookmark placed in a cockpit group – a reference, never a copy. */
+export const dashboardItems = sqliteTable(
+  'dashboard_items',
+  {
+    id: id(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    groupId: text('group_id')
+      .notNull()
+      .references(() => dashboardGroups.id, { onDelete: 'cascade' }),
+    bookmarkId: text('bookmark_id')
+      .notNull()
+      .references(() => bookmarks.id, { onDelete: 'cascade' }),
+    color: color('color'),
+    sortOrder: integer('sort_order').notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('dashboard_items_group_bookmark_unique').on(t.groupId, t.bookmarkId),
+    index('dashboard_items_group_idx').on(t.groupId, t.sortOrder),
+    index('dashboard_items_bookmark_idx').on(t.bookmarkId),
+    colorCheck('dashboard_items_color_check', t.color),
   ],
 );
 
