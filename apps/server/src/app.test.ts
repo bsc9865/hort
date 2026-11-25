@@ -1,15 +1,25 @@
 import { createRoute, z } from '@hono/zod-openapi';
+import { openDatabase, runMigrations } from '@hort/db';
 import { apiErrorSchema, healthResponseSchema } from '@hort/shared';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from './app.js';
 import { loadConfig } from './config.js';
 import { AppError } from './errors.js';
 import type { Logger } from './logger.js';
 
+const openHandles: (() => void)[] = [];
+afterEach(() => {
+  for (const close of openHandles.splice(0)) close();
+});
+
 function setup() {
+  const database = openDatabase(':memory:');
+  runMigrations(database.db);
+  openHandles.push(database.close);
   const logError = vi.fn();
   const logger: Logger = { info: vi.fn(), error: logError };
-  const app = createApp({ config: loadConfig({ NODE_ENV: 'test' }), version: '1.2.3', logger });
+  const config = loadConfig({ NODE_ENV: 'test' });
+  const app = createApp({ config, db: database.db, version: '1.2.3', logger });
   return { app, logError };
 }
 

@@ -1,4 +1,5 @@
 import { OpenAPIHono, type Hook } from '@hono/zod-openapi';
+import type { Db } from '@hort/db';
 import { HTTPException } from 'hono/http-exception';
 import type { Config } from './config.js';
 import { AppError, codeForStatus, errorBody, issuesFromZod } from './errors.js';
@@ -7,6 +8,7 @@ import { healthRoutes } from './routes/health.js';
 
 export interface AppDeps {
   config: Config;
+  db: Db;
   version: string;
   logger: Logger;
 }
