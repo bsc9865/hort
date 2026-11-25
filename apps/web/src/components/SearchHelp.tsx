@@ -11,6 +11,7 @@ export function SearchHelp() {
     t('search.helpSite'),
     t('search.helpIn'),
     t('search.helpIs'),
+    t('search.helpType'),
     t('search.helpDate'),
   ];
   return (

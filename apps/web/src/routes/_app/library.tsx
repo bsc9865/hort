@@ -1,3 +1,4 @@
+import { formatOperator } from '@hort/search';
 import type { CollectionSummary } from '@hort/shared';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
@@ -7,11 +8,13 @@ import { z } from 'zod';
 import type { LibraryView } from '../../api/bookmarks.js';
 import { collectionsQuery } from '../../api/collections.js';
 import { settingsQuery } from '../../api/settings.js';
+import { useLibraryLayout } from '../../lib/use-layout.js';
 import { BookmarkList } from '../../components/BookmarkList.js';
 import { Button } from '../../components/Button.js';
 import { CollectionForm } from '../../components/CollectionForm.js';
 import { CollectionTree } from '../../components/CollectionTree.js';
 import { Dialog } from '../../components/Dialog.js';
+import { FilterBar } from '../../components/FilterBar.js';
 import { SearchHelp } from '../../components/SearchHelp.js';
 import { TrashHeader } from '../../components/TrashHeader.js';
 
@@ -43,9 +46,26 @@ function LibraryPage() {
   const [editing, setEditing] = useState<Editing>(null);
   const close = useCallback(() => {
     setEditing(null);
-  }, []);
+  }, [setEditing]);
 
   const scope = collectionId ? { collection: collectionId } : {};
+  const [layout, setLayout] = useLibraryLayout();
+  // Filters are search operators; the first filter keeps the current context.
+  const context = [
+    current ? formatOperator('in', current.path) : '',
+    view === 'catalog' ? 'is:catalog' : view === 'trash' ? 'is:trashed' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  const onFilter = (next: string) => {
+    const keep = { ...scope, ...(viewParam ? { view: viewParam } : {}) };
+    void navigate({
+      to: '/library',
+      search: next === '' || next === context ? keep : { ...keep, q: next },
+      // Refining filters replaces the history entry (typing a date fires several changes).
+      replace: searching,
+    });
+  };
   const tabClass =
     'rounded-md px-3 py-1.5 text-sm font-medium hover:bg-bg aria-[current=page]:bg-accent aria-[current=page]:text-accent-fg';
   const viewTitle =
@@ -138,6 +158,31 @@ function LibraryPage() {
             </ul>
           </nav>
         )}
+        <FilterBar query={q} context={context} onChange={onFilter} />
+        <div className="flex items-center justify-end gap-2 text-sm">
+          <span id="layout-label" className="text-muted">
+            {t('layout.label')}
+          </span>
+          <div
+            role="group"
+            aria-labelledby="layout-label"
+            className="inline-flex gap-1 rounded-lg border border-border bg-surface p-1"
+          >
+            {(['list', 'cards'] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={layout === value}
+                onClick={() => {
+                  setLayout(value);
+                }}
+                className="rounded-md px-3 py-1 text-sm font-medium hover:bg-bg aria-pressed:bg-accent aria-pressed:text-accent-fg"
+              >
+                {t(`layout.${value}`)}
+              </button>
+            ))}
+          </div>
+        </div>
         {!searching && view === 'trash' ? <TrashHeader /> : null}
         <BookmarkList
           emptyText={
@@ -153,6 +198,7 @@ function LibraryPage() {
           q={q}
           view={view}
           {...(collectionId ? { collectionId } : {})}
+          layout={layout}
         />
       </div>
 

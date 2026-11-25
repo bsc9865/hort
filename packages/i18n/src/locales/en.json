@@ -280,7 +280,8 @@
     "helpSite": "site:github.com (including subdomains)",
     "helpIn": "in:Funk · in:\"Work / Tools\" (including sub-collections)",
     "helpIs": "is:unread · is:read · is:pinned · is:catalog · is:trashed",
-    "helpDate": "after:2024-01-01 · before:2025-01-01 (date saved)"
+    "helpDate": "after:2024-01-01 · before:2025-01-01 (date saved)",
+    "helpType": "type:link · type:note · type:pdf (bookmark type)"
   },
   "catalog": {
     "viewsLabel": "Library views",
@@ -383,5 +384,34 @@
     "deleted_other": "{{count}} collections deleted.",
     "empty": "This collection is empty.",
     "none": "No collections yet."
+  },
+  "filters": {
+    "label": "Filters",
+    "tag": "Tag",
+    "site": "Website",
+    "type": "Type",
+    "readState": "Read state",
+    "from": "Saved from",
+    "to": "Saved until",
+    "pinned": "Pinned only",
+    "any": "Any",
+    "clear": "Clear filters",
+    "types": {
+      "link": "Link",
+      "note": "Note",
+      "image": "Image",
+      "file": "File",
+      "pdf": "PDF"
+    },
+    "readStates": {
+      "unread": "Unread",
+      "reading": "Reading",
+      "read": "Read"
+    }
+  },
+  "layout": {
+    "label": "Layout",
+    "list": "List",
+    "cards": "Cards"
   }
 }

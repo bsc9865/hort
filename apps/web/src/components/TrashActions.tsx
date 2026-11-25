@@ -37,7 +37,7 @@ export function TrashActions({ title, onRestore, onDeleteForever }: TrashActions
     );
   }
   return (
-    <div className="mt-2 flex gap-2">
+    <div className="mt-2 flex flex-wrap gap-x-2 gap-y-1 [&>button]:whitespace-nowrap">
       <Button
         variant="ghost"
         className="px-2 py-1 text-xs"

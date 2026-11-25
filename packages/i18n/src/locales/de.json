@@ -280,7 +280,8 @@
     "helpSite": "site:github.com (inklusive Subdomains)",
     "helpIn": "in:Funk · in:\"Firma / Tools\" (inklusive Unter-Collections)",
     "helpIs": "is:unread · is:read · is:pinned · is:catalog · is:trashed",
-    "helpDate": "after:2024-01-01 · before:2025-01-01 (Speicherdatum)"
+    "helpDate": "after:2024-01-01 · before:2025-01-01 (Speicherdatum)",
+    "helpType": "type:link · type:note · type:pdf (Art des Lesezeichens)"
   },
   "catalog": {
     "viewsLabel": "Ansichten der Bibliothek",
@@ -383,5 +384,34 @@
     "deleted_other": "{{count}} Sammlungen gelöscht.",
     "empty": "Diese Sammlung ist leer.",
     "none": "Noch keine Sammlungen."
+  },
+  "filters": {
+    "label": "Filter",
+    "tag": "Tag",
+    "site": "Website",
+    "type": "Art",
+    "readState": "Lesestatus",
+    "from": "Gespeichert ab",
+    "to": "Gespeichert bis",
+    "pinned": "Nur angepinnte",
+    "any": "Alle",
+    "clear": "Filter zurücksetzen",
+    "types": {
+      "link": "Link",
+      "note": "Notiz",
+      "image": "Bild",
+      "file": "Datei",
+      "pdf": "PDF"
+    },
+    "readStates": {
+      "unread": "Ungelesen",
+      "reading": "In Arbeit",
+      "read": "Gelesen"
+    }
+  },
+  "layout": {
+    "label": "Darstellung",
+    "list": "Liste",
+    "cards": "Karten"
   }
 }

@@ -79,6 +79,8 @@ export function tagQuery(tag: string): string {
   return /[\s"]/.test(tag) ? `tag:"${tag.replace(/"/g, '')}"` : `tag:${tag}`;
 }
 
+export type Layout = 'list' | 'cards';
+
 interface BookmarkItemProps {
   bookmark: Bookmark;
   highlight: SearchHighlight | undefined;
@@ -89,6 +91,7 @@ interface BookmarkItemProps {
   /** Trash retention in days (0 = never); shows when a trashed bookmark is deleted. */
   retentionDays: number | undefined;
   onAddToCockpit: (bookmark: Bookmark) => void;
+  layout: Layout;
 }
 
 function BookmarkItem({
@@ -100,6 +103,7 @@ function BookmarkItem({
   onAddToCockpit,
   onDeleteForever,
   retentionDays,
+  layout,
 }: BookmarkItemProps) {
   const formatDate = (value: Date) =>
     new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(value);
@@ -110,201 +114,215 @@ function BookmarkItem({
   return (
     <li
       data-bookmark-id={bookmark.id}
-      className="flex gap-3 rounded-lg border border-border bg-surface p-4"
+      className={
+        layout === 'cards'
+          ? 'flex flex-col overflow-hidden rounded-lg border border-border bg-surface'
+          : 'flex gap-3 rounded-lg border border-border bg-surface p-4'
+      }
     >
-      <Favicon bookmark={bookmark} />
-      <div className="min-w-0 flex-1">
-        <a
-          href={bookmark.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-medium hover:underline"
-        >
-          {highlight?.title ? <Highlighted text={highlight.title} /> : name}
-          <span className="sr-only"> {t('bookmarks.opensInNewTab')}</span>
-        </a>
-        {bookmark.status === 'catalog' ? (
-          <span className="ml-2 rounded border border-border px-1.5 py-0.5 align-middle text-xs text-muted">
-            {t('catalog.badge')}
-          </span>
-        ) : null}
-        <p className="truncate text-sm text-muted">
-          {hostname(bookmark.url)} ·{' '}
-          <time dateTime={bookmark.createdAt}>
-            {t('bookmarks.savedOn', { date: formatDate(date) })}
-          </time>
-        </p>
-        {trashedAt ? (
-          <p className="text-sm text-muted">
-            <time dateTime={trashedAt.toISOString()}>
-              {t('trash.trashedOn', { date: formatDate(trashedAt) })}
-            </time>
-            {retentionDays ? (
-              <>
-                {' · '}
-                {t('trash.deletesOn', {
-                  date: formatDate(new Date(trashedAt.getTime() + retentionDays * 86_400_000)),
-                })}
-              </>
-            ) : null}
-          </p>
-        ) : null}
-        {bookmark.description ? (
-          <p className="mt-1 line-clamp-2 text-sm">
-            {highlight?.description ? (
-              <Highlighted text={highlight.description} />
-            ) : (
-              bookmark.description
-            )}
-          </p>
-        ) : null}
-        {bookmark.collectionPaths.length > 0 ||
-        bookmark.tags.length > 0 ||
-        bookmark.cockpitPlacements.length > 0 ? (
-          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
-            {bookmark.cockpitPlacements.length > 0 ? (
-              <ul aria-label={t('catalog.placementsLabel')} className="flex flex-wrap gap-1">
-                {bookmark.cockpitPlacements.map((placement) => (
-                  <li
-                    key={placement.groupId}
-                    className="rounded bg-accent/15 px-1.5 py-0.5 text-xs"
-                  >
-                    {t('catalog.inCockpit')}: {placement.tabName} / {placement.groupName}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {bookmark.collectionPaths.length > 0 ? (
-              <ul aria-label={t('bookmarks.collectionsLabel')} className="flex flex-wrap gap-1">
-                {bookmark.collections.map((collection) => (
-                  <li key={collection.id}>
-                    <Link
-                      to="/library"
-                      search={{ collection: collection.id }}
-                      className="block rounded border border-border px-1.5 py-0.5 text-xs hover:underline"
-                    >
-                      {collection.path}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {bookmark.tags.length > 0 ? (
-              <ul aria-label={t('bookmarks.tagsLabel')} className="flex flex-wrap gap-1">
-                {bookmark.tags.map((tag) => (
-                  <li key={tag}>
-                    <Link
-                      to="/library"
-                      search={{ q: tagQuery(tag) }}
-                      aria-label={t('bookmarks.searchTag', { tag })}
-                      className="block rounded bg-bg px-1.5 py-0.5 text-xs text-muted hover:text-fg hover:underline"
-                    >
-                      #{tag}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
-        ) : null}
-        {bookmark.note.trim() !== '' ? (
-          <details className="mt-2 text-sm">
-            <summary className="cursor-pointer text-muted">{t('bookmarks.showNote')}</summary>
-            <Markdown text={bookmark.note} className="mt-2 rounded-md border border-border p-3" />
-          </details>
-        ) : null}
-        {bookmark.metadataState === 'pending' ? (
-          <p className="mt-1 text-sm text-muted">{t('bookmarks.metadataPending')}</p>
-        ) : null}
-        {bookmark.status === 'trashed' ? (
-          <TrashActions
-            title={name}
-            onRestore={() => {
-              onSetStatus(bookmark, 'active');
-            }}
-            onDeleteForever={() => {
-              onDeleteForever(bookmark);
-            }}
-          />
-        ) : (
-          <div className="mt-2 flex gap-2">
-            <Button
-              variant="ghost"
-              className="px-2 py-1 text-xs"
-              aria-label={t('bookmarks.editActionLabel', { title: name })}
-              onClick={() => {
-                onEdit(bookmark);
-              }}
-            >
-              {t('bookmarks.editAction')}
-            </Button>
-            {bookmark.status === 'active' ? (
-              <Button
-                variant="ghost"
-                className="px-2 py-1 text-xs"
-                aria-label={t('catalog.toCatalogLabel', { title: name })}
-                onClick={() => {
-                  onSetStatus(bookmark, 'catalog');
-                }}
-              >
-                {t('catalog.toCatalog')}
-              </Button>
-            ) : bookmark.cockpitPlacements.length > 0 ? (
-              <Button
-                variant="ghost"
-                className="px-2 py-1 text-xs"
-                aria-label={t('catalog.backToCockpitLabel', { title: name })}
-                onClick={() => {
-                  onSetStatus(bookmark, 'active');
-                }}
-              >
-                {t('catalog.backToCockpit')}
-              </Button>
-            ) : (
-              <Button
-                variant="ghost"
-                className="px-2 py-1 text-xs"
-                aria-label={t('catalog.activateLabel', { title: name })}
-                onClick={() => {
-                  onSetStatus(bookmark, 'active');
-                }}
-              >
-                {t('catalog.activate')}
-              </Button>
-            )}
-            {bookmark.cockpitPlacements.length === 0 ? (
-              <Button
-                variant="ghost"
-                className="px-2 py-1 text-xs"
-                aria-label={t('catalog.addToCockpitLabel', { title: name })}
-                onClick={() => {
-                  onAddToCockpit(bookmark);
-                }}
-              >
-                {t('catalog.addToCockpit')}
-              </Button>
-            ) : null}
-            <Button
-              variant="ghost"
-              className="px-2 py-1 text-xs"
-              aria-label={t('bookmarks.trashActionLabel', { title: name })}
-              onClick={() => {
-                onTrash(bookmark);
-              }}
-            >
-              {t('bookmarks.trashAction')}
-            </Button>
-          </div>
-        )}
-      </div>
-      {bookmark.previewImageUrl ? (
+      {layout === 'cards' && bookmark.previewImageUrl ? (
         <img
           src={bookmark.previewImageUrl}
           alt=""
           loading="lazy"
-          className="hidden h-16 w-28 shrink-0 rounded object-cover sm:block"
+          className="aspect-[1.91/1] w-full bg-bg object-cover"
         />
       ) : null}
+      <div className={layout === 'cards' ? 'flex gap-3 p-4' : 'contents'}>
+        <Favicon bookmark={bookmark} />
+        <div className="min-w-0 flex-1">
+          <a
+            href={bookmark.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium hover:underline"
+          >
+            {highlight?.title ? <Highlighted text={highlight.title} /> : name}
+            <span className="sr-only"> {t('bookmarks.opensInNewTab')}</span>
+          </a>
+          {bookmark.status === 'catalog' ? (
+            <span className="ml-2 rounded border border-border px-1.5 py-0.5 align-middle text-xs text-muted">
+              {t('catalog.badge')}
+            </span>
+          ) : null}
+          <p className="truncate text-sm text-muted">
+            {hostname(bookmark.url)} ·{' '}
+            <time dateTime={bookmark.createdAt}>
+              {t('bookmarks.savedOn', { date: formatDate(date) })}
+            </time>
+          </p>
+          {trashedAt ? (
+            <p className="text-sm text-muted">
+              <time dateTime={trashedAt.toISOString()}>
+                {t('trash.trashedOn', { date: formatDate(trashedAt) })}
+              </time>
+              {retentionDays ? (
+                <>
+                  {' · '}
+                  {t('trash.deletesOn', {
+                    date: formatDate(new Date(trashedAt.getTime() + retentionDays * 86_400_000)),
+                  })}
+                </>
+              ) : null}
+            </p>
+          ) : null}
+          {bookmark.description ? (
+            <p className="mt-1 line-clamp-2 text-sm">
+              {highlight?.description ? (
+                <Highlighted text={highlight.description} />
+              ) : (
+                bookmark.description
+              )}
+            </p>
+          ) : null}
+          {bookmark.collectionPaths.length > 0 ||
+          bookmark.tags.length > 0 ||
+          bookmark.cockpitPlacements.length > 0 ? (
+            <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+              {bookmark.cockpitPlacements.length > 0 ? (
+                <ul aria-label={t('catalog.placementsLabel')} className="flex flex-wrap gap-1">
+                  {bookmark.cockpitPlacements.map((placement) => (
+                    <li
+                      key={placement.groupId}
+                      className="rounded bg-accent/15 px-1.5 py-0.5 text-xs"
+                    >
+                      {t('catalog.inCockpit')}: {placement.tabName} / {placement.groupName}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {bookmark.collectionPaths.length > 0 ? (
+                <ul aria-label={t('bookmarks.collectionsLabel')} className="flex flex-wrap gap-1">
+                  {bookmark.collections.map((collection) => (
+                    <li key={collection.id}>
+                      <Link
+                        to="/library"
+                        search={{ collection: collection.id }}
+                        className="block rounded border border-border px-1.5 py-0.5 text-xs hover:underline"
+                      >
+                        {collection.path}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {bookmark.tags.length > 0 ? (
+                <ul aria-label={t('bookmarks.tagsLabel')} className="flex flex-wrap gap-1">
+                  {bookmark.tags.map((tag) => (
+                    <li key={tag}>
+                      <Link
+                        to="/library"
+                        search={{ q: tagQuery(tag) }}
+                        aria-label={t('bookmarks.searchTag', { tag })}
+                        className="block rounded bg-bg px-1.5 py-0.5 text-xs text-muted hover:text-fg hover:underline"
+                      >
+                        #{tag}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          ) : null}
+          {bookmark.note.trim() !== '' ? (
+            <details className="mt-2 text-sm">
+              <summary className="cursor-pointer text-muted">{t('bookmarks.showNote')}</summary>
+              <Markdown text={bookmark.note} className="mt-2 rounded-md border border-border p-3" />
+            </details>
+          ) : null}
+          {bookmark.metadataState === 'pending' ? (
+            <p className="mt-1 text-sm text-muted">{t('bookmarks.metadataPending')}</p>
+          ) : null}
+          {bookmark.status === 'trashed' ? (
+            <TrashActions
+              title={name}
+              onRestore={() => {
+                onSetStatus(bookmark, 'active');
+              }}
+              onDeleteForever={() => {
+                onDeleteForever(bookmark);
+              }}
+            />
+          ) : (
+            <div className="mt-2 flex flex-wrap gap-x-2 gap-y-1 [&>button]:whitespace-nowrap">
+              <Button
+                variant="ghost"
+                className="px-2 py-1 text-xs"
+                aria-label={t('bookmarks.editActionLabel', { title: name })}
+                onClick={() => {
+                  onEdit(bookmark);
+                }}
+              >
+                {t('bookmarks.editAction')}
+              </Button>
+              {bookmark.status === 'active' ? (
+                <Button
+                  variant="ghost"
+                  className="px-2 py-1 text-xs"
+                  aria-label={t('catalog.toCatalogLabel', { title: name })}
+                  onClick={() => {
+                    onSetStatus(bookmark, 'catalog');
+                  }}
+                >
+                  {t('catalog.toCatalog')}
+                </Button>
+              ) : bookmark.cockpitPlacements.length > 0 ? (
+                <Button
+                  variant="ghost"
+                  className="px-2 py-1 text-xs"
+                  aria-label={t('catalog.backToCockpitLabel', { title: name })}
+                  onClick={() => {
+                    onSetStatus(bookmark, 'active');
+                  }}
+                >
+                  {t('catalog.backToCockpit')}
+                </Button>
+              ) : (
+                <Button
+                  variant="ghost"
+                  className="px-2 py-1 text-xs"
+                  aria-label={t('catalog.activateLabel', { title: name })}
+                  onClick={() => {
+                    onSetStatus(bookmark, 'active');
+                  }}
+                >
+                  {t('catalog.activate')}
+                </Button>
+              )}
+              {bookmark.cockpitPlacements.length === 0 ? (
+                <Button
+                  variant="ghost"
+                  className="px-2 py-1 text-xs"
+                  aria-label={t('catalog.addToCockpitLabel', { title: name })}
+                  onClick={() => {
+                    onAddToCockpit(bookmark);
+                  }}
+                >
+                  {t('catalog.addToCockpit')}
+                </Button>
+              ) : null}
+              <Button
+                variant="ghost"
+                className="px-2 py-1 text-xs"
+                aria-label={t('bookmarks.trashActionLabel', { title: name })}
+                onClick={() => {
+                  onTrash(bookmark);
+                }}
+              >
+                {t('bookmarks.trashAction')}
+              </Button>
+            </div>
+          )}
+        </div>
+        {layout === 'list' && bookmark.previewImageUrl ? (
+          <img
+            src={bookmark.previewImageUrl}
+            alt=""
+            loading="lazy"
+            className="hidden h-16 w-28 shrink-0 rounded object-cover sm:block"
+          />
+        ) : null}
+      </div>
     </li>
   );
 }
@@ -318,6 +336,7 @@ interface BookmarkListProps {
   collectionId?: string;
   /** Trash retention (days, 0 = never), to show when trashed bookmarks are deleted. */
   retentionDays?: number;
+  layout?: Layout;
 }
 
 export function BookmarkList({
@@ -326,6 +345,7 @@ export function BookmarkList({
   view = 'library',
   collectionId = '',
   retentionDays,
+  layout = 'list',
 }: BookmarkListProps) {
   const { t } = useTranslation();
   const query = useInfiniteQuery(bookmarkListQuery(q, view, collectionId));
@@ -480,7 +500,9 @@ export function BookmarkList({
       <ul
         aria-label={searching ? t('search.resultsLabel') : t('bookmarks.listLabel')}
         aria-busy={query.isFetching && query.isPlaceholderData}
-        className="flex flex-col gap-3"
+        className={
+          layout === 'cards' ? 'grid gap-3 sm:grid-cols-2 xl:grid-cols-3' : 'flex flex-col gap-3'
+        }
       >
         {items.map((bookmark) => (
           <BookmarkItem
@@ -493,6 +515,7 @@ export function BookmarkList({
             onAddToCockpit={setPlacing}
             onDeleteForever={onDeleteForever}
             retentionDays={retentionDays}
+            layout={layout}
           />
         ))}
       </ul>
