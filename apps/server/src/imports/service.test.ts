@@ -39,6 +39,7 @@ describe('applyImport', () => {
       invalidSkipped: 1,
       collectionsCreated: 4,
       tagsCreated: 3,
+      tabsCreated: 0,
     });
     expect([...collectionPaths(db, userId).values()].sort()).toEqual([
       'Private',

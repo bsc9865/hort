@@ -1,0 +1,280 @@
+import {
+  and,
+  bookmarkCollections,
+  bookmarks,
+  bookmarkTags,
+  collections,
+  dashboardGroups,
+  dashboardItems,
+  dashboardTabs,
+  eq,
+  ne,
+  tags,
+  uuidv7,
+  type Db,
+} from '@hort/db';
+import { enqueueJobs } from '@hort/jobs';
+import { httpUrlSchema, normalizeUrl, type ExportV1, type ImportResult } from '@hort/shared';
+import { FETCH_METADATA } from '../bookmarks/fetch-metadata-job.js';
+import { nextSortOrder } from '../dashboard/service.js';
+import { IMPORT_JOB_PRIORITY, type ImportOptions } from './service.js';
+
+const CHUNK = 400;
+
+function chunks<T>(items: T[]): T[][] {
+  const result: T[][] = [];
+  for (let i = 0; i < items.length; i += CHUNK) result.push(items.slice(i, i + CHUNK));
+  return result;
+}
+
+/** Parents before children, so parent ids are always mapped first (cycles are broken). */
+function topological<T extends { id: string; parentId: string | null }>(rows: T[]): T[] {
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const done = new Set<string>();
+  const result: T[] = [];
+  const visit = (row: T, path: Set<string>) => {
+    if (done.has(row.id)) return;
+    const parent = row.parentId ? byId.get(row.parentId) : undefined;
+    if (parent && !path.has(parent.id)) visit(parent, new Set([...path, row.id]));
+    done.add(row.id);
+    result.push(row);
+  };
+  for (const row of rows) visit(row, new Set());
+  return result;
+}
+
+/**
+ * Restores a Hort JSON export into a user's account in one transaction. All ids are new
+ * (works on the same instance), tags and collections are reused by name, URLs that are
+ * already saved are skipped (their cockpit links point to the existing bookmark), the cockpit
+ * tabs are appended. Account settings are left unchanged.
+ */
+export function applyHortImport(
+  db: Db,
+  userId: string,
+  data: ExportV1,
+  options: ImportOptions,
+): ImportResult {
+  return db.transaction((tx) => {
+    // ---- tags (unique per user by name, case-insensitive) ----
+    const tagIdByLower = new Map(
+      tx
+        .select({ id: tags.id, name: tags.name })
+        .from(tags)
+        .where(eq(tags.userId, userId))
+        .all()
+        .map((t) => [t.name.toLowerCase(), t.id]),
+    );
+    const tagMap = new Map<string, string>();
+    let tagsCreated = 0;
+    for (const tag of topological(data.tags)) {
+      const existing = tagIdByLower.get(tag.name.toLowerCase());
+      if (existing) {
+        tagMap.set(tag.id, existing);
+        continue;
+      }
+      const id = uuidv7();
+      tx.insert(tags)
+        .values({
+          id,
+          userId,
+          name: tag.name,
+          color: tag.color,
+          parentId: tag.parentId ? (tagMap.get(tag.parentId) ?? null) : null,
+          createdAt: new Date(tag.createdAt),
+        })
+        .run();
+      tagIdByLower.set(tag.name.toLowerCase(), id);
+      tagMap.set(tag.id, id);
+      tagsCreated += 1;
+    }
+
+    // ---- collections (reused by name under the same parent) ----
+    const existingCollections = new Map(
+      tx
+        .select({ id: collections.id, parentId: collections.parentId, name: collections.name })
+        .from(collections)
+        .where(eq(collections.userId, userId))
+        .all()
+        .map((c) => [`${c.parentId ?? ''}|${c.name}`, c.id]),
+    );
+    const collectionMap = new Map<string, string>();
+    let collectionsCreated = 0;
+    for (const collection of topological(data.collections)) {
+      const parentId = collection.parentId
+        ? (collectionMap.get(collection.parentId) ?? null)
+        : null;
+      const key = `${parentId ?? ''}|${collection.name}`;
+      const existing = existingCollections.get(key);
+      if (existing) {
+        collectionMap.set(collection.id, existing);
+        continue;
+      }
+      const id = uuidv7();
+      tx.insert(collections)
+        .values({
+          id,
+          userId,
+          parentId,
+          name: collection.name,
+          icon: collection.icon,
+          color: collection.color,
+          sortOrder: collection.sortOrder,
+          isSmart: collection.isSmart && collection.smartQuery !== null,
+          smartQuery: collection.isSmart ? collection.smartQuery : null,
+          createdAt: new Date(collection.createdAt),
+          updatedAt: new Date(collection.updatedAt),
+        })
+        .run();
+      existingCollections.set(key, id);
+      collectionMap.set(collection.id, id);
+      collectionsCreated += 1;
+    }
+
+    // ---- bookmarks ----
+    const existingByUrl = new Map<string, string>();
+    if (options.skipDuplicates) {
+      for (const row of tx
+        .select({ id: bookmarks.id, normalizedUrl: bookmarks.normalizedUrl })
+        .from(bookmarks)
+        .where(and(eq(bookmarks.userId, userId), ne(bookmarks.status, 'trashed')))
+        .all()) {
+        existingByUrl.set(row.normalizedUrl, row.id);
+      }
+    }
+    const bookmarkMap = new Map<string, string>();
+    const bookmarkRows: (typeof bookmarks.$inferInsert)[] = [];
+    const tagLinks: (typeof bookmarkTags.$inferInsert)[] = [];
+    const collectionLinks: (typeof bookmarkCollections.$inferInsert)[] = [];
+    let duplicatesSkipped = 0;
+    let invalidSkipped = 0;
+
+    for (const bookmark of data.bookmarks) {
+      if (!httpUrlSchema.safeParse(bookmark.url).success) {
+        invalidSkipped += 1;
+        continue;
+      }
+      const normalizedUrl = normalizeUrl(bookmark.url);
+      const existing = bookmark.status !== 'trashed' ? existingByUrl.get(normalizedUrl) : undefined;
+      if (existing) {
+        bookmarkMap.set(bookmark.id, existing);
+        duplicatesSkipped += 1;
+        continue;
+      }
+      const createdAt = new Date(bookmark.createdAt);
+      const id = uuidv7(createdAt.getTime());
+      bookmarkMap.set(bookmark.id, id);
+      bookmarkRows.push({
+        id,
+        userId,
+        url: bookmark.url,
+        normalizedUrl,
+        title: bookmark.title,
+        description: bookmark.description,
+        note: bookmark.note,
+        type: bookmark.type,
+        status: bookmark.status,
+        readState: bookmark.readState,
+        pinned: bookmark.pinned,
+        source: bookmark.source,
+        openCount: bookmark.openCount,
+        lastOpenedAt: bookmark.lastOpenedAt ? new Date(bookmark.lastOpenedAt) : null,
+        trashedAt: bookmark.trashedAt ? new Date(bookmark.trashedAt) : null,
+        // Trashed bookmarks are not refreshed in the background.
+        metadataState: bookmark.status === 'trashed' ? 'done' : 'pending',
+        createdAt,
+        updatedAt: new Date(bookmark.updatedAt),
+      });
+      const seenTags = new Set<string>();
+      for (const link of bookmark.tags) {
+        const tagId = tagMap.get(link.tagId);
+        if (tagId && !seenTags.has(tagId)) {
+          seenTags.add(tagId);
+          tagLinks.push({ bookmarkId: id, tagId, origin: link.origin, confirmed: link.confirmed });
+        }
+      }
+      const seenCollections = new Set<string>();
+      for (const link of bookmark.collections) {
+        const collectionId = collectionMap.get(link.collectionId);
+        if (collectionId && !seenCollections.has(collectionId)) {
+          seenCollections.add(collectionId);
+          collectionLinks.push({ bookmarkId: id, collectionId, sortOrder: link.sortOrder });
+        }
+      }
+    }
+    for (const rows of chunks(bookmarkRows)) tx.insert(bookmarks).values(rows).run();
+    for (const rows of chunks(tagLinks)) tx.insert(bookmarkTags).values(rows).run();
+    for (const rows of chunks(collectionLinks)) tx.insert(bookmarkCollections).values(rows).run();
+
+    // ---- cockpit (appended after existing tabs) ----
+    let tabOrder = nextSortOrder(tx, dashboardTabs, eq(dashboardTabs.userId, userId));
+    const tabs = [...data.dashboard.tabs].sort((a, b) => a.sortOrder - b.sortOrder);
+    for (const tab of tabs) {
+      const tabId = uuidv7();
+      tx.insert(dashboardTabs)
+        .values({
+          id: tabId,
+          userId,
+          name: tab.name,
+          color: tab.color,
+          columns: tab.columns,
+          sortOrder: tabOrder++,
+        })
+        .run();
+      for (const group of tab.groups) {
+        const groupId = uuidv7();
+        tx.insert(dashboardGroups)
+          .values({
+            id: groupId,
+            userId,
+            tabId,
+            name: group.name,
+            color: group.color,
+            column: Math.min(group.column, tab.columns),
+            sortOrder: group.sortOrder,
+            sortMode: group.sortMode,
+          })
+          .run();
+        const seen = new Set<string>();
+        const items = group.items
+          .map((item) => ({ ...item, bookmarkId: bookmarkMap.get(item.bookmarkId) }))
+          .filter((item): item is typeof item & { bookmarkId: string } => {
+            if (!item.bookmarkId || seen.has(item.bookmarkId)) return false;
+            seen.add(item.bookmarkId);
+            return true;
+          })
+          .map((item) => ({
+            id: uuidv7(),
+            userId,
+            groupId,
+            bookmarkId: item.bookmarkId,
+            color: item.color,
+            sortOrder: item.sortOrder,
+          }));
+        for (const rows of chunks(items)) tx.insert(dashboardItems).values(rows).run();
+      }
+    }
+
+    enqueueJobs(
+      tx,
+      FETCH_METADATA,
+      bookmarkRows
+        .filter((row) => row.status !== 'trashed')
+        .map((row) => ({
+          payload: { bookmarkId: row.id },
+          dedupeKey: `${FETCH_METADATA}:${row.id ?? ''}`,
+        })),
+      { priority: IMPORT_JOB_PRIORITY, maxAttempts: 3 },
+    );
+
+    return {
+      created: bookmarkRows.length,
+      duplicatesSkipped,
+      merged: 0,
+      invalidSkipped,
+      collectionsCreated,
+      tagsCreated,
+      tabsCreated: tabs.length,
+    };
+  });
+}

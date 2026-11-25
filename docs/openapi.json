@@ -555,6 +555,10 @@
           "tagsCreated": {
             "type": "integer",
             "minimum": 0
+          },
+          "tabsCreated": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
@@ -563,7 +567,518 @@
           "merged",
           "invalidSkipped",
           "collectionsCreated",
-          "tagsCreated"
+          "tagsCreated",
+          "tabsCreated"
+        ]
+      },
+      "HortExportV1": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "hort-export"
+            ]
+          },
+          "version": {
+            "type": "number",
+            "enum": [
+              1
+            ]
+          },
+          "exportedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "app": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "version"
+            ]
+          },
+          "account": {
+            "type": "object",
+            "properties": {
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "de",
+                  "en"
+                ]
+              },
+              "settings": {
+                "type": "object",
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "locale",
+              "settings"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "parentId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "color": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 50
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "parentId",
+                "name",
+                "color",
+                "createdAt"
+              ]
+            }
+          },
+          "collections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "parentId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "icon": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 100
+                },
+                "color": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 50
+                },
+                "sortOrder": {
+                  "type": "integer"
+                },
+                "isSmart": {
+                  "type": "boolean"
+                },
+                "smartQuery": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 10000
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "parentId",
+                "name",
+                "icon",
+                "color",
+                "sortOrder",
+                "isSmart",
+                "smartQuery",
+                "createdAt",
+                "updatedAt"
+              ]
+            }
+          },
+          "bookmarks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "url": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2048
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "description": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "note": {
+                  "type": "string",
+                  "maxLength": 100000
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "link",
+                    "note",
+                    "image",
+                    "file",
+                    "pdf"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "active",
+                    "catalog",
+                    "trashed"
+                  ]
+                },
+                "readState": {
+                  "type": "string",
+                  "enum": [
+                    "unread",
+                    "reading",
+                    "read"
+                  ]
+                },
+                "pinned": {
+                  "type": "boolean"
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "web",
+                    "extension",
+                    "import",
+                    "email",
+                    "api",
+                    "share"
+                  ]
+                },
+                "openCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "lastOpenedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "trashedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "tagId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "origin": {
+                        "type": "string",
+                        "enum": [
+                          "user",
+                          "ai",
+                          "rule"
+                        ]
+                      },
+                      "confirmed": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "tagId",
+                      "origin",
+                      "confirmed"
+                    ]
+                  }
+                },
+                "collections": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "collectionId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "sortOrder": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "collectionId",
+                      "sortOrder"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "url",
+                "title",
+                "description",
+                "note",
+                "type",
+                "status",
+                "readState",
+                "pinned",
+                "source",
+                "openCount",
+                "lastOpenedAt",
+                "trashedAt",
+                "createdAt",
+                "updatedAt",
+                "tags",
+                "collections"
+              ]
+            }
+          },
+          "dashboard": {
+            "type": "object",
+            "properties": {
+              "tabs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "color": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "slate",
+                        "red",
+                        "orange",
+                        "amber",
+                        "green",
+                        "teal",
+                        "blue",
+                        "indigo",
+                        "purple",
+                        "pink",
+                        null
+                      ]
+                    },
+                    "columns": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 6
+                    },
+                    "sortOrder": {
+                      "type": "integer"
+                    },
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          },
+                          "color": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "slate",
+                              "red",
+                              "orange",
+                              "amber",
+                              "green",
+                              "teal",
+                              "blue",
+                              "indigo",
+                              "purple",
+                              "pink",
+                              null
+                            ]
+                          },
+                          "column": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 6
+                          },
+                          "sortOrder": {
+                            "type": "integer"
+                          },
+                          "sortMode": {
+                            "type": "string",
+                            "enum": [
+                              "manual",
+                              "alpha"
+                            ]
+                          },
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "bookmarkId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "color": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "enum": [
+                                    "slate",
+                                    "red",
+                                    "orange",
+                                    "amber",
+                                    "green",
+                                    "teal",
+                                    "blue",
+                                    "indigo",
+                                    "purple",
+                                    "pink",
+                                    null
+                                  ]
+                                },
+                                "sortOrder": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "bookmarkId",
+                                "color",
+                                "sortOrder"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "color",
+                          "column",
+                          "sortOrder",
+                          "sortMode",
+                          "items"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "color",
+                    "columns",
+                    "sortOrder",
+                    "groups"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "tabs"
+            ]
+          }
+        },
+        "required": [
+          "format",
+          "version",
+          "exportedAt",
+          "app",
+          "account",
+          "tags",
+          "collections",
+          "bookmarks",
+          "dashboard"
         ]
       },
       "Dashboard": {
@@ -1820,8 +2335,8 @@
         "tags": [
           "Import & export"
         ],
-        "summary": "Import a bookmarks file (Netscape HTML)",
-        "description": "Accepts the HTML bookmarks export of browsers and most bookmark services. Folders become nested collections, duplicate URLs within the file are merged. Runs in one transaction; favicons and preview images follow in the background.",
+        "summary": "Import a bookmarks file (Netscape HTML or Hort JSON export)",
+        "description": "Accepts the HTML bookmarks export of browsers and most bookmark services (folders become nested collections, duplicate URLs within the file are merged) and Hort's own JSON export (complete restore with new ids; cockpit tabs are appended). Runs in one transaction; favicons and preview images follow in the background.",
         "security": [
           {
             "session": []
@@ -1897,6 +2412,97 @@
           },
           "422": {
             "description": "Not a bookmarks file (INVALID_IMPORT_FILE).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/export": {
+      "get": {
+        "tags": [
+          "Import & export"
+        ],
+        "summary": "Download all your bookmarks",
+        "description": "`json` is the complete, versioned Hort export (backup/restore, see docs/export-format.md). `html` (Netscape bookmark file) imports into browsers and most services; `structure=cockpit` uses tabs and groups as folders instead of collections. `csv` and `markdown` are for spreadsheets and notes. Only `json` contains the trash.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "html",
+                "csv",
+                "markdown"
+              ],
+              "default": "json"
+            },
+            "required": false,
+            "name": "format",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "collections",
+                "cockpit"
+              ],
+              "default": "collections"
+            },
+            "required": false,
+            "name": "structure",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The export file (Content-Disposition: attachment).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HortExportV1"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown format (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
             "content": {
               "application/json": {
                 "schema": {

@@ -9,6 +9,7 @@ import { AppError, codeForStatus, errorBody, issuesFromZod } from './errors.js';
 import type { Logger } from './logger.js';
 import { SVG_CSP, assetRoutes } from './routes/assets.js';
 import { bookmarkRoutes } from './routes/bookmarks.js';
+import { exportRoutes } from './routes/export.js';
 import { importRoutes } from './routes/imports.js';
 import { collectionRoutes } from './routes/collections.js';
 import { dashboardRoutes } from './routes/dashboard.js';
@@ -94,6 +95,7 @@ export function createApp(deps: AppDeps) {
   api.route('/', bookmarkRoutes());
   api.route('/', assetRoutes());
   api.route('/', importRoutes());
+  api.route('/', exportRoutes());
   api.route('/', dashboardRoutes());
   api.route('/', collectionRoutes());
 

@@ -1,11 +1,17 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
-import { InvalidImportFileError, parseNetscapeBookmarks } from '@hort/importers';
+import {
+  InvalidImportFileError,
+  looksLikeHortExport,
+  parseHortExport,
+  parseNetscapeBookmarks,
+} from '@hort/importers';
 import { IMPORT_MAX_BYTES, importResultSchema } from '@hort/shared';
 import { bodyLimit } from 'hono/body-limit';
 import type { AppEnv } from '../app.js';
 import { requireUser } from '../auth/require-user.js';
 import { AppError } from '../errors.js';
 import { decodeHtml } from '../fetch/html.js';
+import { applyHortImport } from '../imports/hort-json.js';
 import { applyImport } from '../imports/service.js';
 import { json, jsonError } from './openapi.js';
 
@@ -13,9 +19,9 @@ const importRoute = createRoute({
   method: 'post',
   path: '/imports',
   tags: ['Import & export'],
-  summary: 'Import a bookmarks file (Netscape HTML)',
+  summary: 'Import a bookmarks file (Netscape HTML or Hort JSON export)',
   description:
-    'Accepts the HTML bookmarks export of browsers and most bookmark services. Folders become nested collections, duplicate URLs within the file are merged. Runs in one transaction; favicons and preview images follow in the background.',
+    "Accepts the HTML bookmarks export of browsers and most bookmark services (folders become nested collections, duplicate URLs within the file are merged) and Hort's own JSON export (complete restore with new ids; cockpit tabs are appended). Runs in one transaction; favicons and preview images follow in the background.",
   security: [{ session: [] }],
   request: {
     body: {
@@ -63,19 +69,27 @@ export function importRoutes() {
     if (form.file.size > IMPORT_MAX_BYTES)
       throw new AppError('FILE_TOO_LARGE', 'Import file too large');
 
-    const html = decodeHtml(Buffer.from(await form.file.arrayBuffer()), form.file.type);
-    let parsed;
+    const buffer = Buffer.from(await form.file.arrayBuffer());
+    const options = { skipDuplicates: form.skipDuplicates !== 'false' };
+    const text = buffer.toString('utf8');
+    let result;
     try {
-      parsed = parseNetscapeBookmarks(html);
+      // Hort's own JSON export (backup/restore) or a Netscape HTML file from anywhere else.
+      result = looksLikeHortExport(text)
+        ? applyHortImport(db, user.id, parseHortExport(text), options)
+        : applyImport(
+            db,
+            services.assets,
+            user.id,
+            parseNetscapeBookmarks(decodeHtml(buffer, form.file.type)),
+            options,
+          );
     } catch (error) {
-      if (error instanceof InvalidImportFileError)
+      if (error instanceof InvalidImportFileError) {
         throw new AppError('INVALID_IMPORT_FILE', error.message);
+      }
       throw error;
     }
-
-    const result = applyImport(db, services.assets, user.id, parsed, {
-      skipDuplicates: form.skipDuplicates !== 'false',
-    });
     services.worker.notify();
     return c.json(result, 200);
   });

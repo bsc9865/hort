@@ -748,8 +748,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Import a bookmarks file (Netscape HTML)
-         * @description Accepts the HTML bookmarks export of browsers and most bookmark services. Folders become nested collections, duplicate URLs within the file are merged. Runs in one transaction; favicons and preview images follow in the background.
+         * Import a bookmarks file (Netscape HTML or Hort JSON export)
+         * @description Accepts the HTML bookmarks export of browsers and most bookmark services (folders become nested collections, duplicate URLs within the file are merged) and Hort's own JSON export (complete restore with new ids; cockpit tabs are appended). Runs in one transaction; favicons and preview images follow in the background.
          */
         post: {
             parameters: {
@@ -819,6 +819,69 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download all your bookmarks
+         * @description `json` is the complete, versioned Hort export (backup/restore, see docs/export-format.md). `html` (Netscape bookmark file) imports into browsers and most services; `structure=cockpit` uses tabs and groups as folders instead of collections. `csv` and `markdown` are for spreadsheets and notes. Only `json` contains the trash.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    format?: "json" | "html" | "csv" | "markdown";
+                    structure?: "collections" | "cockpit";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The export file (Content-Disposition: attachment). */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HortExportV1"];
+                        "text/html": string;
+                        "text/csv": string;
+                        "text/markdown": string;
+                    };
+                };
+                /** @description Unknown format (VALIDATION_FAILED). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1844,6 +1907,109 @@ export interface components {
             invalidSkipped: number;
             collectionsCreated: number;
             tagsCreated: number;
+            tabsCreated: number;
+        };
+        HortExportV1: {
+            /** @enum {string} */
+            format: "hort-export";
+            /** @enum {number} */
+            version: 1;
+            /** Format: date-time */
+            exportedAt: string;
+            app: {
+                name: string;
+                version: string;
+            };
+            account: {
+                /** @enum {string} */
+                locale: "de" | "en";
+                settings: {
+                    [key: string]: unknown;
+                };
+            };
+            tags: {
+                id: string;
+                parentId: string | null;
+                name: string;
+                color: string | null;
+                /** Format: date-time */
+                createdAt: string;
+            }[];
+            collections: {
+                id: string;
+                parentId: string | null;
+                name: string;
+                icon: string | null;
+                color: string | null;
+                sortOrder: number;
+                isSmart: boolean;
+                smartQuery: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+            }[];
+            bookmarks: {
+                id: string;
+                url: string;
+                title: string;
+                description: string;
+                note: string;
+                /** @enum {string} */
+                type: "link" | "note" | "image" | "file" | "pdf";
+                /** @enum {string} */
+                status: "active" | "catalog" | "trashed";
+                /** @enum {string} */
+                readState: "unread" | "reading" | "read";
+                pinned: boolean;
+                /** @enum {string} */
+                source: "web" | "extension" | "import" | "email" | "api" | "share";
+                openCount: number;
+                /** Format: date-time */
+                lastOpenedAt: string | null;
+                /** Format: date-time */
+                trashedAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+                tags: {
+                    tagId: string;
+                    /** @enum {string} */
+                    origin: "user" | "ai" | "rule";
+                    confirmed: boolean;
+                }[];
+                collections: {
+                    collectionId: string;
+                    sortOrder: number;
+                }[];
+            }[];
+            dashboard: {
+                tabs: {
+                    id: string;
+                    name: string;
+                    /** @enum {string|null} */
+                    color: "slate" | "red" | "orange" | "amber" | "green" | "teal" | "blue" | "indigo" | "purple" | "pink" | null;
+                    columns: number;
+                    sortOrder: number;
+                    groups: {
+                        id: string;
+                        name: string;
+                        /** @enum {string|null} */
+                        color: "slate" | "red" | "orange" | "amber" | "green" | "teal" | "blue" | "indigo" | "purple" | "pink" | null;
+                        column: number;
+                        sortOrder: number;
+                        /** @enum {string} */
+                        sortMode: "manual" | "alpha";
+                        items: {
+                            bookmarkId: string;
+                            /** @enum {string|null} */
+                            color: "slate" | "red" | "orange" | "amber" | "green" | "teal" | "blue" | "indigo" | "purple" | "pink" | null;
+                            sortOrder: number;
+                        }[];
+                    }[];
+                }[];
+            };
         };
         Dashboard: {
             tabs: components["schemas"]["DashboardTab"][];

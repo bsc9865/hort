@@ -24,6 +24,7 @@ COPY packages/i18n/package.json packages/i18n/
 COPY packages/db/package.json packages/db/
 COPY packages/jobs/package.json packages/jobs/
 COPY packages/importers/package.json packages/importers/
+COPY packages/exporters/package.json packages/exporters/
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm install --frozen-lockfile
 

@@ -226,6 +226,7 @@ export function applyImport(
       invalidSkipped: parsed.skipped.length,
       collectionsCreated,
       tagsCreated,
+      tabsCreated: 0,
     };
   });
 }
