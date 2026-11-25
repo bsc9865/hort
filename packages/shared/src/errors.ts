@@ -19,6 +19,10 @@ export const ERROR_CODES = [
   'FETCH_FAILED',
   /** The URL points to a blocked address (private network) or uses a forbidden scheme. */
   'URL_NOT_ALLOWED',
+  /** An uploaded file exceeds the size limit. */
+  'FILE_TOO_LARGE',
+  /** The uploaded file is not a bookmarks export Hort can read. */
+  'INVALID_IMPORT_FILE',
 ] as const;
 
 export const errorCodeSchema = z.enum(ERROR_CODES);
@@ -38,6 +42,8 @@ export const ERROR_HTTP_STATUS = {
   REGISTRATION_CLOSED: 403,
   FETCH_FAILED: 502,
   URL_NOT_ALLOWED: 422,
+  FILE_TOO_LARGE: 413,
+  INVALID_IMPORT_FILE: 422,
 } as const satisfies Record<ErrorCode, number>;
 
 export const fieldIssueSchema = z.object({

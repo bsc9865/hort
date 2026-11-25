@@ -239,6 +239,9 @@ importers:
       '@hort/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@hort/importers':
+        specifier: workspace:*
+        version: link:../../packages/importers
       '@hort/jobs':
         specifier: workspace:*
         version: link:../../packages/jobs
@@ -359,6 +362,21 @@ importers:
       '@hort/shared':
         specifier: workspace:*
         version: link:../shared
+
+  packages/importers:
+    dependencies:
+      '@hort/db':
+        specifier: workspace:*
+        version: link:../db
+      '@hort/shared':
+        specifier: workspace:*
+        version: link:../shared
+      htmlparser2:
+        specifier: ^12.0.0
+        version: 12.0.0
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
   packages/jobs:
     dependencies:

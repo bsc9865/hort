@@ -9,6 +9,7 @@ import { AppError, codeForStatus, errorBody, issuesFromZod } from './errors.js';
 import type { Logger } from './logger.js';
 import { SVG_CSP, assetRoutes } from './routes/assets.js';
 import { bookmarkRoutes } from './routes/bookmarks.js';
+import { importRoutes } from './routes/imports.js';
 import type { Services } from './services.js';
 import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
@@ -90,6 +91,7 @@ export function createApp(deps: AppDeps) {
   api.route('/', authRoutes());
   api.route('/', bookmarkRoutes());
   api.route('/', assetRoutes());
+  api.route('/', importRoutes());
 
   api.doc31('/openapi.json', {
     openapi: '3.1.0',

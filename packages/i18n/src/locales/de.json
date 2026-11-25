@@ -59,7 +59,9 @@
     "REGISTRATION_CLOSED": "Die Registrierung ist auf dieser Instanz geschlossen. Bitte den Administrator um Zugang.",
     "NETWORK": "Der Server ist nicht erreichbar. Prüfe deine Verbindung.",
     "FETCH_FAILED": "Die Seite konnte nicht geladen werden. Prüfe die Adresse oder versuche es später erneut.",
-    "URL_NOT_ALLOWED": "Diese Adresse ist nicht erlaubt (z. B. eine Adresse im privaten Netzwerk)."
+    "URL_NOT_ALLOWED": "Diese Adresse ist nicht erlaubt (z. B. eine Adresse im privaten Netzwerk).",
+    "FILE_TOO_LARGE": "Die Datei ist zu groß (höchstens {{max}} MB).",
+    "INVALID_IMPORT_FILE": "Diese Datei ist kein Lesezeichen-Export. Exportiere deine Lesezeichen als HTML-Datei und versuche es erneut."
   },
   "validation": {
     "required": "Dieses Feld ist erforderlich.",
@@ -126,6 +128,31 @@
     "restored": "Lesezeichen wiederhergestellt.",
     "saveChanges": "Änderungen speichern",
     "updated": "Änderungen gespeichert.",
-    "urlChangedHint": "Für die neue Adresse werden Favicon und Vorschaubild neu geladen."
+    "urlChangedHint": "Für die neue Adresse werden Favicon und Vorschaubild neu geladen.",
+    "tagsLabel": "Tags",
+    "collectionsLabel": "Collections"
+  },
+  "import": {
+    "title": "Import & Export",
+    "intro": "Importiere Lesezeichen aus deinem Browser, Bookmark Ninja, Pinboard, Raindrop und anderen Diensten, die eine HTML-Lesezeichendatei exportieren. Ordner werden zu Collections.",
+    "file": "Lesezeichendatei (HTML)",
+    "skipDuplicates": "Bereits gespeicherte Adressen überspringen",
+    "submit": "Importieren",
+    "importing": "Wird importiert …",
+    "noFile": "Bitte wähle eine Datei aus.",
+    "resultTitle": "Import abgeschlossen",
+    "created_one": "{{count}} Lesezeichen importiert",
+    "created_other": "{{count}} Lesezeichen importiert",
+    "duplicatesSkipped_one": "{{count}} bereits gespeichert – übersprungen",
+    "duplicatesSkipped_other": "{{count}} bereits gespeichert – übersprungen",
+    "merged_one": "{{count}} Duplikat in der Datei zusammengeführt",
+    "merged_other": "{{count}} Duplikate in der Datei zusammengeführt",
+    "invalidSkipped_one": "{{count}} Eintrag übersprungen (keine Webadresse, z. B. Bookmarklet)",
+    "invalidSkipped_other": "{{count}} Einträge übersprungen (keine Webadressen, z. B. Bookmarklets)",
+    "collectionsCreated_one": "{{count}} Collection angelegt",
+    "collectionsCreated_other": "{{count}} Collections angelegt",
+    "tagsCreated_one": "{{count}} Tag angelegt",
+    "tagsCreated_other": "{{count}} Tags angelegt",
+    "backgroundHint": "Favicons und Vorschaubilder werden jetzt im Hintergrund geladen."
   }
 }

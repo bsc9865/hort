@@ -26,6 +26,7 @@ import { assetUrl } from '../assets/store.js';
 import { RateLimiter } from '../auth/rate-limit.js';
 import { requireUser } from '../auth/require-user.js';
 import { FETCH_METADATA } from '../bookmarks/fetch-metadata-job.js';
+import { loadRelations } from '../bookmarks/relations.js';
 import { toApiBookmark } from '../bookmarks/serialize.js';
 import { AppError } from '../errors.js';
 import { FetchFailedError, UrlNotAllowedError } from '../fetch/safe-fetch.js';
@@ -251,9 +252,14 @@ export function bookmarkRoutes() {
       .limit(limit + 1)
       .all();
     const page = rows.slice(0, limit);
+    const relations = loadRelations(
+      db,
+      user.id,
+      page.map((row) => row.id),
+    );
     return c.json(
       {
-        items: page.map(toApiBookmark),
+        items: page.map((row) => toApiBookmark(row, relations.get(row.id))),
         nextCursor: rows.length > limit ? (page.at(-1)?.id ?? null) : null,
       },
       200,
@@ -262,10 +268,9 @@ export function bookmarkRoutes() {
 
   router.openapi(getBookmarkRoute, (c) => {
     const user = requireUser(c);
-    return c.json(
-      toApiBookmark(findOwnBookmark(c.var.deps.db, user.id, c.req.valid('param').id)),
-      200,
-    );
+    const { db } = c.var.deps;
+    const row = findOwnBookmark(db, user.id, c.req.valid('param').id);
+    return c.json(toApiBookmark(row, loadRelations(db, user.id, [row.id]).get(row.id)), 200);
   });
 
   router.openapi(updateBookmarkRoute, (c) => {
@@ -293,7 +298,7 @@ export function bookmarkRoutes() {
       return updated;
     });
     if (urlChanged) services.worker.notify();
-    return c.json(toApiBookmark(row), 200);
+    return c.json(toApiBookmark(row, loadRelations(db, user.id, [row.id]).get(row.id)), 200);
   });
 
   router.openapi(deleteBookmarkRoute, (c) => {

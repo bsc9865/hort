@@ -46,8 +46,9 @@ export function fetchMetadataJob(deps: { db: Db; metadata: MetadataService; logg
             title: current.title !== '' ? current.title : (meta.title ?? ''),
             description:
               current.description !== '' ? current.description : (meta.description ?? ''),
-            faviconAssetId: meta.faviconAssetId,
-            previewImageAssetId: meta.previewImageAssetId,
+            // Keep existing images (e.g. favicons embedded in an import) when the page has none.
+            faviconAssetId: meta.faviconAssetId ?? current.faviconAssetId,
+            previewImageAssetId: meta.previewImageAssetId ?? current.previewImageAssetId,
             metadataState: 'done',
           })
           .where(eq(bookmarks.id, bookmarkId))

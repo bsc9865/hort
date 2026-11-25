@@ -1,9 +1,13 @@
 import type { BookmarkRow } from '@hort/db';
 import type { Bookmark } from '@hort/shared';
 import { assetUrl } from '../assets/store.js';
+import { NO_RELATIONS, type BookmarkRelations } from './relations.js';
 
 /** Database row → public API representation. */
-export function toApiBookmark(row: BookmarkRow): Bookmark {
+export function toApiBookmark(
+  row: BookmarkRow,
+  relations: BookmarkRelations = NO_RELATIONS,
+): Bookmark {
   return {
     id: row.id,
     url: row.url,
@@ -18,6 +22,8 @@ export function toApiBookmark(row: BookmarkRow): Bookmark {
     faviconUrl: assetUrl(row.faviconAssetId),
     previewImageUrl: assetUrl(row.previewImageAssetId),
     metadataState: row.metadataState,
+    tags: relations.tags,
+    collectionPaths: relations.collectionPaths,
     openCount: row.openCount,
     lastOpenedAt: row.lastOpenedAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),

@@ -738,6 +738,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import a bookmarks file (Netscape HTML)
+         * @description Accepts the HTML bookmarks export of browsers and most bookmark services. Folders become nested collections, duplicate URLs within the file are merged. Runs in one transaction; favicons and preview images follow in the background.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        /** Format: binary */
+                        file: string;
+                        /**
+                         * @description Skip URLs that are already saved (default true).
+                         * @enum {string}
+                         */
+                        skipDuplicates?: "true" | "false";
+                    };
+                };
+            };
+            responses: {
+                /** @description Summary of the import. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImportResult"];
+                    };
+                };
+                /** @description No file (VALIDATION_FAILED). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description File too large (FILE_TOO_LARGE). */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not a bookmarks file (INVALID_IMPORT_FILE). */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -768,7 +855,7 @@ export interface components {
         ApiError: {
             error: {
                 /** @enum {string} */
-                code: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL" | "INVALID_CREDENTIALS" | "EMAIL_TAKEN" | "REGISTRATION_CLOSED" | "FETCH_FAILED" | "URL_NOT_ALLOWED";
+                code: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL" | "INVALID_CREDENTIALS" | "EMAIL_TAKEN" | "REGISTRATION_CLOSED" | "FETCH_FAILED" | "URL_NOT_ALLOWED" | "FILE_TOO_LARGE" | "INVALID_IMPORT_FILE";
                 message: string;
                 issues?: {
                     path: (string | number)[];
@@ -819,6 +906,8 @@ export interface components {
             previewImageUrl: string | null;
             /** @enum {string} */
             metadataState: "pending" | "done" | "failed";
+            tags: string[];
+            collectionPaths: string[];
             openCount: number;
             /** Format: date-time */
             lastOpenedAt: string | null;
@@ -851,6 +940,14 @@ export interface components {
             /** @enum {string} */
             readState?: "unread" | "reading" | "read";
             pinned?: boolean;
+        };
+        ImportResult: {
+            created: number;
+            duplicatesSkipped: number;
+            merged: number;
+            invalidSkipped: number;
+            collectionsCreated: number;
+            tagsCreated: number;
         };
     };
     responses: never;

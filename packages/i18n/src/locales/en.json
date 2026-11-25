@@ -59,7 +59,9 @@
     "REGISTRATION_CLOSED": "Registration is closed on this instance. Ask the administrator for access.",
     "NETWORK": "The server could not be reached. Check your connection.",
     "FETCH_FAILED": "The page could not be loaded. Check the address or try again later.",
-    "URL_NOT_ALLOWED": "This address is not allowed (e.g. a private network address)."
+    "URL_NOT_ALLOWED": "This address is not allowed (e.g. a private network address).",
+    "FILE_TOO_LARGE": "The file is too large (maximum {{max}} MB).",
+    "INVALID_IMPORT_FILE": "This file is not a bookmarks export. Export your bookmarks as an HTML file and try again."
   },
   "validation": {
     "required": "This field is required.",
@@ -126,6 +128,31 @@
     "restored": "Bookmark restored.",
     "saveChanges": "Save changes",
     "updated": "Changes saved.",
-    "urlChangedHint": "Favicon and preview image will be fetched again for the new address."
+    "urlChangedHint": "Favicon and preview image will be fetched again for the new address.",
+    "tagsLabel": "Tags",
+    "collectionsLabel": "Collections"
+  },
+  "import": {
+    "title": "Import & export",
+    "intro": "Import bookmarks from your browser, Bookmark Ninja, Pinboard, Raindrop and other tools that export an HTML bookmarks file. Folders become collections.",
+    "file": "Bookmarks file (HTML)",
+    "skipDuplicates": "Skip addresses that are already saved",
+    "submit": "Import",
+    "importing": "Importing…",
+    "noFile": "Please choose a file.",
+    "resultTitle": "Import finished",
+    "created_one": "{{count}} bookmark imported",
+    "created_other": "{{count}} bookmarks imported",
+    "duplicatesSkipped_one": "{{count}} already saved – skipped",
+    "duplicatesSkipped_other": "{{count}} already saved – skipped",
+    "merged_one": "{{count}} duplicate in the file merged",
+    "merged_other": "{{count}} duplicates in the file merged",
+    "invalidSkipped_one": "{{count}} entry skipped (not a web address, e.g. a bookmarklet)",
+    "invalidSkipped_other": "{{count}} entries skipped (not a web address, e.g. bookmarklets)",
+    "collectionsCreated_one": "{{count}} collection created",
+    "collectionsCreated_other": "{{count}} collections created",
+    "tagsCreated_one": "{{count}} tag created",
+    "tagsCreated_other": "{{count}} tags created",
+    "backgroundHint": "Favicons and preview images are now loaded in the background."
   }
 }

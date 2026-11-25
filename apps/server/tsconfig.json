@@ -19,6 +19,9 @@
     },
     {
       "path": "../../packages/jobs"
+    },
+    {
+      "path": "../../packages/importers"
     }
   ]
 }

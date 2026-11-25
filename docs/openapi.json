@@ -126,7 +126,9 @@
                   "EMAIL_TAKEN",
                   "REGISTRATION_CLOSED",
                   "FETCH_FAILED",
-                  "URL_NOT_ALLOWED"
+                  "URL_NOT_ALLOWED",
+                  "FILE_TOO_LARGE",
+                  "INVALID_IMPORT_FILE"
                 ]
               },
               "message": {
@@ -371,6 +373,18 @@
               "failed"
             ]
           },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "collectionPaths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "openCount": {
             "type": "integer",
             "minimum": 0
@@ -405,6 +419,8 @@
           "faviconUrl",
           "previewImageUrl",
           "metadataState",
+          "tags",
+          "collectionPaths",
           "openCount",
           "lastOpenedAt",
           "createdAt",
@@ -512,6 +528,43 @@
             "type": "boolean"
           }
         }
+      },
+      "ImportResult": {
+        "type": "object",
+        "properties": {
+          "created": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "duplicatesSkipped": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "merged": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "invalidSkipped": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "collectionsCreated": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "tagsCreated": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "created",
+          "duplicatesSkipped",
+          "merged",
+          "invalidSkipped",
+          "collectionsCreated",
+          "tagsCreated"
+        ]
       }
     },
     "parameters": {}
@@ -1202,6 +1255,99 @@
           },
           "404": {
             "description": "No such asset (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/imports": {
+      "post": {
+        "tags": [
+          "Import & export"
+        ],
+        "summary": "Import a bookmarks file (Netscape HTML)",
+        "description": "Accepts the HTML bookmarks export of browsers and most bookmark services. Folders become nested collections, duplicate URLs within the file are merged. Runs in one transaction; favicons and preview images follow in the background.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "skipDuplicates": {
+                    "type": "string",
+                    "enum": [
+                      "true",
+                      "false"
+                    ],
+                    "description": "Skip URLs that are already saved (default true)."
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Summary of the import.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No file (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "File too large (FILE_TOO_LARGE).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Not a bookmarks file (INVALID_IMPORT_FILE).",
             "content": {
               "application/json": {
                 "schema": {

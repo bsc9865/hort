@@ -53,6 +53,10 @@ export const bookmarkSchema = z
     /** Same-origin URL of the cached preview image, or null. */
     previewImageUrl: z.string().nullable(),
     metadataState: metadataStateSchema,
+    /** Tag names, sorted alphabetically. */
+    tags: z.array(z.string()),
+    /** Collections the bookmark is in, as paths like "Work / Tools". */
+    collectionPaths: z.array(z.string()),
     openCount: z.number().int().nonnegative(),
     lastOpenedAt: z.iso.datetime().nullable(),
     createdAt: z.iso.datetime(),

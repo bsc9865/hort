@@ -122,6 +122,8 @@ describe('BookmarkForm (edit)', () => {
     faviconUrl: null,
     previewImageUrl: null,
     metadataState: 'done' as const,
+    tags: [],
+    collectionPaths: [],
     openCount: 0,
     lastOpenedAt: null,
     createdAt: '2026-01-01T00:00:00.000Z',

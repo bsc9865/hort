@@ -1,0 +1,82 @@
+import {
+  asc,
+  bookmarkCollections,
+  bookmarkTags,
+  collections,
+  eq,
+  inArray,
+  tags,
+  type DbExecutor,
+} from '@hort/db';
+
+export interface BookmarkRelations {
+  tags: string[];
+  collectionPaths: string[];
+}
+
+export const NO_RELATIONS: BookmarkRelations = { tags: [], collectionPaths: [] };
+
+/** Full path ("Work / Tools") for every collection of a user. */
+export function collectionPaths(db: DbExecutor, userId: string): Map<string, string> {
+  const rows = db
+    .select({ id: collections.id, parentId: collections.parentId, name: collections.name })
+    .from(collections)
+    .where(eq(collections.userId, userId))
+    .all();
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const paths = new Map<string, string>();
+  const pathOf = (id: string, seen = new Set<string>()): string => {
+    const cached = paths.get(id);
+    if (cached !== undefined) return cached;
+    const row = byId.get(id);
+    if (!row) return '';
+    // Guard against cycles from corrupted data.
+    const parent =
+      row.parentId && !seen.has(row.parentId) ? pathOf(row.parentId, seen.add(id)) : '';
+    const path = parent ? `${parent} / ${row.name}` : row.name;
+    paths.set(id, path);
+    return path;
+  };
+  for (const row of rows) pathOf(row.id);
+  return paths;
+}
+
+/** Tags and collection paths for a page of bookmarks (two queries, no N+1). */
+export function loadRelations(
+  db: DbExecutor,
+  userId: string,
+  bookmarkIds: string[],
+): Map<string, BookmarkRelations> {
+  const result = new Map<string, BookmarkRelations>(
+    bookmarkIds.map((id) => [id, { tags: [], collectionPaths: [] }]),
+  );
+  if (bookmarkIds.length === 0) return result;
+
+  const tagRows = db
+    .select({ bookmarkId: bookmarkTags.bookmarkId, name: tags.name })
+    .from(bookmarkTags)
+    .innerJoin(tags, eq(tags.id, bookmarkTags.tagId))
+    .where(inArray(bookmarkTags.bookmarkId, bookmarkIds))
+    .orderBy(asc(tags.name))
+    .all();
+  for (const row of tagRows) result.get(row.bookmarkId)?.tags.push(row.name);
+
+  const collectionRows = db
+    .select({
+      bookmarkId: bookmarkCollections.bookmarkId,
+      collectionId: bookmarkCollections.collectionId,
+    })
+    .from(bookmarkCollections)
+    .where(inArray(bookmarkCollections.bookmarkId, bookmarkIds))
+    .all();
+  if (collectionRows.length > 0) {
+    const paths = collectionPaths(db, userId);
+    for (const row of collectionRows) {
+      const path = paths.get(row.collectionId);
+      if (path) result.get(row.bookmarkId)?.collectionPaths.push(path);
+    }
+    for (const relations of result.values())
+      relations.collectionPaths.sort((a, b) => a.localeCompare(b));
+  }
+  return result;
+}
