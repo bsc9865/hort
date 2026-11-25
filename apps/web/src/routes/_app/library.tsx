@@ -1,94 +1,186 @@
+import type { CollectionSummary } from '@hort/shared';
 import { useQuery } from '@tanstack/react-query';
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import type { LibraryView } from '../../api/bookmarks.js';
+import { collectionsQuery } from '../../api/collections.js';
 import { settingsQuery } from '../../api/settings.js';
 import { BookmarkList } from '../../components/BookmarkList.js';
+import { Button } from '../../components/Button.js';
+import { CollectionForm } from '../../components/CollectionForm.js';
+import { CollectionTree } from '../../components/CollectionTree.js';
+import { Dialog } from '../../components/Dialog.js';
 import { SearchHelp } from '../../components/SearchHelp.js';
 import { TrashHeader } from '../../components/TrashHeader.js';
 
 export const Route = createFileRoute('/_app/library')({
-  // Search and view live in the URL: shareable, bookmarkable, back/forward work.
+  // Search, view and collection live in the URL: shareable, bookmarkable, back/forward work.
   validateSearch: z.object({
     q: z.string().max(1000).optional().catch(undefined),
     view: z.enum(['catalog', 'trash']).optional().catch(undefined),
+    collection: z.string().max(64).optional().catch(undefined),
   }),
   component: LibraryPage,
 });
 
+type Editing =
+  | { mode: 'create'; parentId: string | null }
+  | { mode: 'edit'; collection: CollectionSummary }
+  | null;
+
 function LibraryPage() {
   const { t } = useTranslation();
-  const { q = '', view: viewParam } = Route.useSearch();
+  const navigate = useNavigate();
+  const { q = '', view: viewParam, collection: collectionId } = Route.useSearch();
   const searching = q.trim() !== '';
   const view: LibraryView = viewParam ?? 'library';
   const retentionDays = useQuery({ ...settingsQuery, enabled: view === 'trash' || searching }).data
     ?.trashRetentionDays;
+  const collections = useQuery(collectionsQuery);
+  const current = collections.data?.find((c) => c.id === collectionId);
+  const [editing, setEditing] = useState<Editing>(null);
+  const close = useCallback(() => {
+    setEditing(null);
+  }, []);
+
+  const scope = collectionId ? { collection: collectionId } : {};
   const tabClass =
     'rounded-md px-3 py-1.5 text-sm font-medium hover:bg-bg aria-[current=page]:bg-accent aria-[current=page]:text-accent-fg';
+  const viewTitle =
+    view === 'catalog'
+      ? t('catalog.catalogTitle')
+      : view === 'trash'
+        ? t('trash.title')
+        : t('pages.library.title');
+
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">
-        {searching
-          ? t('search.resultsTitle')
-          : view === 'catalog'
-            ? t('catalog.catalogTitle')
-            : view === 'trash'
-              ? t('trash.title')
-              : t('pages.library.title')}
-      </h1>
-      {searching ? (
-        <SearchHelp />
-      ) : (
-        <nav aria-label={t('catalog.viewsLabel')}>
-          <ul className="inline-flex gap-1 rounded-lg border border-border bg-surface p-1">
-            <li>
-              <Link
-                to="/library"
-                search={{ view: undefined }}
-                className={tabClass}
-                // Active only without ?view=catalog (an empty search would match any URL).
-                activeOptions={{ includeSearch: true, explicitUndefined: true }}
-              >
-                {t('catalog.library')}
-              </Link>
-            </li>
-            <li>
-              <Link
-                to="/library"
-                search={{ view: 'catalog' }}
-                className={tabClass}
-                activeOptions={{ includeSearch: true }}
-              >
-                {t('catalog.catalog')}
-              </Link>
-            </li>
-            <li>
-              <Link
-                to="/library"
-                search={{ view: 'trash' }}
-                className={tabClass}
-                activeOptions={{ includeSearch: true }}
-              >
-                {t('trash.view')}
-              </Link>
-            </li>
-          </ul>
-        </nav>
-      )}
-      {!searching && view === 'trash' ? <TrashHeader /> : null}
-      <BookmarkList
-        emptyText={
-          view === 'catalog'
-            ? t('catalog.emptyCatalog')
-            : view === 'trash'
-              ? t('trash.empty')
-              : t('pages.library.empty')
-        }
-        {...(retentionDays === undefined ? {} : { retentionDays })}
-        q={q}
-        view={view}
-      />
+    <div className="grid gap-6 md:grid-cols-[15rem_minmax(0,1fr)]">
+      <aside className="flex flex-col gap-3 md:sticky md:top-4 md:max-h-[calc(100vh-6rem)] md:self-start md:overflow-y-auto">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-muted uppercase">{t('collections.title')}</h2>
+          <Button
+            variant="ghost"
+            className="px-2 py-1 text-xs"
+            onClick={() => {
+              setEditing({ mode: 'create', parentId: null });
+            }}
+          >
+            {t('collections.new')}
+          </Button>
+        </div>
+        {collections.data ? (
+          <CollectionTree collections={collections.data} selectedId={collectionId} view={view} />
+        ) : null}
+      </aside>
+
+      <div className="flex min-w-0 flex-col gap-4">
+        <h1 className="text-2xl font-semibold">
+          {searching ? t('search.resultsTitle') : current ? current.path : viewTitle}
+        </h1>
+        {!searching && current ? (
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setEditing({ mode: 'edit', collection: current });
+              }}
+            >
+              {t('collections.edit')}
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setEditing({ mode: 'create', parentId: current.id });
+              }}
+            >
+              {t('collections.newSub')}
+            </Button>
+          </div>
+        ) : null}
+        {searching ? (
+          <SearchHelp />
+        ) : (
+          <nav aria-label={t('catalog.viewsLabel')}>
+            <ul className="inline-flex gap-1 rounded-lg border border-border bg-surface p-1">
+              <li>
+                <Link
+                  to="/library"
+                  search={{ ...scope, view: undefined }}
+                  className={tabClass}
+                  // Active only without ?view= (an empty search would match any URL).
+                  activeOptions={{ includeSearch: true, explicitUndefined: true }}
+                >
+                  {t('catalog.library')}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/library"
+                  search={{ ...scope, view: 'catalog' }}
+                  className={tabClass}
+                  activeOptions={{ includeSearch: true }}
+                >
+                  {t('catalog.catalog')}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/library"
+                  search={{ ...scope, view: 'trash' }}
+                  className={tabClass}
+                  activeOptions={{ includeSearch: true }}
+                >
+                  {t('trash.view')}
+                </Link>
+              </li>
+            </ul>
+          </nav>
+        )}
+        {!searching && view === 'trash' ? <TrashHeader /> : null}
+        <BookmarkList
+          emptyText={
+            view === 'catalog'
+              ? t('catalog.emptyCatalog')
+              : view === 'trash'
+                ? t('trash.empty')
+                : current
+                  ? t('collections.empty')
+                  : t('pages.library.empty')
+          }
+          {...(retentionDays === undefined ? {} : { retentionDays })}
+          q={q}
+          view={view}
+          {...(collectionId ? { collectionId } : {})}
+        />
+      </div>
+
+      <Dialog
+        open={editing !== null}
+        onClose={close}
+        title={editing?.mode === 'edit' ? t('collections.editTitle') : t('collections.createTitle')}
+      >
+        {editing ? (
+          <CollectionForm
+            {...(editing.mode === 'edit'
+              ? { collection: editing.collection }
+              : { parentId: editing.parentId })}
+            onCancel={close}
+            onSaved={(saved) => {
+              close();
+              void navigate({
+                to: '/library',
+                search: { ...(viewParam ? { view: viewParam } : {}), collection: saved.id },
+              });
+            }}
+            onDeleted={() => {
+              close();
+              void navigate({ to: '/library', search: viewParam ? { view: viewParam } : {} });
+            }}
+          />
+        ) : null}
+      </Dialog>
     </div>
   );
 }

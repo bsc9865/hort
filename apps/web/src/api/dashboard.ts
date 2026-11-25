@@ -1,5 +1,4 @@
 import type {
-  CollectionSummary,
   CreateGroupRequest,
   CreateItemRequest,
   CreateTabRequest,
@@ -17,11 +16,6 @@ export const dashboardKeys = { all: ['dashboard'] as const };
 export const dashboardQuery = queryOptions({
   queryKey: dashboardKeys.all,
   queryFn: (): Promise<Dashboard> => unwrap(api.GET('/dashboard')),
-});
-
-export const collectionsQuery = queryOptions({
-  queryKey: ['collections'] as const,
-  queryFn: async (): Promise<CollectionSummary[]> => (await unwrap(api.GET('/collections'))).items,
 });
 
 const path = (id: string) => ({ params: { path: { id } } });

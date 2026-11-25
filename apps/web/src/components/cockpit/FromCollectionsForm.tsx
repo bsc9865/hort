@@ -2,7 +2,8 @@ import type { CollectionSummary, FromCollectionsResponse } from '@hort/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { collectionsQuery, dashboardApi, dashboardKeys } from '../../api/dashboard.js';
+import { collectionsQuery } from '../../api/collections.js';
+import { dashboardApi, dashboardKeys } from '../../api/dashboard.js';
 import { Button } from '../Button.js';
 import { ErrorAlert } from '../ErrorAlert.js';
 

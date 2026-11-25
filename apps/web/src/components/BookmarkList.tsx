@@ -176,9 +176,15 @@ function BookmarkItem({
             ) : null}
             {bookmark.collectionPaths.length > 0 ? (
               <ul aria-label={t('bookmarks.collectionsLabel')} className="flex flex-wrap gap-1">
-                {bookmark.collectionPaths.map((path) => (
-                  <li key={path} className="rounded border border-border px-1.5 py-0.5 text-xs">
-                    {path}
+                {bookmark.collections.map((collection) => (
+                  <li key={collection.id}>
+                    <Link
+                      to="/library"
+                      search={{ collection: collection.id }}
+                      className="block rounded border border-border px-1.5 py-0.5 text-xs hover:underline"
+                    >
+                      {collection.path}
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -308,6 +314,8 @@ interface BookmarkListProps {
   /** Search query; empty shows the bookmarks of `view`. */
   q?: string;
   view?: LibraryView;
+  /** Only bookmarks in this collection (and its sub-collections). */
+  collectionId?: string;
   /** Trash retention (days, 0 = never), to show when trashed bookmarks are deleted. */
   retentionDays?: number;
 }
@@ -316,10 +324,11 @@ export function BookmarkList({
   emptyText,
   q = '',
   view = 'library',
+  collectionId = '',
   retentionDays,
 }: BookmarkListProps) {
   const { t } = useTranslation();
-  const query = useInfiniteQuery(bookmarkListQuery(q, view));
+  const query = useInfiniteQuery(bookmarkListQuery(q, view, collectionId));
   const queryClient = useQueryClient();
   const toast = useToast();
   const [editing, setEditing] = useState<Bookmark | null>(null);
@@ -333,7 +342,7 @@ export function BookmarkList({
   }, []);
 
   const removeFromList = (id: string) => {
-    queryClient.setQueryData<ListData>(bookmarkKeys.list(q.trim(), view), (data) =>
+    queryClient.setQueryData<ListData>(bookmarkKeys.list(q.trim(), view, collectionId), (data) =>
       data
         ? {
             ...data,

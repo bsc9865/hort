@@ -89,6 +89,7 @@ describe('BookmarkForm (create)', () => {
       note: 'Read later',
       status: 'catalog',
       tags: [],
+      collectionIds: [],
       source: 'web',
     });
   });
@@ -148,17 +149,24 @@ describe('BookmarkForm (edit)', () => {
     });
     const onSaved = vi.fn();
     renderWithQuery(<BookmarkForm bookmark={bookmark} onSaved={onSaved} onCancel={vi.fn()} />);
-    return { fetchMock, patches, onSaved };
+    /** Requests other than loading the collection list for the picker. */
+    const writesAndPreviews = () =>
+      fetchMock.mock.calls
+        .map(([input]) => (input instanceof Request ? input : new Request(input)))
+        .filter(
+          (request) => !(request.method === 'GET' && request.url.endsWith('/api/collections')),
+        );
+    return { fetchMock, patches, onSaved, writesAndPreviews };
   }
 
   it('is prefilled and does not fetch a preview for the unchanged address', async () => {
-    const { fetchMock } = setupEdit();
+    const { writesAndPreviews } = setupEdit();
     expect(screen.getByLabelText('Address (URL)')).toHaveValue('https://example.org/article');
     expect(screen.getByLabelText('Title')).toHaveValue('Stored title');
     expect(screen.getByLabelText('Note')).toHaveValue('Stored note');
     expect(screen.getByLabelText('Catalog (rarely used links)')).toBeChecked();
     await new Promise((resolve) => setTimeout(resolve, 500));
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(writesAndPreviews()).toEqual([]);
   });
 
   it('sends only the changed fields', async () => {
@@ -192,11 +200,11 @@ describe('BookmarkForm (edit)', () => {
   });
 
   it('closes without a request when nothing changed', async () => {
-    const { fetchMock, onSaved } = setupEdit();
+    const { writesAndPreviews, onSaved } = setupEdit();
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => {
       expect(onSaved).toHaveBeenCalled();
     });
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(writesAndPreviews()).toEqual([]);
   });
 });

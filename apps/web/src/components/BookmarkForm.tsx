@@ -3,11 +3,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { bookmarkKeys, createBookmark, previewLink, updateBookmark } from '../api/bookmarks.js';
+import { collectionKeys } from '../api/collections.js';
 import { tagKeys } from '../api/tags.js';
 import { Markdown } from '../lib/markdown.js';
 import { toHttpUrl } from '../lib/url.js';
 import { useDebounced } from '../lib/use-debounced.js';
 import { Button } from './Button.js';
+import { CollectionPicker } from './CollectionPicker.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { TagInput } from './TagInput.js';
 import { TextField } from './TextField.js';
@@ -28,6 +30,7 @@ interface FormValues {
   note: string;
   status: EditableStatus;
   tags: string[];
+  collectionIds: string[];
 }
 
 /** Only the fields that differ from the stored bookmark. */
@@ -39,6 +42,13 @@ function changedFields(bookmark: Bookmark, values: FormValues): UpdateBookmarkRe
   if (values.note !== bookmark.note) changes.note = values.note;
   if (values.status !== bookmark.status) changes.status = values.status;
   if (values.tags.join('\n') !== bookmark.tags.join('\n')) changes.tags = values.tags;
+  const before = bookmark.collections.map((c) => c.id);
+  if (
+    values.collectionIds.length !== before.length ||
+    values.collectionIds.some((id) => !before.includes(id))
+  ) {
+    changes.collectionIds = values.collectionIds;
+  }
   return changes;
 }
 
@@ -57,6 +67,9 @@ export function BookmarkForm({ bookmark, onSaved, onCancel }: BookmarkFormProps)
   );
   const [note, setNote] = useState(bookmark?.note ?? '');
   const [tags, setTags] = useState<string[]>(bookmark?.tags ?? []);
+  const [collectionIds, setCollectionIds] = useState<string[]>(
+    bookmark?.collections.map((c) => c.id) ?? [],
+  );
   const [status, setStatus] = useState<EditableStatus>(
     bookmark?.status === 'catalog' ? 'catalog' : 'active',
   );
@@ -93,6 +106,7 @@ export function BookmarkForm({ bookmark, onSaved, onCancel }: BookmarkFormProps)
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: bookmarkKeys.all }),
         queryClient.invalidateQueries({ queryKey: tagKeys.all }),
+        queryClient.invalidateQueries({ queryKey: collectionKeys.all }),
       ]);
       onSaved();
     },
@@ -103,7 +117,7 @@ export function BookmarkForm({ bookmark, onSaved, onCancel }: BookmarkFormProps)
     const valid = toHttpUrl(url);
     setUrlError(valid ? undefined : t('validation.urlInvalid'));
     if (!valid) return;
-    save.mutate({ url: valid, title, description, note, status, tags });
+    save.mutate({ url: valid, title, description, note, status, tags, collectionIds });
   }
 
   const statusText = !target
@@ -177,6 +191,7 @@ export function BookmarkForm({ bookmark, onSaved, onCancel }: BookmarkFormProps)
         }}
       />
       <TagInput value={tags} onChange={setTags} />
+      <CollectionPicker value={collectionIds} onChange={setCollectionIds} />
       <div className="flex flex-col gap-1">
         <label htmlFor={noteId} className="text-sm font-medium">
           {t('bookmarks.note')}
