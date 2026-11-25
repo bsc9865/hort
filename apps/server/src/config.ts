@@ -1,4 +1,8 @@
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
+
+/** Built web app inside the monorepo (apps/web/dist), relative to this file in src/ or dist/. */
+const DEFAULT_WEB_DIR = fileURLToPath(new URL('../../web/dist', import.meta.url));
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('production'),
@@ -10,6 +14,8 @@ const envSchema = z.object({
   PUBLIC_URL: z.url({ protocol: /^https?$/ }).optional(),
   /** Trust X-Forwarded-For / X-Forwarded-Proto from a reverse proxy. */
   TRUST_PROXY: z.stringbool().default(false),
+  /** Directory with the built web app (index.html + assets). */
+  WEB_DIR: z.string().min(1).default(DEFAULT_WEB_DIR),
 });
 
 export interface Config {
@@ -20,6 +26,7 @@ export interface Config {
   /** Origin of PUBLIC_URL, e.g. `https://hort.example.org`; `undefined` when not configured. */
   publicOrigin: string | undefined;
   trustProxy: boolean;
+  webDir: string;
 }
 
 export class ConfigError extends Error {
@@ -37,7 +44,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       result.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`),
     );
   }
-  const { NODE_ENV, HOST, PORT, DATA_DIR, PUBLIC_URL, TRUST_PROXY } = result.data;
+  const { NODE_ENV, HOST, PORT, DATA_DIR, PUBLIC_URL, TRUST_PROXY, WEB_DIR } = result.data;
   return {
     env: NODE_ENV,
     host: HOST,
@@ -45,5 +52,6 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     dataDir: DATA_DIR,
     publicOrigin: PUBLIC_URL ? new URL(PUBLIC_URL).origin : undefined,
     trustProxy: TRUST_PROXY,
+    webDir: WEB_DIR,
   };
 }

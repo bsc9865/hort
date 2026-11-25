@@ -4,6 +4,7 @@ import { ConfigError, loadConfig } from './config.js';
 describe('loadConfig', () => {
   it('applies secure defaults', () => {
     expect(loadConfig({})).toEqual({
+      webDir: expect.stringMatching(/apps[/\\]web[/\\]dist$/) as unknown,
       env: 'production',
       host: '0.0.0.0',
       port: 3000,

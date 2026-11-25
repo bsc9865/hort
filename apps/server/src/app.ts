@@ -2,12 +2,14 @@ import type { HttpBindings } from '@hono/node-server';
 import { OpenAPIHono, type Hook } from '@hono/zod-openapi';
 import type { Db, SessionRow, UserRow } from '@hort/db';
 import { HTTPException } from 'hono/http-exception';
+import { secureHeaders } from 'hono/secure-headers';
 import { originCheck, sessionMiddleware } from './auth/middleware.js';
 import type { Config } from './config.js';
 import { AppError, codeForStatus, errorBody, issuesFromZod } from './errors.js';
 import type { Logger } from './logger.js';
 import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
+import { mountWebApp } from './static.js';
 
 export interface AppDeps {
   config: Config;
@@ -51,6 +53,26 @@ export function createApp(deps: AppDeps) {
     c.set('deps', deps);
     await next();
   });
+  // Strict CSP: the web app loads nothing from third parties (privacy principle).
+  app.use(
+    '*',
+    secureHeaders({
+      contentSecurityPolicy: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'"],
+        imgSrc: ["'self'", 'data:'],
+        connectSrc: ["'self'"],
+        fontSrc: ["'self'"],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        formAction: ["'self'"],
+        frameAncestors: ["'none'"],
+      },
+      referrerPolicy: 'same-origin',
+      crossOriginEmbedderPolicy: false,
+    }),
+  );
   api.use('*', originCheck, sessionMiddleware);
 
   api.route('/', healthRoutes(version));
@@ -68,6 +90,10 @@ export function createApp(deps: AppDeps) {
   });
 
   app.route('/api', api);
+
+  if (mountWebApp(app, deps.config.webDir)) {
+    logger.info('Serving web app', { dir: deps.config.webDir });
+  }
 
   app.notFound((c) =>
     c.json(errorBody('NOT_FOUND', `No route for ${c.req.method} ${c.req.path}`), 404),

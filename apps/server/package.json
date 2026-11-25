@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "NODE_ENV=development tsx watch --conditions=source src/index.ts",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "export:openapi": "tsx --conditions=source src/scripts/export-openapi.ts"
   },
   "devDependencies": {
     "tsx": "^4.23.15"
@@ -18,7 +19,7 @@
     "@hort/i18n": "workspace:*",
     "@hort/shared": "workspace:*",
     "@node-rs/argon2": "^2.2.2",
-    "hono": "^4.13.22",
+    "hono": "~4.13.21",
     "zod": "^4.6.7"
   }
 }

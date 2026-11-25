@@ -25,7 +25,8 @@ export function createTestApp(env: Record<string, string> = {}): TestContext {
   openHandles.push(database);
   const logError = vi.fn();
   const logger: Logger = { info: vi.fn(), error: logError };
-  const config = loadConfig({ NODE_ENV: 'test', ...env });
+  // No web build by default, so tests can add their own routes without the SPA fallback.
+  const config = loadConfig({ NODE_ENV: 'test', WEB_DIR: '/nonexistent-hort-web', ...env });
   const app = createApp({ config, db: database.db, version: '1.2.3', logger });
   return { app, db: database.db, logError };
 }
