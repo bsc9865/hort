@@ -426,6 +426,12 @@ export function dashboardRoutes() {
         }
       }
 
+      // A catalog bookmark placed in the cockpit becomes active again (it would stay hidden).
+      tx.update(bookmarks)
+        .set({ status: 'active' })
+        .where(and(eq(bookmarks.id, bookmarkId), eq(bookmarks.status, 'catalog')))
+        .run();
+
       const duplicate = tx
         .select({ id: dashboardItems.id })
         .from(dashboardItems)

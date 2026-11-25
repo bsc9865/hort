@@ -70,7 +70,8 @@ export function loadDashboard(db: DbExecutor, userId: string, filter: LoadFilter
     .where(
       and(
         eq(dashboardItems.userId, userId),
-        ne(bookmarks.status, 'trashed'),
+        // The cockpit shows active bookmarks only: trash and catalog keep their placements hidden.
+        eq(bookmarks.status, 'active'),
         filter.groupId ? eq(dashboardItems.groupId, filter.groupId) : undefined,
         filter.tabId
           ? inArray(

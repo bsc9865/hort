@@ -3,18 +3,33 @@ import {
   bookmarkCollections,
   bookmarkTags,
   collections,
+  dashboardGroups,
+  dashboardItems,
+  dashboardTabs,
   eq,
   inArray,
   tags,
   type DbExecutor,
 } from '@hort/db';
 
+export interface CockpitPlacement {
+  tabId: string;
+  tabName: string;
+  groupId: string;
+  groupName: string;
+}
+
 export interface BookmarkRelations {
   tags: string[];
   collectionPaths: string[];
+  cockpitPlacements: CockpitPlacement[];
 }
 
-export const NO_RELATIONS: BookmarkRelations = { tags: [], collectionPaths: [] };
+export const NO_RELATIONS: BookmarkRelations = {
+  tags: [],
+  collectionPaths: [],
+  cockpitPlacements: [],
+};
 
 /** Full path ("Work / Tools") for every collection of a user. */
 export function collectionPaths(db: DbExecutor, userId: string): Map<string, string> {
@@ -41,14 +56,14 @@ export function collectionPaths(db: DbExecutor, userId: string): Map<string, str
   return paths;
 }
 
-/** Tags and collection paths for a page of bookmarks (two queries, no N+1). */
+/** Tags, collection paths and cockpit placements for a page of bookmarks (no N+1). */
 export function loadRelations(
   db: DbExecutor,
   userId: string,
   bookmarkIds: string[],
 ): Map<string, BookmarkRelations> {
   const result = new Map<string, BookmarkRelations>(
-    bookmarkIds.map((id) => [id, { tags: [], collectionPaths: [] }]),
+    bookmarkIds.map((id) => [id, { tags: [], collectionPaths: [], cockpitPlacements: [] }]),
   );
   if (bookmarkIds.length === 0) return result;
 
@@ -77,6 +92,28 @@ export function loadRelations(
     }
     for (const relations of result.values())
       relations.collectionPaths.sort((a, b) => a.localeCompare(b));
+  }
+
+  const placements = db
+    .select({
+      bookmarkId: dashboardItems.bookmarkId,
+      tabId: dashboardTabs.id,
+      tabName: dashboardTabs.name,
+      groupId: dashboardGroups.id,
+      groupName: dashboardGroups.name,
+    })
+    .from(dashboardItems)
+    .innerJoin(dashboardGroups, eq(dashboardGroups.id, dashboardItems.groupId))
+    .innerJoin(dashboardTabs, eq(dashboardTabs.id, dashboardGroups.tabId))
+    .where(inArray(dashboardItems.bookmarkId, bookmarkIds))
+    .orderBy(
+      asc(dashboardTabs.sortOrder),
+      asc(dashboardGroups.column),
+      asc(dashboardGroups.sortOrder),
+    )
+    .all();
+  for (const { bookmarkId, ...placement } of placements) {
+    result.get(bookmarkId)?.cockpitPlacements.push(placement);
   }
   return result;
 }

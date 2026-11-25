@@ -385,6 +385,32 @@
               "type": "string"
             }
           },
+          "cockpitPlacements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tabId": {
+                  "type": "string"
+                },
+                "tabName": {
+                  "type": "string"
+                },
+                "groupId": {
+                  "type": "string"
+                },
+                "groupName": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "tabId",
+                "tabName",
+                "groupId",
+                "groupName"
+              ]
+            }
+          },
           "openCount": {
             "type": "integer",
             "minimum": 0
@@ -421,6 +447,7 @@
           "metadataState",
           "tags",
           "collectionPaths",
+          "cockpitPlacements",
           "openCount",
           "lastOpenedAt",
           "createdAt",
@@ -2090,6 +2117,18 @@
             },
             "required": false,
             "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "library",
+                "catalog"
+              ]
+            },
+            "required": false,
+            "name": "view",
             "in": "query"
           },
           {

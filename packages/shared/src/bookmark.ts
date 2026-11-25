@@ -57,6 +57,18 @@ export const bookmarkSchema = z
     tags: z.array(z.string()),
     /** Collections the bookmark is in, as paths like "Work / Tools". */
     collectionPaths: z.array(z.string()),
+    /**
+     * Cockpit groups this bookmark is placed in. While the bookmark is in the catalog the
+     * placements are hidden in the cockpit but kept, so "back to cockpit" restores them.
+     */
+    cockpitPlacements: z.array(
+      z.object({
+        tabId: z.string(),
+        tabName: z.string(),
+        groupId: z.string(),
+        groupName: z.string(),
+      }),
+    ),
     openCount: z.number().int().nonnegative(),
     lastOpenedAt: z.iso.datetime().nullable(),
     createdAt: z.iso.datetime(),
@@ -103,6 +115,11 @@ export const bookmarkListQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(BOOKMARK_PAGE_SIZE_MAX).default(50),
   /** Omitted: all bookmarks except trashed ones. Ignored when `q` is given (use `is:`). */
   status: bookmarkStatusSchema.optional(),
+  /**
+   * Shortcut used by the web app: `library` = active bookmarks, `catalog` = the catalog.
+   * `status` takes precedence; ignored when `q` is given.
+   */
+  view: z.enum(['library', 'catalog']).optional(),
   /**
    * Search query (see docs/search.md): words, "phrases", -exclusions, tag:, site:, in:,
    * is:, before:, after:. With text, results are ranked by relevance.

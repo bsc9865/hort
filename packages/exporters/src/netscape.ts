@@ -86,7 +86,8 @@ export function toNetscapeHtml(
       body.push(bookmarkLine(bookmark, tags, '    '));
     }
   } else {
-    const byId = new Map(visible.map((b) => [b.id, b]));
+    // Mirror the visible cockpit: catalog bookmarks keep hidden placements there.
+    const byId = new Map(visible.filter((b) => b.status === 'active').map((b) => [b.id, b]));
     const tabs = [...data.dashboard.tabs].sort((a, b) => a.sortOrder - b.sortOrder);
     for (const tab of tabs) {
       const groups = [...tab.groups].sort(

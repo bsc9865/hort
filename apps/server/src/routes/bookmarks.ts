@@ -240,7 +240,7 @@ export function bookmarkRoutes() {
   router.openapi(listBookmarksRoute, (c) => {
     const user = requireUser(c);
     const { db } = c.var.deps;
-    const { cursor, limit, status, q } = c.req.valid('query');
+    const { cursor, limit, status, view, q } = c.req.valid('query');
 
     const parsed = parseQuery(q ?? '');
     if (!isEmptyQuery(parsed)) {
@@ -271,7 +271,11 @@ export function bookmarkRoutes() {
       .where(
         and(
           eq(bookmarks.userId, user.id),
-          status ? eq(bookmarks.status, status) : ne(bookmarks.status, 'trashed'),
+          status
+            ? eq(bookmarks.status, status)
+            : view
+              ? eq(bookmarks.status, view === 'catalog' ? 'catalog' : 'active')
+              : ne(bookmarks.status, 'trashed'),
           // UUIDv7 ids are time-ordered, so the id doubles as a stable cursor.
           cursor ? lt(bookmarks.id, cursor) : undefined,
         ),

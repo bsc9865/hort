@@ -445,6 +445,7 @@ export interface paths {
                     cursor?: string;
                     limit?: number;
                     status?: "active" | "catalog" | "trashed";
+                    view?: "library" | "catalog";
                     q?: string;
                 };
                 header?: never;
@@ -1871,6 +1872,12 @@ export interface components {
             metadataState: "pending" | "done" | "failed";
             tags: string[];
             collectionPaths: string[];
+            cockpitPlacements: {
+                tabId: string;
+                tabName: string;
+                groupId: string;
+                groupName: string;
+            }[];
             openCount: number;
             /** Format: date-time */
             lastOpenedAt: string | null;

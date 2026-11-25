@@ -178,6 +178,16 @@ describe('toNetscapeHtml', () => {
     expect(cockpit).not.toContain('gone.example');
     expect(cockpit).not.toContain('formula.example');
   });
+
+  it('leaves catalog bookmarks out of the cockpit structure, like the cockpit itself', () => {
+    const withCatalog: ExportV1 = {
+      ...sample,
+      bookmarks: sample.bookmarks.map((b) => (b.id === 'loose' ? { ...b, status: 'catalog' } : b)),
+    };
+    expect(toNetscapeHtml(withCatalog, 'cockpit')).not.toContain('loose.example');
+    // In the collections structure the catalog bookmark stays (it is not trashed).
+    expect(toNetscapeHtml(withCatalog, 'collections')).toContain('loose.example');
+  });
 });
 
 describe('toCsv', () => {

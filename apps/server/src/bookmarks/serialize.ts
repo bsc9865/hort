@@ -24,6 +24,7 @@ export function toApiBookmark(
     metadataState: row.metadataState,
     tags: relations.tags,
     collectionPaths: relations.collectionPaths,
+    cockpitPlacements: relations.cockpitPlacements,
     openCount: row.openCount,
     lastOpenedAt: row.lastOpenedAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
