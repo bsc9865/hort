@@ -13,15 +13,15 @@ Tick items (`[x]`) when they meet the Definition of Done in `CLAUDE.md`.
 
 ## Phase 0 – Foundation
 
-- [ ] Monorepo scaffold (pnpm workspaces, strict TS, lint/format, Vitest, Playwright)
-- [ ] Hono server with health endpoint, serves web build
-- [ ] React web shell with routing, theming (light/dark/system), i18n de/en
-- [ ] SQLite + Drizzle + first migrations
-- [ ] Auth: registration, login, sessions, Argon2id; first user becomes admin
-- [ ] Docker image + docker-compose, single data volume
-- [ ] GitHub Actions CI (lint, typecheck, unit, E2E)
-- [ ] LICENSE (AGPL-3.0), README, CONTRIBUTING, CODE_OF_CONDUCT, issue templates
-- [ ] OpenAPI generation from route definitions
+- [x] Monorepo scaffold (pnpm workspaces, strict TS, lint/format, Vitest, Playwright)
+- [x] Hono server with health endpoint, serves web build
+- [x] React web shell with routing, theming (light/dark/system), i18n de/en
+- [x] SQLite + Drizzle + first migrations
+- [x] Auth: registration, login, sessions, Argon2id; first user becomes admin
+- [x] Docker image + docker-compose, single data volume
+- [x] GitHub Actions CI (lint, typecheck, unit, E2E)
+- [x] LICENSE (AGPL-3.0), README, CONTRIBUTING, CODE_OF_CONDUCT, issue templates
+- [x] OpenAPI generation from route definitions
 
 ## Phase 1 – Bookmark Ninja parity (maintainer can switch)
 

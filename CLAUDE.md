@@ -129,28 +129,25 @@ Schema changes always go through a Drizzle migration. Never edit applied migrati
 
 ## 7. Commands
 
-Fill in once the monorepo is scaffolded (phase 0). Expected:
+```
+corepack enable && pnpm install
+pnpm dev               # API on :3000 + web (Vite) on :5173 with hot reload
+pnpm build             # tsc -b for all packages + web build
+pnpm test              # Vitest (unit/integration/components)
+pnpm test:e2e          # builds, then Playwright against a fresh server/DB (first time: pnpm exec playwright install chromium)
+pnpm lint              # ESLint, --max-warnings 0
+pnpm typecheck         # tsc -b (project references)
+pnpm format            # Prettier (format:check in CI)
+pnpm db:generate --name=<name>   # Drizzle migration from schema changes
+pnpm db:migrate        # apply migrations to DATA_DIR (server also migrates on start)
+pnpm generate:api      # docs/openapi.json + apps/web/src/api/schema.gen.ts – run after API changes and commit
+docker compose up -d   # production-like run on http://localhost:3000
+```
 
-```
-pnpm install
-pnpm dev            # server + web with hot reload
-pnpm test           # vitest
-pnpm test:e2e       # playwright
-pnpm lint
-pnpm typecheck
-pnpm db:generate    # drizzle migration from schema changes
-pnpm db:migrate
-docker compose up   # production-like run
-```
+Notes: workspace packages resolve to `src/` via the `source` export condition in dev/tests and to `dist/` in production. Server tests use `createTestApp()` from `apps/server/src/test/harness.ts` (in-memory DB). E2E tests fail on any browser console error.
 
 ## 8. Current status
 
-Phase 0 – project not scaffolded yet. Start here:
+Phase 0 (foundation) is complete: monorepo, Hono API with OpenAPI, SQLite/Drizzle with migrations, auth (Argon2id, sessions, first user = admin), React shell with routing, i18n and theming, E2E + axe, Docker, CI. See `docs/ARCHITECTURE.md` and the ADRs in `docs/adr/`.
 
-1. Scaffold the monorepo as described in section 4 (pnpm workspaces, TypeScript project references, lint/format, Vitest).
-2. Server "hello world" with Hono + health endpoint; web app shell with i18n (de/en) and routing.
-3. Drizzle + SQLite setup with the first migration (User, Bookmark, Tag, Collection).
-4. Docker image + compose file; CI (GitHub Actions) running lint, typecheck, tests.
-5. Add LICENSE (AGPL-3.0), README (EN), CONTRIBUTING.md, CODE_OF_CONDUCT.md.
-
-Then continue with phase 1 in `docs/ROADMAP.md`.
+Next: phase 1 in `docs/ROADMAP.md` – plan each feature first and wait for approval.
