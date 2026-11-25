@@ -7,6 +7,7 @@ import { dashboardQuery } from '../../api/dashboard.js';
 import { Button } from '../Button.js';
 import { Dialog } from '../Dialog.js';
 import { ErrorAlert } from '../ErrorAlert.js';
+import { ShareManager } from '../ShareManager.js';
 import { useToast } from '../Toast.js';
 import { AddLinkForm } from './AddLinkForm.js';
 import { CockpitBoard } from './CockpitBoard.js';
@@ -21,6 +22,7 @@ type DialogState =
   | { kind: 'group-edit'; groupId: string }
   | { kind: 'link-add'; groupId: string }
   | { kind: 'from-collections' }
+  | { kind: 'tab-share'; tabId: string }
   | null;
 
 interface CockpitProps {
@@ -74,6 +76,10 @@ export function Cockpit({ selectedTabId, onSelectTab }: CockpitProps) {
         return t('cockpit.addLinkTitle', { group: findGroup(dialog.groupId)?.name ?? '' });
       case 'from-collections':
         return t('cockpit.fromCollectionsTitle');
+      case 'tab-share':
+        return t('shares.dialogTitle', {
+          name: tabs.find((c) => c.id === dialog.tabId)?.name ?? '',
+        });
       default:
         return '';
     }
@@ -81,6 +87,19 @@ export function Cockpit({ selectedTabId, onSelectTab }: CockpitProps) {
 
   const dialogContent = (() => {
     switch (dialog?.kind) {
+      case 'tab-share': {
+        const shared = tabs.find((c) => c.id === dialog.tabId);
+        return shared ? (
+          <>
+            <ShareManager kind="tab" targetId={shared.id} targetName={shared.name} />
+            <div className="flex justify-end">
+              <Button variant="secondary" onClick={close}>
+                {t('shares.close')}
+              </Button>
+            </div>
+          </>
+        ) : null;
+      }
       case 'tab-new':
       case 'tab-edit': {
         const editing =
@@ -198,6 +217,16 @@ export function Cockpit({ selectedTabId, onSelectTab }: CockpitProps) {
               }}
             >
               {t('cockpit.editTab')}
+            </Button>
+            <Button
+              variant="secondary"
+              className="px-3 py-1.5 md:px-4 md:py-2"
+              aria-label={t('shares.shareTabLabel', { name: tab.name })}
+              onClick={() => {
+                setDialog({ kind: 'tab-share', tabId: tab.id });
+              }}
+            >
+              {t('shares.share')}
             </Button>
           </>
         ) : null}

@@ -16,6 +16,7 @@ import { CollectionTree } from '../../components/CollectionTree.js';
 import { Dialog } from '../../components/Dialog.js';
 import { FilterBar } from '../../components/FilterBar.js';
 import { SearchHelp } from '../../components/SearchHelp.js';
+import { ShareManager } from '../../components/ShareManager.js';
 import { TrashHeader } from '../../components/TrashHeader.js';
 
 export const Route = createFileRoute('/_app/library')({
@@ -46,6 +47,10 @@ function LibraryPage() {
   const [editing, setEditing] = useState<Editing>(null);
   // Phones: the collection tree opens as a full-screen panel instead of a sidebar.
   const [pickingCollection, setPickingCollection] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const closeShare = useCallback(() => {
+    setSharing(false);
+  }, [setSharing]);
   const closePicker = useCallback(() => {
     setPickingCollection(false);
   }, [setPickingCollection]);
@@ -135,6 +140,15 @@ function LibraryPage() {
             >
               {t('collections.newSub')}
             </Button>
+            <Button
+              variant="secondary"
+              aria-label={t('shares.shareCollectionLabel', { name: current.path })}
+              onClick={() => {
+                setSharing(true);
+              }}
+            >
+              {t('shares.share')}
+            </Button>
           </div>
         ) : null}
         {searching ? (
@@ -219,6 +233,23 @@ function LibraryPage() {
           layout={layout}
         />
       </div>
+
+      <Dialog
+        open={sharing && current !== undefined}
+        onClose={closeShare}
+        title={t('shares.dialogTitle', { name: current?.path ?? '' })}
+      >
+        {current ? (
+          <>
+            <ShareManager kind="collection" targetId={current.id} targetName={current.path} />
+            <div className="flex justify-end">
+              <Button variant="secondary" onClick={closeShare}>
+                {t('shares.close')}
+              </Button>
+            </div>
+          </>
+        ) : null}
+      </Dialog>
 
       <Dialog open={pickingCollection} onClose={closePicker} title={t('collections.title')}>
         {/* Choosing a collection (a link) closes the panel. */}

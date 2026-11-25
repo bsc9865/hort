@@ -7,6 +7,7 @@ import { useLogout } from '../../lib/use-logout.js';
 import { ApiTokensSection } from '../../components/ApiTokensSection.js';
 import { BookmarkletSection } from '../../components/BookmarkletSection.js';
 import { InstallSection } from '../../components/InstallSection.js';
+import { SharedLinksSection } from '../../components/SharedLinksSection.js';
 import { ExportSection } from '../../components/ExportSection.js';
 import { ImportSection } from '../../components/ImportSection.js';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher.js';
@@ -37,6 +38,7 @@ function SettingsPage() {
       <ExportSection />
       <TrashSettings />
       <BookmarkletSection />
+      <SharedLinksSection />
       <ApiTokensSection />
       <section
         aria-labelledby="account"
