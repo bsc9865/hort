@@ -3,3 +3,5 @@ LICENSE
 dist/
 coverage/
 packages/db/drizzle/
+*.gen.ts
+docs/openapi.json

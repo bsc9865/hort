@@ -27,6 +27,12 @@
     },
     {
       "path": "./apps/server/tsconfig.test.json"
+    },
+    {
+      "path": "./apps/web/tsconfig.app.json"
+    },
+    {
+      "path": "./apps/web/tsconfig.node.json"
     }
   ]
 }

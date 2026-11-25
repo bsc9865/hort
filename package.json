@@ -16,10 +16,11 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
-    "dev": "pnpm --filter @hort/server dev",
-    "build": "tsc -b",
+    "dev": "pnpm --parallel --filter @hort/server --filter @hort/web dev",
+    "build": "tsc -b && pnpm --filter @hort/web build",
     "db:generate": "pnpm --filter @hort/db db:generate",
-    "db:migrate": "pnpm --filter @hort/db db:migrate"
+    "db:migrate": "pnpm --filter @hort/db db:migrate",
+    "generate:api": "pnpm --filter @hort/web generate:api"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
@@ -27,6 +28,7 @@
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.14.0",
     "prettier": "^3.10.1",
     "typescript": "~6.0.3",

@@ -1,0 +1,31 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, type RenderResult } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { vi } from 'vitest';
+
+export function renderWithQuery(ui: ReactElement): RenderResult {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
+}
+
+/** Stubs `fetch` with a JSON response and returns the mock for assertions. */
+export function mockFetchJson(status: number, body: unknown) {
+  const fetchMock = vi.fn((_input: RequestInfo | URL, _init?: RequestInit) =>
+    Promise.resolve(
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { 'content-type': 'application/json' },
+      }),
+    ),
+  );
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
+
+export async function requestBody(fetchMock: ReturnType<typeof mockFetchJson>): Promise<unknown> {
+  const input = fetchMock.mock.calls[0]?.[0];
+  if (!(input instanceof Request)) throw new Error('Expected fetch to be called with a Request');
+  return input.json();
+}

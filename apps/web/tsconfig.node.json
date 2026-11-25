@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": ["node"],
+    "emitDeclarationOnly": true,
+    "outDir": "../../node_modules/.cache/tsc-web/node"
+  },
+  "include": ["vite.config.ts", "vitest.config.ts"]
+}
