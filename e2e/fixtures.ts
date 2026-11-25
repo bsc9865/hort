@@ -1,6 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test as base, expect, type APIRequestContext, type Page } from '@playwright/test';
 
+/** Local website the tests bookmark (e2e/fixture-site.mjs, started by playwright.config.ts). */
+export const FIXTURE_ORIGIN = 'http://127.0.0.1:4174';
+
 export const ADMIN = { email: 'admin@example.org', password: 'correct horse battery' };
 
 interface ConsoleGuard {

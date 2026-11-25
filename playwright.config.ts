@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4173;
 const BASE_URL = `http://127.0.0.1:${String(PORT)}`;
+/** Local website the tests bookmark (see e2e/fixture-site.mjs; same value in e2e/fixtures.ts). */
+const FIXTURE_ORIGIN = 'http://127.0.0.1:4174';
 
 export default defineConfig({
   testDir: './e2e',
@@ -18,12 +20,21 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: {
-    // Expects a fresh build (`pnpm test:e2e` builds first).
-    command: 'node e2e/serve.mjs',
-    url: `${BASE_URL}/api/health`,
-    reuseExistingServer: false,
-    stdout: 'ignore',
-    stderr: 'pipe',
-  },
+  webServer: [
+    {
+      command: 'node e2e/fixture-site.mjs',
+      url: `${FIXTURE_ORIGIN}/health`,
+      reuseExistingServer: false,
+    },
+    {
+      // Expects a fresh build (`pnpm test:e2e` builds first). The fixture site runs on
+      // 127.0.0.1, so private network fetching must be allowed in this test instance.
+      command: 'node e2e/serve.mjs',
+      url: `${BASE_URL}/api/health`,
+      reuseExistingServer: false,
+      env: { ALLOW_PRIVATE_NETWORKS: 'true' },
+      stdout: 'ignore',
+      stderr: 'pipe',
+    },
+  ],
 });

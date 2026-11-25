@@ -36,13 +36,21 @@ test('the whole sign-in flow works with the keyboard only', async ({ page }) => 
   // After client-side navigation focus starts at the top again, like a page load,
   // and navigation and sign out are reachable in a sensible tab order.
   const order: string[] = [];
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 10; i++) {
     await page.keyboard.press('Tab');
     const name = await focusedName(page);
     order.push(name);
     if (name === 'Sign out') break;
   }
-  expect(order).toEqual(['Skip to content', 'Hort', 'Cockpit', 'Library', 'Settings', 'Sign out']);
+  expect(order).toEqual([
+    'Skip to content',
+    'Hort',
+    'Cockpit',
+    'Library',
+    'Settings',
+    'Add bookmark',
+    'Sign out',
+  ]);
 
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/login$/);
@@ -55,7 +63,7 @@ test('page changes are announced to screen readers', async ({ page }) => {
   await page.getByLabel('Password').fill(ADMIN.password);
   await page.keyboard.press('Enter');
   await page.getByRole('link', { name: 'Library' }).click();
-  await expect(page.locator('[aria-live="polite"]')).toHaveText('Library – Hort');
+  await expect(page.locator('#route-announcer')).toHaveText('Library – Hort');
 });
 
 test('settings controls are keyboard operable', async ({ page }) => {
@@ -63,6 +71,7 @@ test('settings controls are keyboard operable', async ({ page }) => {
   await page.getByLabel('Email').fill(ADMIN.email);
   await page.getByLabel('Password').fill(ADMIN.password);
   await page.keyboard.press('Enter');
+  await expect(page).toHaveTitle('Cockpit – Hort');
   await page.getByRole('link', { name: 'Settings' }).press('Enter');
   await expect(page).toHaveTitle('Settings – Hort');
 
