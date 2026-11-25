@@ -15,6 +15,8 @@ export const importResultSchema = z
     invalidSkipped: z.number().int().nonnegative(),
     collectionsCreated: z.number().int().nonnegative(),
     tagsCreated: z.number().int().nonnegative(),
+    /** Cockpit tabs restored from a Hort JSON export (0 for other formats). */
+    tabsCreated: z.number().int().nonnegative(),
   })
   .meta({ id: 'ImportResult' });
 export type ImportResult = z.infer<typeof importResultSchema>;

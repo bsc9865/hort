@@ -1,0 +1,121 @@
+import { z } from 'zod';
+import {
+  bookmarkSourceSchema,
+  bookmarkStatusSchema,
+  bookmarkTypeSchema,
+  readStateSchema,
+  tagOriginSchema,
+} from './bookmark.js';
+import { dashboardColorSchema, groupSortModeSchema } from './dashboard.js';
+import { localeSchema } from './locale.js';
+
+/**
+ * Hort's complete, versioned export format ("hort-export", version 1).
+ *
+ * Compatibility promise: every future Hort version can import version 1 files. New versions
+ * may add fields; consumers must ignore unknown fields. Ids are references *within the file*
+ * only – importers assign new ids. Timestamps are ISO 8601 (UTC). See docs/export-format.md.
+ */
+export const EXPORT_FORMAT = 'hort-export';
+export const EXPORT_VERSION = 1;
+
+const id = z.string().min(1).max(200);
+const timestamp = z.iso.datetime();
+
+export const exportTagSchema = z.object({
+  id,
+  parentId: id.nullable(),
+  name: z.string().min(1).max(100),
+  color: z.string().max(50).nullable(),
+  createdAt: timestamp,
+});
+
+export const exportCollectionSchema = z.object({
+  id,
+  parentId: id.nullable(),
+  name: z.string().min(1).max(200),
+  icon: z.string().max(100).nullable(),
+  color: z.string().max(50).nullable(),
+  sortOrder: z.number().int(),
+  isSmart: z.boolean(),
+  smartQuery: z.string().max(10_000).nullable(),
+  createdAt: timestamp,
+  updatedAt: timestamp,
+});
+
+export const exportBookmarkSchema = z.object({
+  id,
+  url: z.string().min(1).max(2048),
+  title: z.string().max(500),
+  description: z.string().max(2000),
+  note: z.string().max(100_000),
+  type: bookmarkTypeSchema,
+  status: bookmarkStatusSchema,
+  readState: readStateSchema,
+  pinned: z.boolean(),
+  source: bookmarkSourceSchema,
+  openCount: z.number().int().nonnegative(),
+  lastOpenedAt: timestamp.nullable(),
+  trashedAt: timestamp.nullable(),
+  createdAt: timestamp,
+  updatedAt: timestamp,
+  tags: z.array(z.object({ tagId: id, origin: tagOriginSchema, confirmed: z.boolean() })),
+  collections: z.array(z.object({ collectionId: id, sortOrder: z.number().int() })),
+});
+
+export const exportDashboardItemSchema = z.object({
+  bookmarkId: id,
+  color: dashboardColorSchema.nullable(),
+  sortOrder: z.number().int(),
+});
+
+export const exportDashboardGroupSchema = z.object({
+  id,
+  name: z.string().min(1).max(100),
+  color: dashboardColorSchema.nullable(),
+  column: z.number().int().min(1).max(6),
+  sortOrder: z.number().int(),
+  sortMode: groupSortModeSchema,
+  items: z.array(exportDashboardItemSchema),
+});
+
+export const exportDashboardTabSchema = z.object({
+  id,
+  name: z.string().min(1).max(100),
+  color: dashboardColorSchema.nullable(),
+  columns: z.number().int().min(1).max(6),
+  sortOrder: z.number().int(),
+  groups: z.array(exportDashboardGroupSchema),
+});
+
+export const exportV1Schema = z
+  .object({
+    format: z.literal(EXPORT_FORMAT),
+    version: z.literal(EXPORT_VERSION),
+    exportedAt: timestamp,
+    app: z.object({ name: z.string(), version: z.string() }),
+    account: z.object({
+      locale: localeSchema,
+      settings: z.record(z.string(), z.unknown()),
+    }),
+    tags: z.array(exportTagSchema),
+    collections: z.array(exportCollectionSchema),
+    bookmarks: z.array(exportBookmarkSchema),
+    dashboard: z.object({ tabs: z.array(exportDashboardTabSchema) }),
+  })
+  .meta({ id: 'HortExportV1' });
+
+export type ExportV1 = z.infer<typeof exportV1Schema>;
+export type ExportBookmark = z.infer<typeof exportBookmarkSchema>;
+export type ExportTag = z.infer<typeof exportTagSchema>;
+export type ExportCollection = z.infer<typeof exportCollectionSchema>;
+export type ExportDashboardTab = z.infer<typeof exportDashboardTabSchema>;
+
+export const EXPORT_FORMATS = ['json', 'html', 'csv', 'markdown'] as const;
+export const exportFormatSchema = z.enum(EXPORT_FORMATS);
+export type ExportFormat = z.infer<typeof exportFormatSchema>;
+
+/** Folder structure of the Netscape HTML export. */
+export const HTML_EXPORT_STRUCTURES = ['collections', 'cockpit'] as const;
+export const htmlExportStructureSchema = z.enum(HTML_EXPORT_STRUCTURES);
+export type HtmlExportStructure = z.infer<typeof htmlExportStructureSchema>;
