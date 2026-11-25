@@ -664,6 +664,13 @@
             "minimum": 1,
             "maximum": 6
           },
+          "sortMode": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "alpha"
+            ]
+          },
           "items": {
             "type": "array",
             "items": {
@@ -677,6 +684,7 @@
           "name",
           "color",
           "column",
+          "sortMode",
           "items"
         ]
       },
@@ -882,6 +890,17 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 6
+          },
+          "sortMode": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "alpha"
+            ]
+          },
+          "tabId": {
+            "type": "string",
+            "minLength": 1
           }
         }
       },
@@ -948,10 +967,65 @@
               "pink",
               null
             ]
+          },
+          "groupId": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "ReorderDashboardTabsRequest": {
+        "type": "object",
+        "properties": {
+          "tabIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "maxItems": 1000
           }
         },
         "required": [
-          "color"
+          "tabIds"
+        ]
+      },
+      "DashboardTabLayoutRequest": {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "maxItems": 1000
+            },
+            "minItems": 1,
+            "maxItems": 6
+          }
+        },
+        "required": [
+          "columns"
+        ]
+      },
+      "DashboardGroupItemsRequest": {
+        "type": "object",
+        "properties": {
+          "itemIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "maxItems": 5000
+          }
+        },
+        "required": [
+          "itemIds"
         ]
       },
       "DashboardFromCollectionsResult": {
@@ -2423,6 +2497,225 @@
           },
           "404": {
             "description": "Not found (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dashboard/tabs/order": {
+      "put": {
+        "summary": "Reorder all tabs",
+        "tags": [
+          "Cockpit"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderDashboardTabsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The cockpit in its new order.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not every tab listed exactly once (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dashboard/tabs/{id}/layout": {
+      "put": {
+        "summary": "Set the column layout of a tab",
+        "tags": [
+          "Cockpit"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "description": "Lists the group ids of each column from top to bottom; every group of the tab exactly once.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DashboardTabLayoutRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The tab with its new layout.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardTab"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid layout (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dashboard/groups/{id}/items": {
+      "put": {
+        "summary": "Order the links of a group",
+        "tags": [
+          "Cockpit"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "description": "Links of other groups listed here are moved into this group. Links of this group that are not listed keep their relative order after the listed ones.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DashboardGroupItemsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The group with its new order.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardGroup"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A moved link’s bookmark is already in this group (CONFLICT).",
             "content": {
               "application/json": {
                 "schema": {

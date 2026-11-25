@@ -59,7 +59,7 @@ export const dashboardApi = {
       }),
     ),
   updateItem: (id: string, body: UpdateItemRequest) =>
-    unwrap(api.PATCH('/dashboard/items/{id}', { ...path(id), body })),
+    unwrap(api.PATCH('/dashboard/items/{id}', { ...path(id), body: omitUndefined(body) })),
   deleteItem: async (id: string) => {
     await unwrap(api.DELETE('/dashboard/items/{id}', path(id)));
   },

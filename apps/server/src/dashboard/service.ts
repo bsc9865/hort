@@ -91,6 +91,7 @@ export function loadDashboard(db: DbExecutor, userId: string, filter: LoadFilter
       name: g.name,
       color: g.color,
       column: g.column,
+      sortMode: g.sortMode,
       items: [],
     });
   }

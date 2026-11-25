@@ -92,6 +92,8 @@ export function createClient(app: App, defaultHeaders: Record<string, string> = 
       request('POST', path, body, headers),
     patch: (path: string, body?: unknown, headers?: Record<string, string>) =>
       request('PATCH', path, body, headers),
+    put: (path: string, body?: unknown, headers?: Record<string, string>) =>
+      request('PUT', path, body, headers),
     delete: (path: string, headers?: Record<string, string>) =>
       request('DELETE', path, undefined, headers),
   };

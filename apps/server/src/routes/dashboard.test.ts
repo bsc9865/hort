@@ -324,3 +324,167 @@ describe('from collections', () => {
     );
   });
 });
+
+describe('reordering and moving', () => {
+  async function withLinks() {
+    const ctx = await signedIn();
+    const tab = await ctx.createTab({ name: 'Main', columns: 3 });
+    const a = await ctx.createGroup(tab.id, { name: 'A', column: 1 });
+    const b = await ctx.createGroup(tab.id, { name: 'B', column: 1 });
+    const c = await ctx.createGroup(tab.id, { name: 'C', column: 2 });
+    const add = async (groupId: string, path: string) =>
+      dashboardItemSchema.parse(
+        await (
+          await ctx.client.post('/api/dashboard/items', {
+            groupId,
+            url: `https://example.org/${path}`,
+            title: path,
+          })
+        ).json(),
+      );
+    const links = {
+      one: await add(a.id, 'one'),
+      two: await add(a.id, 'two'),
+      three: await add(a.id, 'three'),
+    };
+    return { ...ctx, tab, groups: { a, b, c }, links };
+  }
+  const titles = (group: { items: { bookmark: { title: string } }[] } | undefined) =>
+    group?.items.map((i) => i.bookmark.title);
+
+  it('orders links within a group', async () => {
+    const { client, groups, links } = await withLinks();
+    const res = await client.put(`/api/dashboard/groups/${groups.a.id}/items`, {
+      itemIds: [links.three.id, links.one.id, links.two.id],
+    });
+    expect(titles(dashboardGroupSchema.parse(await res.json()))).toEqual(['three', 'one', 'two']);
+  });
+
+  it('moves links between groups by listing them in the target', async () => {
+    const { client, getDashboard, groups, links } = await withLinks();
+    await client.put(`/api/dashboard/groups/${groups.c.id}/items`, { itemIds: [links.two.id] });
+    const tab = (await getDashboard()).tabs[0];
+    expect(titles(tab?.groups.find((g) => g.name === 'A'))).toEqual(['one', 'three']);
+    expect(titles(tab?.groups.find((g) => g.name === 'C'))).toEqual(['two']);
+  });
+
+  it('keeps unlisted links after the listed ones', async () => {
+    const { client, groups, links } = await withLinks();
+    const res = await client.put(`/api/dashboard/groups/${groups.a.id}/items`, {
+      itemIds: [links.three.id],
+    });
+    expect(titles(dashboardGroupSchema.parse(await res.json()))).toEqual(['three', 'one', 'two']);
+  });
+
+  it('moves a single link via PATCH groupId and rejects duplicates', async () => {
+    const { client, groups, links } = await withLinks();
+    const moved = await client.patch(`/api/dashboard/items/${links.one.id}`, {
+      groupId: groups.b.id,
+    });
+    expect(moved.status).toBe(200);
+    // Put the same bookmark into A again, then try to move it back: conflict.
+    await client.post('/api/dashboard/items', {
+      groupId: groups.a.id,
+      bookmarkId: links.one.bookmark.id,
+    });
+    await expectApiError(
+      await client.patch(`/api/dashboard/items/${links.one.id}`, { groupId: groups.a.id }),
+      409,
+      'CONFLICT',
+    );
+    await expectApiError(
+      await client.put(`/api/dashboard/groups/${groups.a.id}/items`, { itemIds: [links.one.id] }),
+      409,
+      'CONFLICT',
+    );
+  });
+
+  it('sets the column layout of a tab', async () => {
+    const { client, tab, groups } = await withLinks();
+    const res = await client.put(`/api/dashboard/tabs/${tab.id}/layout`, {
+      columns: [[groups.c.id], [], [groups.b.id, groups.a.id]],
+    });
+    const updated = dashboardTabSchema.parse(await res.json());
+    expect(updated.groups.map((g) => [g.name, g.column])).toEqual([
+      ['C', 1],
+      ['B', 3],
+      ['A', 3],
+    ]);
+  });
+
+  it('rejects incomplete layouts and too many columns', async () => {
+    const { client, tab, groups } = await withLinks();
+    await expectApiError(
+      await client.put(`/api/dashboard/tabs/${tab.id}/layout`, { columns: [[groups.a.id]] }),
+      400,
+      'VALIDATION_FAILED',
+    );
+    await expectApiError(
+      await client.put(`/api/dashboard/tabs/${tab.id}/layout`, {
+        columns: [[groups.a.id], [groups.b.id], [groups.c.id], []],
+      }),
+      400,
+      'VALIDATION_FAILED',
+    );
+  });
+
+  it('moves a group to another tab', async () => {
+    const { client, getDashboard, createTab, groups } = await withLinks();
+    const other = await createTab({ name: 'Other', columns: 2 });
+    const res = await client.patch(`/api/dashboard/groups/${groups.c.id}`, {
+      tabId: other.id,
+      column: 5,
+    });
+    expect(dashboardGroupSchema.parse(await res.json())).toMatchObject({
+      tabId: other.id,
+      column: 2,
+    });
+    const dashboard = await getDashboard();
+    expect(dashboard.tabs.find((t) => t.name === 'Other')?.groups.map((g) => g.name)).toEqual([
+      'C',
+    ]);
+  });
+
+  it('reorders tabs and requires every tab', async () => {
+    const { client, getDashboard, createTab, tab } = await withLinks();
+    const second = await createTab({ name: 'Second' });
+    const res = await client.put('/api/dashboard/tabs/order', { tabIds: [second.id, tab.id] });
+    expect(res.status).toBe(200);
+    expect((await getDashboard()).tabs.map((t) => t.name)).toEqual(['Second', 'Main']);
+    await expectApiError(
+      await client.put('/api/dashboard/tabs/order', { tabIds: [second.id] }),
+      400,
+      'VALIDATION_FAILED',
+    );
+  });
+
+  it('stores the sort mode of a group', async () => {
+    const { client, groups } = await withLinks();
+    const res = await client.patch(`/api/dashboard/groups/${groups.a.id}`, { sortMode: 'alpha' });
+    expect(dashboardGroupSchema.parse(await res.json()).sortMode).toBe('alpha');
+  });
+
+  it("cannot reorder or move another user's items", async () => {
+    const { app, db, client, groups, links } = await withLinks();
+    setRegistrationOpen(db, true);
+    const bob = createClient(app);
+    await bob.post('/api/auth/register', { email: 'bob@example.org', password: 'battery staple' });
+    const bobTab = dashboardTabSchema.parse(
+      await (await bob.post('/api/dashboard/tabs', { name: 'B' })).json(),
+    );
+    const bobGroup = dashboardGroupSchema.parse(
+      await (await bob.post('/api/dashboard/groups', { tabId: bobTab.id, name: 'G' })).json(),
+    );
+    await expectApiError(
+      await bob.put(`/api/dashboard/groups/${bobGroup.id}/items`, { itemIds: [links.one.id] }),
+      404,
+      'NOT_FOUND',
+    );
+    await expectApiError(
+      await bob.put(`/api/dashboard/groups/${groups.a.id}/items`, { itemIds: [] }),
+      404,
+      'NOT_FOUND',
+    );
+    expect((await client.get('/api/dashboard')).status).toBe(200);
+  });
+});

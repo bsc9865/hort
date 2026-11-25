@@ -1,6 +1,7 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import {
   and,
+  asc,
   bookmarks,
   dashboardGroups,
   dashboardItems,
@@ -20,7 +21,10 @@ import {
   dashboardTabSchema,
   fromCollectionsRequestSchema,
   fromCollectionsResponseSchema,
+  groupItemsRequestSchema,
   normalizeUrl,
+  reorderTabsRequestSchema,
+  tabLayoutRequestSchema,
   updateGroupRequestSchema,
   updateItemRequestSchema,
   updateTabRequestSchema,
@@ -46,7 +50,7 @@ const unauthorized = jsonError('Not signed in (UNAUTHORIZED).');
 const notFound = jsonError('Not found (NOT_FOUND).');
 const invalid = jsonError('Invalid input (VALIDATION_FAILED).');
 
-function route<M extends 'get' | 'post' | 'patch' | 'delete', P extends string>(
+function route<M extends 'get' | 'post' | 'put' | 'patch' | 'delete', P extends string>(
   method: M,
   path: P,
   summary: string,
@@ -147,6 +151,62 @@ const fromCollections = createRoute({
     404: jsonError('A collection does not exist (NOT_FOUND).'),
   },
 });
+
+const reorderTabs = createRoute({
+  ...route('put', '/dashboard/tabs/order', 'Reorder all tabs'),
+  request: jsonBody(reorderTabsRequestSchema),
+  responses: {
+    200: json(dashboardSchema, 'The cockpit in its new order.'),
+    400: jsonError('Not every tab listed exactly once (VALIDATION_FAILED).'),
+    401: unauthorized,
+  },
+});
+const tabLayout = createRoute({
+  ...route('put', '/dashboard/tabs/{id}/layout', 'Set the column layout of a tab'),
+  description:
+    'Lists the group ids of each column from top to bottom; every group of the tab exactly once.',
+  request: { params: idParam, ...jsonBody(tabLayoutRequestSchema) },
+  responses: {
+    200: json(dashboardTabSchema, 'The tab with its new layout.'),
+    400: jsonError('Invalid layout (VALIDATION_FAILED).'),
+    401: unauthorized,
+    404: notFound,
+  },
+});
+const groupItems = createRoute({
+  ...route('put', '/dashboard/groups/{id}/items', 'Order the links of a group'),
+  description:
+    'Links of other groups listed here are moved into this group. Links of this group that are not listed keep their relative order after the listed ones.',
+  request: { params: idParam, ...jsonBody(groupItemsRequestSchema) },
+  responses: {
+    200: json(dashboardGroupSchema, 'The group with its new order.'),
+    400: invalid,
+    401: unauthorized,
+    404: notFound,
+    409: jsonError('A moved link’s bookmark is already in this group (CONFLICT).'),
+  },
+});
+
+/** Throws VALIDATION_FAILED unless `given` contains exactly the ids in `expected`. */
+function assertSameSet(given: string[], expected: string[], message: string): void {
+  const unique = new Set(given);
+  if (
+    unique.size !== given.length ||
+    unique.size !== expected.length ||
+    expected.some((id) => !unique.has(id))
+  ) {
+    throw new AppError('VALIDATION_FAILED', message);
+  }
+}
+
+function assertNotInGroup(db: DbExecutor, groupId: string, bookmarkId: string): void {
+  const existing = db
+    .select({ id: dashboardItems.id })
+    .from(dashboardItems)
+    .where(and(eq(dashboardItems.groupId, groupId), eq(dashboardItems.bookmarkId, bookmarkId)))
+    .get();
+  if (existing) throw new AppError('CONFLICT', 'The bookmark is already in this group');
+}
 
 function ownTab(db: DbExecutor, userId: string, id: string) {
   const tab = db
@@ -275,21 +335,24 @@ export function dashboardRoutes() {
     const { db } = c.var.deps;
     const group = ownGroup(db, user.id, c.req.valid('param').id);
     const changes = c.req.valid('json');
+    const targetTab = changes.tabId
+      ? ownTab(db, user.id, changes.tabId)
+      : ownTab(db, user.id, group.tabId);
+    const column = Math.min(changes.column ?? group.column, targetTab.columns);
     db.transaction((tx) => {
-      const movesColumn = changes.column !== undefined && changes.column !== group.column;
+      const moves = targetTab.id !== group.tabId || column !== group.column;
       tx.update(dashboardGroups)
         .set({
           ...changes,
-          // A group moved to another column goes to the end of that column.
-          ...(movesColumn && changes.column !== undefined
+          tabId: targetTab.id,
+          column,
+          // A group moved to another column or tab goes to the end of that column.
+          ...(moves
             ? {
                 sortOrder: nextSortOrder(
                   tx,
                   dashboardGroups,
-                  and(
-                    eq(dashboardGroups.tabId, group.tabId),
-                    eq(dashboardGroups.column, changes.column),
-                  ),
+                  and(eq(dashboardGroups.tabId, targetTab.id), eq(dashboardGroups.column, column)),
                 ),
               }
             : {}),
@@ -297,7 +360,7 @@ export function dashboardRoutes() {
         .where(eq(dashboardGroups.id, group.id))
         .run();
     });
-    return c.json(loadGroup(db, user.id, group), 200);
+    return c.json(loadGroup(db, user.id, { id: group.id, tabId: targetTab.id }), 200);
   });
 
   router.openapi(deleteGroup, (c) => {
@@ -390,8 +453,107 @@ export function dashboardRoutes() {
     const user = requireUser(c);
     const { db } = c.var.deps;
     const item = ownItem(db, user.id, c.req.valid('param').id);
-    db.update(dashboardItems).set(c.req.valid('json')).where(eq(dashboardItems.id, item.id)).run();
+    const { groupId, ...rest } = c.req.valid('json');
+    db.transaction((tx) => {
+      if (groupId !== undefined && groupId !== item.groupId) {
+        const target = ownGroup(tx, user.id, groupId);
+        assertNotInGroup(tx, target.id, item.bookmarkId);
+        tx.update(dashboardItems)
+          .set({
+            ...rest,
+            groupId: target.id,
+            sortOrder: nextSortOrder(tx, dashboardItems, eq(dashboardItems.groupId, target.id)),
+          })
+          .where(eq(dashboardItems.id, item.id))
+          .run();
+      } else if (Object.keys(rest).length > 0) {
+        tx.update(dashboardItems).set(rest).where(eq(dashboardItems.id, item.id)).run();
+      }
+    });
     return c.json(loadItem(db, user.id, item.id), 200);
+  });
+
+  router.openapi(reorderTabs, (c) => {
+    const user = requireUser(c);
+    const { db } = c.var.deps;
+    const { tabIds } = c.req.valid('json');
+    db.transaction((tx) => {
+      const existing = tx
+        .select({ id: dashboardTabs.id })
+        .from(dashboardTabs)
+        .where(eq(dashboardTabs.userId, user.id))
+        .all()
+        .map((row) => row.id);
+      assertSameSet(tabIds, existing, 'tabIds must list every tab exactly once');
+      tabIds.forEach((id, index) => {
+        tx.update(dashboardTabs).set({ sortOrder: index }).where(eq(dashboardTabs.id, id)).run();
+      });
+    });
+    return c.json(loadDashboard(db, user.id), 200);
+  });
+
+  router.openapi(tabLayout, (c) => {
+    const user = requireUser(c);
+    const { db } = c.var.deps;
+    const tab = ownTab(db, user.id, c.req.valid('param').id);
+    const { columns } = c.req.valid('json');
+    if (columns.length > tab.columns) {
+      throw new AppError('VALIDATION_FAILED', 'More columns than the tab has');
+    }
+    db.transaction((tx) => {
+      const existing = tx
+        .select({ id: dashboardGroups.id })
+        .from(dashboardGroups)
+        .where(eq(dashboardGroups.tabId, tab.id))
+        .all()
+        .map((row) => row.id);
+      assertSameSet(
+        columns.flat(),
+        existing,
+        'columns must list every group of the tab exactly once',
+      );
+      columns.forEach((groupIds, columnIndex) => {
+        groupIds.forEach((id, index) => {
+          tx.update(dashboardGroups)
+            .set({ column: columnIndex + 1, sortOrder: index })
+            .where(eq(dashboardGroups.id, id))
+            .run();
+        });
+      });
+    });
+    return c.json(loadTab(db, user.id, tab.id), 200);
+  });
+
+  router.openapi(groupItems, (c) => {
+    const user = requireUser(c);
+    const { db } = c.var.deps;
+    const group = ownGroup(db, user.id, c.req.valid('param').id);
+    const { itemIds } = c.req.valid('json');
+    if (new Set(itemIds).size !== itemIds.length) {
+      throw new AppError('VALIDATION_FAILED', 'itemIds contains duplicates');
+    }
+    db.transaction((tx) => {
+      const listed = itemIds.map((id) => ownItem(tx, user.id, id));
+      const current = tx
+        .select()
+        .from(dashboardItems)
+        .where(eq(dashboardItems.groupId, group.id))
+        .orderBy(asc(dashboardItems.sortOrder), asc(dashboardItems.id))
+        .all();
+      // Links moved in from other groups must not duplicate a bookmark already here.
+      for (const item of listed) {
+        if (item.groupId !== group.id) assertNotInGroup(tx, group.id, item.bookmarkId);
+      }
+      const listedIds = new Set(itemIds);
+      const order = [...listed, ...current.filter((item) => !listedIds.has(item.id))];
+      order.forEach((item, index) => {
+        tx.update(dashboardItems)
+          .set({ groupId: group.id, sortOrder: index })
+          .where(eq(dashboardItems.id, item.id))
+          .run();
+      });
+    });
+    return c.json(loadGroup(db, user.id, group), 200);
   });
 
   router.openapi(deleteItem, (c) => {
