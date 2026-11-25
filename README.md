@@ -94,6 +94,19 @@ docker compose start hort
 Using a bind mount (e.g. `./data:/data`) instead of the named volume? Make it writable for the
 container user: `sudo chown 1000:1000 ./data`.
 
+## Your data
+
+Your bookmarks belong to you. **Settings → Export** downloads everything at any time:
+
+- **JSON** – complete backup (bookmarks, tags, collections, cockpit, trash); restore it via
+  **Settings → Import** on any Hort instance. Format: [docs/export-format.md](docs/export-format.md).
+- **HTML** – Netscape bookmark file for browsers and other services (folders by collections or
+  by cockpit tabs and groups).
+- **CSV** and **Markdown** – for spreadsheets and notes.
+
+Import accepts Netscape HTML files from browsers, Bookmark Ninja, Pinboard, Raindrop and most
+other tools, plus Hort's own JSON export.
+
 ## API
 
 Hort is API-first: everything the web app does goes through the documented REST API.

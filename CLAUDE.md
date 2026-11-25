@@ -115,7 +115,7 @@ Schema changes always go through a Drizzle migration. Never edit applied migrati
 - Unit/integration tests for logic; E2E test for user-facing flows.
 - Strings translated in `de` and `en`.
 - Keyboard accessible; no console errors; no new lint warnings.
-- Export/import still round-trips without data loss (there is a test for this – keep it green).
+- Export/import still round-trips without data loss (`apps/server/src/export/roundtrip.test.ts` – keep it green; new fields must be added to `buildExport`, `applyHortImport` and the test seed).
 - Performance budget tests still pass.
 
 **Code style:**
