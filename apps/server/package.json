@@ -1,0 +1,21 @@
+{
+  "name": "@hort/server",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "NODE_ENV=development tsx watch --conditions=source src/index.ts",
+    "start": "node dist/index.js"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@hono/zod-openapi": "^1.6.3",
+    "@hort/shared": "workspace:*",
+    "hono": "^4.13.22",
+    "zod": "^4.6.7"
+  }
+}

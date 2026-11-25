@@ -1,10 +1,26 @@
 {
   "files": [],
   "references": [
-    { "path": "./tsconfig.tools.json" },
-    { "path": "./packages/shared" },
-    { "path": "./packages/shared/tsconfig.test.json" },
-    { "path": "./packages/i18n" },
-    { "path": "./packages/i18n/tsconfig.test.json" }
+    {
+      "path": "./tsconfig.tools.json"
+    },
+    {
+      "path": "./packages/shared"
+    },
+    {
+      "path": "./packages/shared/tsconfig.test.json"
+    },
+    {
+      "path": "./packages/i18n"
+    },
+    {
+      "path": "./packages/i18n/tsconfig.test.json"
+    },
+    {
+      "path": "./apps/server"
+    },
+    {
+      "path": "./apps/server/tsconfig.test.json"
+    }
   ]
 }

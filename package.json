@@ -15,7 +15,9 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc -b",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "dev": "pnpm --filter @hort/server dev",
+    "build": "tsc -b"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
