@@ -515,5 +515,19 @@
     "connected": "Connected as {{email}}.",
     "permissionDenied": "The extension needs permission to talk to {{origin}}. Please allow it.",
     "privacy": "The extension only talks to your Hort server. It reads the address and title of the current tab when you open it, nothing else."
+  },
+  "pwa": {
+    "offline": "You are offline. Hort shows what is loaded; saving and searching need the connection.",
+    "updateReady": "A new version of Hort is ready.",
+    "reload": "Reload",
+    "title": "App",
+    "installIntro": "Install Hort as an app: own window, icon on the home screen or in the dock, starts instantly.",
+    "install": "Install app",
+    "installed": "Hort is running as an installed app.",
+    "iosHint": "On iPhone and iPad: tap the Share button in Safari, then “Add to Home Screen”.",
+    "otherHint": "Your browser can install Hort from its menu (e.g. “Install app” or “Add to Home screen”). This needs HTTPS or localhost.",
+    "unreachableTitle": "Hort can’t reach the server",
+    "unreachableText": "Check your connection. Your bookmarks are safe on the server; Hort continues as soon as it is reachable again.",
+    "errorTitle": "Something went wrong"
   }
 }

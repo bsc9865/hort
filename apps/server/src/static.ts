@@ -7,6 +7,8 @@ import type { AppEnv } from './app.js';
 
 const IMMUTABLE = 'public, max-age=31536000, immutable';
 const SHORT = 'public, max-age=3600';
+/** Always revalidated: browsers must see a new service worker or manifest right away. */
+const REVALIDATE = new Set(['/sw.js', '/manifest.webmanifest']);
 
 const isApiPath = (path: string) => path === '/api' || path.startsWith('/api/');
 const noop = () => Promise.resolve();
@@ -33,7 +35,15 @@ export function mountWebApp(app: OpenAPIHono<AppEnv>, webDir: string): boolean {
     if (!res) return next();
 
     const isHtml = res.headers.get('content-type')?.includes('text/html') ?? false;
-    res.headers.set('Cache-Control', isAsset ? IMMUTABLE : isHtml ? 'no-cache' : SHORT);
+    const cacheControl = isAsset
+      ? IMMUTABLE
+      : isHtml || REVALIDATE.has(c.req.path)
+        ? 'no-cache'
+        : SHORT;
+    res.headers.set('Cache-Control', cacheControl);
+    if (c.req.path === '/manifest.webmanifest') {
+      res.headers.set('Content-Type', 'application/manifest+json; charset=utf-8');
+    }
     return res;
   });
 

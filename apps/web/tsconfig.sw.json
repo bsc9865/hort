@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "WebWorker"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": [],
+    "emitDeclarationOnly": true,
+    "outDir": "../../node_modules/.cache/tsc-web/sw",
+    "rootDir": "src/sw"
+  },
+  "include": ["src/sw"]
+}

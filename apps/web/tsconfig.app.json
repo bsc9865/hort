@@ -22,5 +22,6 @@
     {
       "path": "../../packages/search"
     }
-  ]
+  ],
+  "exclude": ["src/sw"]
 }

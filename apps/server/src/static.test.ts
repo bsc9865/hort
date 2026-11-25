@@ -9,6 +9,8 @@ mkdirSync(join(webDir, 'assets'));
 writeFileSync(join(webDir, 'index.html'), '<!doctype html><title>Hort</title>');
 writeFileSync(join(webDir, 'assets', 'app-abc123.js'), 'console.log(1)');
 writeFileSync(join(webDir, 'favicon.svg'), '<svg/>');
+writeFileSync(join(webDir, 'sw.js'), 'self.addEventListener("fetch", () => {})');
+writeFileSync(join(webDir, 'manifest.webmanifest'), '{"name":"Hort"}');
 afterAll(() => {
   rmSync(webDir, { recursive: true, force: true });
 });
@@ -33,6 +35,16 @@ describe('web app serving', () => {
 
   it('serves other public files', async () => {
     expect((await app.request('/favicon.svg')).status).toBe(200);
+  });
+
+  it('always revalidates the service worker and manifest (PWA updates)', async () => {
+    const sw = await app.request('/sw.js');
+    expect(sw.status).toBe(200);
+    expect(sw.headers.get('cache-control')).toBe('no-cache');
+    expect(sw.headers.get('content-type')).toContain('javascript');
+    const manifest = await app.request('/manifest.webmanifest');
+    expect(manifest.headers.get('cache-control')).toBe('no-cache');
+    expect(manifest.headers.get('content-type')).toContain('application/manifest+json');
   });
 
   it('returns 404 instead of HTML for missing assets', async () => {

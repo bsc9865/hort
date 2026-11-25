@@ -3,6 +3,7 @@ import { RouterProvider, createRouter } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { initI18n } from './i18n.js';
+import { registerServiceWorker } from './lib/pwa.js';
 import { applyTheme, watchSystemTheme } from './lib/theme.js';
 import { routeTree } from './routeTree.gen.js';
 import './styles.css';
@@ -26,6 +27,8 @@ declare module '@tanstack/react-router' {
 
 applyTheme();
 watchSystemTheme();
+// Production only: the dev server has no service worker (and must never cache dev modules).
+if (import.meta.env.PROD) registerServiceWorker();
 await initI18n();
 
 const rootElement = document.getElementById('root');

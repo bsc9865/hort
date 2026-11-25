@@ -515,5 +515,19 @@
     "connected": "Verbunden als {{email}}.",
     "permissionDenied": "Die Erweiterung braucht die Erlaubnis, mit {{origin}} zu sprechen. Bitte erlaube es.",
     "privacy": "Die Erweiterung spricht nur mit deinem Hort-Server. Sie liest Adresse und Titel des aktuellen Tabs, wenn du sie öffnest – sonst nichts."
+  },
+  "pwa": {
+    "offline": "Du bist offline. Hort zeigt, was geladen ist; Speichern und Suchen brauchen die Verbindung.",
+    "updateReady": "Eine neue Version von Hort ist bereit.",
+    "reload": "Neu laden",
+    "title": "App",
+    "installIntro": "Installiere Hort als App: eigenes Fenster, Symbol auf dem Startbildschirm oder im Dock, startet sofort.",
+    "install": "App installieren",
+    "installed": "Hort läuft als installierte App.",
+    "iosHint": "Auf iPhone und iPad: In Safari auf „Teilen“ tippen, dann „Zum Home-Bildschirm“.",
+    "otherHint": "Dein Browser kann Hort über sein Menü installieren (z. B. „App installieren“ oder „Zum Startbildschirm hinzufügen“). Das braucht HTTPS oder localhost.",
+    "unreachableTitle": "Hort erreicht den Server nicht",
+    "unreachableText": "Prüfe deine Verbindung. Deine Lesezeichen liegen sicher auf dem Server; Hort macht weiter, sobald er wieder erreichbar ist.",
+    "errorTitle": "Etwas ist schiefgelaufen"
   }
 }
