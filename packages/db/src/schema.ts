@@ -94,6 +94,15 @@ export const sessions = sqliteTable(
   (t) => [index('sessions_user_idx').on(t.userId), index('sessions_expires_idx').on(t.expiresAt)],
 );
 
+// ---------- instance ----------
+
+/** Instance-wide settings managed by admins (key → JSON value). */
+export const instanceSettings = sqliteTable('instance_settings', {
+  key: text('key').primaryKey(),
+  value: text('value', { mode: 'json' }).$type<unknown>().notNull(),
+  updatedAt: updatedAt(),
+});
+
 // ---------- bookmarks ----------
 
 export const bookmarks = sqliteTable(

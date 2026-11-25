@@ -1,4 +1,6 @@
-export { openDatabase, type DatabaseHandle, type Db } from './client.js';
+export { openDatabase, type DatabaseHandle, type Db, type DbExecutor } from './client.js';
 export { uuidv7 } from './id.js';
 export { MIGRATIONS_FOLDER, runMigrations } from './migrate.js';
 export * from './schema.js';
+// Re-exported so consumers share this package's drizzle-orm instance.
+export { and, asc, desc, eq, inArray, isNull, lt, or, sql } from 'drizzle-orm';
