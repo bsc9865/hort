@@ -133,9 +133,9 @@
     "collectionsLabel": "Collections"
   },
   "import": {
-    "title": "Import & Export",
+    "title": "Import",
     "intro": "Importiere Lesezeichen aus deinem Browser, Bookmark Ninja, Pinboard, Raindrop und anderen Diensten, die eine HTML-Lesezeichendatei exportieren. Ordner werden zu Collections.",
-    "file": "Lesezeichendatei (HTML)",
+    "file": "Lesezeichendatei (HTML oder Hort-JSON)",
     "skipDuplicates": "Bereits gespeicherte Adressen überspringen",
     "submit": "Importieren",
     "importing": "Wird importiert …",
@@ -153,7 +153,9 @@
     "collectionsCreated_other": "{{count}} Collections angelegt",
     "tagsCreated_one": "{{count}} Tag angelegt",
     "tagsCreated_other": "{{count}} Tags angelegt",
-    "backgroundHint": "Favicons und Vorschaubilder werden jetzt im Hintergrund geladen."
+    "backgroundHint": "Favicons und Vorschaubilder werden jetzt im Hintergrund geladen.",
+    "tabsCreated_one": "{{count}} Cockpit-Tab wiederhergestellt",
+    "tabsCreated_other": "{{count}} Cockpit-Tabs wiederhergestellt"
   },
   "cockpit": {
     "tabsLabel": "Cockpit-Tabs",
@@ -237,5 +239,25 @@
       "cancelled": "Verschieben von {{name}} abgebrochen.",
       "instructions": "Um Links, Gruppen oder Tabs per Tastatur zu verschieben, nutze ihre Bearbeiten-Dialoge."
     }
+  },
+  "export": {
+    "markdownTitle": "Hort-Export",
+    "withoutCollection": "Ohne Collection",
+    "tags": "Tags",
+    "title": "Export",
+    "intro": "Lade jederzeit alle deine Lesezeichen herunter – deine Daten gehören dir.",
+    "json": "JSON (vollständiges Backup)",
+    "jsonHint": "Alles: Lesezeichen, Tags, Collections, Cockpit, Papierkorb. Über den Import auf jeder Hort-Instanz wiederherstellbar.",
+    "html": "HTML (Browser & andere Dienste)",
+    "htmlHint": "Netscape-Lesezeichendatei – lässt sich in jeden Browser und die meisten Lesezeichendienste importieren.",
+    "structure": "Ordner in der HTML-Datei",
+    "structureCollections": "Collections",
+    "structureCockpit": "Cockpit (Tabs → Gruppen)",
+    "csv": "CSV (Tabelle)",
+    "csvHint": "Eine Zeile pro Lesezeichen für Excel, LibreOffice oder Numbers.",
+    "markdown": "Markdown (Notizen)",
+    "markdownHint": "Lesbare Liste nach Collections, z. B. für Obsidian.",
+    "download": "{{format}} herunterladen",
+    "imagesNote": "Favicons und Vorschaubilder sind nicht enthalten; sie werden nach einer Wiederherstellung neu geladen."
   }
 }

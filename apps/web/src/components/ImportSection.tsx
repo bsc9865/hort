@@ -15,6 +15,7 @@ const RESULT_KEYS = [
   'invalidSkipped',
   'collectionsCreated',
   'tagsCreated',
+  'tabsCreated',
 ] as const satisfies readonly (keyof ImportResult)[];
 
 export function ImportSection() {
@@ -75,7 +76,7 @@ export function ImportSection() {
             id={fileId}
             name="file"
             type="file"
-            accept=".html,.htm,text/html"
+            accept=".html,.htm,.json,text/html,application/json"
             aria-invalid={fileError ? true : undefined}
             aria-describedby={fileError ? fileErrorId : undefined}
             className="text-sm file:mr-3 file:rounded-md file:border file:border-border file:bg-bg file:px-3 file:py-1.5 file:text-sm"

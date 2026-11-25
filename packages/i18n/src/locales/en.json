@@ -133,9 +133,9 @@
     "collectionsLabel": "Collections"
   },
   "import": {
-    "title": "Import & export",
+    "title": "Import",
     "intro": "Import bookmarks from your browser, Bookmark Ninja, Pinboard, Raindrop and other tools that export an HTML bookmarks file. Folders become collections.",
-    "file": "Bookmarks file (HTML)",
+    "file": "Bookmarks file (HTML or Hort JSON)",
     "skipDuplicates": "Skip addresses that are already saved",
     "submit": "Import",
     "importing": "Importing…",
@@ -153,7 +153,9 @@
     "collectionsCreated_other": "{{count}} collections created",
     "tagsCreated_one": "{{count}} tag created",
     "tagsCreated_other": "{{count}} tags created",
-    "backgroundHint": "Favicons and preview images are now loaded in the background."
+    "backgroundHint": "Favicons and preview images are now loaded in the background.",
+    "tabsCreated_one": "{{count}} cockpit tab restored",
+    "tabsCreated_other": "{{count}} cockpit tabs restored"
   },
   "cockpit": {
     "tabsLabel": "Cockpit tabs",
@@ -237,5 +239,25 @@
       "cancelled": "Moving {{name}} cancelled.",
       "instructions": "To move links, groups or tabs with the keyboard, use their edit dialogs."
     }
+  },
+  "export": {
+    "markdownTitle": "Hort export",
+    "withoutCollection": "Without collection",
+    "tags": "Tags",
+    "title": "Export",
+    "intro": "Download all your bookmarks at any time – your data belongs to you.",
+    "json": "JSON (complete backup)",
+    "jsonHint": "Everything: bookmarks, tags, collections, cockpit, trash. Restore it via import on any Hort instance.",
+    "html": "HTML (browsers & other services)",
+    "htmlHint": "Netscape bookmark file – imports into every browser and most bookmark services.",
+    "structure": "Folders in the HTML file",
+    "structureCollections": "Collections",
+    "structureCockpit": "Cockpit (tabs → groups)",
+    "csv": "CSV (spreadsheet)",
+    "csvHint": "One row per bookmark for Excel, LibreOffice or Numbers.",
+    "markdown": "Markdown (notes)",
+    "markdownHint": "Readable list grouped by collection, e.g. for Obsidian.",
+    "download": "Download {{format}}",
+    "imagesNote": "Favicons and preview images are not included; they are fetched again after a restore."
   }
 }

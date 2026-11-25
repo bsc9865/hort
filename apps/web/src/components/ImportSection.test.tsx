@@ -15,7 +15,7 @@ describe('ImportSection', () => {
     const fetchMock = mockFetchRoutes({});
     renderWithQuery(<ImportSection />);
     await userEvent.click(screen.getByRole('button', { name: 'Import' }));
-    expect(screen.getByLabelText('Bookmarks file (HTML)')).toHaveAccessibleDescription(
+    expect(screen.getByLabelText('Bookmarks file (HTML or Hort JSON)')).toHaveAccessibleDescription(
       'Please choose a file.',
     );
     expect(fetchMock).not.toHaveBeenCalled();
@@ -35,12 +35,13 @@ describe('ImportSection', () => {
             invalidSkipped: 1,
             collectionsCreated: 112,
             tagsCreated: 99,
+            tabsCreated: 0,
           },
         };
       },
     });
     renderWithQuery(<ImportSection />);
-    await userEvent.upload(screen.getByLabelText('Bookmarks file (HTML)'), file());
+    await userEvent.upload(screen.getByLabelText('Bookmarks file (HTML or Hort JSON)'), file());
     await userEvent.click(screen.getByLabelText('Skip addresses that are already saved'));
     await userEvent.click(screen.getByRole('button', { name: 'Import' }));
 
@@ -62,7 +63,7 @@ describe('ImportSection', () => {
       }),
     });
     renderWithQuery(<ImportSection />);
-    await userEvent.upload(screen.getByLabelText('Bookmarks file (HTML)'), file());
+    await userEvent.upload(screen.getByLabelText('Bookmarks file (HTML or Hort JSON)'), file());
     await userEvent.click(screen.getByRole('button', { name: 'Import' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'This file is not a bookmarks export.',
@@ -74,7 +75,7 @@ describe('ImportSection', () => {
     renderWithQuery(<ImportSection />);
     const big = file();
     Object.defineProperty(big, 'size', { value: IMPORT_MAX_BYTES + 1 });
-    await userEvent.upload(screen.getByLabelText('Bookmarks file (HTML)'), big);
+    await userEvent.upload(screen.getByLabelText('Bookmarks file (HTML or Hort JSON)'), big);
     await userEvent.click(screen.getByRole('button', { name: 'Import' }));
     expect(screen.getByRole('alert')).toHaveTextContent('The file is too large (maximum 50 MB).');
     expect(fetchMock).not.toHaveBeenCalled();
