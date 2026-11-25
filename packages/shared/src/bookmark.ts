@@ -116,10 +116,11 @@ export const bookmarkListQuerySchema = z.object({
   /** Omitted: all bookmarks except trashed ones. Ignored when `q` is given (use `is:`). */
   status: bookmarkStatusSchema.optional(),
   /**
-   * Shortcut used by the web app: `library` = active bookmarks, `catalog` = the catalog.
+   * Shortcut used by the web app: `library` = active bookmarks, `catalog` = the catalog,
+   * `trash` = the trash.
    * `status` takes precedence; ignored when `q` is given.
    */
-  view: z.enum(['library', 'catalog']).optional(),
+  view: z.enum(['library', 'catalog', 'trash']).optional(),
   /**
    * Search query (see docs/search.md): words, "phrases", -exclusions, tag:, site:, in:,
    * is:, before:, after:. With text, results are ranked by relevance.

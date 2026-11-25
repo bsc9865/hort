@@ -6,6 +6,7 @@ import { deleteExpiredSessions } from './auth/sessions.js';
 import { ConfigError, loadConfig } from './config.js';
 import { consoleLogger as logger } from './logger.js';
 import { createServices } from './services.js';
+import { purgeExpiredTrash } from './trash/service.js';
 import { readVersion } from './version.js';
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
@@ -32,6 +33,8 @@ function main() {
     if (removed > 0) logger.info('Removed expired sessions', { removed });
     const removedJobs = services.worker.cleanup();
     if (removedJobs > 0) logger.info('Removed finished jobs', { removed: removedJobs });
+    const purged = purgeExpiredTrash(database.db);
+    if (purged > 0) logger.info('Emptied expired trash', { deleted: purged });
   };
   cleanup();
   const cleanupTimer = setInterval(cleanup, 60 * 60 * 1000);

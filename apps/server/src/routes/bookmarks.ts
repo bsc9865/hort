@@ -35,6 +35,8 @@ import { FetchFailedError, UrlNotAllowedError } from '../fetch/safe-fetch.js';
 import { json, jsonBody, jsonError } from './openapi.js';
 
 const security = [{ session: [] }];
+
+const VIEW_STATUS = { library: 'active', catalog: 'catalog', trash: 'trashed' } as const;
 const idParam = z.object({
   id: z
     .string()
@@ -274,7 +276,7 @@ export function bookmarkRoutes() {
           status
             ? eq(bookmarks.status, status)
             : view
-              ? eq(bookmarks.status, view === 'catalog' ? 'catalog' : 'active')
+              ? eq(bookmarks.status, VIEW_STATUS[view])
               : ne(bookmarks.status, 'trashed'),
           // UUIDv7 ids are time-ordered, so the id doubles as a stable cursor.
           cursor ? lt(bookmarks.id, cursor) : undefined,

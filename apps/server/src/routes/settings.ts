@@ -1,0 +1,70 @@
+import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
+import { eq, users } from '@hort/db';
+import { parseUserSettings, updateUserSettingsSchema, userSettingsSchema } from '@hort/shared';
+import type { AppEnv } from '../app.js';
+import { requireUser } from '../auth/require-user.js';
+import { json, jsonBody, jsonError } from './openapi.js';
+
+const security = [{ session: [] }];
+
+const getSettingsRoute = createRoute({
+  method: 'get',
+  path: '/settings',
+  tags: ['Account'],
+  summary: 'Your settings',
+  security,
+  responses: {
+    200: json(userSettingsSchema, 'Settings, with defaults for anything not set.'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+  },
+});
+
+const updateSettingsRoute = createRoute({
+  method: 'patch',
+  path: '/settings',
+  tags: ['Account'],
+  summary: 'Change your settings',
+  description:
+    '`trashRetentionDays`: bookmarks in the trash are deleted for good after this many days (0 = never).',
+  security,
+  request: jsonBody(updateUserSettingsSchema),
+  responses: {
+    200: json(userSettingsSchema, 'The updated settings.'),
+    400: jsonError('Invalid settings (VALIDATION_FAILED).'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+  },
+});
+
+export function settingsRoutes() {
+  const router = new OpenAPIHono<AppEnv>();
+  const stored = (c: Parameters<typeof requireUser>[0], userId: string) =>
+    c.var.deps.db.select({ settings: users.settings }).from(users).where(eq(users.id, userId)).get()
+      ?.settings ?? {};
+
+  router.openapi(getSettingsRoute, (c) => {
+    const user = requireUser(c);
+    return c.json(parseUserSettings(stored(c, user.id)), 200);
+  });
+
+  router.openapi(updateSettingsRoute, (c) => {
+    const user = requireUser(c);
+    const { db } = c.var.deps;
+    const changes = c.req.valid('json');
+    const result = db.transaction((tx) => {
+      const current = tx
+        .select({ settings: users.settings })
+        .from(users)
+        .where(eq(users.id, user.id))
+        .get()?.settings;
+      // Keep keys this version does not know (written by a newer version or an import).
+      const merged = {
+        ...current,
+        ...Object.fromEntries(Object.entries(changes).filter(([, value]) => value !== undefined)),
+      };
+      tx.update(users).set({ settings: merged }).where(eq(users.id, user.id)).run();
+      return merged;
+    });
+    return c.json(parseUserSettings(result), 200);
+  });
+  return router;
+}

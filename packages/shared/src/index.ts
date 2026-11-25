@@ -7,3 +7,4 @@ export * from './health.js';
 export * from './import.js';
 export * from './locale.js';
 export * from './url.js';
+export * from './settings.js';
