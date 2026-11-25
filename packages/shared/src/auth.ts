@@ -9,7 +9,8 @@ export const emailSchema = z.string().trim().toLowerCase().max(254).pipe(z.email
 
 export const passwordSchema = z.string().min(PASSWORD_MIN_LENGTH).max(PASSWORD_MAX_LENGTH);
 
-export const userRoleSchema = z.enum(['admin', 'user']);
+export const USER_ROLES = ['admin', 'user'] as const;
+export const userRoleSchema = z.enum(USER_ROLES);
 export type UserRole = z.infer<typeof userRoleSchema>;
 
 export const registerRequestSchema = z
