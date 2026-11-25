@@ -243,6 +243,21 @@ describe('PATCH and DELETE /api/bookmarks/{id}', () => {
     );
   });
 
+  it('setting a status restores a trashed bookmark', async () => {
+    const { client, db } = await signedIn();
+    const bookmark = await create(client, { url: 'https://example.org/', status: 'catalog' });
+    await client.delete(`/api/bookmarks/${bookmark.id}`);
+    const res = await client.patch(`/api/bookmarks/${bookmark.id}`, { status: 'catalog' });
+    expect(bookmarkSchema.parse(await res.json()).status).toBe('catalog');
+    expect(
+      db.select().from(bookmarks).where(eq(bookmarks.id, bookmark.id)).get()?.trashedAt,
+    ).toBeNull();
+    const list = bookmarkListResponseSchema.parse(
+      await (await client.get('/api/bookmarks')).json(),
+    );
+    expect(list.items.map((b) => b.id)).toContain(bookmark.id);
+  });
+
   it('DELETE moves the bookmark to the trash', async () => {
     const { client, db } = await signedIn();
     const bookmark = await create(client, { url: 'https://example.org/' });

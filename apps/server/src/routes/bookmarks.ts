@@ -110,7 +110,8 @@ const updateBookmarkRoute = createRoute({
   path: '/bookmarks/{id}',
   tags: ['Bookmarks'],
   summary: 'Update a bookmark',
-  description: 'Changing the URL fetches favicon and preview image again.',
+  description:
+    'Changing the URL fetches favicon and preview image again. Setting `status` on a trashed bookmark restores it.',
   security,
   request: { params: idParam, ...jsonBody(updateBookmarkRequestSchema) },
   responses: {
@@ -282,6 +283,8 @@ export function bookmarkRoutes() {
           ...(urlChanged && changes.url
             ? { normalizedUrl: normalizeUrl(changes.url), metadataState: 'pending' as const }
             : {}),
+          // Setting a status on a trashed bookmark restores it.
+          ...(changes.status && existing.status === 'trashed' ? { trashedAt: null } : {}),
         })
         .where(eq(bookmarks.id, existing.id))
         .returning()
