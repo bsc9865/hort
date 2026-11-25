@@ -624,7 +624,7 @@ export interface paths {
         head?: never;
         /**
          * Update a bookmark
-         * @description Changing the URL fetches favicon and preview image again.
+         * @description Changing the URL fetches favicon and preview image again. Setting `status` on a trashed bookmark restores it.
          */
         patch: {
             parameters: {
