@@ -10,8 +10,8 @@ test.beforeEach(async ({ request, page }) => {
 });
 
 test('import a bookmarks file, then re-import without duplicates', async ({ page }) => {
-  const section = page.getByRole('region', { name: 'Import & export' });
-  await section.getByLabel('Bookmarks file (HTML)').setInputFiles(EXPORT_FILE);
+  const section = page.getByRole('region', { name: 'Import', exact: true });
+  await section.getByLabel('Bookmarks file (HTML or Hort JSON)').setInputFiles(EXPORT_FILE);
   await section.getByRole('button', { name: 'Import' }).click();
 
   const status = section.getByRole('status');
@@ -25,7 +25,7 @@ test('import a bookmarks file, then re-import without duplicates', async ({ page
   );
 
   // Second import: everything is already there.
-  await section.getByLabel('Bookmarks file (HTML)').setInputFiles(EXPORT_FILE);
+  await section.getByLabel('Bookmarks file (HTML or Hort JSON)').setInputFiles(EXPORT_FILE);
   await section.getByRole('button', { name: 'Import' }).click();
   await expect(status).toContainText('0 bookmarks imported');
   await expect(status).toContainText('2 already saved – skipped');
@@ -47,8 +47,8 @@ test('a file that is not a bookmarks export shows a translated error', async ({
   consoleGuard,
 }) => {
   consoleGuard.allow(/status of 422/);
-  const section = page.getByRole('region', { name: 'Import & export' });
-  await section.getByLabel('Bookmarks file (HTML)').setInputFiles({
+  const section = page.getByRole('region', { name: 'Import', exact: true });
+  await section.getByLabel('Bookmarks file (HTML or Hort JSON)').setInputFiles({
     name: 'notes.html',
     mimeType: 'text/html',
     buffer: Buffer.from('<html><body><p>Just notes</p></body></html>'),
@@ -58,10 +58,10 @@ test('a file that is not a bookmarks export shows a translated error', async ({
 });
 
 test('the import section is accessible', async ({ page }) => {
-  const section = page.getByRole('region', { name: 'Import & export' });
+  const section = page.getByRole('region', { name: 'Import', exact: true });
   await section.getByRole('button', { name: 'Import' }).click();
-  await expect(section.getByLabel('Bookmarks file (HTML)')).toHaveAccessibleDescription(
-    'Please choose a file.',
-  );
+  await expect(
+    section.getByLabel('Bookmarks file (HTML or Hort JSON)'),
+  ).toHaveAccessibleDescription('Please choose a file.');
   await expectNoA11yViolations(page);
 });
