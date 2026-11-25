@@ -1,34 +1,64 @@
-import type { BookmarkStatus } from '@hort/shared';
+import type { Bookmark, BookmarkStatus, UpdateBookmarkRequest } from '@hort/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { bookmarkKeys, createBookmark, previewLink } from '../api/bookmarks.js';
+import { bookmarkKeys, createBookmark, previewLink, updateBookmark } from '../api/bookmarks.js';
 import { toHttpUrl } from '../lib/url.js';
 import { useDebounced } from '../lib/use-debounced.js';
 import { Button } from './Button.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { TextField } from './TextField.js';
 
-interface AddBookmarkFormProps {
+type EditableStatus = Extract<BookmarkStatus, 'active' | 'catalog'>;
+
+interface BookmarkFormProps {
+  /** Edit this bookmark; omitted: create a new one. */
+  bookmark?: Bookmark;
   onSaved: () => void;
   onCancel: () => void;
 }
 
-export function AddBookmarkForm({ onSaved, onCancel }: AddBookmarkFormProps) {
+interface FormValues {
+  url: string;
+  title: string;
+  description: string;
+  note: string;
+  status: EditableStatus;
+}
+
+/** Only the fields that differ from the stored bookmark. */
+function changedFields(bookmark: Bookmark, values: FormValues): UpdateBookmarkRequest {
+  const changes: UpdateBookmarkRequest = {};
+  if (values.url !== bookmark.url) changes.url = values.url;
+  if (values.title !== bookmark.title) changes.title = values.title;
+  if (values.description !== bookmark.description) changes.description = values.description;
+  if (values.note !== bookmark.note) changes.note = values.note;
+  if (values.status !== bookmark.status) changes.status = values.status;
+  return changes;
+}
+
+export function BookmarkForm({ bookmark, onSaved, onCancel }: BookmarkFormProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const noteId = useId();
   const noteHintId = useId();
+  const editing = bookmark !== undefined;
 
-  const [url, setUrl] = useState('');
-  // null = not edited by the user yet: show the value from the preview instead.
-  const [titleInput, setTitleInput] = useState<string | null>(null);
-  const [descriptionInput, setDescriptionInput] = useState<string | null>(null);
-  const [note, setNote] = useState('');
-  const [status, setStatus] = useState<Extract<BookmarkStatus, 'active' | 'catalog'>>('active');
+  const [url, setUrl] = useState(bookmark?.url ?? '');
+  // null = not edited yet: show the value from the preview instead (create mode only).
+  const [titleInput, setTitleInput] = useState<string | null>(bookmark?.title ?? null);
+  const [descriptionInput, setDescriptionInput] = useState<string | null>(
+    bookmark?.description ?? null,
+  );
+  const [note, setNote] = useState(bookmark?.note ?? '');
+  const [status, setStatus] = useState<EditableStatus>(
+    bookmark?.status === 'catalog' ? 'catalog' : 'active',
+  );
   const [urlError, setUrlError] = useState<string>();
 
-  const target = toHttpUrl(useDebounced(url, 400));
+  const debounced = toHttpUrl(useDebounced(url, 400));
+  // When editing, only preview a changed address.
+  const target = editing && debounced === bookmark.url ? null : debounced;
   const preview = useQuery({
     queryKey: ['link-preview', target],
     queryFn: ({ signal }) => previewLink(target ?? '', signal),
@@ -39,9 +69,18 @@ export function AddBookmarkForm({ onSaved, onCancel }: AddBookmarkFormProps) {
 
   const title = titleInput ?? preview.data?.title ?? '';
   const description = descriptionInput ?? preview.data?.description ?? '';
+  const alreadySaved =
+    preview.data?.existingBookmarkId != null && preview.data.existingBookmarkId !== bookmark?.id;
 
   const save = useMutation({
-    mutationFn: createBookmark,
+    mutationFn: async (values: FormValues) => {
+      if (!bookmark) {
+        await createBookmark({ ...values, source: 'web' });
+        return;
+      }
+      const changes = changedFields(bookmark, values);
+      if (Object.keys(changes).length > 0) await updateBookmark(bookmark.id, changes);
+    },
     onSuccess: async () => {
       // Cached previews would still claim the URL is not saved yet.
       queryClient.removeQueries({ queryKey: ['link-preview'] });
@@ -55,7 +94,7 @@ export function AddBookmarkForm({ onSaved, onCancel }: AddBookmarkFormProps) {
     const valid = toHttpUrl(url);
     setUrlError(valid ? undefined : t('validation.urlInvalid'));
     if (!valid) return;
-    save.mutate({ url: valid, title, description, note, status, source: 'web' });
+    save.mutate({ url: valid, title, description, note, status });
   }
 
   const statusText = !target
@@ -64,10 +103,12 @@ export function AddBookmarkForm({ onSaved, onCancel }: AddBookmarkFormProps) {
       ? t('bookmarks.previewLoading')
       : preview.isError
         ? t('bookmarks.previewFailed')
-        : preview.data?.existingBookmarkId
+        : alreadySaved
           ? t('bookmarks.alreadySaved')
           : preview.data
-            ? t('bookmarks.previewReady')
+            ? editing
+              ? t('bookmarks.urlChangedHint')
+              : t('bookmarks.previewReady')
             : '';
 
   return (
@@ -84,7 +125,7 @@ export function AddBookmarkForm({ onSaved, onCancel }: AddBookmarkFormProps) {
         onChange={(event) => {
           setUrl(event.target.value);
         }}
-        hint={t('bookmarks.urlHint')}
+        hint={editing ? undefined : t('bookmarks.urlHint')}
         error={urlError}
       />
 
@@ -169,7 +210,11 @@ export function AddBookmarkForm({ onSaved, onCancel }: AddBookmarkFormProps) {
           {t('bookmarks.cancel')}
         </Button>
         <Button type="submit" disabled={save.isPending}>
-          {save.isPending ? t('bookmarks.saving') : t('bookmarks.save')}
+          {save.isPending
+            ? t('bookmarks.saving')
+            : editing
+              ? t('bookmarks.saveChanges')
+              : t('bookmarks.save')}
         </Button>
       </div>
     </form>

@@ -1,10 +1,37 @@
-import type { Bookmark } from '@hort/shared';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import type { Bookmark, BookmarkListResponse } from '@hort/shared';
+import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { bookmarkListQuery } from '../api/bookmarks.js';
+import { ApiRequestError } from '../api/client.js';
+import {
+  bookmarkKeys,
+  bookmarkListQuery,
+  restoreBookmark,
+  trashBookmark,
+} from '../api/bookmarks.js';
 import { hostname } from '../lib/url.js';
+import { BookmarkForm } from './BookmarkForm.js';
 import { Button } from './Button.js';
+import { Dialog } from './Dialog.js';
 import { ErrorAlert } from './ErrorAlert.js';
+import { useToast } from './Toast.js';
+
+type ListData = InfiniteData<BookmarkListResponse, string | undefined>;
+
+const displayTitle = (bookmark: Bookmark) => bookmark.title || hostname(bookmark.url);
+
+/** Moves focus to the item after (or before) the removed one, or to the page heading. */
+function focusNeighbour(items: Bookmark[], removedId: string) {
+  const index = items.findIndex((b) => b.id === removedId);
+  const neighbour = items[index + 1] ?? items[index - 1];
+  requestAnimationFrame(() => {
+    const target = neighbour
+      ? document.querySelector<HTMLElement>(`[data-bookmark-id="${neighbour.id}"] a`)
+      : document.querySelector<HTMLElement>('#main h1');
+    if (target && !neighbour) target.tabIndex = -1;
+    target?.focus();
+  });
+}
 
 function Favicon({ bookmark }: { bookmark: Bookmark }) {
   if (bookmark.faviconUrl) {
@@ -20,11 +47,21 @@ function Favicon({ bookmark }: { bookmark: Bookmark }) {
   );
 }
 
-function BookmarkItem({ bookmark }: { bookmark: Bookmark }) {
+interface BookmarkItemProps {
+  bookmark: Bookmark;
+  onEdit: (bookmark: Bookmark) => void;
+  onTrash: (bookmark: Bookmark) => void;
+}
+
+function BookmarkItem({ bookmark, onEdit, onTrash }: BookmarkItemProps) {
   const { t, i18n } = useTranslation();
   const date = new Date(bookmark.createdAt);
+  const name = displayTitle(bookmark);
   return (
-    <li className="flex gap-3 rounded-lg border border-border bg-surface p-4">
+    <li
+      data-bookmark-id={bookmark.id}
+      className="flex gap-3 rounded-lg border border-border bg-surface p-4"
+    >
       <Favicon bookmark={bookmark} />
       <div className="min-w-0 flex-1">
         <a
@@ -33,7 +70,7 @@ function BookmarkItem({ bookmark }: { bookmark: Bookmark }) {
           rel="noopener noreferrer"
           className="font-medium hover:underline"
         >
-          {bookmark.title || hostname(bookmark.url)}
+          {name}
           <span className="sr-only"> {t('bookmarks.opensInNewTab')}</span>
         </a>
         <p className="truncate text-sm text-muted">
@@ -50,6 +87,28 @@ function BookmarkItem({ bookmark }: { bookmark: Bookmark }) {
         {bookmark.metadataState === 'pending' ? (
           <p className="mt-1 text-sm text-muted">{t('bookmarks.metadataPending')}</p>
         ) : null}
+        <div className="mt-2 flex gap-2">
+          <Button
+            variant="ghost"
+            className="px-2 py-1 text-xs"
+            aria-label={t('bookmarks.editActionLabel', { title: name })}
+            onClick={() => {
+              onEdit(bookmark);
+            }}
+          >
+            {t('bookmarks.editAction')}
+          </Button>
+          <Button
+            variant="ghost"
+            className="px-2 py-1 text-xs"
+            aria-label={t('bookmarks.trashActionLabel', { title: name })}
+            onClick={() => {
+              onTrash(bookmark);
+            }}
+          >
+            {t('bookmarks.trashAction')}
+          </Button>
+        </div>
       </div>
       {bookmark.previewImageUrl ? (
         <img
@@ -66,6 +125,61 @@ function BookmarkItem({ bookmark }: { bookmark: Bookmark }) {
 export function BookmarkList({ emptyText }: { emptyText: string }) {
   const { t } = useTranslation();
   const query = useInfiniteQuery(bookmarkListQuery);
+  const queryClient = useQueryClient();
+  const toast = useToast();
+  const [editing, setEditing] = useState<Bookmark | null>(null);
+  const [actionError, setActionError] = useState<unknown>(null);
+  const closeEdit = useCallback(() => {
+    setEditing(null);
+  }, []);
+
+  const removeFromList = (id: string) => {
+    queryClient.setQueryData<ListData>(bookmarkKeys.list(), (data) =>
+      data
+        ? {
+            ...data,
+            pages: data.pages.map((page) => ({
+              ...page,
+              items: page.items.filter((b) => b.id !== id),
+            })),
+          }
+        : data,
+    );
+  };
+
+  const onTrash = (bookmark: Bookmark) => {
+    setActionError(null);
+    const items = query.data?.pages.flatMap((page) => page.items) ?? [];
+    focusNeighbour(items, bookmark.id);
+    removeFromList(bookmark.id);
+    const previousStatus = bookmark.status === 'catalog' ? 'catalog' : 'active';
+    trashBookmark(bookmark.id).then(
+      () => {
+        toast(t('bookmarks.movedToTrash'), {
+          action: {
+            label: t('bookmarks.undo'),
+            onClick: () => {
+              void restoreBookmark(bookmark.id, previousStatus).then(
+                async () => {
+                  await queryClient.invalidateQueries({ queryKey: bookmarkKeys.all });
+                  toast(t('bookmarks.restored'));
+                },
+                (error: unknown) => {
+                  setActionError(error);
+                },
+              );
+            },
+          },
+        });
+      },
+      async (error: unknown) => {
+        setActionError(
+          error instanceof ApiRequestError ? error : new ApiRequestError('INTERNAL', 0),
+        );
+        await queryClient.invalidateQueries({ queryKey: bookmarkKeys.all });
+      },
+    );
+  };
 
   if (query.isPending) return <p className="text-muted">{t('common.loading')}</p>;
   if (query.isError) return <ErrorAlert error={query.error} />;
@@ -81,11 +195,29 @@ export function BookmarkList({ emptyText }: { emptyText: string }) {
 
   return (
     <div className="flex flex-col gap-4">
+      <ErrorAlert error={actionError} />
       <ul aria-label={t('bookmarks.listLabel')} className="flex flex-col gap-3">
         {items.map((bookmark) => (
-          <BookmarkItem key={bookmark.id} bookmark={bookmark} />
+          <BookmarkItem
+            key={bookmark.id}
+            bookmark={bookmark}
+            onEdit={setEditing}
+            onTrash={onTrash}
+          />
         ))}
       </ul>
+      <Dialog open={editing !== null} onClose={closeEdit} title={t('bookmarks.editTitle')}>
+        {editing ? (
+          <BookmarkForm
+            bookmark={editing}
+            onCancel={closeEdit}
+            onSaved={() => {
+              closeEdit();
+              toast(t('bookmarks.updated'));
+            }}
+          />
+        ) : null}
+      </Dialog>
       {query.hasNextPage ? (
         <Button
           variant="secondary"

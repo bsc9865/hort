@@ -47,3 +47,13 @@ export async function unwrap<T>(request: FetchResult<T>): Promise<T> {
   }
   throw new ApiRequestError(response.status >= 500 ? 'INTERNAL' : 'NETWORK', response.status);
 }
+
+type Defined<T> = { [K in keyof T]?: Exclude<T[K], undefined> };
+
+/**
+ * Drops keys whose value is undefined. Zod infers optional fields as `?: T | undefined`,
+ * while the OpenAPI-generated types (with exactOptionalPropertyTypes) want them omitted.
+ */
+export function omitUndefined<T extends object>(value: T): Defined<T> {
+  return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as Defined<T>;
+}

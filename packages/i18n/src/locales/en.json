@@ -115,6 +115,17 @@
     "metadataPending": "Loading title and images…",
     "opensInNewTab": "(opens in a new tab)",
     "savedOn": "Saved {{date}}",
-    "listLabel": "Bookmarks"
+    "listLabel": "Bookmarks",
+    "editTitle": "Edit bookmark",
+    "editAction": "Edit",
+    "editActionLabel": "Edit: {{title}}",
+    "trashAction": "Move to trash",
+    "trashActionLabel": "Move to trash: {{title}}",
+    "movedToTrash": "Moved to trash.",
+    "undo": "Undo",
+    "restored": "Bookmark restored.",
+    "saveChanges": "Save changes",
+    "updated": "Changes saved.",
+    "urlChangedHint": "Favicon and preview image will be fetched again for the new address."
   }
 }

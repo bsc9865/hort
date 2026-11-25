@@ -3,9 +3,10 @@ import type {
   BookmarkListResponse,
   CreateBookmarkRequest,
   LinkPreviewResponse,
+  UpdateBookmarkRequest,
 } from '@hort/shared';
 import { infiniteQueryOptions } from '@tanstack/react-query';
-import { api, unwrap } from './client.js';
+import { api, omitUndefined, unwrap } from './client.js';
 
 export const bookmarkKeys = {
   all: ['bookmarks'] as const,
@@ -30,7 +31,21 @@ export function previewLink(url: string, signal?: AbortSignal): Promise<LinkPrev
 }
 
 export function createBookmark(body: CreateBookmarkRequest): Promise<Bookmark> {
-  // Drop undefined optionals: the OpenAPI types want keys omitted, Zod infers `| undefined`.
-  const clean = Object.fromEntries(Object.entries(body).filter(([, v]) => v !== undefined));
-  return unwrap(api.POST('/bookmarks', { body: { ...clean, url: body.url } }));
+  return unwrap(api.POST('/bookmarks', { body: { ...omitUndefined(body), url: body.url } }));
+}
+
+export function updateBookmark(id: string, changes: UpdateBookmarkRequest): Promise<Bookmark> {
+  return unwrap(
+    api.PATCH('/bookmarks/{id}', { params: { path: { id } }, body: omitUndefined(changes) }),
+  );
+}
+
+/** Moves a bookmark to the trash. */
+export async function trashBookmark(id: string): Promise<void> {
+  await unwrap(api.DELETE('/bookmarks/{id}', { params: { path: { id } } }));
+}
+
+/** Restores a trashed bookmark with its previous status. */
+export function restoreBookmark(id: string, status: 'active' | 'catalog'): Promise<Bookmark> {
+  return updateBookmark(id, { status });
 }

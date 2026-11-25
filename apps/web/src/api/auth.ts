@@ -1,6 +1,6 @@
 import type { AuthStatus, LoginRequest, RegisterRequest, User } from '@hort/shared';
 import { queryOptions } from '@tanstack/react-query';
-import { api, unwrap } from './client.js';
+import { api, omitUndefined, unwrap } from './client.js';
 
 export const authKeys = {
   me: ['auth', 'me'] as const,
@@ -24,10 +24,14 @@ export async function login(body: LoginRequest): Promise<User> {
   return (await unwrap(api.POST('/auth/login', { body }))).user;
 }
 
-export async function register({ locale, ...rest }: RegisterRequest): Promise<User> {
-  // Zod infers `locale?: Locale | undefined`; the OpenAPI type wants the key omitted instead.
-  const body = locale ? { ...rest, locale } : rest;
-  return (await unwrap(api.POST('/auth/register', { body }))).user;
+export async function register(body: RegisterRequest): Promise<User> {
+  return (
+    await unwrap(
+      api.POST('/auth/register', {
+        body: { ...omitUndefined(body), email: body.email, password: body.password },
+      }),
+    )
+  ).user;
 }
 
 export async function logout(): Promise<void> {

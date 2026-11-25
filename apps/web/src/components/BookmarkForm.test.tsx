@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { mockFetchRoutes, renderWithQuery } from '../test/render.js';
-import { AddBookmarkForm } from './AddBookmarkForm.js';
+import { BookmarkForm } from './BookmarkForm.js';
 
 const preview = {
   finalUrl: 'https://example.org/article',
@@ -23,11 +23,11 @@ function setup(previewBody: unknown = preview, previewStatus = 200) {
     },
   });
   const onSaved = vi.fn();
-  renderWithQuery(<AddBookmarkForm onSaved={onSaved} onCancel={vi.fn()} />);
+  renderWithQuery(<BookmarkForm onSaved={onSaved} onCancel={vi.fn()} />);
   return { fetchMock, created, onSaved };
 }
 
-describe('AddBookmarkForm', () => {
+describe('BookmarkForm (create)', () => {
   it('prefills title and description from the server preview', async () => {
     setup();
     await userEvent.type(screen.getByLabelText('Address (URL)'), 'example.org/article');
@@ -104,5 +104,93 @@ describe('AddBookmarkForm', () => {
         input instanceof Request && input.method === 'POST' && input.url.endsWith('/api/bookmarks'),
     );
     expect(saves).toHaveLength(0);
+  });
+});
+
+describe('BookmarkForm (edit)', () => {
+  const bookmark = {
+    id: 'b1',
+    url: 'https://example.org/article',
+    title: 'Stored title',
+    description: 'Stored description',
+    note: 'Stored note',
+    type: 'link' as const,
+    status: 'catalog' as const,
+    readState: 'unread' as const,
+    pinned: false,
+    source: 'web' as const,
+    faviconUrl: null,
+    previewImageUrl: null,
+    metadataState: 'done' as const,
+    openCount: 0,
+    lastOpenedAt: null,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  };
+
+  function setupEdit() {
+    const patches: unknown[] = [];
+    const fetchMock = mockFetchRoutes({
+      'POST /api/link-preview': () => ({
+        status: 200,
+        body: { ...preview, finalUrl: 'https://example.org/new' },
+      }),
+      'PATCH /api/bookmarks/b1': async (request) => {
+        patches.push(await request.json());
+        return { status: 200, body: bookmark };
+      },
+    });
+    const onSaved = vi.fn();
+    renderWithQuery(<BookmarkForm bookmark={bookmark} onSaved={onSaved} onCancel={vi.fn()} />);
+    return { fetchMock, patches, onSaved };
+  }
+
+  it('is prefilled and does not fetch a preview for the unchanged address', async () => {
+    const { fetchMock } = setupEdit();
+    expect(screen.getByLabelText('Address (URL)')).toHaveValue('https://example.org/article');
+    expect(screen.getByLabelText('Title')).toHaveValue('Stored title');
+    expect(screen.getByLabelText('Note')).toHaveValue('Stored note');
+    expect(screen.getByLabelText('Catalog (rarely used links)')).toBeChecked();
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('sends only the changed fields', async () => {
+    const { patches, onSaved } = setupEdit();
+    const title = screen.getByLabelText('Title');
+    await userEvent.clear(title);
+    await userEvent.type(title, 'Better title');
+    await userEvent.click(screen.getByLabelText('Library'));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalled();
+    });
+    expect(patches).toEqual([{ title: 'Better title', status: 'active' }]);
+  });
+
+  it('keeps stored texts when the address changes and explains the refetch', async () => {
+    const { patches } = setupEdit();
+    const url = screen.getByLabelText('Address (URL)');
+    await userEvent.clear(url);
+    await userEvent.type(url, 'https://example.org/new');
+    expect(
+      await screen.findByText(
+        'Favicon and preview image will be fetched again for the new address.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Title')).toHaveValue('Stored title');
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => {
+      expect(patches).toEqual([{ url: 'https://example.org/new' }]);
+    });
+  });
+
+  it('closes without a request when nothing changed', async () => {
+    const { fetchMock, onSaved } = setupEdit();
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalled();
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

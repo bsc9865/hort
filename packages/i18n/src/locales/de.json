@@ -115,6 +115,17 @@
     "metadataPending": "Titel und Bilder werden geladen …",
     "opensInNewTab": "(öffnet in neuem Tab)",
     "savedOn": "Gespeichert am {{date}}",
-    "listLabel": "Lesezeichen"
+    "listLabel": "Lesezeichen",
+    "editTitle": "Lesezeichen bearbeiten",
+    "editAction": "Bearbeiten",
+    "editActionLabel": "Bearbeiten: {{title}}",
+    "trashAction": "In den Papierkorb",
+    "trashActionLabel": "In den Papierkorb: {{title}}",
+    "movedToTrash": "In den Papierkorb verschoben.",
+    "undo": "Rückgängig",
+    "restored": "Lesezeichen wiederhergestellt.",
+    "saveChanges": "Änderungen speichern",
+    "updated": "Änderungen gespeichert.",
+    "urlChangedHint": "Für die neue Adresse werden Favicon und Vorschaubild neu geladen."
   }
 }

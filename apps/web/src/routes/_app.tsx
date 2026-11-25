@@ -3,7 +3,7 @@ import { Link, Outlet, createFileRoute, redirect, useNavigate } from '@tanstack/
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { logout, meQuery } from '../api/auth.js';
-import { AddBookmarkForm } from '../components/AddBookmarkForm.js';
+import { BookmarkForm } from '../components/BookmarkForm.js';
 import { Button } from '../components/Button.js';
 import { Dialog } from '../components/Dialog.js';
 import { ToastProvider, useToast } from '../components/Toast.js';
@@ -94,7 +94,7 @@ function AppLayout() {
         <Outlet />
       </main>
       <Dialog open={adding} onClose={closeAdd} title={t('bookmarks.addTitle')}>
-        <AddBookmarkForm
+        <BookmarkForm
           onCancel={closeAdd}
           onSaved={() => {
             closeAdd();
