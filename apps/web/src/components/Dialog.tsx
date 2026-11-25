@@ -39,7 +39,11 @@ export function Dialog({ open, onClose, title, children }: DialogProps) {
     if (!dialog) return;
     const handleClose = () => {
       document.documentElement.classList.remove('overflow-hidden');
-      returnFocus.current?.focus();
+      // The close event fires a task later; never steal focus the user has moved meanwhile.
+      const active = document.activeElement;
+      if (!active || active === document.body || dialog.contains(active)) {
+        returnFocus.current?.focus();
+      }
       onClose();
     };
     dialog.addEventListener('close', handleClose);
