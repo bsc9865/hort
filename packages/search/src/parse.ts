@@ -1,0 +1,147 @@
+/**
+ * Search query language (see docs/search.md):
+ *   words, "exact phrases", -excluded, tag:x, site:x, in:x, is:x, before:YYYY-MM-DD,
+ *   after:YYYY-MM-DD; every operator can be negated with a leading "-" and take a "quoted"
+ *   value. The parser never fails: anything it does not understand is searched as text.
+ */
+
+export const IS_VALUES = ['unread', 'reading', 'read', 'pinned', 'catalog', 'trashed'] as const;
+export type IsValue = (typeof IS_VALUES)[number];
+
+export interface TextTerm {
+  kind: 'word' | 'phrase';
+  value: string;
+  negated: boolean;
+}
+
+export type Filter =
+  | { kind: 'tag'; value: string; negated: boolean }
+  | { kind: 'site'; value: string; negated: boolean }
+  | { kind: 'in'; value: string; negated: boolean }
+  | { kind: 'is'; value: IsValue; negated: boolean }
+  | { kind: 'before' | 'after'; value: Date; negated: boolean };
+
+export interface ParsedQuery {
+  terms: TextTerm[];
+  filters: Filter[];
+}
+
+interface Token {
+  negated: boolean;
+  /** Operator name in lower case, if the token has the form `name:value`. */
+  operator: string | null;
+  value: string;
+  quoted: boolean;
+  /** The token as typed, used when it turns out not to be a valid operator. */
+  raw: string;
+}
+
+/** Splits the input into tokens, honoring quotes (an unclosed quote runs to the end). */
+function tokenize(input: string): Token[] {
+  const tokens: Token[] = [];
+  let i = 0;
+  while (i < input.length) {
+    while (i < input.length && /\s/.test(input.charAt(i))) i += 1;
+    if (i >= input.length) break;
+    const start = i;
+    let negated = false;
+    if (input.charAt(i) === '-' && i + 1 < input.length && !/\s/.test(input.charAt(i + 1))) {
+      negated = true;
+      i += 1;
+    }
+    let operator: string | null = null;
+    const op = /^([a-zA-Z]+):(?=\S)/.exec(input.slice(i));
+    if (op?.[1]) {
+      operator = op[1].toLowerCase();
+      i += op[0].length;
+    }
+    let value: string;
+    let quoted = false;
+    if (input.charAt(i) === '"') {
+      quoted = true;
+      const end = input.indexOf('"', i + 1);
+      value = end === -1 ? input.slice(i + 1) : input.slice(i + 1, end);
+      i = end === -1 ? input.length : end + 1;
+    } else {
+      const match = /^\S+/.exec(input.slice(i));
+      value = match?.[0] ?? '';
+      i += value.length;
+    }
+    tokens.push({ negated, operator, value: value.trim(), quoted, raw: input.slice(start, i) });
+  }
+  return tokens;
+}
+
+/** Strict YYYY-MM-DD (UTC midnight); anything else is not a date. */
+function parseDate(value: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return null;
+  const [, y, m, d] = match.map(Number);
+  const date = new Date(Date.UTC(y ?? 0, (m ?? 1) - 1, d ?? 1));
+  return date.getUTCMonth() === (m ?? 1) - 1 && date.getUTCDate() === d ? date : null;
+}
+
+/** "https://www.Example.org/path" → "example.org". */
+export function normalizeSite(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/^[a-z][a-z0-9+.-]*:\/\//, '')
+    .replace(/[/?#].*$/, '')
+    .replace(/:\d+$/, '')
+    .replace(/^www\./, '')
+    .replace(/\.$/, '');
+}
+
+function toFilter(token: Token): Filter | null {
+  const { operator, value, negated } = token;
+  if (!operator || value === '') return null;
+  switch (operator) {
+    case 'tag':
+    case 'in':
+      return { kind: operator, value, negated };
+    case 'site': {
+      const site = normalizeSite(value);
+      return site ? { kind: 'site', value: site, negated } : null;
+    }
+    case 'is': {
+      const is = value.toLowerCase();
+      return (IS_VALUES as readonly string[]).includes(is)
+        ? { kind: 'is', value: is as IsValue, negated }
+        : null;
+    }
+    case 'before':
+    case 'after': {
+      const date = parseDate(value);
+      return date ? { kind: operator, value: date, negated } : null;
+    }
+    default:
+      return null;
+  }
+}
+
+export function parseQuery(input: string): ParsedQuery {
+  const terms: TextTerm[] = [];
+  const filters: Filter[] = [];
+  for (const token of tokenize(input.slice(0, 1000))) {
+    const filter = toFilter(token);
+    if (filter) {
+      filters.push(filter);
+      continue;
+    }
+    // Not an operator: search the text. "name:value" without a known operator stays one word.
+    const text = token.operator
+      ? token.raw.replace(/^-/, '').replaceAll('"', ' ').trim()
+      : token.value;
+    if (!/[\p{L}\p{N}]/u.test(text)) continue;
+    terms.push({
+      kind: token.quoted && !token.operator ? 'phrase' : 'word',
+      value: text,
+      negated: token.negated,
+    });
+  }
+  return { terms, filters };
+}
+
+export function isEmptyQuery(query: ParsedQuery): boolean {
+  return query.terms.length === 0 && query.filters.length === 0;
+}
