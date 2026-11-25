@@ -21,7 +21,7 @@
     "db:generate": "pnpm --filter @hort/db db:generate",
     "db:migrate": "pnpm --filter @hort/db db:migrate",
     "generate:api": "pnpm --filter @hort/web generate:api",
-    "test:e2e": "pnpm build && playwright test"
+    "test:e2e": "pnpm build && pnpm --filter @hort/extension build:e2e && playwright test"
   },
   "devDependencies": {
     "@axe-core/playwright": "~4.14.0",
