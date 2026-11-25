@@ -1,0 +1,28 @@
+# Hort – production-like setup. Start with: docker compose up -d
+# Then open http://localhost:3000 and create the first (admin) account.
+services:
+  hort:
+    build: .
+    image: hort:latest
+    restart: unless-stopped
+    init: true # reaps child processes (e.g. headless browsers for archiving later)
+    ports:
+      - '${HORT_PORT:-3000}:3000'
+    environment:
+      # Public URL when running behind a reverse proxy with HTTPS, e.g. https://hort.example.org
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      # Set to "true" when a trusted reverse proxy sets X-Forwarded-* headers.
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+    volumes:
+      - hort-data:/data # database (and later archived snapshots) – back up this volume
+    # Hardening: the app only writes to /data.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  hort-data:
