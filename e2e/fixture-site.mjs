@@ -23,6 +23,10 @@ const routes = {
     res
       .writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
       .end(page('Pancake Recipe', 'Fluffy pancakes')),
+  '/save-me': (res) =>
+    res
+      .writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
+      .end(page('Bookmarklet Target', 'Saved with the bookmarklet')),
   '/cover.png': (res) => res.writeHead(200, { 'content-type': 'image/png' }).end(PNG),
   '/icon.png': (res) => res.writeHead(200, { 'content-type': 'image/png' }).end(PNG),
 };

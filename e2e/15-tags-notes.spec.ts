@@ -44,7 +44,7 @@ test('tags with suggestions, Markdown note, and tag links to the search', async 
   // Escape closes the suggestions, not the dialog.
   await tags.fill('k');
   // Selected tags are not offered again: only "kabel" remains.
-  await expect(dialog.getByRole('option')).toHaveText([/^kabel/]);
+  await expect(dialog.getByRole('listbox').getByRole('option')).toHaveText([/^kabel/]);
   await tags.press('Escape');
   await expect(dialog).toBeVisible();
   await tags.fill('');
