@@ -59,7 +59,11 @@ function AppLayout() {
             {t('app.name')}
           </Link>
           <nav aria-label={t('nav.main')} className="flex gap-1">
-            <Link to="/" className={navLinkClass} activeOptions={{ exact: true }}>
+            <Link
+              to="/"
+              className={navLinkClass}
+              activeOptions={{ exact: true, includeSearch: false }}
+            >
               {t('nav.cockpit')}
             </Link>
             <Link to="/library" className={navLinkClass}>
