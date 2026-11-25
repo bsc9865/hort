@@ -24,7 +24,7 @@ test.describe('first-run setup', () => {
     await page.getByRole('button', { name: 'Create account' }).click();
 
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole('heading', { name: 'Cockpit' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Cockpit', exact: true })).toBeVisible();
     await expect(page.getByText(`Signed in as ${ADMIN.email}`)).toBeVisible();
   });
 

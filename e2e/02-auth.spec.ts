@@ -33,7 +33,7 @@ test.describe('sign in and out', () => {
   test('the session survives a reload and ends with sign out', async ({ page }) => {
     await login(page);
     await page.reload();
-    await expect(page.getByRole('heading', { name: 'Cockpit' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Cockpit', exact: true })).toBeVisible();
 
     await page.getByRole('button', { name: 'Sign out' }).click();
     await expect(page).toHaveURL(/\/login$/);

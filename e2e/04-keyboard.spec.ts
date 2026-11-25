@@ -30,7 +30,7 @@ test('the whole sign-in flow works with the keyboard only', async ({ page }) => 
   expect(await focusedName(page)).toBe('Password');
   await page.keyboard.type(ADMIN.password);
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Cockpit' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Cockpit', exact: true })).toBeVisible();
   await expect(page).toHaveTitle('Cockpit – Hort');
 
   // After client-side navigation focus starts at the top again, like a page load,

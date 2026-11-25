@@ -49,7 +49,7 @@ export async function login(page: Page, user = ADMIN): Promise<void> {
   await page.getByLabel('Email').fill(user.email);
   await page.getByLabel('Password').fill(user.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { name: 'Cockpit' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Cockpit', exact: true })).toBeVisible();
 }
 
 export async function expectNoA11yViolations(page: Page): Promise<void> {
