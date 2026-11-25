@@ -66,7 +66,8 @@
     "emailInvalid": "Please enter a valid email address.",
     "passwordTooShort": "The password must be at least {{min}} characters long.",
     "passwordTooLong": "The password can be at most {{max}} characters long.",
-    "summary": "Please correct the highlighted fields."
+    "summary": "Please correct the highlighted fields.",
+    "urlInvalid": "Please enter a valid web address (http or https)."
   },
   "pages": {
     "cockpit": {
@@ -86,5 +87,34 @@
       "title": "Page not found",
       "text": "This page does not exist."
     }
+  },
+  "bookmarks": {
+    "add": "Add bookmark",
+    "addTitle": "Add bookmark",
+    "shortcutHint": "Shortcut: N",
+    "url": "Address (URL)",
+    "urlHint": "Paste a link – title and images are fetched automatically.",
+    "title": "Title",
+    "description": "Description",
+    "note": "Note",
+    "noteHint": "Markdown is supported.",
+    "target": "Save to",
+    "targetLibrary": "Library",
+    "targetCatalog": "Catalog (rarely used links)",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "previewLoading": "Loading preview…",
+    "previewReady": "Preview loaded.",
+    "previewFailed": "No preview available. You can still save the bookmark.",
+    "alreadySaved": "You already saved this address.",
+    "saved": "Bookmark saved.",
+    "untitled": "Untitled",
+    "loadMore": "Load more",
+    "loadingMore": "Loading…",
+    "metadataPending": "Loading title and images…",
+    "opensInNewTab": "(opens in a new tab)",
+    "savedOn": "Saved {{date}}",
+    "listLabel": "Bookmarks"
   }
 }

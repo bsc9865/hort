@@ -1,8 +1,13 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { Link, Outlet, createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { logout, meQuery } from '../api/auth.js';
+import { AddBookmarkForm } from '../components/AddBookmarkForm.js';
 import { Button } from '../components/Button.js';
+import { Dialog } from '../components/Dialog.js';
+import { ToastProvider, useToast } from '../components/Toast.js';
+import { useHotkey } from '../lib/hotkeys.js';
 
 /** Layout for all signed-in pages; redirects to the login page when there is no session. */
 export const Route = createFileRoute('/_app')({
@@ -10,8 +15,16 @@ export const Route = createFileRoute('/_app')({
     const user = await context.queryClient.query({ ...meQuery, staleTime: 'static' });
     if (!user) throw redirect({ to: '/login', search: { redirect: location.href } });
   },
-  component: AppLayout,
+  component: AppLayoutWithToasts,
 });
+
+function AppLayoutWithToasts() {
+  return (
+    <ToastProvider>
+      <AppLayout />
+    </ToastProvider>
+  );
+}
 
 const navLinkClass =
   'rounded-md px-3 py-2 text-sm font-medium text-muted hover:text-fg data-[status=active]:bg-surface data-[status=active]:text-fg';
@@ -21,6 +34,15 @@ function AppLayout() {
   const { data: user } = useSuspenseQuery(meQuery);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const toast = useToast();
+  const [adding, setAdding] = useState(false);
+  const openAdd = useCallback(() => {
+    setAdding(true);
+  }, []);
+  const closeAdd = useCallback(() => {
+    setAdding(false);
+  }, []);
+  useHotkey('n', openAdd);
   const logoutMutation = useMutation({
     mutationFn: logout,
     onSettled: async () => {
@@ -48,6 +70,9 @@ function AppLayout() {
             </Link>
           </nav>
           <div className="ml-auto flex items-center gap-3">
+            <Button aria-keyshortcuts="n" title={t('bookmarks.shortcutHint')} onClick={openAdd}>
+              {t('bookmarks.add')}
+            </Button>
             {user ? (
               <span className="hidden text-sm text-muted sm:inline">
                 {t('auth.signedInAs', { email: user.email })}
@@ -68,6 +93,15 @@ function AppLayout() {
       <main id="main" className="mx-auto max-w-6xl px-4 py-8">
         <Outlet />
       </main>
+      <Dialog open={adding} onClose={closeAdd} title={t('bookmarks.addTitle')}>
+        <AddBookmarkForm
+          onCancel={closeAdd}
+          onSaved={() => {
+            closeAdd();
+            toast(t('bookmarks.saved'));
+          }}
+        />
+      </Dialog>
     </div>
   );
 }

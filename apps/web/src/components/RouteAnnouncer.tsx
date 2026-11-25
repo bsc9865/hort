@@ -15,17 +15,17 @@ export function RouteAnnouncer() {
 
   useEffect(() => {
     const update = (moveFocus: boolean) => {
+      const focusedAtNavigation = document.activeElement;
       // Wait for the new route to render its heading.
       requestAnimationFrame(() => {
         const heading = document.querySelector('#main h1')?.textContent.trim();
         const title = heading ? `${heading} – ${t('app.name')}` : t('app.name');
         document.title = title;
         if (moveFocus) {
-          // Never steal focus from something the user already focused in the new page.
-          const userFocusedContent = document
-            .querySelector('#main')
-            ?.contains(document.activeElement);
-          if (!userFocusedContent) topRef.current?.focus({ preventScroll: true });
+          // Never steal focus the user moved since the navigation started.
+          const current = document.activeElement;
+          const userMovedFocus = current !== focusedAtNavigation && current !== document.body;
+          if (!userMovedFocus) topRef.current?.focus({ preventScroll: true });
           setAnnouncement(title);
         }
       });
@@ -40,7 +40,7 @@ export function RouteAnnouncer() {
   return (
     <>
       <div ref={topRef} tabIndex={-1} className="outline-none" />
-      <div aria-live="polite" aria-atomic="true" className="sr-only">
+      <div id="route-announcer" aria-live="polite" aria-atomic="true" className="sr-only">
         {announcement}
       </div>
     </>

@@ -66,7 +66,8 @@
     "emailInvalid": "Bitte gib eine gültige E-Mail-Adresse ein.",
     "passwordTooShort": "Das Passwort muss mindestens {{min}} Zeichen lang sein.",
     "passwordTooLong": "Das Passwort darf höchstens {{max}} Zeichen lang sein.",
-    "summary": "Bitte korrigiere die markierten Felder."
+    "summary": "Bitte korrigiere die markierten Felder.",
+    "urlInvalid": "Bitte gib eine gültige Webadresse ein (http oder https)."
   },
   "pages": {
     "cockpit": {
@@ -86,5 +87,34 @@
       "title": "Seite nicht gefunden",
       "text": "Diese Seite gibt es nicht."
     }
+  },
+  "bookmarks": {
+    "add": "Lesezeichen hinzufügen",
+    "addTitle": "Lesezeichen hinzufügen",
+    "shortcutHint": "Tastenkürzel: N",
+    "url": "Adresse (URL)",
+    "urlHint": "Füge einen Link ein – Titel und Bilder werden automatisch geladen.",
+    "title": "Titel",
+    "description": "Beschreibung",
+    "note": "Notiz",
+    "noteHint": "Markdown wird unterstützt.",
+    "target": "Speichern in",
+    "targetLibrary": "Bibliothek",
+    "targetCatalog": "Katalog (selten genutzte Links)",
+    "save": "Speichern",
+    "saving": "Wird gespeichert …",
+    "cancel": "Abbrechen",
+    "previewLoading": "Vorschau wird geladen …",
+    "previewReady": "Vorschau geladen.",
+    "previewFailed": "Keine Vorschau verfügbar. Du kannst das Lesezeichen trotzdem speichern.",
+    "alreadySaved": "Diese Adresse hast du bereits gespeichert.",
+    "saved": "Lesezeichen gespeichert.",
+    "untitled": "Ohne Titel",
+    "loadMore": "Mehr laden",
+    "loadingMore": "Wird geladen …",
+    "metadataPending": "Titel und Bilder werden geladen …",
+    "opensInNewTab": "(öffnet in neuem Tab)",
+    "savedOn": "Gespeichert am {{date}}",
+    "listLabel": "Lesezeichen"
   }
 }

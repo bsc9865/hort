@@ -29,3 +29,25 @@ export async function requestBody(fetchMock: ReturnType<typeof mockFetchJson>): 
   if (!(input instanceof Request)) throw new Error('Expected fetch to be called with a Request');
   return input.json();
 }
+
+type RouteHandler = (
+  request: Request,
+) => { status: number; body: unknown } | Promise<{ status: number; body: unknown }>;
+
+/** Stubs `fetch` and dispatches by "METHOD /path"; unknown routes answer 404. */
+export function mockFetchRoutes(routes: Record<string, RouteHandler>) {
+  const fetchMock = vi.fn(async (input: RequestInfo | URL, _init?: RequestInit) => {
+    const request = input instanceof Request ? input : new Request(input);
+    const key = `${request.method} ${new URL(request.url).pathname}`;
+    const handler = routes[key];
+    const { status, body } = handler
+      ? await handler(request)
+      : { status: 404, body: { error: { code: 'NOT_FOUND', message: key } } };
+    return new Response(JSON.stringify(body), {
+      status,
+      headers: { 'content-type': 'application/json' },
+    });
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
