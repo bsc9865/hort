@@ -4,6 +4,7 @@ import { useId, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { bookmarkKeys, createBookmark, previewLink, updateBookmark } from '../api/bookmarks.js';
 import { collectionKeys } from '../api/collections.js';
+import { dashboardApi, dashboardKeys, dashboardQuery } from '../api/dashboard.js';
 import { tagKeys } from '../api/tags.js';
 import { Markdown } from '../lib/markdown.js';
 import { toHttpUrl } from '../lib/url.js';
@@ -19,6 +20,8 @@ type EditableStatus = Extract<BookmarkStatus, 'active' | 'catalog'>;
 interface BookmarkFormProps {
   /** Edit this bookmark; omitted: create a new one. */
   bookmark?: Bookmark;
+  /** Prefill for a new bookmark (bookmarklet, share target). */
+  initial?: { url?: string | undefined; title?: string | undefined };
   onSaved: () => void;
   onCancel: () => void;
 }
@@ -31,6 +34,8 @@ interface FormValues {
   status: EditableStatus;
   tags: string[];
   collectionIds: string[];
+  /** Also place the new bookmark in this cockpit group ('' = no). */
+  groupId: string;
 }
 
 /** Only the fields that differ from the stored bookmark. */
@@ -52,16 +57,21 @@ function changedFields(bookmark: Bookmark, values: FormValues): UpdateBookmarkRe
   return changes;
 }
 
-export function BookmarkForm({ bookmark, onSaved, onCancel }: BookmarkFormProps) {
+export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkFormProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const noteId = useId();
   const noteHintId = useId();
+  const groupSelectId = useId();
+  const groupHintId = useId();
   const editing = bookmark !== undefined;
 
-  const [url, setUrl] = useState(bookmark?.url ?? '');
+  const [url, setUrl] = useState(bookmark?.url ?? initial?.url ?? '');
   // null = not edited yet: show the value from the preview instead (create mode only).
-  const [titleInput, setTitleInput] = useState<string | null>(bookmark?.title ?? null);
+  const [titleInput, setTitleInput] = useState<string | null>(
+    // An empty prefilled title falls back to the preview's title.
+    bookmark?.title ?? (initial?.title === '' ? null : (initial?.title ?? null)),
+  );
   const [descriptionInput, setDescriptionInput] = useState<string | null>(
     bookmark?.description ?? null,
   );
@@ -74,6 +84,10 @@ export function BookmarkForm({ bookmark, onSaved, onCancel }: BookmarkFormProps)
     bookmark?.status === 'catalog' ? 'catalog' : 'active',
   );
   const [urlError, setUrlError] = useState<string>();
+  const [groupId, setGroupId] = useState('');
+  // Placing a new link in the cockpit is offered when creating only.
+  const dashboard = useQuery({ ...dashboardQuery, enabled: !editing });
+  const cockpitTabs = (dashboard.data?.tabs ?? []).filter((tab) => tab.groups.length > 0);
 
   const debounced = toHttpUrl(useDebounced(url, 400));
   // When editing, only preview a changed address.
@@ -94,7 +108,9 @@ export function BookmarkForm({ bookmark, onSaved, onCancel }: BookmarkFormProps)
   const save = useMutation({
     mutationFn: async (values: FormValues) => {
       if (!bookmark) {
-        await createBookmark({ ...values, source: 'web' });
+        const { groupId: group, ...fields } = values;
+        const created = await createBookmark({ ...fields, source: 'web' });
+        if (group) await dashboardApi.createItem({ groupId: group, bookmarkId: created.id });
         return;
       }
       const changes = changedFields(bookmark, values);
@@ -107,6 +123,7 @@ export function BookmarkForm({ bookmark, onSaved, onCancel }: BookmarkFormProps)
         queryClient.invalidateQueries({ queryKey: bookmarkKeys.all }),
         queryClient.invalidateQueries({ queryKey: tagKeys.all }),
         queryClient.invalidateQueries({ queryKey: collectionKeys.all }),
+        queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
       ]);
       onSaved();
     },
@@ -117,7 +134,17 @@ export function BookmarkForm({ bookmark, onSaved, onCancel }: BookmarkFormProps)
     const valid = toHttpUrl(url);
     setUrlError(valid ? undefined : t('validation.urlInvalid'));
     if (!valid) return;
-    save.mutate({ url: valid, title, description, note, status, tags, collectionIds });
+    save.mutate({
+      url: valid,
+      title,
+      description,
+      note,
+      // Cockpit links are always active (the server activates them as well).
+      status: groupId ? 'active' : status,
+      tags,
+      collectionIds,
+      groupId,
+    });
   }
 
   const statusText = !target
@@ -226,7 +253,8 @@ export function BookmarkForm({ bookmark, onSaved, onCancel }: BookmarkFormProps)
               type="radio"
               name="status"
               value={value}
-              checked={status === value}
+              checked={(groupId ? 'active' : status) === value}
+              disabled={value === 'catalog' && groupId !== ''}
               onChange={() => {
                 setStatus(value);
               }}
@@ -235,6 +263,37 @@ export function BookmarkForm({ bookmark, onSaved, onCancel }: BookmarkFormProps)
           </label>
         ))}
       </fieldset>
+
+      {!editing && cockpitTabs.length > 0 ? (
+        <div className="flex flex-col gap-1">
+          <label htmlFor={groupSelectId} className="text-sm font-medium">
+            {t('bookmarks.cockpitGroup')}
+          </label>
+          <select
+            id={groupSelectId}
+            value={groupId}
+            aria-describedby={groupHintId}
+            onChange={(event) => {
+              setGroupId(event.target.value);
+            }}
+            className="rounded-md border border-border bg-surface px-2 py-2 text-sm"
+          >
+            <option value="">{t('bookmarks.cockpitGroupNone')}</option>
+            {cockpitTabs.map((tab) => (
+              <optgroup key={tab.id} label={tab.name}>
+                {tab.groups.map((group) => (
+                  <option key={group.id} value={group.id}>
+                    {group.name}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+          <p id={groupHintId} className="text-sm text-muted">
+            {t('bookmarks.cockpitGroupHint')}
+          </p>
+        </div>
+      ) : null}
 
       <div className="flex justify-end gap-2">
         <Button variant="secondary" onClick={onCancel}>

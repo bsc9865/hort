@@ -28,6 +28,68 @@ function setup(previewBody: unknown = preview, previewStatus = 200) {
 }
 
 describe('BookmarkForm (create)', () => {
+  it('starts from a prefilled address and title and can place the link in the cockpit', async () => {
+    const created: unknown[] = [];
+    const placed: unknown[] = [];
+    mockFetchRoutes({
+      'POST /api/link-preview': () => ({ status: 200, body: preview }),
+      'GET /api/dashboard': () => ({
+        status: 200,
+        body: {
+          tabs: [
+            {
+              id: 'tab1',
+              name: 'Work',
+              color: null,
+              columns: 3,
+              groups: [
+                {
+                  id: 'g1',
+                  tabId: 'tab1',
+                  name: 'Tools',
+                  color: null,
+                  column: 1,
+                  sortMode: 'manual',
+                  items: [],
+                },
+              ],
+            },
+          ],
+        },
+      }),
+      'POST /api/bookmarks': async (request) => {
+        created.push(await request.json());
+        return { status: 201, body: { id: 'new' } };
+      },
+      'POST /api/dashboard/items': async (request) => {
+        placed.push(await request.json());
+        return { status: 201, body: {} };
+      },
+    });
+    const onSaved = vi.fn();
+    renderWithQuery(
+      <BookmarkForm
+        initial={{ url: 'https://example.org/article', title: 'From the page' }}
+        onSaved={onSaved}
+        onCancel={vi.fn()}
+      />,
+    );
+    expect(screen.getByLabelText('Address (URL)')).toHaveValue('https://example.org/article');
+    expect(screen.getByLabelText('Title')).toHaveValue('From the page');
+    await userEvent.click(screen.getByLabelText('Catalog (rarely used links)'));
+    await userEvent.selectOptions(await screen.findByLabelText('Also add to the cockpit'), 'g1');
+    // Cockpit links live in the library.
+    expect(screen.getByLabelText('Catalog (rarely used links)')).toBeDisabled();
+    expect(screen.getByLabelText('Library')).toBeChecked();
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalled();
+    });
+    expect(created[0]).toMatchObject({ title: 'From the page', status: 'active' });
+    expect(created[0]).not.toHaveProperty('groupId');
+    expect(placed).toEqual([{ groupId: 'g1', bookmarkId: 'new' }]);
+  });
+
   it('prefills title and description from the server preview', async () => {
     setup();
     await userEvent.type(screen.getByLabelText('Address (URL)'), 'example.org/article');

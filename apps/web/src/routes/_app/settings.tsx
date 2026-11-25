@@ -3,6 +3,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { meQuery } from '../../api/auth.js';
 import { ApiTokensSection } from '../../components/ApiTokensSection.js';
+import { BookmarkletSection } from '../../components/BookmarkletSection.js';
 import { ExportSection } from '../../components/ExportSection.js';
 import { ImportSection } from '../../components/ImportSection.js';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher.js';
@@ -30,6 +31,7 @@ function SettingsPage() {
       <ImportSection />
       <ExportSection />
       <TrashSettings />
+      <BookmarkletSection />
       <ApiTokensSection />
       <section
         aria-labelledby="account"

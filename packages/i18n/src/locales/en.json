@@ -133,7 +133,10 @@
     "collectionsLabel": "Collections",
     "showNote": "Show note",
     "notePreview": "Preview",
-    "searchTag": "#{{tag}} – show all bookmarks with this tag"
+    "searchTag": "#{{tag}} – show all bookmarks with this tag",
+    "cockpitGroup": "Also add to the cockpit",
+    "cockpitGroupNone": "No",
+    "cockpitGroupHint": "Links in the cockpit are always in the library, not in the catalog."
   },
   "import": {
     "title": "Import",
@@ -447,5 +450,20 @@
     "revokeQuestion": "Revoke “{{name}}”? Apps using it lose access immediately.",
     "revoked": "Token revoked.",
     "cancel": "Cancel"
+  },
+  "save": {
+    "title": "Save to Hort",
+    "saved": "Saved. This window closes by itself.",
+    "close": "Close window",
+    "openLibrary": "Open library"
+  },
+  "bookmarklet": {
+    "title": "Bookmarklet",
+    "intro": "Drag this button into your browser’s bookmarks bar. Clicking it on any page opens a small window to save that page. Works in every browser, no extension needed.",
+    "linkText": "Save to Hort",
+    "dragHint": "Drag the button into the bookmarks bar.",
+    "codeLabel": "Or create a bookmark with this address",
+    "copy": "Copy code",
+    "copied": "Copied."
   }
 }

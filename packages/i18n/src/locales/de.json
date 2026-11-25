@@ -133,7 +133,10 @@
     "collectionsLabel": "Collections",
     "showNote": "Notiz anzeigen",
     "notePreview": "Vorschau",
-    "searchTag": "#{{tag}} – alle Lesezeichen mit diesem Tag zeigen"
+    "searchTag": "#{{tag}} – alle Lesezeichen mit diesem Tag zeigen",
+    "cockpitGroup": "Auch ins Cockpit",
+    "cockpitGroupNone": "Nein",
+    "cockpitGroupHint": "Links im Cockpit liegen immer in der Bibliothek, nicht im Katalog."
   },
   "import": {
     "title": "Import",
@@ -447,5 +450,20 @@
     "revokeQuestion": "„{{name}}“ widerrufen? Apps, die es nutzen, verlieren sofort den Zugriff.",
     "revoked": "Token widerrufen.",
     "cancel": "Abbrechen"
+  },
+  "save": {
+    "title": "In Hort speichern",
+    "saved": "Gespeichert. Dieses Fenster schließt sich gleich von selbst.",
+    "close": "Fenster schließen",
+    "openLibrary": "Bibliothek öffnen"
+  },
+  "bookmarklet": {
+    "title": "Bookmarklet",
+    "intro": "Zieh diesen Button in die Lesezeichenleiste deines Browsers. Ein Klick darauf öffnet auf jeder Seite ein kleines Fenster, um sie zu speichern. Funktioniert in jedem Browser, ohne Erweiterung.",
+    "linkText": "In Hort speichern",
+    "dragHint": "Zieh den Button in die Lesezeichenleiste.",
+    "codeLabel": "Oder lege ein Lesezeichen mit dieser Adresse an",
+    "copy": "Code kopieren",
+    "copied": "Kopiert."
   }
 }
