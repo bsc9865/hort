@@ -38,7 +38,9 @@ export class ConfigError extends Error {
 
 /** Parses and validates the server configuration from environment variables. */
 export function loadConfig(env: Record<string, string | undefined>): Config {
-  const result = envSchema.safeParse(env);
+  // Empty values (e.g. `PUBLIC_URL=` or `${PUBLIC_URL:-}` in compose files) count as unset.
+  const defined = Object.fromEntries(Object.entries(env).filter(([, value]) => value !== ''));
+  const result = envSchema.safeParse(defined);
   if (!result.success) {
     throw new ConfigError(
       result.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`),

@@ -24,6 +24,14 @@ describe('loadConfig', () => {
     expect(config).toMatchObject({ publicOrigin: 'https://hort.example.org', trustProxy: true });
   });
 
+  it('treats empty variables as unset', () => {
+    expect(loadConfig({ PUBLIC_URL: '', PORT: '', TRUST_PROXY: '' })).toMatchObject({
+      publicOrigin: undefined,
+      port: 3000,
+      trustProxy: false,
+    });
+  });
+
   it('rejects non-http public URLs', () => {
     expect(() => loadConfig({ PUBLIC_URL: 'ftp://example.org' })).toThrow(ConfigError);
   });

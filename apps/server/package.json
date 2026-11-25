@@ -4,6 +4,10 @@
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
+  "files": [
+    "dist",
+    "!dist/**/*.map"
+  ],
   "scripts": {
     "dev": "NODE_ENV=development tsx watch --conditions=source src/index.ts",
     "start": "node dist/index.js",
