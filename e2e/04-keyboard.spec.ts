@@ -11,7 +11,10 @@ function focusedName(page: Page): Promise<string> {
     const el = document.activeElement;
     if (!(el instanceof HTMLElement) || el === document.body) return '';
     const label = el.id ? document.querySelector(`label[for="${el.id}"]`)?.textContent : null;
-    return (label ?? el.getAttribute('aria-label') ?? el.textContent).trim();
+    // Like screen readers: aria-hidden content (e.g. a shortcut hint) is not part of the name.
+    const visible = el.cloneNode(true) as HTMLElement;
+    for (const hidden of visible.querySelectorAll('[aria-hidden="true"]')) hidden.remove();
+    return (label ?? el.getAttribute('aria-label') ?? visible.textContent).trim();
   });
 }
 
@@ -49,6 +52,7 @@ test('the whole sign-in flow works with the keyboard only', async ({ page }) => 
     'Library',
     'Settings',
     'Search bookmarks',
+    'Commands',
     'Add bookmark',
     'Sign out',
   ]);
