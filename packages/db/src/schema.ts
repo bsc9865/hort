@@ -136,6 +136,8 @@ export const jobs = sqliteTable(
     status: text('status', { enum: JOB_STATUSES }).notNull().default('queued'),
     attempts: integer('attempts').notNull().default(0),
     maxAttempts: integer('max_attempts').notNull().default(5),
+    /** Higher runs first; interactive work (0) before bulk work like imports (negative). */
+    priority: integer('priority').notNull().default(0),
     /** Earliest time the job may run (used for delays and retry backoff). */
     runAt: timestamp('run_at')
       .notNull()
@@ -148,7 +150,7 @@ export const jobs = sqliteTable(
     updatedAt: updatedAt(),
   },
   (t) => [
-    index('jobs_status_run_at_idx').on(t.status, t.runAt),
+    index('jobs_claim_idx').on(t.status, t.priority, t.runAt),
     uniqueIndex('jobs_dedupe_key_active_unique')
       .on(t.dedupeKey)
       .where(sql`${t.status} in ('queued', 'running') and ${t.dedupeKey} is not null`),

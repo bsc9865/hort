@@ -1,5 +1,5 @@
 export { JobTimeoutError, PermanentJobError } from './errors.js';
-export { enqueueJob, type EnqueueOptions } from './queue.js';
+export { enqueueJob, enqueueJobs, type BulkJob, type EnqueueOptions } from './queue.js';
 export {
   JobWorker,
   defaultBackoffMs,

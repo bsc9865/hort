@@ -2,7 +2,7 @@ import { eq, jobs, openDatabase, runMigrations, type DatabaseHandle } from '@hor
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { PermanentJobError } from './errors.js';
-import { enqueueJob } from './queue.js';
+import { enqueueJob, enqueueJobs } from './queue.js';
 import { JobWorker, defaultBackoffMs, defineJob, type JobDefinition } from './worker.js';
 
 let handle: DatabaseHandle;
@@ -59,7 +59,33 @@ describe('enqueueJob', () => {
   });
 });
 
+describe('enqueueJobs', () => {
+  it('adds many jobs and respects dedupe keys', () => {
+    enqueueJob(handle.db, 'greet', {}, { dedupeKey: 'k1' });
+    const items = Array.from({ length: 1200 }, (_, i) => ({
+      payload: { i },
+      dedupeKey: `k${String(i)}`,
+    }));
+    expect(enqueueJobs(handle.db, 'greet', items, { priority: -10 })).toBe(1199);
+    expect(handle.db.select().from(jobs).where(eq(jobs.priority, -10)).all()).toHaveLength(1199);
+  });
+});
+
 describe('JobWorker', () => {
+  it('runs higher-priority jobs first', async () => {
+    const order: string[] = [];
+    const handler = (p: { name: string }) => {
+      order.push(p.name);
+      return Promise.resolve();
+    };
+    enqueueJob(handle.db, 'greet', { name: 'bulk' }, { priority: -10 });
+    enqueueJob(handle.db, 'greet', { name: 'interactive' });
+    const w = worker([greet(handler)], 1);
+    await w.runDue();
+    await w.runDue();
+    expect(order).toEqual(['interactive', 'bulk']);
+  });
+
   it('runs due jobs with the validated payload and marks them done', async () => {
     const handler = vi.fn(() => Promise.resolve());
     const id = enqueueJob(handle.db, 'greet', { name: 'Ada' }) ?? '';

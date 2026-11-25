@@ -6,6 +6,8 @@ export interface EnqueueOptions {
   /** At most one queued/running job per key; further enqueues are ignored. */
   dedupeKey?: string;
   maxAttempts?: number;
+  /** Higher runs first (default 0). Use negative values for bulk work. */
+  priority?: number;
 }
 
 /**
@@ -28,9 +30,38 @@ export function enqueueJob(
       runAt: options.runAt ?? new Date(),
       dedupeKey: options.dedupeKey ?? null,
       ...(options.maxAttempts ? { maxAttempts: options.maxAttempts } : {}),
+      ...(options.priority ? { priority: options.priority } : {}),
     })
     .onConflictDoNothing()
     .returning({ id: jobs.id })
     .all();
   return row?.id ?? null;
+}
+
+export interface BulkJob {
+  payload: unknown;
+  dedupeKey?: string;
+}
+
+/** Enqueues many jobs of one type efficiently (chunked multi-row inserts); returns the count added. */
+export function enqueueJobs(
+  db: DbExecutor,
+  type: string,
+  items: BulkJob[],
+  options: Omit<EnqueueOptions, 'dedupeKey'> = {},
+): number {
+  const runAt = options.runAt ?? new Date();
+  let added = 0;
+  for (let i = 0; i < items.length; i += 500) {
+    const rows = items.slice(i, i + 500).map((item) => ({
+      type,
+      payload: item.payload,
+      runAt,
+      dedupeKey: item.dedupeKey ?? null,
+      ...(options.maxAttempts ? { maxAttempts: options.maxAttempts } : {}),
+      ...(options.priority ? { priority: options.priority } : {}),
+    }));
+    added += db.insert(jobs).values(rows).onConflictDoNothing().run().changes;
+  }
+  return added;
 }

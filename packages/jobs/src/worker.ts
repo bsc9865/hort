@@ -1,4 +1,4 @@
-import { and, asc, eq, jobs, lt, lte, sql, type Db, type JobRow } from '@hort/db';
+import { and, asc, desc, eq, jobs, lt, lte, sql, type Db, type JobRow } from '@hort/db';
 import type { ZodType } from 'zod';
 import { JobTimeoutError, PermanentJobError } from './errors.js';
 
@@ -159,7 +159,7 @@ export class JobWorker {
         .select({ id: jobs.id })
         .from(jobs)
         .where(and(eq(jobs.status, 'queued'), lte(jobs.runAt, now)))
-        .orderBy(asc(jobs.runAt), asc(jobs.id))
+        .orderBy(desc(jobs.priority), asc(jobs.runAt), asc(jobs.id))
         .limit(1)
         .get();
       if (!next) return undefined;
