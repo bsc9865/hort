@@ -100,6 +100,12 @@ Rarely used links go to the catalog: drag a cockpit link onto the catalog drop z
 "Move to catalog" in the group dialog. They disappear from the cockpit but stay searchable, and
 "Back to cockpit" (Library → Catalog) puts them back exactly where they were.
 
+## Saving from the browser
+
+**Settings → Bookmarklet** gives you a button for the bookmarks bar that works in every browser.
+The browser extension for Chrome, Edge and Firefox saves with tags, note, collections and a
+cockpit group in one step: [docs/extension.md](docs/extension.md).
+
 ## Search
 
 Press <kbd>/</kbd> and type. Words match as prefixes, `"phrases"` exactly, `-word` excludes.
@@ -124,6 +130,7 @@ other tools, plus Hort's own JSON export.
 Hort is API-first: everything the web app does goes through the documented REST API.
 The OpenAPI 3.1 spec is served at `/api/openapi.json` and committed as
 [`docs/openapi.json`](docs/openapi.json).
+Scripts authenticate with API tokens (**Settings → API tokens**): [docs/api.md](docs/api.md).
 
 ## Development
 

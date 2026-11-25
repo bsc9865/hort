@@ -17,25 +17,26 @@ The web app is just one API client; everything it does goes through the document
 
 ## Repository layout
 
-| Path                 | Package           | Purpose                                                                                   |
-| -------------------- | ----------------- | ----------------------------------------------------------------------------------------- |
-| `apps/server`        | `@hort/server`    | Hono app: routes, auth, middleware, static serving, startup                               |
-| `apps/web`           | `@hort/web`       | React SPA (Vite, TanStack Router + Query, Tailwind CSS)                                   |
-| `packages/shared`    | `@hort/shared`    | Zod schemas, types and constants shared by server and clients                             |
-| `packages/i18n`      | `@hort/i18n`      | `en`/`de` message catalogs, locale resolution                                             |
-| `packages/db`        | `@hort/db`        | Drizzle schema, migrations (`drizzle/`), connection, UUIDv7                               |
-| `packages/importers` | `@hort/importers` | Bookmark file parsers (Netscape HTML, Hort JSON; [ADR 0012](adr/0012-bookmark-import.md)) |
-| `packages/exporters` | `@hort/exporters` | Netscape HTML, CSV and Markdown from the export model ([ADR 0015](adr/0015-export.md))    |
-| `packages/search`    | `@hort/search`    | Search query parser and FTS5 query builder ([ADR 0016](adr/0016-search.md))               |
-| `packages/jobs`      | `@hort/jobs`      | Durable SQLite job queue and worker ([ADR 0008](adr/0008-sqlite-job-queue.md))            |
-| `e2e`                | –                 | Playwright end-to-end tests                                                               |
-| `docs`               | –                 | Roadmap, ADRs, generated `openapi.json`                                                   |
+| Path                 | Package           | Purpose                                                                                         |
+| -------------------- | ----------------- | ----------------------------------------------------------------------------------------------- |
+| `apps/server`        | `@hort/server`    | Hono app: routes, auth, middleware, static serving, startup                                     |
+| `apps/web`           | `@hort/web`       | React SPA (Vite, TanStack Router + Query, Tailwind CSS)                                         |
+| `apps/extension`     | `@hort/extension` | Browser extension, WXT, Manifest V3 ([ADR 0023](adr/0023-browser-extension-and-bookmarklet.md)) |
+| `packages/shared`    | `@hort/shared`    | Zod schemas, types and constants shared by server and clients                                   |
+| `packages/i18n`      | `@hort/i18n`      | `en`/`de` message catalogs, locale resolution                                                   |
+| `packages/db`        | `@hort/db`        | Drizzle schema, migrations (`drizzle/`), connection, UUIDv7                                     |
+| `packages/importers` | `@hort/importers` | Bookmark file parsers (Netscape HTML, Hort JSON; [ADR 0012](adr/0012-bookmark-import.md))       |
+| `packages/exporters` | `@hort/exporters` | Netscape HTML, CSV and Markdown from the export model ([ADR 0015](adr/0015-export.md))          |
+| `packages/search`    | `@hort/search`    | Search query parser and FTS5 query builder ([ADR 0016](adr/0016-search.md))                     |
+| `packages/jobs`      | `@hort/jobs`      | Durable SQLite job queue and worker ([ADR 0008](adr/0008-sqlite-job-queue.md))                  |
+| `e2e`                | –                 | Playwright end-to-end tests                                                                     |
+| `docs`               | –                 | Roadmap, ADRs, generated `openapi.json`                                                         |
 
 Packages are TypeScript project references (`tsc -b`). During development and tests, the
 `source` export condition resolves workspace packages to their `src/*.ts`; production uses
 the compiled `dist/`.
 
-Dependency direction: `web → shared, i18n` · `server → shared, i18n, db, jobs, importers, exporters, search` · `importers → shared` · `exporters → shared` · `web → search` (highlights) · `jobs → db` · `db → shared` ·
+Dependency direction: `web → shared, i18n` · `extension → shared, i18n` · `server → shared, i18n, db, jobs, importers, exporters, search` · `importers → shared` · `exporters → shared` · `web → search` (highlights) · `jobs → db` · `db → shared` ·
 `i18n → shared`. `shared` depends only on Zod.
 
 ## Server
@@ -59,6 +60,8 @@ Dependency direction: `web → shared, i18n` · `server → shared, i18n, db, jo
 See [ADR 0004](adr/0004-authentication-and-sessions.md). In short: Argon2id password hashes,
 random session tokens in an `httpOnly` cookie (only the SHA-256 hash is stored), 30-day
 sliding sessions, first user becomes admin, origin check against CSRF, in-memory rate limits.
+Scripts and the extension use API tokens (`Authorization: Bearer`, scopes `read`/`write`,
+hashed, revocable; [ADR 0022](adr/0022-api-tokens.md), [docs/api.md](api.md)).
 
 | Endpoint                  | Purpose                                         |
 | ------------------------- | ----------------------------------------------- |
@@ -123,7 +126,7 @@ deletion. Schema changes always go through a generated migration.
 | Level            | Tool                                       | Where                                      |
 | ---------------- | ------------------------------------------ | ------------------------------------------ |
 | Unit/integration | Vitest (`app.request()`, in-memory SQLite) | `**/src/**/*.test.ts`                      |
-| Components       | Vitest + Testing Library (jsdom)           | `apps/web/src/**/*.test.tsx`               |
+| Components       | Vitest + Testing Library (jsdom)           | `apps/{web,extension}/src/**/*.test.tsx`   |
 | End-to-end       | Playwright + axe-core                      | `e2e/` (fresh server and database per run) |
 
 CI (GitHub Actions) runs all of them plus a Docker build with a hardened smoke test

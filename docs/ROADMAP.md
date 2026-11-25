@@ -30,9 +30,9 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 **Capture**
 
 - [x] P1 Add bookmark via web UI (URL → auto title, description, favicon, preview image, fetched server-side)
-- [ ] P1 Browser extension (WXT): save current page with title, tags, note, target (dashboard group / collection / catalog)
-- [ ] P1 Bookmarklet (fallback for any browser)
-- [ ] P2 "Already saved" detection in extension and UI (normalized URL) – UI and API done, extension pending
+- [x] P1 Browser extension (WXT): save current page with title, tags, note, target (dashboard group / collection / catalog)
+- [x] P1 Bookmarklet (fallback for any browser)
+- [x] P2 "Already saved" detection in extension and UI (normalized URL)
 - [ ] P2 Save all open tabs / current window at once
 
 **Cockpit (dashboard)**
@@ -107,7 +107,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 
 **Platform & integration**
 
-- [ ] P2 REST API with scoped API tokens; OpenAPI docs page
+- [ ] P2 REST API with scoped API tokens; OpenAPI docs page – tokens done (read/write scopes), docs page pending
 - [ ] P2 Webhooks (bookmark created/updated/deleted)
 - [ ] P2 Automatic backups (scheduled JSON export + DB file to local path / WebDAV / S3-compatible)
 - [ ] P2 2FA (TOTP)
