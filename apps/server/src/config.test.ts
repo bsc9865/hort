@@ -11,6 +11,7 @@ describe('loadConfig', () => {
       dataDir: './data',
       publicOrigin: undefined,
       trustProxy: false,
+      allowPrivateNetworks: false,
     });
   });
 

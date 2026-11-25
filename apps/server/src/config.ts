@@ -14,6 +14,8 @@ const envSchema = z.object({
   PUBLIC_URL: z.url({ protocol: /^https?$/ }).optional(),
   /** Trust X-Forwarded-For / X-Forwarded-Proto from a reverse proxy. */
   TRUST_PROXY: z.stringbool().default(false),
+  /** Allow fetching pages in private networks (home lab). Off by default: SSRF protection. */
+  ALLOW_PRIVATE_NETWORKS: z.stringbool().default(false),
   /** Directory with the built web app (index.html + assets). */
   WEB_DIR: z.string().min(1).default(DEFAULT_WEB_DIR),
 });
@@ -27,6 +29,7 @@ export interface Config {
   publicOrigin: string | undefined;
   trustProxy: boolean;
   webDir: string;
+  allowPrivateNetworks: boolean;
 }
 
 export class ConfigError extends Error {
@@ -46,7 +49,16 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       result.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`),
     );
   }
-  const { NODE_ENV, HOST, PORT, DATA_DIR, PUBLIC_URL, TRUST_PROXY, WEB_DIR } = result.data;
+  const {
+    NODE_ENV,
+    HOST,
+    PORT,
+    DATA_DIR,
+    PUBLIC_URL,
+    TRUST_PROXY,
+    WEB_DIR,
+    ALLOW_PRIVATE_NETWORKS,
+  } = result.data;
   return {
     env: NODE_ENV,
     host: HOST,
@@ -55,5 +67,6 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     publicOrigin: PUBLIC_URL ? new URL(PUBLIC_URL).origin : undefined,
     trustProxy: TRUST_PROXY,
     webDir: WEB_DIR,
+    allowPrivateNetworks: ALLOW_PRIVATE_NETWORKS,
   };
 }

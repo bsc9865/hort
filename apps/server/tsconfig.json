@@ -8,8 +8,17 @@
   "include": ["src"],
   "exclude": ["src/**/*.test.ts", "src/test"],
   "references": [
-    { "path": "../../packages/shared" },
-    { "path": "../../packages/i18n" },
-    { "path": "../../packages/db" }
+    {
+      "path": "../../packages/shared"
+    },
+    {
+      "path": "../../packages/i18n"
+    },
+    {
+      "path": "../../packages/db"
+    },
+    {
+      "path": "../../packages/jobs"
+    }
   ]
 }
