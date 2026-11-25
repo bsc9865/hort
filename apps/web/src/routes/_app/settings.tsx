@@ -2,6 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { meQuery } from '../../api/auth.js';
+import { ImportSection } from '../../components/ImportSection.js';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher.js';
 import { ThemeSwitcher } from '../../components/ThemeSwitcher.js';
 
@@ -23,6 +24,7 @@ function SettingsPage() {
         <ThemeSwitcher />
         <LanguageSwitcher />
       </section>
+      <ImportSection />
       <section
         aria-labelledby="account"
         className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-6"

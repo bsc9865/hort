@@ -1,3 +1,4 @@
+import { IMPORT_MAX_BYTES } from '@hort/shared';
 import { useTranslation } from 'react-i18next';
 import { ApiRequestError } from '../api/client.js';
 
@@ -11,7 +12,7 @@ export function ErrorAlert({ error }: { error: unknown }) {
       role="alert"
       className="rounded-md border border-danger bg-danger-bg px-3 py-2 text-sm text-danger"
     >
-      {t(`errors.${code}`)}
+      {t(`errors.${code}`, { max: IMPORT_MAX_BYTES / 1024 / 1024 })}
     </div>
   );
 }

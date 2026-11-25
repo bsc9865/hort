@@ -84,6 +84,28 @@ function BookmarkItem({ bookmark, onEdit, onTrash }: BookmarkItemProps) {
         {bookmark.description ? (
           <p className="mt-1 line-clamp-2 text-sm">{bookmark.description}</p>
         ) : null}
+        {bookmark.collectionPaths.length > 0 || bookmark.tags.length > 0 ? (
+          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+            {bookmark.collectionPaths.length > 0 ? (
+              <ul aria-label={t('bookmarks.collectionsLabel')} className="flex flex-wrap gap-1">
+                {bookmark.collectionPaths.map((path) => (
+                  <li key={path} className="rounded border border-border px-1.5 py-0.5 text-xs">
+                    {path}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {bookmark.tags.length > 0 ? (
+              <ul aria-label={t('bookmarks.tagsLabel')} className="flex flex-wrap gap-1">
+                {bookmark.tags.map((tag) => (
+                  <li key={tag} className="rounded bg-bg px-1.5 py-0.5 text-xs text-muted">
+                    #{tag}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
         {bookmark.metadataState === 'pending' ? (
           <p className="mt-1 text-sm text-muted">{t('bookmarks.metadataPending')}</p>
         ) : null}
