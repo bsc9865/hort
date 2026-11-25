@@ -1,5 +1,6 @@
 import { httpUrlSchema } from './url.js';
 import { z } from 'zod';
+import { tagListSchema } from './tag.js';
 
 export const BOOKMARK_TYPES = ['link', 'note', 'image', 'file', 'pdf'] as const;
 export const bookmarkTypeSchema = z.enum(BOOKMARK_TYPES);
@@ -88,6 +89,8 @@ export const createBookmarkRequestSchema = z
     note: z.string().max(BOOKMARK_NOTE_MAX).optional(),
     status: editableBookmarkStatusSchema.optional(),
     source: bookmarkSourceSchema.optional(),
+    /** Tag names; existing tags are reused case-insensitively, new ones are created. */
+    tags: tagListSchema.optional(),
   })
   .meta({ id: 'CreateBookmarkRequest' });
 export type CreateBookmarkRequest = z.infer<typeof createBookmarkRequestSchema>;
@@ -101,6 +104,8 @@ export const updateBookmarkRequestSchema = z
     status: editableBookmarkStatusSchema,
     readState: readStateSchema,
     pinned: z.boolean(),
+    /** Replaces the bookmark's tags. */
+    tags: tagListSchema,
   })
   .partial()
   .refine((value) => Object.keys(value).length > 0, { error: 'At least one field is required' })

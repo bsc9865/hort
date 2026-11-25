@@ -1789,6 +1789,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List or suggest tags
+         * @description Without `q`: the most used tags. With `q`: tags whose name or one of its words starts with `q` (case-insensitive), exact and prefix matches first, then by use. Counts exclude the trash.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Tags with usage counts. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TagList"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/trash": {
         parameters: {
             query?: never;
@@ -2089,6 +2140,7 @@ export interface components {
             status?: "active" | "catalog";
             /** @enum {string} */
             source?: "web" | "extension" | "import" | "email" | "api" | "share";
+            tags?: string[];
         };
         BookmarkList: {
             items: components["schemas"]["Bookmark"][];
@@ -2111,6 +2163,7 @@ export interface components {
             /** @enum {string} */
             readState?: "unread" | "reading" | "read";
             pinned?: boolean;
+            tags?: string[];
         };
         ImportResult: {
             created: number;
@@ -2323,6 +2376,14 @@ export interface components {
             parentId: string | null;
             name: string;
             bookmarkCount: number;
+        };
+        TagList: {
+            items: components["schemas"]["Tag"][];
+        };
+        Tag: {
+            id: string;
+            name: string;
+            count: number;
         };
         EmptyTrashResponse: {
             deleted: number;

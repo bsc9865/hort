@@ -17,6 +17,7 @@ import type { Services } from './services.js';
 import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
 import { settingsRoutes } from './routes/settings.js';
+import { tagRoutes } from './routes/tags.js';
 import { trashRoutes } from './routes/trash.js';
 import { mountWebApp } from './static.js';
 
@@ -100,6 +101,7 @@ export function createApp(deps: AppDeps) {
   api.route('/', exportRoutes());
   api.route('/', dashboardRoutes());
   api.route('/', collectionRoutes());
+  api.route('/', tagRoutes());
   api.route('/', trashRoutes());
   api.route('/', settingsRoutes());
 

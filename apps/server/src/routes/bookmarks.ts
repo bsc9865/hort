@@ -29,6 +29,7 @@ import { RateLimiter } from '../auth/rate-limit.js';
 import { requireUser } from '../auth/require-user.js';
 import { FETCH_METADATA } from '../bookmarks/fetch-metadata-job.js';
 import { loadRelations } from '../bookmarks/relations.js';
+import { setBookmarkTags } from '../bookmarks/tags.js';
 import { toApiBookmark } from '../bookmarks/serialize.js';
 import { AppError } from '../errors.js';
 import { searchBookmarks } from '../search/execute.js';
@@ -233,11 +234,12 @@ export function bookmarkRoutes() {
         })
         .returning()
         .get();
+      if (body.tags) setBookmarkTags(tx, user.id, created.id, body.tags);
       enqueueMetadata(tx, created.id);
       return created;
     });
     services.worker.notify();
-    return c.json(toApiBookmark(row), 201);
+    return c.json(toApiBookmark(row, loadRelations(db, user.id, [row.id]).get(row.id)), 201);
   });
 
   router.openapi(listBookmarksRoute, (c) => {
@@ -323,7 +325,7 @@ export function bookmarkRoutes() {
     const user = requireUser(c);
     const { db, services } = c.var.deps;
     const existing = findOwnBookmark(db, user.id, c.req.valid('param').id);
-    const changes = c.req.valid('json');
+    const { tags: tagNames, ...changes } = c.req.valid('json');
     const urlChanged = changes.url !== undefined && changes.url !== existing.url;
 
     const row = db.transaction((tx) => {
@@ -331,6 +333,8 @@ export function bookmarkRoutes() {
         .update(bookmarks)
         .set({
           ...changes,
+          // Always touch the row, also when only the tags change.
+          updatedAt: new Date(),
           ...(urlChanged && changes.url
             ? { normalizedUrl: normalizeUrl(changes.url), metadataState: 'pending' as const }
             : {}),
@@ -340,6 +344,7 @@ export function bookmarkRoutes() {
         .where(eq(bookmarks.id, existing.id))
         .returning()
         .get();
+      if (tagNames) setBookmarkTags(tx, user.id, existing.id, tagNames);
       if (urlChanged) enqueueMetadata(tx, existing.id);
       return updated;
     });
