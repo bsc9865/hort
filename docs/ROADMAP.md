@@ -56,7 +56,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 
 - [x] P1 Instant search over title, URL, tags, notes, description (FTS5)
 - [x] P1 Search operators: `tag:`, `site:`, `in:`, `is:unread`, `before:`, `after:`, `-exclude`, `"phrase"`
-- [ ] P2 Command palette (Ctrl/Cmd+K) for search and all actions
+- [x] P2 Command palette (Ctrl/Cmd+K) for search and all actions
 
 **Maintenance**
 

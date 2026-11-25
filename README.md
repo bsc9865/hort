@@ -121,7 +121,8 @@ notes and tags only if you enable them. Revoke links any time (Settings → Shar
 
 ## Search
 
-Press <kbd>/</kbd> and type. Words match as prefixes, `"phrases"` exactly, `-word` excludes.
+<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd> opens the command palette: actions, collections, cockpit tabs and
+bookmarks in one box. Press <kbd>/</kbd> and type. Words match as prefixes, `"phrases"` exactly, `-word` excludes.
 Operators: `tag:`, `site:`, `in:` (collection), `is:unread|read|pinned|catalog|trashed`,
 `after:`/`before:` (dates). Full syntax: [docs/search.md](docs/search.md).
 
