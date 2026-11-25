@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { localeSchema } from './locale.js';
 
-export const PASSWORD_MIN_LENGTH = 12;
+export const PASSWORD_MIN_LENGTH = 9;
 /** Upper bound protects the server from hashing huge inputs. */
 export const PASSWORD_MAX_LENGTH = 256;
 
