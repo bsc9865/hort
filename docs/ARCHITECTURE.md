@@ -81,20 +81,20 @@ sliding sessions, first user becomes admin, origin check against CSRF, in-memory
   preview shown in the dialog and the job after saving share one fetch.
 - Duplicate detection compares `normalizeUrl()` (in `@hort/shared`, usable by all clients).
 
-| Endpoint                                                                     | Purpose                                                                          |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `POST /api/link-preview`                                                     | Metadata of a URL + already-saved check                                          |
-| `POST /api/bookmarks`                                                        | Save (metadata follows in the background)                                        |
-| `GET /api/bookmarks`                                                         | List (newest first) or search with `q` (ranked, highlights; [syntax](search.md)) |
-| `GET/PATCH/DELETE /api/bookmarks/{id}`                                       | Read, update, move to trash                                                      |
-| `GET /api/dashboard`                                                         | Whole cockpit (tabs → groups → links) in one request                             |
-| `POST/PATCH/DELETE /api/dashboard/{tabs,groups,items}`                       | Edit the cockpit ([ADR 0013](adr/0013-cockpit.md))                               |
-| `PUT /api/dashboard/tabs/order`, `…/tabs/{id}/layout`, `…/groups/{id}/items` | Reorder and move ([ADR 0014](adr/0014-cockpit-drag-and-drop.md))                 |
-| `POST /api/dashboard/from-collections`                                       | Build cockpit tabs from collections                                              |
-| `GET /api/collections`                                                       | Collections (flat, with parent ids and counts)                                   |
-| `POST /api/imports`                                                          | Import a Netscape HTML file or restore a Hort JSON export (multipart)            |
-| `GET /api/export?format=json\|html\|csv\|markdown`                           | Download all data ([format](export-format.md))                                   |
-| `GET /api/assets/{id}`                                                       | Cached favicon / preview image                                                   |
+| Endpoint                                                                     | Purpose                                                                                                            |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `POST /api/link-preview`                                                     | Metadata of a URL + already-saved check                                                                            |
+| `POST /api/bookmarks`                                                        | Save (metadata follows in the background)                                                                          |
+| `GET /api/bookmarks`                                                         | List (newest first; `view=library` or `view=catalog`) or search with `q` (ranked, highlights; [syntax](search.md)) |
+| `GET/PATCH/DELETE /api/bookmarks/{id}`                                       | Read, update, move to trash                                                                                        |
+| `GET /api/dashboard`                                                         | Whole cockpit (tabs → groups → links) in one request                                                               |
+| `POST/PATCH/DELETE /api/dashboard/{tabs,groups,items}`                       | Edit the cockpit ([ADR 0013](adr/0013-cockpit.md))                                                                 |
+| `PUT /api/dashboard/tabs/order`, `…/tabs/{id}/layout`, `…/groups/{id}/items` | Reorder and move ([ADR 0014](adr/0014-cockpit-drag-and-drop.md))                                                   |
+| `POST /api/dashboard/from-collections`                                       | Build cockpit tabs from collections                                                                                |
+| `GET /api/collections`                                                       | Collections (flat, with parent ids and counts)                                                                     |
+| `POST /api/imports`                                                          | Import a Netscape HTML file or restore a Hort JSON export (multipart)                                              |
+| `GET /api/export?format=json\|html\|csv\|markdown`                           | Download all data ([format](export-format.md))                                                                     |
+| `GET /api/assets/{id}`                                                       | Cached favicon / preview image                                                                                     |
 
 ## Data model
 

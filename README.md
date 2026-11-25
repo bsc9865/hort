@@ -94,6 +94,12 @@ docker compose start hort
 Using a bind mount (e.g. `./data:/data`) instead of the named volume? Make it writable for the
 container user: `sudo chown 1000:1000 ./data`.
 
+## Catalog
+
+Rarely used links go to the catalog: drag a cockpit link onto the catalog drop zone or use
+"Move to catalog" in the group dialog. They disappear from the cockpit but stay searchable, and
+"Back to cockpit" (Library → Catalog) puts them back exactly where they were.
+
 ## Search
 
 Press <kbd>/</kbd> and type. Words match as prefixes, `"phrases"` exactly, `-word` excludes.
