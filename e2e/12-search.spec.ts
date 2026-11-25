@@ -1,0 +1,91 @@
+import type { Page } from '@playwright/test';
+import {
+  FIXTURE_ORIGIN,
+  ensureAdmin,
+  expect,
+  expectNoA11yViolations,
+  login,
+  test,
+} from './fixtures.js';
+
+test.beforeEach(async ({ request, page }) => {
+  await ensureAdmin(request);
+  await login(page);
+  const add = (title: string, path: string) =>
+    page.request.post('/api/bookmarks', {
+      data: {
+        url: `${FIXTURE_ORIGIN}/article?search=${path}`,
+        title,
+        description: `About ${title}`,
+      },
+    });
+  for (const [title, path] of [
+    ['Quokka Zoo Guide', 'quokka'],
+    ['Quantum Computing Primer', 'quantum'],
+    ['Zebra Crossing Rules', 'zebra'],
+  ] as const) {
+    // The E2E database is shared by all tests: create each bookmark only once.
+    const existing = (await (
+      await page.request.get(`/api/bookmarks?q=${encodeURIComponent(`"${title}"`)}`)
+    ).json()) as { total: number };
+    if (existing.total === 0) expect((await add(title, path)).status()).toBe(201);
+  }
+});
+
+const searchBox = (page: Page) => page.getByRole('searchbox', { name: 'Search bookmarks' });
+const results = (page: Page) => page.getByRole('list', { name: 'Search results' });
+
+test('typing shows ranked, highlighted results and keeps focus', async ({ page }) => {
+  await searchBox(page).fill('quok');
+  await expect(page).toHaveURL(/\/library\?q=quok$/);
+  await expect(page.getByRole('heading', { name: 'Search results' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'match' })).toHaveText('1 match');
+  const item = results(page).getByRole('listitem').first();
+  await expect(item.getByRole('link', { name: /Quokka Zoo Guide/ })).toBeVisible();
+  await expect(item.locator('mark').first()).toHaveText('Quokka');
+  await expect(searchBox(page)).toBeFocused();
+});
+
+test('the slash key focuses the search and Escape clears it', async ({ page }) => {
+  await page.keyboard.press('/');
+  await expect(searchBox(page)).toBeFocused();
+  await page.keyboard.type('zebra');
+  await expect(results(page).getByRole('link', { name: /Zebra Crossing Rules/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(searchBox(page)).toHaveValue('');
+  await expect(page).toHaveURL(/\/library$/);
+  await expect(page.getByRole('heading', { name: 'Library' })).toBeVisible();
+});
+
+test('operators and exclusions', async ({ page }) => {
+  await searchBox(page).fill('qu -quantum');
+  await expect(results(page).getByRole('link')).toHaveText([/Quokka Zoo Guide/]);
+  await searchBox(page).fill('"crossing rules"');
+  await expect(results(page).getByRole('link')).toHaveText([/Zebra Crossing Rules/]);
+  await searchBox(page).fill('site:127.0.0.1 quantum');
+  await expect(results(page).getByRole('link')).toHaveText([/Quantum Computing Primer/]);
+});
+
+test('no results message and the syntax help', async ({ page }) => {
+  await searchBox(page).fill('xylophone-nothing');
+  await expect(page.getByText('No bookmarks match “xylophone-nothing”.')).toBeVisible();
+  await page.getByText('Search syntax').click();
+  await expect(page.getByText('site:github.com (including subdomains)')).toBeVisible();
+});
+
+test('the search is part of the URL (reload, back and forward)', async ({ page }) => {
+  await page.goto('/library?q=quantum');
+  await expect(searchBox(page)).toHaveValue('quantum');
+  await expect(results(page).getByRole('link')).toHaveText([/Quantum Computing Primer/]);
+  await page.getByRole('link', { name: 'Cockpit', exact: true }).click();
+  await expect(searchBox(page)).toHaveValue('');
+  await page.goBack();
+  await expect(searchBox(page)).toHaveValue('quantum');
+});
+
+test('search results are accessible', async ({ page }) => {
+  await page.goto('/library?q=zoo');
+  await expect(results(page)).toBeVisible();
+  await page.getByText('Search syntax').click();
+  await expectNoA11yViolations(page);
+});

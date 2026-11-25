@@ -48,6 +48,7 @@ test('the whole sign-in flow works with the keyboard only', async ({ page }) => 
     'Cockpit',
     'Library',
     'Settings',
+    'Search bookmarks',
     'Add bookmark',
     'Sign out',
   ]);
