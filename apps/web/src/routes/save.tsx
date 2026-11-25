@@ -6,6 +6,7 @@ import { meQuery } from '../api/auth.js';
 import { BookmarkForm } from '../components/BookmarkForm.js';
 import { Button } from '../components/Button.js';
 import { ToastProvider } from '../components/Toast.js';
+import { sharedLink } from '../lib/share.js';
 
 /**
  * Compact save page for the bookmarklet (and anything else that can open a URL):
@@ -15,6 +16,8 @@ export const Route = createFileRoute('/save')({
   validateSearch: z.object({
     url: z.string().max(4096).optional().catch(undefined),
     title: z.string().max(500).optional().catch(undefined),
+    // Web Share Target (manifest.webmanifest): apps often send the link inside the text.
+    text: z.string().max(4096).optional().catch(undefined),
   }),
   beforeLoad: async ({ context, location }) => {
     const user = await context.queryClient.query({ ...meQuery, staleTime: 'static' });
@@ -30,7 +33,7 @@ function closeWindow() {
 
 function SavePage() {
   const { t } = useTranslation();
-  const { url, title } = Route.useSearch();
+  const { url, title } = sharedLink(Route.useSearch());
   const navigate = useNavigate();
   const [saved, setSaved] = useState(false);
 
