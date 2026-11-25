@@ -413,5 +413,39 @@
     "label": "Darstellung",
     "list": "Liste",
     "cards": "Karten"
+  },
+  "tokens": {
+    "title": "API-Tokens",
+    "intro": "Mit Tokens können die Browser-Erweiterung und eigene Skripte Hort ohne dein Passwort nutzen. Sie werden als „Authorization: Bearer …“ mitgeschickt.",
+    "name": "Name",
+    "namePlaceholder": "Browser-Erweiterung",
+    "scope": "Zugriff",
+    "scopes": {
+      "write": "Lesen und schreiben",
+      "read": "Nur lesen"
+    },
+    "expires": "Läuft ab",
+    "never": "Nie",
+    "inDays_one": "In {{count}} Tag",
+    "inDays_other": "In {{count}} Tagen",
+    "create": "Token erstellen",
+    "created": "Token erstellt.",
+    "copyNote": "Kopiere das Token jetzt. Es wird nur einmal angezeigt; Hort speichert nur einen Fingerabdruck.",
+    "tokenLabel": "Neues Token",
+    "copy": "Kopieren",
+    "copied": "Kopiert.",
+    "done": "Fertig",
+    "none": "Noch keine Tokens.",
+    "listLabel": "Deine API-Tokens",
+    "meta": "{{scope}} · erstellt {{created}}",
+    "lastUsed": "zuletzt benutzt {{date}}",
+    "neverUsed": "nie benutzt",
+    "expiresOn": "läuft ab {{date}}",
+    "expired": "abgelaufen",
+    "revoke": "Widerrufen",
+    "revokeLabel": "Widerrufen: {{name}}",
+    "revokeQuestion": "„{{name}}“ widerrufen? Apps, die es nutzen, verlieren sofort den Zugriff.",
+    "revoked": "Token widerrufen.",
+    "cancel": "Abbrechen"
   }
 }

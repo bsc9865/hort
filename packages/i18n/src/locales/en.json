@@ -413,5 +413,39 @@
     "label": "Layout",
     "list": "List",
     "cards": "Cards"
+  },
+  "tokens": {
+    "title": "API tokens",
+    "intro": "Tokens let the browser extension and your own scripts use Hort without your password. Send them as “Authorization: Bearer …”.",
+    "name": "Name",
+    "namePlaceholder": "Browser extension",
+    "scope": "Access",
+    "scopes": {
+      "write": "Read and write",
+      "read": "Read only"
+    },
+    "expires": "Expires",
+    "never": "Never",
+    "inDays_one": "In {{count}} day",
+    "inDays_other": "In {{count}} days",
+    "create": "Create token",
+    "created": "Token created.",
+    "copyNote": "Copy the token now. It is shown only once; Hort stores just a fingerprint.",
+    "tokenLabel": "New token",
+    "copy": "Copy",
+    "copied": "Copied.",
+    "done": "Done",
+    "none": "No tokens yet.",
+    "listLabel": "Your API tokens",
+    "meta": "{{scope}} · created {{created}}",
+    "lastUsed": "last used {{date}}",
+    "neverUsed": "never used",
+    "expiresOn": "expires {{date}}",
+    "expired": "expired",
+    "revoke": "Revoke",
+    "revokeLabel": "Revoke: {{name}}",
+    "revokeQuestion": "Revoke “{{name}}”? Apps using it lose access immediately.",
+    "revoked": "Token revoked.",
+    "cancel": "Cancel"
   }
 }

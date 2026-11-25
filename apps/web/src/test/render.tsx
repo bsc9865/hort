@@ -43,7 +43,8 @@ export function mockFetchRoutes(routes: Record<string, RouteHandler>) {
     const { status, body } = handler
       ? await handler(request)
       : { status: 404, body: { error: { code: 'NOT_FOUND', message: key } } };
-    return new Response(JSON.stringify(body), {
+    // A 204 response must not have a body.
+    return new Response(status === 204 ? null : JSON.stringify(body), {
       status,
       headers: { 'content-type': 'application/json' },
     });
