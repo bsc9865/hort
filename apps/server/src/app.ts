@@ -7,6 +7,9 @@ import { originCheck, sessionMiddleware } from './auth/middleware.js';
 import type { Config } from './config.js';
 import { AppError, codeForStatus, errorBody, issuesFromZod } from './errors.js';
 import type { Logger } from './logger.js';
+import { SVG_CSP, assetRoutes } from './routes/assets.js';
+import { bookmarkRoutes } from './routes/bookmarks.js';
+import type { Services } from './services.js';
 import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
 import { mountWebApp } from './static.js';
@@ -16,6 +19,7 @@ export interface AppDeps {
   db: Db;
   version: string;
   logger: Logger;
+  services: Services;
 }
 
 export interface AppEnv {
@@ -53,6 +57,13 @@ export function createApp(deps: AppDeps) {
     c.set('deps', deps);
     await next();
   });
+  // Registered before secureHeaders so it runs last and can tighten the CSP for SVG assets.
+  app.use('/api/assets/*', async (c, next) => {
+    await next();
+    if (c.res.headers.get('content-type') === 'image/svg+xml') {
+      c.res.headers.set('Content-Security-Policy', SVG_CSP);
+    }
+  });
   // Strict CSP: the web app loads nothing from third parties (privacy principle).
   app.use(
     '*',
@@ -77,6 +88,8 @@ export function createApp(deps: AppDeps) {
 
   api.route('/', healthRoutes(version));
   api.route('/', authRoutes());
+  api.route('/', bookmarkRoutes());
+  api.route('/', assetRoutes());
 
   api.doc31('/openapi.json', {
     openapi: '3.1.0',

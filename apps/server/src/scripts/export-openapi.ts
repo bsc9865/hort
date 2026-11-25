@@ -8,6 +8,7 @@ import { openDatabase, runMigrations } from '@hort/db';
 import { createApp } from '../app.js';
 import { loadConfig } from '../config.js';
 import { silentLogger } from '../logger.js';
+import { createServices } from '../services.js';
 import { readVersion } from '../version.js';
 
 const output = process.argv[2];
@@ -18,11 +19,13 @@ if (!output) {
 
 const database = openDatabase(':memory:');
 runMigrations(database.db);
+const config = loadConfig({ NODE_ENV: 'development' });
 const app = createApp({
-  config: loadConfig({ NODE_ENV: 'development' }),
+  config,
   db: database.db,
   version: readVersion(),
   logger: silentLogger,
+  services: createServices(config, database.db, silentLogger),
 });
 const res = await app.request('/api/openapi.json');
 const doc: unknown = await res.json();

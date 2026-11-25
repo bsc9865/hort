@@ -5,6 +5,7 @@ import { createApp } from './app.js';
 import { deleteExpiredSessions } from './auth/sessions.js';
 import { ConfigError, loadConfig } from './config.js';
 import { consoleLogger as logger } from './logger.js';
+import { createServices } from './services.js';
 import { readVersion } from './version.js';
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
@@ -17,11 +18,15 @@ function main() {
   runMigrations(database.db);
   logger.info('Database ready', { path: databasePath });
 
-  const app = createApp({ config, db: database.db, version, logger });
+  const services = createServices(config, database.db, logger);
+  const app = createApp({ config, db: database.db, version, logger, services });
+  services.worker.start();
 
   const cleanup = () => {
     const removed = deleteExpiredSessions(database.db);
     if (removed > 0) logger.info('Removed expired sessions', { removed });
+    const removedJobs = services.worker.cleanup();
+    if (removedJobs > 0) logger.info('Removed finished jobs', { removed: removedJobs });
   };
   cleanup();
   const cleanupTimer = setInterval(cleanup, 60 * 60 * 1000);
@@ -40,8 +45,10 @@ function main() {
     logger.info('Shutting down', { signal });
     clearInterval(cleanupTimer);
     server.close(() => {
-      database.close();
-      process.exit(0);
+      void services.worker.stop().finally(() => {
+        database.close();
+        process.exit(0);
+      });
     });
     setTimeout(() => process.exit(1), SHUTDOWN_TIMEOUT_MS).unref();
   };

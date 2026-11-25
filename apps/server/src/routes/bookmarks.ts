@@ -1,0 +1,308 @@
+import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
+import {
+  and,
+  bookmarks,
+  desc,
+  eq,
+  lt,
+  ne,
+  type BookmarkRow,
+  type Db,
+  type DbExecutor,
+} from '@hort/db';
+import { enqueueJob } from '@hort/jobs';
+import {
+  bookmarkListQuerySchema,
+  bookmarkListResponseSchema,
+  bookmarkSchema,
+  createBookmarkRequestSchema,
+  linkPreviewRequestSchema,
+  linkPreviewResponseSchema,
+  normalizeUrl,
+  updateBookmarkRequestSchema,
+} from '@hort/shared';
+import type { AppEnv } from '../app.js';
+import { assetUrl } from '../assets/store.js';
+import { RateLimiter } from '../auth/rate-limit.js';
+import { requireUser } from '../auth/require-user.js';
+import { FETCH_METADATA } from '../bookmarks/fetch-metadata-job.js';
+import { toApiBookmark } from '../bookmarks/serialize.js';
+import { AppError } from '../errors.js';
+import { FetchFailedError, UrlNotAllowedError } from '../fetch/safe-fetch.js';
+import { json, jsonBody, jsonError } from './openapi.js';
+
+const security = [{ session: [] }];
+const idParam = z.object({
+  id: z
+    .string()
+    .min(1)
+    .openapi({ param: { name: 'id', in: 'path' } }),
+});
+
+const previewRoute = createRoute({
+  method: 'post',
+  path: '/link-preview',
+  tags: ['Bookmarks'],
+  summary: 'Fetch title, description and images of a URL (server-side)',
+  description:
+    'Used to prefill the "add bookmark" form. Images are cached by the server and returned as same-origin URLs. `existingBookmarkId` is set when the URL is already saved.',
+  security,
+  request: jsonBody(linkPreviewRequestSchema),
+  responses: {
+    200: json(linkPreviewResponseSchema, 'Metadata of the page.'),
+    400: jsonError('Invalid URL (VALIDATION_FAILED).'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+    422: jsonError('The URL points to a blocked address (URL_NOT_ALLOWED).'),
+    429: jsonError('Too many previews (RATE_LIMITED).'),
+    502: jsonError('The page could not be fetched (FETCH_FAILED).'),
+  },
+});
+
+const createBookmarkRoute = createRoute({
+  method: 'post',
+  path: '/bookmarks',
+  tags: ['Bookmarks'],
+  summary: 'Save a bookmark',
+  description:
+    'Saves immediately without network access; favicon, preview image and empty title/description are fetched in the background (`metadataState`).',
+  security,
+  request: jsonBody(createBookmarkRequestSchema),
+  responses: {
+    201: json(bookmarkSchema, 'The created bookmark.'),
+    400: jsonError('Invalid input (VALIDATION_FAILED).'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+  },
+});
+
+const listBookmarksRoute = createRoute({
+  method: 'get',
+  path: '/bookmarks',
+  tags: ['Bookmarks'],
+  summary: 'List bookmarks, newest first',
+  security,
+  request: { query: bookmarkListQuerySchema },
+  responses: {
+    200: json(
+      bookmarkListResponseSchema,
+      'One page of bookmarks; pass `nextCursor` as `cursor` for the next.',
+    ),
+    400: jsonError('Invalid query (VALIDATION_FAILED).'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+  },
+});
+
+const getBookmarkRoute = createRoute({
+  method: 'get',
+  path: '/bookmarks/{id}',
+  tags: ['Bookmarks'],
+  summary: 'Get a bookmark',
+  security,
+  request: { params: idParam },
+  responses: {
+    200: json(bookmarkSchema, 'The bookmark.'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+    404: jsonError('No such bookmark (NOT_FOUND).'),
+  },
+});
+
+const updateBookmarkRoute = createRoute({
+  method: 'patch',
+  path: '/bookmarks/{id}',
+  tags: ['Bookmarks'],
+  summary: 'Update a bookmark',
+  description: 'Changing the URL fetches favicon and preview image again.',
+  security,
+  request: { params: idParam, ...jsonBody(updateBookmarkRequestSchema) },
+  responses: {
+    200: json(bookmarkSchema, 'The updated bookmark.'),
+    400: jsonError('Invalid input (VALIDATION_FAILED).'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+    404: jsonError('No such bookmark (NOT_FOUND).'),
+  },
+});
+
+const deleteBookmarkRoute = createRoute({
+  method: 'delete',
+  path: '/bookmarks/{id}',
+  tags: ['Bookmarks'],
+  summary: 'Move a bookmark to the trash',
+  security,
+  request: { params: idParam },
+  responses: {
+    204: { description: 'Moved to the trash.' },
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+    404: jsonError('No such bookmark (NOT_FOUND).'),
+  },
+});
+
+/** A bookmark of the signed-in user (404 for other users' bookmarks – no existence leak). */
+function findOwnBookmark(db: Db, userId: string, id: string): BookmarkRow {
+  const row = db
+    .select()
+    .from(bookmarks)
+    .where(and(eq(bookmarks.id, id), eq(bookmarks.userId, userId)))
+    .get();
+  if (!row) throw new AppError('NOT_FOUND', 'Bookmark not found');
+  return row;
+}
+
+function enqueueMetadata(db: DbExecutor, bookmarkId: string): void {
+  enqueueJob(
+    db,
+    FETCH_METADATA,
+    { bookmarkId },
+    { dedupeKey: `${FETCH_METADATA}:${bookmarkId}`, maxAttempts: 3 },
+  );
+}
+
+export function bookmarkRoutes() {
+  const previewLimiter = new RateLimiter(30, 60 * 1000);
+  const router = new OpenAPIHono<AppEnv>();
+
+  router.openapi(previewRoute, async (c) => {
+    const user = requireUser(c);
+    const { db, services } = c.var.deps;
+    const limit = previewLimiter.hit(user.id);
+    if (!limit.allowed) {
+      c.header('Retry-After', String(Math.ceil(limit.retryAfterMs / 1000)));
+      throw new AppError('RATE_LIMITED', 'Too many previews');
+    }
+
+    const { url } = c.req.valid('json');
+    let meta;
+    try {
+      meta = await services.metadata.fetch(url, c.req.raw.signal);
+    } catch (error) {
+      if (error instanceof UrlNotAllowedError) throw new AppError('URL_NOT_ALLOWED', error.message);
+      if (error instanceof FetchFailedError) throw new AppError('FETCH_FAILED', error.message);
+      throw error;
+    }
+
+    const existing = db
+      .select({ id: bookmarks.id })
+      .from(bookmarks)
+      .where(
+        and(
+          eq(bookmarks.userId, user.id),
+          eq(bookmarks.normalizedUrl, normalizeUrl(url)),
+          ne(bookmarks.status, 'trashed'),
+        ),
+      )
+      .get();
+
+    return c.json(
+      {
+        finalUrl: meta.finalUrl,
+        title: meta.title,
+        description: meta.description,
+        faviconUrl: assetUrl(meta.faviconAssetId),
+        previewImageUrl: assetUrl(meta.previewImageAssetId),
+        existingBookmarkId: existing?.id ?? null,
+      },
+      200,
+    );
+  });
+
+  router.openapi(createBookmarkRoute, (c) => {
+    const user = requireUser(c);
+    const { db, services } = c.var.deps;
+    const body = c.req.valid('json');
+
+    const row = db.transaction((tx) => {
+      const created = tx
+        .insert(bookmarks)
+        .values({
+          userId: user.id,
+          url: body.url,
+          normalizedUrl: normalizeUrl(body.url),
+          title: body.title ?? '',
+          description: body.description ?? '',
+          note: body.note ?? '',
+          status: body.status ?? 'active',
+          source: body.source ?? 'api',
+          metadataState: 'pending',
+        })
+        .returning()
+        .get();
+      enqueueMetadata(tx, created.id);
+      return created;
+    });
+    services.worker.notify();
+    return c.json(toApiBookmark(row), 201);
+  });
+
+  router.openapi(listBookmarksRoute, (c) => {
+    const user = requireUser(c);
+    const { db } = c.var.deps;
+    const { cursor, limit, status } = c.req.valid('query');
+    const rows = db
+      .select()
+      .from(bookmarks)
+      .where(
+        and(
+          eq(bookmarks.userId, user.id),
+          status ? eq(bookmarks.status, status) : ne(bookmarks.status, 'trashed'),
+          // UUIDv7 ids are time-ordered, so the id doubles as a stable cursor.
+          cursor ? lt(bookmarks.id, cursor) : undefined,
+        ),
+      )
+      .orderBy(desc(bookmarks.id))
+      .limit(limit + 1)
+      .all();
+    const page = rows.slice(0, limit);
+    return c.json(
+      {
+        items: page.map(toApiBookmark),
+        nextCursor: rows.length > limit ? (page.at(-1)?.id ?? null) : null,
+      },
+      200,
+    );
+  });
+
+  router.openapi(getBookmarkRoute, (c) => {
+    const user = requireUser(c);
+    return c.json(
+      toApiBookmark(findOwnBookmark(c.var.deps.db, user.id, c.req.valid('param').id)),
+      200,
+    );
+  });
+
+  router.openapi(updateBookmarkRoute, (c) => {
+    const user = requireUser(c);
+    const { db, services } = c.var.deps;
+    const existing = findOwnBookmark(db, user.id, c.req.valid('param').id);
+    const changes = c.req.valid('json');
+    const urlChanged = changes.url !== undefined && changes.url !== existing.url;
+
+    const row = db.transaction((tx) => {
+      const updated = tx
+        .update(bookmarks)
+        .set({
+          ...changes,
+          ...(urlChanged && changes.url
+            ? { normalizedUrl: normalizeUrl(changes.url), metadataState: 'pending' as const }
+            : {}),
+        })
+        .where(eq(bookmarks.id, existing.id))
+        .returning()
+        .get();
+      if (urlChanged) enqueueMetadata(tx, existing.id);
+      return updated;
+    });
+    if (urlChanged) services.worker.notify();
+    return c.json(toApiBookmark(row), 200);
+  });
+
+  router.openapi(deleteBookmarkRoute, (c) => {
+    const user = requireUser(c);
+    const { db } = c.var.deps;
+    const existing = findOwnBookmark(db, user.id, c.req.valid('param').id);
+    db.update(bookmarks)
+      .set({ status: 'trashed', trashedAt: new Date() })
+      .where(eq(bookmarks.id, existing.id))
+      .run();
+    return c.body(null, 204);
+  });
+
+  return router;
+}

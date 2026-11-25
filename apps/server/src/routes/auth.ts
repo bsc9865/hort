@@ -2,7 +2,6 @@ import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
 import { eq, users } from '@hort/db';
 import { resolveLocale } from '@hort/i18n';
 import {
-  apiErrorSchema,
   authResponseSchema,
   authStatusSchema,
   loginRequestSchema,
@@ -21,18 +20,10 @@ import { clientIp } from '../auth/request-info.js';
 import { createSession, deleteSession } from '../auth/sessions.js';
 import { toApiUser } from '../auth/users.js';
 import { AppError } from '../errors.js';
+import { json, jsonError } from './openapi.js';
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 const ONE_HOUR = 60 * 60 * 1000;
-
-const jsonError = (description: string) => ({
-  description,
-  content: { 'application/json': { schema: apiErrorSchema } },
-});
-const json = <T>(schema: T, description: string) => ({
-  description,
-  content: { 'application/json': { schema } },
-});
 
 const statusRoute = createRoute({
   method: 'get',

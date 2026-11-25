@@ -1,0 +1,72 @@
+import { bookmarks, eq, type Db } from '@hort/db';
+import { PermanentJobError, defineJob } from '@hort/jobs';
+import { z } from 'zod';
+import { FetchFailedError, UrlNotAllowedError } from '../fetch/safe-fetch.js';
+import type { Logger } from '../logger.js';
+import type { MetadataService } from '../metadata/service.js';
+
+export const FETCH_METADATA = 'fetch-metadata';
+
+/** Client errors that will not change on retry (gone, forbidden, not found, …). */
+function isPermanent(error: unknown): boolean {
+  if (error instanceof UrlNotAllowedError) return true;
+  return (
+    error instanceof FetchFailedError &&
+    error.kind === 'http_status' &&
+    error.status !== undefined &&
+    error.status >= 400 &&
+    error.status < 500 &&
+    error.status !== 408 &&
+    error.status !== 429
+  );
+}
+
+/**
+ * Fetches favicon, preview image and – if the user left them empty – title and description
+ * for a bookmark. User-entered values are never overwritten.
+ */
+export function fetchMetadataJob(deps: { db: Db; metadata: MetadataService; logger: Logger }) {
+  return defineJob({
+    type: FETCH_METADATA,
+    payload: z.object({ bookmarkId: z.string() }),
+    timeoutMs: 30_000,
+    async handler({ bookmarkId }, { signal, isLastAttempt }) {
+      const { db } = deps;
+      const bookmark = db.select().from(bookmarks).where(eq(bookmarks.id, bookmarkId)).get();
+      if (!bookmark || bookmark.status === 'trashed') return;
+
+      try {
+        const meta = await deps.metadata.fetch(bookmark.url, signal);
+        // Re-read: the user may have edited the bookmark while the page was loading.
+        const current = db.select().from(bookmarks).where(eq(bookmarks.id, bookmarkId)).get();
+        if (current?.url !== bookmark.url) return;
+        db.update(bookmarks)
+          .set({
+            // Only fill fields the user left empty.
+            title: current.title !== '' ? current.title : (meta.title ?? ''),
+            description:
+              current.description !== '' ? current.description : (meta.description ?? ''),
+            faviconAssetId: meta.faviconAssetId,
+            previewImageAssetId: meta.previewImageAssetId,
+            metadataState: 'done',
+          })
+          .where(eq(bookmarks.id, bookmarkId))
+          .run();
+      } catch (error) {
+        const permanent = isPermanent(error);
+        if (permanent || isLastAttempt) {
+          db.update(bookmarks)
+            .set({ metadataState: 'failed' })
+            .where(eq(bookmarks.id, bookmarkId))
+            .run();
+        }
+        if (permanent) {
+          throw new PermanentJobError(error instanceof Error ? error.message : String(error), {
+            cause: error,
+          });
+        }
+        throw error;
+      }
+    },
+  });
+}

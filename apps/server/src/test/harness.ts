@@ -1,13 +1,20 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { openDatabase, runMigrations, type DatabaseHandle, type Db } from '@hort/db';
 import { apiErrorSchema, type ApiError } from '@hort/shared';
 import { afterEach, expect, vi, type Mock } from 'vitest';
 import { createApp, type App } from '../app.js';
 import { loadConfig } from '../config.js';
 import type { Logger } from '../logger.js';
+import { createServices, type Services } from '../services.js';
+import { onlyLoopbackV4 } from './http-fixture.js';
 
 const openHandles: DatabaseHandle[] = [];
+const tempDirs: string[] = [];
 afterEach(() => {
   for (const handle of openHandles.splice(0)) handle.close();
+  for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
 export const ORIGIN = 'http://localhost';
@@ -17,6 +24,8 @@ export interface TestContext {
   app: App;
   db: Db;
   logError: Mock;
+  /** Not started: call `services.worker.runDue()` to process background jobs. */
+  services: Services;
 }
 
 export function createTestApp(env: Record<string, string> = {}): TestContext {
@@ -26,9 +35,20 @@ export function createTestApp(env: Record<string, string> = {}): TestContext {
   const logError = vi.fn();
   const logger: Logger = { info: vi.fn(), error: logError };
   // No web build by default, so tests can add their own routes without the SPA fallback.
-  const config = loadConfig({ NODE_ENV: 'test', WEB_DIR: '/nonexistent-hort-web', ...env });
-  const app = createApp({ config, db: database.db, version: '1.2.3', logger });
-  return { app, db: database.db, logError };
+  const dataDir = mkdtempSync(join(tmpdir(), 'hort-test-'));
+  tempDirs.push(dataDir);
+  const config = loadConfig({
+    NODE_ENV: 'test',
+    WEB_DIR: '/nonexistent-hort-web',
+    DATA_DIR: dataDir,
+    ...env,
+  });
+  // Outgoing fetches may only reach local fixture servers (127.0.0.1).
+  const services = createServices(config, database.db, logger, {
+    isAllowedAddress: onlyLoopbackV4,
+  });
+  const app = createApp({ config, db: database.db, version: '1.2.3', logger, services });
+  return { app, db: database.db, logError, services };
 }
 
 /** Minimal browser-like client: keeps cookies and sends a same-origin Origin header. */
@@ -70,6 +90,10 @@ export function createClient(app: App, defaultHeaders: Record<string, string> = 
       request('GET', path, undefined, headers),
     post: (path: string, body?: unknown, headers?: Record<string, string>) =>
       request('POST', path, body, headers),
+    patch: (path: string, body?: unknown, headers?: Record<string, string>) =>
+      request('PATCH', path, body, headers),
+    delete: (path: string, headers?: Record<string, string>) =>
+      request('DELETE', path, undefined, headers),
   };
 }
 
