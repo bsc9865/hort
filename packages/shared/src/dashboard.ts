@@ -1,0 +1,153 @@
+import { z } from 'zod';
+import { httpUrlSchema } from './url.js';
+
+/**
+ * Fixed palette for tabs, groups and links. Colors are decorative accents (stripes, dots);
+ * text keeps the theme colors, so contrast stays WCAG AA in light and dark mode.
+ */
+export const DASHBOARD_COLORS = [
+  'slate',
+  'red',
+  'orange',
+  'amber',
+  'green',
+  'teal',
+  'blue',
+  'indigo',
+  'purple',
+  'pink',
+] as const;
+export const dashboardColorSchema = z.enum(DASHBOARD_COLORS);
+export type DashboardColor = z.infer<typeof dashboardColorSchema>;
+
+export const DASHBOARD_MAX_COLUMNS = 6;
+export const DASHBOARD_NAME_MAX = 100;
+
+const nameSchema = z.string().trim().min(1).max(DASHBOARD_NAME_MAX);
+const columnsSchema = z.number().int().min(1).max(DASHBOARD_MAX_COLUMNS);
+
+export const dashboardItemSchema = z
+  .object({
+    id: z.string(),
+    color: dashboardColorSchema.nullable(),
+    bookmark: z.object({
+      id: z.string(),
+      url: z.string(),
+      title: z.string(),
+      faviconUrl: z.string().nullable(),
+    }),
+  })
+  .meta({ id: 'DashboardItem' });
+export type DashboardItem = z.infer<typeof dashboardItemSchema>;
+
+export const dashboardGroupSchema = z
+  .object({
+    id: z.string(),
+    tabId: z.string(),
+    name: z.string(),
+    color: dashboardColorSchema.nullable(),
+    /** 1-based column; values above the tab's column count are shown in the last column. */
+    column: columnsSchema,
+    items: z.array(dashboardItemSchema),
+  })
+  .meta({ id: 'DashboardGroup' });
+export type DashboardGroup = z.infer<typeof dashboardGroupSchema>;
+
+export const dashboardTabSchema = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    color: dashboardColorSchema.nullable(),
+    columns: columnsSchema,
+    groups: z.array(dashboardGroupSchema),
+  })
+  .meta({ id: 'DashboardTab' });
+export type DashboardTab = z.infer<typeof dashboardTabSchema>;
+
+export const dashboardSchema = z
+  .object({ tabs: z.array(dashboardTabSchema) })
+  .meta({ id: 'Dashboard' });
+export type Dashboard = z.infer<typeof dashboardSchema>;
+
+export const createTabRequestSchema = z
+  .object({
+    name: nameSchema,
+    color: dashboardColorSchema.nullable().optional(),
+    columns: columnsSchema.optional(),
+  })
+  .meta({ id: 'CreateDashboardTabRequest' });
+export type CreateTabRequest = z.infer<typeof createTabRequestSchema>;
+
+export const updateTabRequestSchema = z
+  .object({ name: nameSchema, color: dashboardColorSchema.nullable(), columns: columnsSchema })
+  .partial()
+  .refine((value) => Object.keys(value).length > 0, { error: 'At least one field is required' })
+  .meta({ id: 'UpdateDashboardTabRequest' });
+export type UpdateTabRequest = z.infer<typeof updateTabRequestSchema>;
+
+export const createGroupRequestSchema = z
+  .object({
+    tabId: z.string().min(1),
+    name: nameSchema,
+    color: dashboardColorSchema.nullable().optional(),
+    column: columnsSchema.optional(),
+  })
+  .meta({ id: 'CreateDashboardGroupRequest' });
+export type CreateGroupRequest = z.infer<typeof createGroupRequestSchema>;
+
+export const updateGroupRequestSchema = z
+  .object({ name: nameSchema, color: dashboardColorSchema.nullable(), column: columnsSchema })
+  .partial()
+  .refine((value) => Object.keys(value).length > 0, { error: 'At least one field is required' })
+  .meta({ id: 'UpdateDashboardGroupRequest' });
+export type UpdateGroupRequest = z.infer<typeof updateGroupRequestSchema>;
+
+/** Add an existing bookmark, or a URL (an existing bookmark with that URL is reused). */
+export const createItemRequestSchema = z
+  .union([
+    z.object({ groupId: z.string().min(1), bookmarkId: z.string().min(1) }),
+    z.object({
+      groupId: z.string().min(1),
+      url: httpUrlSchema,
+      title: z.string().trim().max(500).optional(),
+    }),
+  ])
+  .meta({ id: 'CreateDashboardItemRequest' });
+export type CreateItemRequest = z.infer<typeof createItemRequestSchema>;
+
+export const updateItemRequestSchema = z
+  .object({ color: dashboardColorSchema.nullable() })
+  .meta({ id: 'UpdateDashboardItemRequest' });
+export type UpdateItemRequest = z.infer<typeof updateItemRequestSchema>;
+
+export const fromCollectionsRequestSchema = z
+  .object({ collectionIds: z.array(z.string().min(1)).min(1).max(100) })
+  .meta({ id: 'DashboardFromCollectionsRequest' });
+export type FromCollectionsRequest = z.infer<typeof fromCollectionsRequestSchema>;
+
+export const fromCollectionsResponseSchema = z
+  .object({
+    tabsCreated: z.number().int().nonnegative(),
+    groupsCreated: z.number().int().nonnegative(),
+    itemsCreated: z.number().int().nonnegative(),
+    /** Id of the first created tab, to switch to it. */
+    firstTabId: z.string().nullable(),
+  })
+  .meta({ id: 'DashboardFromCollectionsResult' });
+export type FromCollectionsResponse = z.infer<typeof fromCollectionsResponseSchema>;
+
+/** Minimal collection listing (the full collections feature follows later). */
+export const collectionSummarySchema = z
+  .object({
+    id: z.string(),
+    parentId: z.string().nullable(),
+    name: z.string(),
+    /** Bookmarks directly in this collection (trash excluded). */
+    bookmarkCount: z.number().int().nonnegative(),
+  })
+  .meta({ id: 'CollectionSummary' });
+export type CollectionSummary = z.infer<typeof collectionSummarySchema>;
+
+export const collectionListResponseSchema = z
+  .object({ items: z.array(collectionSummarySchema) })
+  .meta({ id: 'CollectionList' });
