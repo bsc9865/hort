@@ -87,8 +87,10 @@ test('edit and trash work with the keyboard', async ({ page }) => {
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('button', { name: 'Edit: Keyboard Item' })).toBeFocused();
 
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: 'Move to trash: Keyboard Item' })).toBeFocused();
+  for (const name of ['Move to catalog', 'Add to cockpit', 'Move to trash']) {
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: `${name}: Keyboard Item` })).toBeFocused();
+  }
   await page.keyboard.press('Enter');
   await expect(list(page).getByRole('link', { name: /Keyboard Item/ })).toHaveCount(0);
 });
