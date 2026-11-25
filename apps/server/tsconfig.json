@@ -25,6 +25,9 @@
     },
     {
       "path": "../../packages/exporters"
+    },
+    {
+      "path": "../../packages/search"
     }
   ]
 }

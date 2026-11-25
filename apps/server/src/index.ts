@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { serve } from '@hono/node-server';
-import { openDatabase, runMigrations } from '@hort/db';
+import { ensureSearchIndex, openDatabase, runMigrations } from '@hort/db';
 import { createApp } from './app.js';
 import { deleteExpiredSessions } from './auth/sessions.js';
 import { ConfigError, loadConfig } from './config.js';
@@ -16,6 +16,11 @@ function main() {
   const databasePath = join(config.dataDir, 'hort.db');
   const database = openDatabase(databasePath);
   runMigrations(database.db);
+  const searchIndex = ensureSearchIndex(database.db);
+  if (searchIndex.rebuilt) logger.info('Search index rebuilt');
+  if (!searchIndex.triggersPresent) {
+    logger.error('Search index triggers are missing; search results may be outdated');
+  }
   logger.info('Database ready', { path: databasePath });
 
   const services = createServices(config, database.db, logger);

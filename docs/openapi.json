@@ -483,11 +483,44 @@
               "string",
               "null"
             ]
+          },
+          "total": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "highlights": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "title",
+                "description"
+              ]
+            }
           }
         },
         "required": [
           "items",
-          "nextCursor"
+          "nextCursor",
+          "total",
+          "highlights"
         ]
       },
       "UpdateBookmarkRequest": {
@@ -2019,7 +2052,8 @@
         "tags": [
           "Bookmarks"
         ],
-        "summary": "List bookmarks, newest first",
+        "summary": "List or search bookmarks",
+        "description": "Without `q`: newest first, `cursor` is the last id of the previous page. With `q` (search syntax in docs/search.md): ranked by relevance when the query contains text, `total` counts all matches and `highlights` mark the matches in title and description.",
         "security": [
           {
             "session": []
@@ -2056,6 +2090,15 @@
             },
             "required": false,
             "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "required": false,
+            "name": "q",
             "in": "query"
           }
         ],

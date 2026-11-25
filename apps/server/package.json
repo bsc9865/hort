@@ -24,6 +24,7 @@
     "@hort/i18n": "workspace:*",
     "@hort/importers": "workspace:*",
     "@hort/jobs": "workspace:*",
+    "@hort/search": "workspace:*",
     "@hort/shared": "workspace:*",
     "@node-rs/argon2": "^2.2.2",
     "hono": "~4.13.21",

@@ -248,6 +248,9 @@ importers:
       '@hort/jobs':
         specifier: workspace:*
         version: link:../../packages/jobs
+      '@hort/search':
+        specifier: workspace:*
+        version: link:../../packages/search
       '@hort/shared':
         specifier: workspace:*
         version: link:../../packages/shared

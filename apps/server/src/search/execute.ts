@@ -1,0 +1,210 @@
+import {
+  asc,
+  bookmarks,
+  collections,
+  eq,
+  inArray,
+  tags,
+  type BookmarkRow,
+  type Db,
+} from '@hort/db';
+import { buildFtsQuery, type Filter, type ParsedQuery } from '@hort/search';
+
+/** BM25 column weights: title, tags, url, description, note. */
+const WEIGHTS = '10.0, 6.0, 4.0, 2.0, 1.0';
+
+export interface SearchHit {
+  row: BookmarkRow;
+  /** Title/description with \u0002…\u0003 around matches (null without text terms). */
+  highlight: { title: string | null; description: string | null } | null;
+}
+
+export interface SearchResult {
+  hits: SearchHit[];
+  total: number;
+}
+
+const fold = (value: string) => value.normalize('NFKC').toLocaleLowerCase().trim();
+const normalizePath = (value: string) =>
+  fold(value)
+    .split('/')
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(' / ');
+
+/** Escapes LIKE wildcards in a user value (used with ESCAPE '\'). */
+const likeEscape = (value: string) => value.replace(/[\\%_]/g, '\\$&');
+
+/** Tag ids whose name matches case-insensitively (Unicode-aware, done in JS). */
+function tagIds(db: Db, userId: string, name: string): string[] {
+  const wanted = fold(name);
+  return db
+    .select({ id: tags.id, name: tags.name })
+    .from(tags)
+    .where(eq(tags.userId, userId))
+    .all()
+    .filter((t) => fold(t.name) === wanted)
+    .map((t) => t.id);
+}
+
+/** Collections matching a name or path ("Firma / Tools"), including all descendants. */
+function collectionIds(db: Db, userId: string, value: string): string[] {
+  const rows = db
+    .select({ id: collections.id, parentId: collections.parentId, name: collections.name })
+    .from(collections)
+    .where(eq(collections.userId, userId))
+    .orderBy(asc(collections.id))
+    .all();
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const pathOf = (id: string, depth = 0): string => {
+    const row = byId.get(id);
+    if (!row) return '';
+    return row.parentId && depth < 50
+      ? `${pathOf(row.parentId, depth + 1)} / ${row.name}`
+      : row.name;
+  };
+  const wanted = normalizePath(value);
+  const roots = rows.filter(
+    (row) => fold(row.name) === wanted || normalizePath(pathOf(row.id)) === wanted,
+  );
+  const result = new Set<string>();
+  const add = (id: string) => {
+    if (result.has(id)) return;
+    result.add(id);
+    for (const child of rows.filter((row) => row.parentId === id)) add(child.id);
+  };
+  for (const root of roots) add(root.id);
+  return [...result];
+}
+
+const placeholders = (values: unknown[]) => values.map(() => '?').join(', ');
+
+/**
+ * Runs a parsed query for one user: FTS5 MATCH for text (ranked by BM25), SQL conditions for
+ * operators. All user values are bound parameters; ids for tag:/in: are resolved first.
+ */
+export function searchBookmarks(
+  db: Db,
+  userId: string,
+  query: ParsedQuery,
+  page: { limit: number; offset: number },
+): SearchResult {
+  const { match, negatedOnly } = buildFtsQuery(query.terms);
+  const where: string[] = ['b.user_id = ?'];
+  const params: unknown[] = [userId];
+
+  const wantsTrash = query.filters.some(
+    (f) => f.kind === 'is' && f.value === 'trashed' && !f.negated,
+  );
+  where.push(wantsTrash ? "b.status = 'trashed'" : "b.status <> 'trashed'");
+
+  if (negatedOnly) {
+    where.push('b.rowid NOT IN (SELECT rowid FROM bookmarks_fts WHERE bookmarks_fts MATCH ?)');
+    params.push(negatedOnly);
+  }
+
+  const condition = (filter: Filter): { sql: string; params: unknown[] } | null => {
+    switch (filter.kind) {
+      case 'tag': {
+        const ids = tagIds(db, userId, filter.value);
+        return ids.length === 0
+          ? { sql: '0', params: [] }
+          : {
+              sql: `EXISTS (SELECT 1 FROM bookmark_tags bt WHERE bt.bookmark_id = b.id AND bt.tag_id IN (${placeholders(ids)}))`,
+              params: ids,
+            };
+      }
+      case 'in': {
+        const ids = collectionIds(db, userId, filter.value);
+        return ids.length === 0
+          ? { sql: '0', params: [] }
+          : {
+              sql: `EXISTS (SELECT 1 FROM bookmark_collections bc WHERE bc.bookmark_id = b.id AND bc.collection_id IN (${placeholders(ids)}))`,
+              params: ids,
+            };
+      }
+      case 'site': {
+        // normalized_url is always "https://host[:port]/…" in lower case without "www.".
+        const host = likeEscape(filter.value);
+        return {
+          sql: "(b.normalized_url LIKE ? ESCAPE '\\' OR b.normalized_url LIKE ? ESCAPE '\\' OR b.normalized_url LIKE ? ESCAPE '\\' OR b.normalized_url LIKE ? ESCAPE '\\')",
+          params: [
+            `https://${host}/%`,
+            `https://${host}:%`,
+            `https://%.${host}/%`,
+            `https://%.${host}:%`,
+          ],
+        };
+      }
+      case 'is':
+        switch (filter.value) {
+          case 'unread':
+          case 'reading':
+          case 'read':
+            return { sql: 'b.read_state = ?', params: [filter.value] };
+          case 'pinned':
+            return { sql: 'b.pinned = 1', params: [] };
+          case 'catalog':
+            return { sql: "b.status = 'catalog'", params: [] };
+          case 'trashed':
+            return null; // handled above
+        }
+        return null;
+      case 'after':
+        return { sql: 'b.created_at >= ?', params: [filter.value.getTime()] };
+      case 'before':
+        return { sql: 'b.created_at < ?', params: [filter.value.getTime()] };
+    }
+  };
+
+  for (const filter of query.filters) {
+    const c = condition(filter);
+    if (!c) continue;
+    where.push(filter.negated ? `NOT (${c.sql})` : c.sql);
+    params.push(...c.params);
+  }
+
+  const sqlite = db.$client;
+  const from = match
+    ? 'FROM bookmarks_fts JOIN bookmarks b ON b.rowid = bookmarks_fts.rowid'
+    : 'FROM bookmarks b';
+  const matchClause = match ? 'bookmarks_fts MATCH ? AND ' : '';
+  const matchParams = match ? [match] : [];
+  const whereSql = `WHERE ${matchClause}${where.join(' AND ')}`;
+
+  const total = (
+    sqlite.prepare(`SELECT count(*) AS n ${from} ${whereSql}`).get(...matchParams, ...params) as {
+      n: number;
+    }
+  ).n;
+
+  const select = match
+    ? `SELECT b.id AS id, highlight(bookmarks_fts, 0, char(2), char(3)) AS title, highlight(bookmarks_fts, 3, char(2), char(3)) AS description ${from} ${whereSql} ORDER BY bm25(bookmarks_fts, ${WEIGHTS}), b.id DESC LIMIT ? OFFSET ?`
+    : `SELECT b.id AS id, NULL AS title, NULL AS description ${from} ${whereSql} ORDER BY b.id DESC LIMIT ? OFFSET ?`;
+  const found = sqlite.prepare(select).all(...matchParams, ...params, page.limit, page.offset) as {
+    id: string;
+    title: string | null;
+    description: string | null;
+  }[];
+
+  const rows =
+    found.length === 0
+      ? []
+      : db
+          .select()
+          .from(bookmarks)
+          .where(
+            inArray(
+              bookmarks.id,
+              found.map((f) => f.id),
+            ),
+          )
+          .all();
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const hits = found.flatMap((f): SearchHit[] => {
+    const row = byId.get(f.id);
+    if (!row) return [];
+    return [{ row, highlight: match ? { title: f.title, description: f.description } : null }];
+  });
+  return { hits, total };
+}

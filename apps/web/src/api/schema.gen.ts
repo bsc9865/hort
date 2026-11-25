@@ -435,13 +435,17 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List bookmarks, newest first */
+        /**
+         * List or search bookmarks
+         * @description Without `q`: newest first, `cursor` is the last id of the previous page. With `q` (search syntax in docs/search.md): ranked by relevance when the query contains text, `total` counts all matches and `highlights` mark the matches in title and description.
+         */
         get: {
             parameters: {
                 query?: {
                     cursor?: string;
                     limit?: number;
                     status?: "active" | "catalog" | "trashed";
+                    q?: string;
                 };
                 header?: never;
                 path?: never;
@@ -1888,6 +1892,13 @@ export interface components {
         BookmarkList: {
             items: components["schemas"]["Bookmark"][];
             nextCursor: string | null;
+            total: number | null;
+            highlights: {
+                [key: string]: {
+                    title: string | null;
+                    description: string | null;
+                };
+            };
         };
         UpdateBookmarkRequest: {
             url?: string;

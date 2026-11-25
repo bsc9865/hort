@@ -95,19 +95,37 @@ export type UpdateBookmarkRequest = z.infer<typeof updateBookmarkRequestSchema>;
 
 export const BOOKMARK_PAGE_SIZE_MAX = 100;
 
+export const SEARCH_QUERY_MAX = 1000;
+
 export const bookmarkListQuerySchema = z.object({
-  /** Id of the last bookmark of the previous page. */
+  /** Opaque: pass `nextCursor` of the previous page. */
   cursor: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(BOOKMARK_PAGE_SIZE_MAX).default(50),
-  /** Omitted: all bookmarks except trashed ones. */
+  /** Omitted: all bookmarks except trashed ones. Ignored when `q` is given (use `is:`). */
   status: bookmarkStatusSchema.optional(),
+  /**
+   * Search query (see docs/search.md): words, "phrases", -exclusions, tag:, site:, in:,
+   * is:, before:, after:. With text, results are ranked by relevance.
+   */
+  q: z.string().max(SEARCH_QUERY_MAX).optional(),
 });
 export type BookmarkListQuery = z.infer<typeof bookmarkListQuerySchema>;
+
+export const searchHighlightSchema = z.object({
+  /** Title with U+0002 … U+0003 around matches. */
+  title: z.string().nullable(),
+  description: z.string().nullable(),
+});
+export type SearchHighlight = z.infer<typeof searchHighlightSchema>;
 
 export const bookmarkListResponseSchema = z
   .object({
     items: z.array(bookmarkSchema),
     nextCursor: z.string().nullable(),
+    /** Number of matches for a search (`q`); null for plain listings. */
+    total: z.number().int().nonnegative().nullable(),
+    /** Highlighted matches per bookmark id (searches with text only). */
+    highlights: z.record(z.string(), searchHighlightSchema),
   })
   .meta({ id: 'BookmarkList' });
 export type BookmarkListResponse = z.infer<typeof bookmarkListResponseSchema>;

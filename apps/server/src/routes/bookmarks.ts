@@ -11,6 +11,7 @@ import {
   type DbExecutor,
 } from '@hort/db';
 import { enqueueJob } from '@hort/jobs';
+import { isEmptyQuery, parseQuery } from '@hort/search';
 import {
   bookmarkListQuerySchema,
   bookmarkListResponseSchema,
@@ -29,6 +30,7 @@ import { FETCH_METADATA } from '../bookmarks/fetch-metadata-job.js';
 import { loadRelations } from '../bookmarks/relations.js';
 import { toApiBookmark } from '../bookmarks/serialize.js';
 import { AppError } from '../errors.js';
+import { searchBookmarks } from '../search/execute.js';
 import { FetchFailedError, UrlNotAllowedError } from '../fetch/safe-fetch.js';
 import { json, jsonBody, jsonError } from './openapi.js';
 
@@ -79,7 +81,9 @@ const listBookmarksRoute = createRoute({
   method: 'get',
   path: '/bookmarks',
   tags: ['Bookmarks'],
-  summary: 'List bookmarks, newest first',
+  summary: 'List or search bookmarks',
+  description:
+    'Without `q`: newest first, `cursor` is the last id of the previous page. With `q` (search syntax in docs/search.md): ranked by relevance when the query contains text, `total` counts all matches and `highlights` mark the matches in title and description.',
   security,
   request: { query: bookmarkListQuerySchema },
   responses: {
@@ -236,7 +240,31 @@ export function bookmarkRoutes() {
   router.openapi(listBookmarksRoute, (c) => {
     const user = requireUser(c);
     const { db } = c.var.deps;
-    const { cursor, limit, status } = c.req.valid('query');
+    const { cursor, limit, status, q } = c.req.valid('query');
+
+    const parsed = parseQuery(q ?? '');
+    if (!isEmptyQuery(parsed)) {
+      // Search results are ranked, so the cursor is an offset into the ranking.
+      const offset = Math.max(0, Number.parseInt(cursor ?? '0', 10) || 0);
+      const { hits, total } = searchBookmarks(db, user.id, parsed, { limit, offset });
+      const relations = loadRelations(
+        db,
+        user.id,
+        hits.map((hit) => hit.row.id),
+      );
+      const highlights: Record<string, { title: string | null; description: string | null }> = {};
+      for (const hit of hits) if (hit.highlight) highlights[hit.row.id] = hit.highlight;
+      return c.json(
+        {
+          items: hits.map((hit) => toApiBookmark(hit.row, relations.get(hit.row.id))),
+          nextCursor: offset + hits.length < total ? String(offset + hits.length) : null,
+          total,
+          highlights,
+        },
+        200,
+      );
+    }
+
     const rows = db
       .select()
       .from(bookmarks)
@@ -261,6 +289,8 @@ export function bookmarkRoutes() {
       {
         items: page.map((row) => toApiBookmark(row, relations.get(row.id))),
         nextCursor: rows.length > limit ? (page.at(-1)?.id ?? null) : null,
+        total: null,
+        highlights: {},
       },
       200,
     );
