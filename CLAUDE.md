@@ -50,6 +50,8 @@ TypeScript everywhere, pnpm workspaces monorepo.
 
 Do not add new runtime dependencies or services without asking. Prefer small, well-maintained libraries.
 
+pnpm enforces a `minimumReleaseAge` supply-chain policy: only install versions published more than ~24 h ago (`npm view <pkg> time`) and never add `minimumReleaseAgeExclude` entries to `pnpm-workspace.yaml` (CI rejects them; see ADR 0007).
+
 ## 4. Repository layout (target)
 
 ```

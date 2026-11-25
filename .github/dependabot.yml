@@ -1,0 +1,13 @@
+# Only GitHub Actions are updated automatically (SHA pins). npm packages are updated
+# deliberately because of pnpm's minimumReleaseAge policy (see CLAUDE.md / ADR 0007).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci
