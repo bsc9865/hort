@@ -15,6 +15,10 @@ export const ERROR_CODES = [
   'INVALID_CREDENTIALS',
   'EMAIL_TAKEN',
   'REGISTRATION_CLOSED',
+  /** The page could not be fetched (network error, timeout, HTTP error, too large). */
+  'FETCH_FAILED',
+  /** The URL points to a blocked address (private network) or uses a forbidden scheme. */
+  'URL_NOT_ALLOWED',
 ] as const;
 
 export const errorCodeSchema = z.enum(ERROR_CODES);
@@ -32,6 +36,8 @@ export const ERROR_HTTP_STATUS = {
   INVALID_CREDENTIALS: 401,
   EMAIL_TAKEN: 409,
   REGISTRATION_CLOSED: 403,
+  FETCH_FAILED: 502,
+  URL_NOT_ALLOWED: 422,
 } as const satisfies Record<ErrorCode, number>;
 
 export const fieldIssueSchema = z.object({

@@ -4,8 +4,13 @@
     "rootDir": ".",
     "emitDeclarationOnly": true,
     "outDir": "../../node_modules/.cache/tsc-tests/shared",
-    "types": ["node"]
+    "types": ["node"],
+    "lib": ["ES2023", "DOM"]
   },
   "include": ["src/**/*.test.ts", "vitest.config.ts"],
-  "references": [{ "path": "./tsconfig.json" }]
+  "references": [
+    {
+      "path": "./tsconfig.json"
+    }
+  ]
 }

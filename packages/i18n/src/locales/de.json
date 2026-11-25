@@ -57,7 +57,9 @@
     "INVALID_CREDENTIALS": "E-Mail oder Passwort ist falsch.",
     "EMAIL_TAKEN": "Mit dieser E-Mail gibt es bereits ein Konto.",
     "REGISTRATION_CLOSED": "Die Registrierung ist auf dieser Instanz geschlossen. Bitte den Administrator um Zugang.",
-    "NETWORK": "Der Server ist nicht erreichbar. Prüfe deine Verbindung."
+    "NETWORK": "Der Server ist nicht erreichbar. Prüfe deine Verbindung.",
+    "FETCH_FAILED": "Die Seite konnte nicht geladen werden. Prüfe die Adresse oder versuche es später erneut.",
+    "URL_NOT_ALLOWED": "Diese Adresse ist nicht erlaubt (z. B. eine Adresse im privaten Netzwerk)."
   },
   "validation": {
     "required": "Dieses Feld ist erforderlich.",

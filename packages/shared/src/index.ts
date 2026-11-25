@@ -3,3 +3,4 @@ export * from './bookmark.js';
 export * from './errors.js';
 export * from './health.js';
 export * from './locale.js';
+export * from './url.js';

@@ -1,3 +1,4 @@
+import { httpUrlSchema } from './url.js';
 import { z } from 'zod';
 
 export const BOOKMARK_TYPES = ['link', 'note', 'image', 'file', 'pdf'] as const;
@@ -21,3 +22,107 @@ export type BookmarkSource = z.infer<typeof bookmarkSourceSchema>;
 export const TAG_ORIGINS = ['user', 'ai', 'rule'] as const;
 export const tagOriginSchema = z.enum(TAG_ORIGINS);
 export type TagOrigin = z.infer<typeof tagOriginSchema>;
+
+/** Progress of the background job that fetches favicon, preview image and missing metadata. */
+export const METADATA_STATES = ['pending', 'done', 'failed'] as const;
+export const metadataStateSchema = z.enum(METADATA_STATES);
+export type MetadataState = z.infer<typeof metadataStateSchema>;
+
+export const BOOKMARK_TITLE_MAX = 500;
+export const BOOKMARK_DESCRIPTION_MAX = 2000;
+export const BOOKMARK_NOTE_MAX = 100_000;
+
+/** Statuses a client may set directly; trashing goes through DELETE. */
+export const editableBookmarkStatusSchema = z.enum(['active', 'catalog']);
+
+export const bookmarkSchema = z
+  .object({
+    id: z.string(),
+    url: z.string(),
+    title: z.string(),
+    description: z.string(),
+    /** Markdown. */
+    note: z.string(),
+    type: bookmarkTypeSchema,
+    status: bookmarkStatusSchema,
+    readState: readStateSchema,
+    pinned: z.boolean(),
+    source: bookmarkSourceSchema,
+    /** Same-origin URL of the cached favicon (`/api/assets/…`), or null. */
+    faviconUrl: z.string().nullable(),
+    /** Same-origin URL of the cached preview image, or null. */
+    previewImageUrl: z.string().nullable(),
+    metadataState: metadataStateSchema,
+    openCount: z.number().int().nonnegative(),
+    lastOpenedAt: z.iso.datetime().nullable(),
+    createdAt: z.iso.datetime(),
+    updatedAt: z.iso.datetime(),
+  })
+  .meta({ id: 'Bookmark' });
+export type Bookmark = z.infer<typeof bookmarkSchema>;
+
+export const createBookmarkRequestSchema = z
+  .object({
+    url: httpUrlSchema,
+    /** Empty or omitted: filled from the page by the metadata job. */
+    title: z.string().trim().max(BOOKMARK_TITLE_MAX).optional(),
+    description: z.string().trim().max(BOOKMARK_DESCRIPTION_MAX).optional(),
+    note: z.string().max(BOOKMARK_NOTE_MAX).optional(),
+    status: editableBookmarkStatusSchema.optional(),
+    source: bookmarkSourceSchema.optional(),
+  })
+  .meta({ id: 'CreateBookmarkRequest' });
+export type CreateBookmarkRequest = z.infer<typeof createBookmarkRequestSchema>;
+
+export const updateBookmarkRequestSchema = z
+  .object({
+    url: httpUrlSchema,
+    title: z.string().trim().max(BOOKMARK_TITLE_MAX),
+    description: z.string().trim().max(BOOKMARK_DESCRIPTION_MAX),
+    note: z.string().max(BOOKMARK_NOTE_MAX),
+    status: editableBookmarkStatusSchema,
+    readState: readStateSchema,
+    pinned: z.boolean(),
+  })
+  .partial()
+  .refine((value) => Object.keys(value).length > 0, { error: 'At least one field is required' })
+  .meta({ id: 'UpdateBookmarkRequest' });
+export type UpdateBookmarkRequest = z.infer<typeof updateBookmarkRequestSchema>;
+
+export const BOOKMARK_PAGE_SIZE_MAX = 100;
+
+export const bookmarkListQuerySchema = z.object({
+  /** Id of the last bookmark of the previous page. */
+  cursor: z.string().optional(),
+  limit: z.coerce.number().int().min(1).max(BOOKMARK_PAGE_SIZE_MAX).default(50),
+  /** Omitted: all bookmarks except trashed ones. */
+  status: bookmarkStatusSchema.optional(),
+});
+export type BookmarkListQuery = z.infer<typeof bookmarkListQuerySchema>;
+
+export const bookmarkListResponseSchema = z
+  .object({
+    items: z.array(bookmarkSchema),
+    nextCursor: z.string().nullable(),
+  })
+  .meta({ id: 'BookmarkList' });
+export type BookmarkListResponse = z.infer<typeof bookmarkListResponseSchema>;
+
+export const linkPreviewRequestSchema = z
+  .object({ url: httpUrlSchema })
+  .meta({ id: 'LinkPreviewRequest' });
+export type LinkPreviewRequest = z.infer<typeof linkPreviewRequestSchema>;
+
+export const linkPreviewResponseSchema = z
+  .object({
+    /** URL after redirects. */
+    finalUrl: z.string(),
+    title: z.string().nullable(),
+    description: z.string().nullable(),
+    faviconUrl: z.string().nullable(),
+    previewImageUrl: z.string().nullable(),
+    /** Set when the user already saved this URL (normalized comparison, trash excluded). */
+    existingBookmarkId: z.string().nullable(),
+  })
+  .meta({ id: 'LinkPreview' });
+export type LinkPreviewResponse = z.infer<typeof linkPreviewResponseSchema>;

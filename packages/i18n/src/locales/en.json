@@ -57,7 +57,9 @@
     "INVALID_CREDENTIALS": "Email or password is incorrect.",
     "EMAIL_TAKEN": "An account with this email already exists.",
     "REGISTRATION_CLOSED": "Registration is closed on this instance. Ask the administrator for access.",
-    "NETWORK": "The server could not be reached. Check your connection."
+    "NETWORK": "The server could not be reached. Check your connection.",
+    "FETCH_FAILED": "The page could not be loaded. Check the address or try again later.",
+    "URL_NOT_ALLOWED": "This address is not allowed (e.g. a private network address)."
   },
   "validation": {
     "required": "This field is required.",
