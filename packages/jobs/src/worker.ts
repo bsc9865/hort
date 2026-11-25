@@ -228,12 +228,15 @@ export class JobWorker {
           .run();
         return;
       }
-      logger.error('Job failed', {
+      const details = {
         jobId: job.id,
         type: job.type,
         attempt: job.attempts,
         error: error instanceof Error ? error.message : String(error),
-      });
+      };
+      // Permanent failures are expected outcomes (e.g. a page that is gone), not server errors.
+      if (error instanceof PermanentJobError) logger.info('Job failed permanently', details);
+      else logger.error('Job failed', details);
       this.fail(job, error);
     } finally {
       clearTimeout(timeout);

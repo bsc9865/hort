@@ -106,6 +106,10 @@ describe('JobWorker', () => {
     expect(job(permanent)).toMatchObject({ status: 'failed', lastError: 'blocked' });
     expect(job(invalid)?.status).toBe('failed');
     expect(job(unknown)).toMatchObject({ status: 'failed', lastError: 'Unknown job type "nope"' });
+    expect(logger.info).toHaveBeenCalledWith(
+      'Job failed permanently',
+      expect.objectContaining({ error: 'blocked' }),
+    );
   });
 
   it('respects the concurrency limit', async () => {
