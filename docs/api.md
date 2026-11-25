@@ -34,3 +34,12 @@ curl -H "Authorization: Bearer $TOKEN" -H "content-type: application/json" \
   -d '{"url":"https://example.org/","tags":["docs"],"status":"catalog","source":"api"}' \
   https://hort.example.org/api/bookmarks
 ```
+
+## Public share links
+
+`POST /api/shares` creates a read-only link to a collection or cockpit tab
+(`{"kind":"collection","targetId":"…","password":"…","expiresInDays":30}`); visitors open
+`/s/{token}`. Notes and tags are only shown with `"includeNotesAndTags": true`. Visitors' API:
+`GET /api/public/shares/{token}` (401 `PASSWORD_REQUIRED` when protected) and
+`POST /api/public/shares/{token}/unlock` (`{"password":"…"}` → a 12-hour `access` grant). See
+[ADR 0025](adr/0025-public-share-links.md).

@@ -60,6 +60,8 @@ Dependency direction: `web → shared, i18n` · `extension → shared, i18n` · 
 See [ADR 0004](adr/0004-authentication-and-sessions.md). In short: Argon2id password hashes,
 random session tokens in an `httpOnly` cookie (only the SHA-256 hash is stored), 30-day
 sliding sessions, first user becomes admin, origin check against CSRF, in-memory rate limits.
+Public read-only share links use their own unauthenticated routes under `/api/public/`
+([ADR 0025](adr/0025-public-share-links.md)).
 Scripts and the extension use API tokens (`Authorization: Bearer`, scopes `read`/`write`,
 hashed, revocable; [ADR 0022](adr/0022-api-tokens.md), [docs/api.md](api.md)).
 

@@ -113,6 +113,12 @@ App** (Android, desktop Chrome/Edge) or Safari's Share menu → "Add to Home Scr
 On Android, links shared from other apps can go straight to Hort. Installing needs HTTPS
 (see "Behind a reverse proxy") or localhost.
 
+## Sharing
+
+**Share** on a collection or cockpit tab creates a public read-only link, optionally with a
+password and an expiry. Visitors need no account and see titles, addresses and descriptions;
+notes and tags only if you enable them. Revoke links any time (Settings → Shared links).
+
 ## Search
 
 Press <kbd>/</kbd> and type. Words match as prefixes, `"phrases"` exactly, `-word` excludes.
