@@ -1,0 +1,27 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# Local data
+data/
+*.sqlite
+*.sqlite-*
+*.db
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Test output
+playwright-report/
+test-results/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

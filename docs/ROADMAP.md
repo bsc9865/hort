@@ -1,0 +1,182 @@
+# Hort – Roadmap & Feature Catalog
+
+Source of truth for scope. Each item has a priority:
+
+- **P1 – Table stakes:** every serious bookmark manager has it.
+- **P2 – Expected:** premium standard of the market leaders (Raindrop, Linkwarden, Karakeep).
+- **P3 – Differentiator:** few or no tools offer it – this is where Hort becomes the best.
+- **P4 – Niche / later.**
+
+Tick items (`[x]`) when they meet the Definition of Done in `CLAUDE.md`.
+
+---
+
+## Phase 0 – Foundation
+
+- [ ] Monorepo scaffold (pnpm workspaces, strict TS, lint/format, Vitest, Playwright)
+- [ ] Hono server with health endpoint, serves web build
+- [ ] React web shell with routing, theming (light/dark/system), i18n de/en
+- [ ] SQLite + Drizzle + first migrations
+- [ ] Auth: registration, login, sessions, Argon2id; first user becomes admin
+- [ ] Docker image + docker-compose, single data volume
+- [ ] GitHub Actions CI (lint, typecheck, unit, E2E)
+- [ ] LICENSE (AGPL-3.0), README, CONTRIBUTING, CODE_OF_CONDUCT, issue templates
+- [ ] OpenAPI generation from route definitions
+
+## Phase 1 – Bookmark Ninja parity (maintainer can switch)
+
+Goal: everything needed to replace Bookmark Ninja in daily use.
+
+**Capture**
+
+- [ ] P1 Add bookmark via web UI (URL → auto title, description, favicon, preview image, fetched server-side)
+- [ ] P1 Browser extension (WXT): save current page with title, tags, note, target (dashboard group / collection / catalog)
+- [ ] P1 Bookmarklet (fallback for any browser)
+- [ ] P2 "Already saved" detection in extension and UI (normalized URL)
+- [ ] P2 Save all open tabs / current window at once
+
+**Cockpit (dashboard)**
+
+- [ ] P1 Dashboard tabs → groups → links; 1–6 columns per tab
+- [ ] P1 Drag & drop for links, groups, tabs (dnd-kit), keyboard alternative
+- [ ] P1 Colors for tabs, groups, links; alphabetical sort option
+- [ ] P2 Dashboard as browser new-tab page (via extension)
+- [ ] P2 Dynamic tab bar for many tabs; quick filter on the dashboard
+
+**Library**
+
+- [ ] P1 List and card views; filter by tag, collection, domain, date, type, read state
+- [ ] P1 Tags with autocomplete; notes in Markdown
+- [ ] P1 Collections (nested, many-to-many)
+- [ ] P1 Catalog: archive area for rarely used links (one click to move in/out of dashboard)
+- [ ] P2 Bulk actions: tag add/remove/replace, move, delete, catalog – with undo (AuditLog)
+- [ ] P1 Trash with restore, auto-empty after configurable days
+
+**Search**
+
+- [ ] P1 Instant search over title, URL, tags, notes, description (FTS5)
+- [ ] P1 Search operators: `tag:`, `site:`, `in:`, `is:unread`, `before:`, `after:`, `-exclude`, `"phrase"`
+- [ ] P2 Command palette (Ctrl/Cmd+K) for search and all actions
+
+**Maintenance**
+
+- [ ] P2 Duplicate finder with merge (keeps tags, notes, collections)
+- [ ] P2 Dead link checker (scheduled job), status badge, list of broken links
+
+**Data**
+
+- [ ] P1 Import Netscape HTML (browser, Bookmark Ninja, most tools)
+- [ ] P1 Export Netscape HTML, JSON (versioned, complete), CSV, Markdown
+- [ ] P1 Round-trip test: export → import → identical data
+
+**Platform**
+
+- [ ] P1 Responsive mobile web UI; installable PWA
+- [ ] P1 Dark mode
+
+## Phase 2 – Market-leader level
+
+**Archive & reading**
+
+- [ ] P2 Automatic snapshot on save: single-file HTML, readable view (Readability), screenshot, optional PDF
+- [ ] P2 Reader view with typography settings, progress, read state
+- [ ] P2 Highlights with colors and notes; highlight list per bookmark and global
+- [ ] P2 Full-text search inside archived content
+- [ ] P3 Optional Wayback Machine snapshot on save (per-collection setting)
+- [ ] P3 Dead link → automatically offer archived copy; redirect detection updates URL (with confirmation)
+- [ ] P3 Content-change detection (snapshot hash diff) with notification
+
+**Capture everywhere**
+
+- [ ] P2 PWA Web Share Target (Android/desktop); iOS Shortcut
+- [ ] P2 Save notes, images, PDFs, files (uploads with size limits)
+- [ ] P3 Save-by-email (IMAP inbox polling or inbound address, self-host config)
+- [ ] P2 Importers: Raindrop, Pocket, Pinboard, Instapaper, Linkwarden, Karakeep, Omnivore exports
+
+**Organisation**
+
+- [ ] P3 Smart lists (saved queries as dynamic collections)
+- [ ] P3 Rule engine: on save / on schedule; conditions (domain, URL pattern, title keywords, source, type); actions (tag, move, add to dashboard group, archive, mark read)
+- [ ] P2 Hierarchical tags; tag manager (rename, merge, color)
+
+**Sharing & teams**
+
+- [ ] P1 Public read-only link for a collection or dashboard tab, optional password and expiry
+- [ ] P2 Multi-user instance; shared collections with roles (viewer, editor, admin)
+- [ ] P4 RSS feed per collection / smart list
+
+**Platform & integration**
+
+- [ ] P2 REST API with scoped API tokens; OpenAPI docs page
+- [ ] P2 Webhooks (bookmark created/updated/deleted)
+- [ ] P2 Automatic backups (scheduled JSON export + DB file to local path / WebDAV / S3-compatible)
+- [ ] P2 2FA (TOTP)
+
+## Phase 3 – Differentiators (the "ultimate" tool)
+
+**Finder**
+
+- [ ] P3 Semantic search with local embeddings (sqlite-vec); hybrid ranking (keyword + FTS5 + vector, reciprocal rank fusion)
+- [ ] P3 "Find similar" – use any bookmark as query
+- [ ] P3 Search inside PDFs and images (OCR, e.g. Tesseract, optional)
+- [ ] P3 Browser address-bar keyword (omnibox) and global hotkey quick-find in the extension
+
+**Optional AI (off by default, local-first)**
+
+- [ ] P3 Provider settings: Ollama, OpenAI-compatible endpoint, user's own key; per-feature toggles; full kill switch
+- [ ] P3 Tag suggestions (confirm/reject, learns from confirmations)
+- [ ] P3 Summaries of archived pages
+- [ ] P3 Chat with your library ("what did I save about …"), answers cite bookmarks
+- [ ] P3 Cleanup assistant: proposes merges, tag consolidation, collection restructuring as a reviewable diff
+
+**Rediscovery – no more bookmark graveyard**
+
+- [ ] P3 Usage tracking per link (open count, last opened) – local only
+- [ ] P3 Auto-suggestions: frequently used → dashboard; unused for N months → catalog (always as suggestion)
+- [ ] P3 Reminders / resurface date per bookmark; weekly digest (in-app, optional email)
+- [ ] P3 "On this day" and random rediscovery widget
+- [ ] P4 Spaced-repetition review for highlights
+
+**Interoperability**
+
+- [ ] P3 Two-way sync with native browser bookmarks (selected folders, via extension)
+- [ ] P3 Social saves import: X/Twitter, Reddit, YouTube "Watch later", Hacker News favorites (via exports/APIs where possible)
+- [ ] P3 MCP server so AI assistants can search and add bookmarks (token-scoped)
+- [ ] P3 Obsidian/Markdown export per bookmark with highlights
+- [ ] P4 Floccus-compatible endpoint (so Floccus users can sync to Hort)
+
+**Sessions & tabs**
+
+- [ ] P4 Save/restore tab sessions; session as collection
+
+## Phase 4 – Polish & reach
+
+- [ ] P4 Native mobile apps (only if PWA proves insufficient)
+- [ ] P4 Desktop app wrapper with global hotkey
+- [ ] P4 Postgres support for large multi-user instances
+- [ ] P4 More UI languages via community translation platform (e.g. Weblate)
+- [ ] P4 Themes and custom CSS
+- [ ] P4 Visual search (by dominant color) for image bookmarks
+- [ ] P4 Annotations directly on live web pages (extension overlay)
+
+---
+
+## Performance budgets (tested in CI)
+
+- Search, 10,000 bookmarks: p95 < 100 ms (server time)
+- Dashboard first render with 500 links: < 1 s on a mid-range laptop
+- Save from extension → confirmation shown: < 500 ms (archiving runs in background)
+- Import 10,000 bookmarks (Netscape HTML): < 30 s, archiving queued afterwards
+
+## Competitive reference (why these features)
+
+| Need                 | Best today                                  | Hort's answer                                       |
+| -------------------- | ------------------------------------------- | --------------------------------------------------- |
+| Visual dashboard     | Bookmark Ninja, start.me                    | Cockpit as new-tab page, linked to library          |
+| Polished all-rounder | Raindrop.io (AI & full text behind paywall) | Everything free, self-hostable                      |
+| Archiving            | Linkwarden                                  | Same depth + dead-link fallback + change detection  |
+| AI tagging           | Karakeep, mymind                            | Optional, local, confirmable, fully switch-off-able |
+| Semantic search      | Fabric, Raindrop Stella                     | Hybrid search, local embeddings                     |
+| Quick find           | Anybox (Apple only)                         | Omnibox + hotkey in every browser                   |
+| Rules / smart lists  | Karakeep, Anybox                            | Both, plus usage-based suggestions                  |
+| Data ownership       | linkding, Floccus                           | Full export, API, MCP, browser sync                 |
