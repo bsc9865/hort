@@ -1,0 +1,295 @@
+import { SUPPORTED_LOCALES, type Bookmark } from '@hort/shared';
+import { useQuery } from '@tanstack/react-query';
+import { useNavigate } from '@tanstack/react-router';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import { api, unwrap } from '../api/client.js';
+import { collectionsQuery } from '../api/collections.js';
+import { dashboardQuery } from '../api/dashboard.js';
+import { changeLocale } from '../i18n.js';
+import { fuzzyScore } from '../lib/fuzzy.js';
+import { THEMES, setTheme } from '../lib/theme.js';
+import { useDebounced } from '../lib/use-debounced.js';
+import { hostname } from '../lib/url.js';
+
+type GroupKey = 'actions' | 'collections' | 'tabs' | 'bookmarks';
+
+interface Command {
+  id: string;
+  label: string;
+  /** Extra words that should find the command (synonyms), weighted lower than the label. */
+  keywords?: string;
+  /** Right-aligned hint: shortcut, domain, path. */
+  meta?: string;
+  run: () => void;
+}
+
+interface CommandPaletteProps {
+  onClose: () => void;
+  onAddBookmark: () => void;
+  onSignOut: () => void;
+}
+
+const PER_GROUP = 8;
+
+/**
+ * Ctrl/Cmd+K: one box for navigation, actions, collections, cockpit tabs and bookmarks.
+ * ARIA 1.2 combobox with a grouped listbox; the input keeps focus (aria-activedescendant).
+ * Rendered inside a Dialog; the parent mounts it only while open.
+ */
+export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPaletteProps) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const id = useId();
+  const listId = `${id}-list`;
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState(0);
+  const listRef = useRef<HTMLDivElement>(null);
+  const collections = useQuery(collectionsQuery).data ?? [];
+  const tabs = useQuery(dashboardQuery).data?.tabs ?? [];
+  const search = useDebounced(query.trim(), 200);
+  const bookmarks = useQuery({
+    queryKey: ['palette-bookmarks', search],
+    queryFn: async ({ signal }): Promise<Bookmark[]> =>
+      (
+        await unwrap(
+          api.GET('/bookmarks', { params: { query: { q: search, limit: PER_GROUP } }, signal }),
+        )
+      ).items,
+    enabled: search.length >= 2,
+    placeholderData: (previous) => previous,
+    staleTime: 30 * 1000,
+  });
+
+  const run = (action: () => void) => () => {
+    onClose();
+    action();
+  };
+  const go = (to: string, extra: Record<string, unknown> = {}) =>
+    run(() => {
+      void navigate({ to, ...extra });
+    });
+
+  const actions: Command[] = [
+    { id: 'go-cockpit', label: t('palette.goCockpit'), run: go('/') },
+    { id: 'go-library', label: t('palette.goLibrary'), run: go('/library') },
+    {
+      id: 'go-catalog',
+      label: t('palette.goCatalog'),
+      run: go('/library', { search: { view: 'catalog' } }),
+    },
+    {
+      id: 'go-trash',
+      label: t('palette.goTrash'),
+      run: go('/library', { search: { view: 'trash' } }),
+    },
+    { id: 'go-settings', label: t('palette.goSettings'), run: go('/settings') },
+    {
+      id: 'add',
+      label: t('palette.addBookmark'),
+      keywords: t('palette.addKeywords'),
+      meta: 'N',
+      run: run(onAddBookmark),
+    },
+    ...(
+      [
+        ['import', 'import'],
+        ['export', 'export'],
+        ['bookmarklet', 'bookmarklet'],
+        ['api-tokens', 'tokens'],
+        ['shared-links', 'sharedLinks'],
+        ['install', 'install'],
+        ['trash-settings', 'trashSettings'],
+      ] as const
+    ).map(([hash, key]) => ({
+      id: `settings-${hash}`,
+      label: t(`palette.settings.${key}`),
+      keywords: t('palette.settingsKeywords'),
+      run: go('/settings', { hash }),
+    })),
+    ...THEMES.map((theme) => ({
+      id: `theme-${theme}`,
+      label: t('palette.theme', { theme: t(`theme.${theme}`) }),
+      keywords: t('palette.themeKeywords'),
+      run: run(() => {
+        setTheme(theme);
+      }),
+    })),
+    ...SUPPORTED_LOCALES.map((locale) => ({
+      id: `language-${locale}`,
+      label: t('palette.language', { language: t(`language.${locale}`) }),
+      keywords: 'language sprache',
+      run: run(() => {
+        void changeLocale(locale);
+      }),
+    })),
+    { id: 'sign-out', label: t('auth.logout'), keywords: 'logout abmelden', run: run(onSignOut) },
+  ];
+
+  const ranked = (commands: Command[], limit: number) =>
+    commands
+      .map((command) => ({ command, score: fuzzyScore(query, command.label, command.keywords) }))
+      .filter((entry) => entry.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, limit)
+      .map((entry) => entry.command);
+
+  const trimmed = query.trim();
+  const groups: [GroupKey, Command[]][] = [
+    ['actions', ranked(actions, trimmed ? PER_GROUP : actions.length)],
+    [
+      'collections',
+      trimmed
+        ? ranked(
+            collections.map((collection) => ({
+              id: `collection-${collection.id}`,
+              label: collection.path,
+              meta: String(collection.bookmarkCount),
+              run: go('/library', { search: { collection: collection.id } }),
+            })),
+            PER_GROUP,
+          )
+        : [],
+    ],
+    [
+      'tabs',
+      trimmed
+        ? ranked(
+            tabs.map((tab) => ({
+              id: `tab-${tab.id}`,
+              label: tab.name,
+              run: go('/', { search: { tab: tab.id } }),
+            })),
+            PER_GROUP,
+          )
+        : [],
+    ],
+    [
+      'bookmarks',
+      trimmed
+        ? [
+            {
+              id: 'search',
+              label: t('palette.searchFor', { query: trimmed }),
+              meta: '/',
+              run: go('/library', { search: { q: trimmed } }),
+            },
+            ...(search.length >= 2 ? (bookmarks.data ?? []) : []).map((bookmark) => ({
+              id: `bookmark-${bookmark.id}`,
+              label: bookmark.title || hostname(bookmark.url),
+              meta: hostname(bookmark.url),
+              run: run(() => {
+                window.open(bookmark.url, '_blank', 'noopener,noreferrer');
+              }),
+            })),
+          ]
+        : [],
+    ],
+  ];
+  const flat = groups.flatMap(([, commands]) => commands);
+  const current = Math.min(active, Math.max(flat.length - 1, 0));
+
+  useEffect(() => {
+    listRef.current
+      ?.querySelector(`[data-index="${String(current)}"]`)
+      ?.scrollIntoView({ block: 'nearest' });
+  }, [current]);
+
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (flat.length === 0) return;
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      setActive((current + step + flat.length) % flat.length);
+    } else if (event.key === 'Home' && event.ctrlKey) {
+      setActive(0);
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      flat[current]?.run();
+    }
+  }
+
+  let index = -1;
+  return (
+    <div className="flex min-h-0 flex-col gap-3">
+      <input
+        type="text"
+        role="combobox"
+        aria-label={t('palette.label')}
+        aria-expanded={flat.length > 0}
+        aria-controls={listId}
+        aria-activedescendant={flat.length > 0 ? `${listId}-${String(current)}` : undefined}
+        aria-autocomplete="list"
+        autoComplete="off"
+        spellCheck={false}
+        placeholder={t('palette.placeholder')}
+        value={query}
+        onChange={(event) => {
+          setQuery(event.target.value);
+          setActive(0);
+        }}
+        onKeyDown={onKeyDown}
+        data-autofocus
+        className="w-full rounded-md border border-border bg-surface px-3 py-2 text-base"
+      />
+      <div
+        ref={listRef}
+        id={listId}
+        role="listbox"
+        aria-label={t('palette.results')}
+        className="max-h-[60vh] overflow-y-auto"
+      >
+        {groups.map(([key, commands]) =>
+          commands.length === 0 ? null : (
+            <div key={key} role="group" aria-labelledby={`${id}-${key}`} className="mb-2">
+              <div
+                id={`${id}-${key}`}
+                role="presentation"
+                className="px-2 py-1 text-xs font-semibold text-muted uppercase"
+              >
+                {t(`palette.groups.${key}`)}
+              </div>
+              {commands.map((command) => {
+                index += 1;
+                const itemIndex = index;
+                return (
+                  // Keyboard use goes through the input (aria-activedescendant); the mouse is extra.
+                  // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+                  <div
+                    key={command.id}
+                    id={`${listId}-${String(itemIndex)}`}
+                    data-index={itemIndex}
+                    role="option"
+                    tabIndex={-1}
+                    aria-selected={itemIndex === current}
+                    onMouseDown={(event) => {
+                      event.preventDefault();
+                    }}
+                    onMouseMove={() => {
+                      if (itemIndex !== current) setActive(itemIndex);
+                    }}
+                    onClick={command.run}
+                    className="flex min-h-9 cursor-pointer items-center justify-between gap-4 rounded px-2 py-1.5 text-sm aria-selected:bg-accent aria-selected:text-accent-fg"
+                  >
+                    <span className="truncate">{command.label}</span>
+                    {command.meta ? (
+                      <span className="shrink-0 text-xs opacity-75" aria-hidden="true">
+                        {command.meta}
+                      </span>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+          ),
+        )}
+        {flat.length === 0 ? (
+          <p role="status" className="px-2 py-3 text-sm text-muted">
+            {t('palette.empty')}
+          </p>
+        ) : null}
+      </div>
+      <p className="text-xs text-muted">{t('palette.hint')}</p>
+    </div>
+  );
+}

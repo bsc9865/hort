@@ -9,7 +9,8 @@ import { Dialog } from '../components/Dialog.js';
 import { SearchBox } from '../components/SearchBox.js';
 import { ToastProvider, useToast } from '../components/Toast.js';
 import { AddIcon, CockpitIcon, LibraryIcon, SettingsIcon } from '../components/icons.js';
-import { useHotkey } from '../lib/hotkeys.js';
+import { isApple, useHotkey, useModHotkey } from '../lib/hotkeys.js';
+import { CommandPalette } from '../components/CommandPalette.js';
 import { useLogout } from '../lib/use-logout.js';
 
 /** Layout for all signed-in pages; redirects to the login page when there is no session. */
@@ -48,6 +49,15 @@ function AppLayout() {
     setAdding(false);
   }, []);
   useHotkey('n', openAdd);
+  const [palette, setPalette] = useState(false);
+  const togglePalette = useCallback(() => {
+    setPalette((open) => !open);
+  }, []);
+  const closePalette = useCallback(() => {
+    setPalette(false);
+  }, []);
+  // Toggles: Ctrl/Cmd+K again closes it (allowed while the palette dialog itself is open).
+  useModHotkey('k', togglePalette, palette);
   const logoutMutation = useLogout();
 
   return (
@@ -74,6 +84,20 @@ function AppLayout() {
           </nav>
           <SearchBox />
           <div className="ml-auto hidden items-center gap-3 md:flex">
+            <Button
+              variant="secondary"
+              aria-keyshortcuts="Control+K Meta+K"
+              aria-haspopup="dialog"
+              onClick={togglePalette}
+            >
+              {t('palette.open')}
+              <kbd
+                aria-hidden="true"
+                className="ml-2 rounded border border-border px-1 text-xs text-muted"
+              >
+                {isApple() ? '⌘K' : 'Ctrl K'}
+              </kbd>
+            </Button>
             <Button aria-keyshortcuts="n" title={t('bookmarks.shortcutHint')} onClick={openAdd}>
               {t('bookmarks.add')}
             </Button>
@@ -122,6 +146,17 @@ function AppLayout() {
           {t('nav.settings')}
         </Link>
       </nav>
+      <Dialog open={palette} onClose={closePalette} title={t('palette.title')}>
+        {palette ? (
+          <CommandPalette
+            onClose={closePalette}
+            onAddBookmark={openAdd}
+            onSignOut={() => {
+              logoutMutation.mutate();
+            }}
+          />
+        ) : null}
+      </Dialog>
       <Dialog open={adding} onClose={closeAdd} title={t('bookmarks.addTitle')}>
         <BookmarkForm
           onCancel={closeAdd}

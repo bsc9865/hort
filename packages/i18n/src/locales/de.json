@@ -587,5 +587,42 @@
     "wrongPassword": "Falsches Passwort.",
     "linksLabel": "Links in {{name}}",
     "mainSection": "Links"
+  },
+  "palette": {
+    "label": "Befehl",
+    "placeholder": "Befehl, Sammlung, Tab oder Lesezeichen eingeben …",
+    "results": "Befehle",
+    "open": "Befehle",
+    "openLabel": "Befehlspalette",
+    "title": "Befehlspalette",
+    "groups": {
+      "actions": "Aktionen",
+      "collections": "Sammlungen",
+      "tabs": "Cockpit-Tabs",
+      "bookmarks": "Lesezeichen"
+    },
+    "goCockpit": "Zum Cockpit",
+    "goLibrary": "Zur Bibliothek",
+    "goCatalog": "Zum Katalog",
+    "goTrash": "Zum Papierkorb",
+    "goSettings": "Zu den Einstellungen",
+    "addBookmark": "Lesezeichen hinzufügen",
+    "addKeywords": "neu speichern link",
+    "settings": {
+      "import": "Einstellungen: Import",
+      "export": "Einstellungen: Export / Sicherung",
+      "bookmarklet": "Einstellungen: Bookmarklet",
+      "tokens": "Einstellungen: API-Tokens",
+      "sharedLinks": "Einstellungen: geteilte Links",
+      "install": "Einstellungen: App installieren",
+      "trashSettings": "Einstellungen: Papierkorb automatisch leeren"
+    },
+    "settingsKeywords": "einstellungen optionen settings",
+    "theme": "Farbschema: {{theme}}",
+    "themeKeywords": "darstellung modus farbe theme hell dunkel",
+    "language": "Sprache: {{language}}",
+    "searchFor": "Bibliothek nach „{{query}}“ durchsuchen",
+    "empty": "Nichts gefunden.",
+    "hint": "↑↓ wählen, Enter ausführen, Esc schließen. Lesezeichen öffnen in einem neuen Tab."
   }
 }

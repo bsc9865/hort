@@ -20,3 +20,26 @@ export function useHotkey(key: string, handler: () => void): void {
     };
   }, [key, handler]);
 }
+
+/** True on Apple platforms, where the command key replaces Ctrl in shortcuts. */
+export const isApple = () => /Mac|iPhone|iPad/.test(navigator.platform);
+
+/**
+ * Ctrl+key (Cmd+key on Apple platforms), also while typing — for app-wide shortcuts such as
+ * the command palette. Ignored while another dialog is open.
+ */
+export function useModHotkey(key: string, handler: () => void, allowInDialog = false): void {
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== key || event.altKey || event.shiftKey) return;
+      if (!(event.ctrlKey || event.metaKey)) return;
+      if (!allowInDialog && document.querySelector('dialog[open]')) return;
+      event.preventDefault();
+      handler();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [key, handler, allowInDialog]);
+}

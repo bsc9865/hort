@@ -587,5 +587,42 @@
     "wrongPassword": "Wrong password.",
     "linksLabel": "Links in {{name}}",
     "mainSection": "Links"
+  },
+  "palette": {
+    "label": "Command",
+    "placeholder": "Type a command, collection, tab or bookmark…",
+    "results": "Commands",
+    "open": "Commands",
+    "openLabel": "Command palette",
+    "title": "Command palette",
+    "groups": {
+      "actions": "Actions",
+      "collections": "Collections",
+      "tabs": "Cockpit tabs",
+      "bookmarks": "Bookmarks"
+    },
+    "goCockpit": "Go to cockpit",
+    "goLibrary": "Go to library",
+    "goCatalog": "Go to catalog",
+    "goTrash": "Go to trash",
+    "goSettings": "Go to settings",
+    "addBookmark": "Add bookmark",
+    "addKeywords": "new save link",
+    "settings": {
+      "import": "Settings: import",
+      "export": "Settings: export / backup",
+      "bookmarklet": "Settings: bookmarklet",
+      "tokens": "Settings: API tokens",
+      "sharedLinks": "Settings: shared links",
+      "install": "Settings: install app",
+      "trashSettings": "Settings: empty trash automatically"
+    },
+    "settingsKeywords": "settings preferences options",
+    "theme": "Theme: {{theme}}",
+    "themeKeywords": "appearance mode color",
+    "language": "Language: {{language}}",
+    "searchFor": "Search library for “{{query}}”",
+    "empty": "Nothing found.",
+    "hint": "↑↓ to choose, Enter to run, Esc to close. Bookmarks open in a new tab."
   }
 }
