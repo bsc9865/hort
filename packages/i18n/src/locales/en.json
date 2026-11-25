@@ -214,6 +214,28 @@
     "bookmarkCount_other": "{{count}} bookmarks",
     "tabSaved": "Tab saved.",
     "groupSaved": "Group saved.",
-    "deleted": "Deleted."
+    "deleted": "Deleted.",
+    "sortMode": "Order of links",
+    "sortManual": "Manual (drag & drop or arrows)",
+    "sortAlpha": "Alphabetical (A–Z)",
+    "tab": "Tab",
+    "moveUpLabel": "Move {{title}} up",
+    "moveDownLabel": "Move {{title}} down",
+    "moveToGroupLabel": "Move {{title}} to another group",
+    "move": "Move",
+    "chooseGroup": "Choose group…",
+    "positionInColumn": "Position in column",
+    "groupUp": "Move group up",
+    "groupDown": "Move group down",
+    "tabPosition": "Position",
+    "moved": "Moved.",
+    "alreadyInTarget": "This bookmark is already in that group.",
+    "dnd": {
+      "pickedUp": "Picked up {{name}}.",
+      "over": "{{name}} is over {{target}}.",
+      "dropped": "Dropped {{name}}.",
+      "cancelled": "Moving {{name}} cancelled.",
+      "instructions": "To move links, groups or tabs with the keyboard, use their edit dialogs."
+    }
   }
 }

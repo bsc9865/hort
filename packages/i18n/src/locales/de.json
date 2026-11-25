@@ -214,6 +214,28 @@
     "bookmarkCount_other": "{{count}} Lesezeichen",
     "tabSaved": "Tab gespeichert.",
     "groupSaved": "Gruppe gespeichert.",
-    "deleted": "Gelöscht."
+    "deleted": "Gelöscht.",
+    "sortMode": "Reihenfolge der Links",
+    "sortManual": "Manuell (Ziehen oder Pfeile)",
+    "sortAlpha": "Alphabetisch (A–Z)",
+    "tab": "Tab",
+    "moveUpLabel": "{{title}} nach oben",
+    "moveDownLabel": "{{title}} nach unten",
+    "moveToGroupLabel": "{{title}} in andere Gruppe verschieben",
+    "move": "Verschieben",
+    "chooseGroup": "Gruppe wählen …",
+    "positionInColumn": "Position in der Spalte",
+    "groupUp": "Gruppe nach oben",
+    "groupDown": "Gruppe nach unten",
+    "tabPosition": "Position",
+    "moved": "Verschoben.",
+    "alreadyInTarget": "Dieses Lesezeichen ist bereits in der Gruppe.",
+    "dnd": {
+      "pickedUp": "{{name}} aufgenommen.",
+      "over": "{{name}} über {{target}}.",
+      "dropped": "{{name}} abgelegt.",
+      "cancelled": "Verschieben von {{name}} abgebrochen.",
+      "instructions": "Um Links, Gruppen oder Tabs per Tastatur zu verschieben, nutze ihre Bearbeiten-Dialoge."
+    }
   }
 }

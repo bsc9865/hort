@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { dashboardApi, dashboardKeys } from '../../api/dashboard.js';
+import { moveTab } from '../../lib/cockpit-order.js';
 import { validateRequired } from '../../lib/validation.js';
 import { Button } from '../Button.js';
 import { ErrorAlert } from '../ErrorAlert.js';
@@ -13,15 +14,20 @@ import { ConfirmDelete } from './ConfirmDelete.js';
 interface TabFormProps {
   /** Edit this tab; omitted: create a new one. */
   tab?: DashboardTab;
+  /** All tabs in order (for the position choice). */
+  tabs: DashboardTab[];
   onSaved: (tabId: string) => void;
   onDeleted: () => void;
   onCancel: () => void;
 }
 
-export function TabForm({ tab, onSaved, onDeleted, onCancel }: TabFormProps) {
+export function TabForm({ tab, tabs, onSaved, onDeleted, onCancel }: TabFormProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const columnsId = useId();
+  const positionId = useId();
+  const currentPosition = tab ? tabs.findIndex((candidate) => candidate.id === tab.id) : -1;
+  const [position, setPosition] = useState(currentPosition);
   const [name, setName] = useState(tab?.name ?? '');
   const [color, setColor] = useState<DashboardColor | null>(tab?.color ?? null);
   const [columns, setColumns] = useState(tab?.columns ?? 3);
@@ -29,10 +35,13 @@ export function TabForm({ tab, onSaved, onDeleted, onCancel }: TabFormProps) {
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
   const save = useMutation({
-    mutationFn: () =>
-      tab
-        ? dashboardApi.updateTab(tab.id, { name: name.trim(), color, columns })
-        : dashboardApi.createTab({ name: name.trim(), color, columns }),
+    mutationFn: async () => {
+      if (!tab) return dashboardApi.createTab({ name: name.trim(), color, columns });
+      const saved = await dashboardApi.updateTab(tab.id, { name: name.trim(), color, columns });
+      const reordered = position !== currentPosition ? moveTab({ tabs }, tab.id, position) : null;
+      if (reordered) await dashboardApi.reorderTabs(reordered.tabIds);
+      return saved;
+    },
     onSuccess: async (saved) => {
       await invalidate();
       onSaved(saved.id);
@@ -87,6 +96,27 @@ export function TabForm({ tab, onSaved, onDeleted, onCancel }: TabFormProps) {
           ))}
         </select>
       </div>
+      {tab && tabs.length > 1 ? (
+        <div className="flex flex-col gap-1">
+          <label htmlFor={positionId} className="text-sm font-medium">
+            {t('cockpit.tabPosition')}
+          </label>
+          <select
+            id={positionId}
+            value={position}
+            onChange={(event) => {
+              setPosition(Number(event.target.value));
+            }}
+            className="w-24 rounded-md border border-border bg-surface px-2 py-1.5 text-sm"
+          >
+            {tabs.map((candidate, index) => (
+              <option key={candidate.id} value={index}>
+                {index + 1}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : null}
       {tab ? (
         <ConfirmDelete
           question={t('cockpit.deleteTabConfirm')}

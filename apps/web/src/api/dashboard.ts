@@ -63,6 +63,11 @@ export const dashboardApi = {
   deleteItem: async (id: string) => {
     await unwrap(api.DELETE('/dashboard/items/{id}', path(id)));
   },
+  reorderTabs: (tabIds: string[]) => unwrap(api.PUT('/dashboard/tabs/order', { body: { tabIds } })),
+  setTabLayout: (tabId: string, columns: string[][]) =>
+    unwrap(api.PUT('/dashboard/tabs/{id}/layout', { ...path(tabId), body: { columns } })),
+  setGroupItems: (groupId: string, itemIds: string[]) =>
+    unwrap(api.PUT('/dashboard/groups/{id}/items', { ...path(groupId), body: { itemIds } })),
   fromCollections: (collectionIds: string[]): Promise<FromCollectionsResponse> =>
     unwrap(api.POST('/dashboard/from-collections', { body: { collectionIds } })),
 };

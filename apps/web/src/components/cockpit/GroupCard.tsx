@@ -1,9 +1,24 @@
+import { useDroppable } from '@dnd-kit/core';
+import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import type { DashboardGroup, DashboardItem } from '@hort/shared';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { displayItems } from '../../lib/cockpit-order.js';
 import { PALETTE_BG, PALETTE_BORDER_TOP } from '../../lib/palette.js';
 import { hostname } from '../../lib/url.js';
 import { Button } from '../Button.js';
+
+export const itemTitle = (item: DashboardItem) =>
+  item.bookmark.title || hostname(item.bookmark.url);
+
+/** Data attached to draggables/droppables; the board's drop logic reads it. */
+export type DragData =
+  | { type: 'item'; itemId: string; groupId: string; name: string }
+  | { type: 'group-drop'; groupId: string; name: string }
+  | { type: 'group'; groupId: string; tabId: string; name: string }
+  | { type: 'column'; column: number; name: string }
+  | { type: 'tab'; tabId: string; name: string };
 
 interface GroupCardProps {
   group: DashboardGroup;
@@ -11,21 +26,42 @@ interface GroupCardProps {
   onEdit: (group: DashboardGroup) => void;
 }
 
-function Link({ item }: { item: DashboardItem }) {
+/**
+ * Pointer/touch drag only (listeners without the keyboard attributes): keeps one tab stop per
+ * link. Keyboard users move links through the group dialog instead.
+ */
+function SortableLink({ item, groupId }: { item: DashboardItem; groupId: string }) {
   const { t } = useTranslation();
   const { bookmark } = item;
-  const title = bookmark.title || hostname(bookmark.url);
+  const title = itemTitle(item);
+  const data: DragData = { type: 'item', itemId: item.id, groupId, name: title };
+  const { setNodeRef, listeners, transform, transition, isDragging } = useSortable({
+    id: `item:${item.id}`,
+    data,
+  });
   return (
-    <li>
+    <li
+      ref={setNodeRef}
+      {...listeners}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={`touch-manipulation ${isDragging ? 'opacity-40' : ''}`}
+    >
       <a
         href={bookmark.url}
         target="_blank"
         rel="noopener noreferrer"
+        draggable={false}
         data-dashboard-link=""
         className="flex items-center gap-2 rounded px-1.5 py-1 text-sm hover:bg-bg"
       >
         {bookmark.faviconUrl ? (
-          <img src={bookmark.faviconUrl} alt="" className="h-4 w-4 shrink-0" loading="lazy" />
+          <img
+            src={bookmark.faviconUrl}
+            alt=""
+            draggable={false}
+            className="h-4 w-4 shrink-0"
+            loading="lazy"
+          />
         ) : (
           <span
             aria-hidden="true"
@@ -48,27 +84,62 @@ function Link({ item }: { item: DashboardItem }) {
 }
 
 export function GroupCard({ group, onAddLink, onEdit }: GroupCardProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const headingId = useId();
+  const items = displayItems(group, i18n.language);
+  const { setNodeRef, listeners, transform, transition, isDragging } = useSortable({
+    id: `group:${group.id}`,
+    data: {
+      type: 'group',
+      groupId: group.id,
+      tabId: group.tabId,
+      name: group.name,
+    } satisfies DragData,
+  });
+  const { setNodeRef: setDropRef, isOver: dropIsOver } = useDroppable({
+    id: `group-drop:${group.id}`,
+    data: { type: 'group-drop', groupId: group.id, name: group.name } satisfies DragData,
+  });
+
   return (
     <section
+      ref={setNodeRef}
       aria-labelledby={headingId}
+      style={{
+        transform: CSS.Translate.toString(transform),
+        transition,
+      }}
       className={`rounded-lg border border-border bg-surface ${
         group.color ? `border-t-4 ${PALETTE_BORDER_TOP[group.color]}` : ''
-      }`}
+      } ${isDragging ? 'opacity-40' : ''}`}
     >
-      <h2 id={headingId} className="px-3 pt-2.5 pb-1 text-sm font-semibold">
+      {/* The heading is the drag handle for the whole group (pointer/touch). */}
+      <h2
+        id={headingId}
+        {...listeners}
+        className="cursor-grab touch-manipulation px-3 pt-2.5 pb-1 text-sm font-semibold active:cursor-grabbing"
+      >
         {group.name}
       </h2>
-      {group.items.length > 0 ? (
-        <ul className="px-1.5">
-          {group.items.map((item) => (
-            <Link key={item.id} item={item} />
-          ))}
-        </ul>
-      ) : (
-        <p className="px-3 text-sm text-muted">{t('cockpit.emptyGroup')}</p>
-      )}
+      <div
+        ref={setDropRef}
+        className={`mx-1.5 rounded ${dropIsOver ? 'bg-bg ring-2 ring-accent' : ''}`}
+      >
+        <SortableContext
+          items={items.map((item) => `item:${item.id}`)}
+          strategy={verticalListSortingStrategy}
+        >
+          {items.length > 0 ? (
+            <ul>
+              {items.map((item) => (
+                <SortableLink key={item.id} item={item} groupId={group.id} />
+              ))}
+            </ul>
+          ) : (
+            <p className="px-1.5 py-1 text-sm text-muted">{t('cockpit.emptyGroup')}</p>
+          )}
+        </SortableContext>
+      </div>
       <div className="flex gap-1 px-1.5 py-1.5">
         <Button
           variant="ghost"

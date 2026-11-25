@@ -1,18 +1,16 @@
-import type { DashboardGroup, DashboardTab } from '@hort/shared';
+import type { DashboardGroup } from '@hort/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { collectionsQuery, dashboardQuery } from '../../api/dashboard.js';
-import { GRID_COLUMNS } from '../../lib/palette.js';
 import { Button } from '../Button.js';
 import { Dialog } from '../Dialog.js';
 import { ErrorAlert } from '../ErrorAlert.js';
 import { useToast } from '../Toast.js';
 import { AddLinkForm } from './AddLinkForm.js';
+import { CockpitBoard } from './CockpitBoard.js';
 import { FromCollectionsForm } from './FromCollectionsForm.js';
-import { GroupCard } from './GroupCard.js';
 import { GroupForm } from './GroupForm.js';
-import { TabBar, tabButtonId, tabPanelId } from './TabBar.js';
 import { TabForm } from './TabForm.js';
 
 type DialogState =
@@ -28,13 +26,6 @@ interface CockpitProps {
   /** Tab id from the URL; falls back to the first tab. */
   selectedTabId: string | undefined;
   onSelectTab: (tabId: string | undefined) => void;
-}
-
-/** Groups per column; groups in columns beyond the tab's count go to the last column. */
-function columnsOf(tab: DashboardTab): DashboardGroup[][] {
-  const columns: DashboardGroup[][] = Array.from({ length: tab.columns }, () => []);
-  for (const group of tab.groups) columns[Math.min(group.column, tab.columns) - 1]?.push(group);
-  return columns;
 }
 
 export function Cockpit({ selectedTabId, onSelectTab }: CockpitProps) {
@@ -95,6 +86,7 @@ export function Cockpit({ selectedTabId, onSelectTab }: CockpitProps) {
           dialog.kind === 'tab-edit' ? tabs.find((c) => c.id === dialog.tabId) : undefined;
         return (
           <TabForm
+            tabs={tabs}
             {...(editing ? { tab: editing } : {})}
             onCancel={close}
             onSaved={(tabId) => {
@@ -114,8 +106,8 @@ export function Cockpit({ selectedTabId, onSelectTab }: CockpitProps) {
         const target = tabs.find((c) => c.id === dialog.tabId);
         return target ? (
           <GroupForm
+            tabs={tabs}
             tabId={target.id}
-            columns={target.columns}
             onCancel={close}
             onSaved={() => {
               close();
@@ -130,8 +122,8 @@ export function Cockpit({ selectedTabId, onSelectTab }: CockpitProps) {
         const owner = group ? tabOfGroup(group) : undefined;
         return group && owner ? (
           <GroupForm
+            tabs={tabs}
             tabId={owner.id}
-            columns={owner.columns}
             group={group}
             onCancel={close}
             onSaved={() => {
@@ -214,35 +206,18 @@ export function Cockpit({ selectedTabId, onSelectTab }: CockpitProps) {
       </div>
 
       {tab ? (
-        <>
-          <TabBar tabs={tabs} selectedId={tab.id} onSelect={onSelectTab} />
-          <div role="tabpanel" id={tabPanelId(tab.id)} aria-labelledby={tabButtonId(tab.id)}>
-            {tab.groups.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-border p-8 text-center text-muted">
-                {t('cockpit.emptyTab')}
-              </p>
-            ) : (
-              <div className={`grid gap-4 ${GRID_COLUMNS[tab.columns] ?? GRID_COLUMNS[3] ?? ''}`}>
-                {columnsOf(tab).map((groups, index) => (
-                  <div key={`column-${String(index + 1)}`} className="flex flex-col gap-4">
-                    {groups.map((group) => (
-                      <GroupCard
-                        key={group.id}
-                        group={group}
-                        onAddLink={(g) => {
-                          setDialog({ kind: 'link-add', groupId: g.id });
-                        }}
-                        onEdit={(g) => {
-                          setDialog({ kind: 'group-edit', groupId: g.id });
-                        }}
-                      />
-                    ))}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </>
+        <CockpitBoard
+          tabs={tabs}
+          tab={tab}
+          onSelectTab={onSelectTab}
+          emptyTabText={t('cockpit.emptyTab')}
+          onAddLink={(g) => {
+            setDialog({ kind: 'link-add', groupId: g.id });
+          }}
+          onEditGroup={(g) => {
+            setDialog({ kind: 'group-edit', groupId: g.id });
+          }}
+        />
       ) : (
         <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-border p-8 text-center">
           <h2 className="text-lg font-semibold">{t('cockpit.emptyTitle')}</h2>
