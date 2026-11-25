@@ -25,3 +25,4 @@ test-results/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+e2e/.data/

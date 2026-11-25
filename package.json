@@ -20,10 +20,13 @@
     "build": "tsc -b && pnpm --filter @hort/web build",
     "db:generate": "pnpm --filter @hort/db db:generate",
     "db:migrate": "pnpm --filter @hort/db db:migrate",
-    "generate:api": "pnpm --filter @hort/web generate:api"
+    "generate:api": "pnpm --filter @hort/web generate:api",
+    "test:e2e": "pnpm build && playwright test"
   },
   "devDependencies": {
+    "@axe-core/playwright": "~4.14.0",
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "~1.65.1",
     "@types/node": "^24.19.2",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.8",

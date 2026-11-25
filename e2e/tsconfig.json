@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM"],
+    "types": ["node"],
+    "emitDeclarationOnly": true,
+    "outDir": "../node_modules/.cache/tsc-e2e"
+  },
+  "include": ["**/*.ts"]
+}

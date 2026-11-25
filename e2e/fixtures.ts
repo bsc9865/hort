@@ -1,0 +1,60 @@
+import AxeBuilder from '@axe-core/playwright';
+import { test as base, expect, type APIRequestContext, type Page } from '@playwright/test';
+
+export const ADMIN = { email: 'admin@example.org', password: 'correct horse battery' };
+
+interface ConsoleGuard {
+  /** Tolerate console errors matching `pattern` in this test (e.g. an expected 401). */
+  allow: (pattern: RegExp) => void;
+}
+
+export const test = base.extend<{ consoleGuard: ConsoleGuard }>({
+  // Every test fails on console errors or uncaught exceptions (Definition of Done).
+  consoleGuard: [
+    async ({ page }, use) => {
+      const errors: string[] = [];
+      const allowed: RegExp[] = [];
+      page.on('console', (message) => {
+        if (message.type() === 'error') errors.push(message.text());
+      });
+      page.on('pageerror', (error) => errors.push(error.message));
+      await use({ allow: (pattern) => allowed.push(pattern) });
+      expect(
+        errors.filter((error) => !allowed.some((pattern) => pattern.test(error))),
+        'console errors',
+      ).toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+export { expect };
+
+/** Creates the admin through the API unless the instance is already set up. */
+export async function ensureAdmin(request: APIRequestContext): Promise<void> {
+  const status = (await (await request.get('/api/auth/status')).json()) as {
+    setupRequired: boolean;
+  };
+  if (status.setupRequired) {
+    const res = await request.post('/api/auth/register', { data: ADMIN });
+    expect(res.status()).toBe(201);
+  }
+}
+
+export async function login(page: Page, user = ADMIN): Promise<void> {
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(user.email);
+  await page.getByLabel('Password').fill(user.password);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('heading', { name: 'Cockpit' })).toBeVisible();
+}
+
+export async function expectNoA11yViolations(page: Page): Promise<void> {
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  const violations = results.violations.map(
+    (v) => `${v.id}: ${v.help} → ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+  );
+  expect(violations, `accessibility violations on ${page.url()}`).toEqual([]);
+}
