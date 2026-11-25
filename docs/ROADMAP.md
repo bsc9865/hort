@@ -45,7 +45,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 
 **Library**
 
-- [ ] P1 List and card views; filter by tag, collection, domain, date, type, read state
+- [x] P1 List and card views; filter by tag, collection, domain, date, type, read state
 - [x] P1 Tags with autocomplete; notes in Markdown
 - [x] P1 Collections (nested, many-to-many)
 - [x] P1 Catalog: archive area for rarely used links (one click to move in/out of dashboard)

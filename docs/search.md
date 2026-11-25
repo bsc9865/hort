@@ -7,18 +7,19 @@ API: `GET /api/bookmarks?q=…`.
 
 ## Syntax
 
-| Input                                    | Finds                                                                                        |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `rust cli`                               | bookmarks containing **all** words; the start of a word is enough (`typ` finds _TypeScript_) |
-| `"ham radio"`                            | this exact phrase                                                                            |
-| `funk -kurzwelle`                        | _funk_ but not _kurzwelle_ (`-"two words"` excludes a phrase)                                |
-| `tag:dev` · `tag:"mail client"`          | bookmarks with this tag (case-insensitive)                                                   |
-| `site:github.com`                        | bookmarks from this site, including subdomains (`gist.github.com`)                           |
-| `in:Funk` · `in:"Work / Tools"`          | bookmarks in this collection or its sub-collections (name or path)                           |
-| `is:unread` · `is:reading` · `is:read`   | by read state                                                                                |
-| `is:pinned` · `is:catalog`               | pinned bookmarks / bookmarks in the catalog                                                  |
-| `is:trashed`                             | bookmarks in the trash (otherwise the trash is never searched)                               |
-| `after:2024-01-01` · `before:2025-01-01` | by the date the bookmark was saved (UTC)                                                     |
+| Input                                      | Finds                                                                                        |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `rust cli`                                 | bookmarks containing **all** words; the start of a word is enough (`typ` finds _TypeScript_) |
+| `"ham radio"`                              | this exact phrase                                                                            |
+| `funk -kurzwelle`                          | _funk_ but not _kurzwelle_ (`-"two words"` excludes a phrase)                                |
+| `tag:dev` · `tag:"mail client"`            | bookmarks with this tag (case-insensitive)                                                   |
+| `site:github.com`                          | bookmarks from this site, including subdomains (`gist.github.com`)                           |
+| `in:Funk` · `in:"Work / Tools"`            | bookmarks in this collection or its sub-collections (name or path)                           |
+| `is:unread` · `is:reading` · `is:read`     | by read state                                                                                |
+| `is:pinned` · `is:catalog`                 | pinned bookmarks / bookmarks in the catalog                                                  |
+| `is:trashed`                               | bookmarks in the trash (otherwise the trash is never searched)                               |
+| `type:note` (link, note, image, file, pdf) | by bookmark type                                                                             |
+| `after:2024-01-01` · `before:2025-01-01`   | by the date the bookmark was saved (UTC)                                                     |
 
 Every operator can be negated (`-tag:contest`, `-site:youtube.com`, `-in:Archive`) and all
 parts combine freely: `site:youtube.com tag:funk -contest after:2025-06-01`.
