@@ -5,6 +5,8 @@ import { JobTimeoutError, PermanentJobError } from './errors.js';
 export interface JobContext {
   /** 1 for the first run. */
   attempt: number;
+  /** No retry follows if this run fails (permanent errors never retry either). */
+  isLastAttempt: boolean;
   /** Aborted on timeout or worker shutdown. */
   signal: AbortSignal;
 }
@@ -198,7 +200,11 @@ export class JobWorker {
 
     try {
       await Promise.race([
-        definition.handler(payload.data, { attempt: job.attempts, signal: controller.signal }),
+        definition.handler(payload.data, {
+          attempt: job.attempts,
+          isLastAttempt: job.attempts >= job.maxAttempts,
+          signal: controller.signal,
+        }),
         new Promise<never>((_, reject) => {
           timeout = setTimeout(() => {
             const error = new JobTimeoutError(timeoutMs);

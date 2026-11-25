@@ -91,6 +91,10 @@ describe('JobWorker', () => {
     await w.runDue();
     expect(job(id)).toMatchObject({ status: 'failed', attempts: 2 });
     expect(handler).toHaveBeenCalledTimes(2);
+    expect(handler.mock.calls.map((call) => (call as unknown[])[1])).toMatchObject([
+      { attempt: 1, isLastAttempt: false },
+      { attempt: 2, isLastAttempt: true },
+    ]);
   });
 
   it('does not retry permanent errors, invalid payloads or unknown types', async () => {
