@@ -3,4 +3,19 @@ export { uuidv7 } from './id.js';
 export { ForeignKeyViolationError, MIGRATIONS_FOLDER, runMigrations } from './migrate.js';
 export * from './schema.js';
 // Re-exported so consumers share this package's drizzle-orm instance.
-export { and, asc, desc, eq, inArray, isNull, lt, or, sql } from 'drizzle-orm';
+export {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  lte,
+  ne,
+  or,
+  sql,
+} from 'drizzle-orm';

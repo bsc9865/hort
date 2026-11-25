@@ -23,6 +23,12 @@
       "path": "./packages/db/tsconfig.test.json"
     },
     {
+      "path": "./packages/jobs"
+    },
+    {
+      "path": "./packages/jobs/tsconfig.test.json"
+    },
+    {
       "path": "./apps/server"
     },
     {
