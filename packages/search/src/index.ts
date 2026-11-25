@@ -10,3 +10,4 @@ export {
   type ParsedQuery,
   type TextTerm,
 } from './parse.js';
+export { formatOperator, getOperatorValues, setOperatorValues } from './edit.js';

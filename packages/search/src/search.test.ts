@@ -38,6 +38,12 @@ describe('parseQuery', () => {
       { kind: 'before', value: new Date('2025-01-01T00:00:00Z'), negated: false },
       { kind: 'after', value: new Date('2024-01-01T00:00:00Z'), negated: false },
     ]);
+    expect(parseQuery('type:NOTE -type:pdf type:unknown').filters).toEqual([
+      { kind: 'type', value: 'note', negated: false },
+      { kind: 'type', value: 'pdf', negated: true },
+    ]);
+    // An unknown type is searched as text, like every invalid operator.
+    expect(parseQuery('type:unknown').terms).toHaveLength(1);
   });
 
   it.each([

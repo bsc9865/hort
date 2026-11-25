@@ -1,9 +1,11 @@
 /**
  * Search query language (see docs/search.md):
- *   words, "exact phrases", -excluded, tag:x, site:x, in:x, is:x, before:YYYY-MM-DD,
+ *   words, "exact phrases", -excluded, tag:x, site:x, in:x, is:x, type:x, before:YYYY-MM-DD,
  *   after:YYYY-MM-DD; every operator can be negated with a leading "-" and take a "quoted"
  *   value. The parser never fails: anything it does not understand is searched as text.
  */
+
+import { BOOKMARK_TYPES, type BookmarkType } from '@hort/shared';
 
 export const IS_VALUES = ['unread', 'reading', 'read', 'pinned', 'catalog', 'trashed'] as const;
 export type IsValue = (typeof IS_VALUES)[number];
@@ -19,6 +21,7 @@ export type Filter =
   | { kind: 'site'; value: string; negated: boolean }
   | { kind: 'in'; value: string; negated: boolean }
   | { kind: 'is'; value: IsValue; negated: boolean }
+  | { kind: 'type'; value: BookmarkType; negated: boolean }
   | { kind: 'before' | 'after'; value: Date; negated: boolean };
 
 export interface ParsedQuery {
@@ -26,7 +29,7 @@ export interface ParsedQuery {
   filters: Filter[];
 }
 
-interface Token {
+export interface Token {
   negated: boolean;
   /** Operator name in lower case, if the token has the form `name:value`. */
   operator: string | null;
@@ -37,7 +40,7 @@ interface Token {
 }
 
 /** Splits the input into tokens, honoring quotes (an unclosed quote runs to the end). */
-function tokenize(input: string): Token[] {
+export function tokenize(input: string): Token[] {
   const tokens: Token[] = [];
   let i = 0;
   while (i < input.length) {
@@ -107,6 +110,12 @@ function toFilter(token: Token): Filter | null {
       const is = value.toLowerCase();
       return (IS_VALUES as readonly string[]).includes(is)
         ? { kind: 'is', value: is as IsValue, negated }
+        : null;
+    }
+    case 'type': {
+      const type = value.toLowerCase();
+      return (BOOKMARK_TYPES as readonly string[]).includes(type)
+        ? { kind: 'type', value: type as BookmarkType, negated }
         : null;
     }
     case 'before':

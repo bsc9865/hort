@@ -148,6 +148,13 @@ describe('operators', () => {
     expect(await titles('typescript')).toEqual([]); // trash is excluded by default
   });
 
+  it('type: filters by bookmark type', async () => {
+    const links = await titles('type:link');
+    expect(links.length).toBeGreaterThan(0);
+    expect(await titles('type:note')).toEqual([]);
+    expect((await titles('-type:note')).sort()).toEqual([...links].sort());
+  });
+
   it('before:/after: filter by the saved date', async () => {
     expect((await titles('after:2025-01-01')).sort()).toEqual([
       'DARC Amateurfunk',

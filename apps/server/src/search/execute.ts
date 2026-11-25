@@ -150,6 +150,8 @@ export function searchBookmarks(
             return null; // handled above
         }
         return null;
+      case 'type':
+        return { sql: 'b.type = ?', params: [filter.value] };
       case 'after':
         return { sql: 'b.created_at >= ?', params: [filter.value.getTime()] };
       case 'before':
