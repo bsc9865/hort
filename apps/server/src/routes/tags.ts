@@ -3,7 +3,7 @@ import { and, bookmarks, bookmarkTags, eq, ne, sql, tags } from '@hort/db';
 import { tagKey, tagListQuerySchema, tagListResponseSchema, type Tag } from '@hort/shared';
 import type { AppEnv } from '../app.js';
 import { requireUser } from '../auth/require-user.js';
-import { json, jsonError } from './openapi.js';
+import { json, jsonError, security } from './openapi.js';
 
 const listTagsRoute = createRoute({
   method: 'get',
@@ -12,7 +12,7 @@ const listTagsRoute = createRoute({
   summary: 'List or suggest tags',
   description:
     'Without `q`: the most used tags. With `q`: tags whose name or one of its words starts with `q` (case-insensitive), exact and prefix matches first, then by use. Counts exclude the trash.',
-  security: [{ session: [] }],
+  security,
   request: { query: tagListQuerySchema },
   responses: {
     200: json(tagListResponseSchema, 'Tags with usage counts.'),

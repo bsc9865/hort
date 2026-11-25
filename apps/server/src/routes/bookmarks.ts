@@ -18,6 +18,8 @@ import { isEmptyQuery, parseQuery } from '@hort/search';
 import {
   bookmarkListQuerySchema,
   bookmarkListResponseSchema,
+  bookmarkLookupQuerySchema,
+  bookmarkLookupResponseSchema,
   bookmarkSchema,
   createBookmarkRequestSchema,
   linkPreviewRequestSchema,
@@ -37,9 +39,7 @@ import { toApiBookmark } from '../bookmarks/serialize.js';
 import { AppError } from '../errors.js';
 import { searchBookmarks } from '../search/execute.js';
 import { FetchFailedError, UrlNotAllowedError } from '../fetch/safe-fetch.js';
-import { json, jsonBody, jsonError } from './openapi.js';
-
-const security = [{ session: [] }];
+import { json, jsonBody, jsonError, security } from './openapi.js';
 
 const VIEW_STATUS = { library: 'active', catalog: 'catalog', trash: 'trashed' } as const;
 const idParam = z.object({
@@ -99,6 +99,22 @@ const listBookmarksRoute = createRoute({
       'One page of bookmarks; pass `nextCursor` as `cursor` for the next.',
     ),
     400: jsonError('Invalid query (VALIDATION_FAILED).'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+  },
+});
+
+const lookupBookmarkRoute = createRoute({
+  method: 'get',
+  path: '/bookmarks/lookup',
+  tags: ['Bookmarks'],
+  summary: 'Find the bookmark for a URL',
+  description:
+    'Answers whether a URL is already saved, without fetching the page (used by the browser extension). URLs are compared normalized (see `normalizedUrl`); the trash is not searched.',
+  security,
+  request: { query: bookmarkLookupQuerySchema },
+  responses: {
+    200: json(bookmarkLookupResponseSchema, 'The bookmark, or `bookmark: null`.'),
+    400: jsonError('Not an http(s) URL (VALIDATION_FAILED).'),
     401: jsonError('Not signed in (UNAUTHORIZED).'),
   },
 });
@@ -338,6 +354,28 @@ export function bookmarkRoutes() {
       },
       200,
     );
+  });
+
+  // Registered before /bookmarks/{id}, which would otherwise match "lookup".
+  router.openapi(lookupBookmarkRoute, (c) => {
+    const user = requireUser(c);
+    const { db } = c.var.deps;
+    const row = db
+      .select()
+      .from(bookmarks)
+      .where(
+        and(
+          eq(bookmarks.userId, user.id),
+          eq(bookmarks.normalizedUrl, normalizeUrl(c.req.valid('query').url)),
+          ne(bookmarks.status, 'trashed'),
+        ),
+      )
+      .orderBy(desc(bookmarks.createdAt))
+      .get();
+    const bookmark = row
+      ? toApiBookmark(row, loadRelations(db, user.id, [row.id]).get(row.id))
+      : null;
+    return c.json({ bookmark }, 200);
   });
 
   router.openapi(getBookmarkRoute, (c) => {

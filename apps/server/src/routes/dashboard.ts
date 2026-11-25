@@ -36,9 +36,8 @@ import { requireUser } from '../auth/require-user.js';
 import { FETCH_METADATA } from '../bookmarks/fetch-metadata-job.js';
 import { createFromCollections, loadDashboard, nextSortOrder } from '../dashboard/service.js';
 import { AppError } from '../errors.js';
-import { json, jsonBody, jsonError } from './openapi.js';
+import { json, jsonBody, jsonError, security } from './openapi.js';
 
-const security = [{ session: [] }];
 const tags = ['Cockpit'];
 const idParam = z.object({
   id: z

@@ -4,7 +4,7 @@ import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import type { AppEnv } from '../app.js';
 import { requireUser } from '../auth/require-user.js';
 import { AppError } from '../errors.js';
-import { jsonError } from './openapi.js';
+import { jsonError, security } from './openapi.js';
 
 /** Applied to SVGs so embedded scripts cannot run, even when the file is opened directly. */
 export const SVG_CSP = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
@@ -14,7 +14,7 @@ const assetRoute = createRoute({
   path: '/assets/{id}',
   tags: ['Assets'],
   summary: 'A cached image (favicon, preview image)',
-  security: [{ session: [] }],
+  security,
   request: {
     params: z.object({
       id: z

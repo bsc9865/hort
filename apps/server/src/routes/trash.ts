@@ -4,9 +4,7 @@ import type { AppEnv } from '../app.js';
 import { requireUser } from '../auth/require-user.js';
 import { AppError } from '../errors.js';
 import { deleteTrashedBookmark, emptyTrash } from '../trash/service.js';
-import { json, jsonError } from './openapi.js';
-
-const security = [{ session: [] }];
+import { json, jsonError, security } from './openapi.js';
 
 const emptyTrashRoute = createRoute({
   method: 'delete',

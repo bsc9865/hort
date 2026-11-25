@@ -13,7 +13,7 @@ import { AppError } from '../errors.js';
 import { decodeHtml } from '../fetch/html.js';
 import { applyHortImport } from '../imports/hort-json.js';
 import { applyImport } from '../imports/service.js';
-import { json, jsonError } from './openapi.js';
+import { json, jsonError, security } from './openapi.js';
 
 const importRoute = createRoute({
   method: 'post',
@@ -22,7 +22,7 @@ const importRoute = createRoute({
   summary: 'Import a bookmarks file (Netscape HTML or Hort JSON export)',
   description:
     "Accepts the HTML bookmarks export of browsers and most bookmark services (folders become nested collections, duplicate URLs within the file are merged) and Hort's own JSON export (complete restore with new ids; cockpit tabs are appended). Runs in one transaction; favicons and preview images follow in the background.",
-  security: [{ session: [] }],
+  security,
   request: {
     body: {
       required: true,

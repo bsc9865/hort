@@ -3,9 +3,7 @@ import { eq, users } from '@hort/db';
 import { parseUserSettings, updateUserSettingsSchema, userSettingsSchema } from '@hort/shared';
 import type { AppEnv } from '../app.js';
 import { requireUser } from '../auth/require-user.js';
-import { json, jsonBody, jsonError } from './openapi.js';
-
-const security = [{ session: [] }];
+import { json, jsonBody, jsonError, security } from './openapi.js';
 
 const getSettingsRoute = createRoute({
   method: 'get',

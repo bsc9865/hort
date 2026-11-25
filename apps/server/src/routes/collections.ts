@@ -13,9 +13,8 @@ import type { AppEnv } from '../app.js';
 import { requireUser } from '../auth/require-user.js';
 import { loadCollectionTree } from '../bookmarks/collections.js';
 import { AppError } from '../errors.js';
-import { json, jsonBody, jsonError } from './openapi.js';
+import { json, jsonBody, jsonError, security } from './openapi.js';
 
-const security = [{ session: [] }];
 const tags = ['Collections'];
 const idParam = z.object({
   id: z

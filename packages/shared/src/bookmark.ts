@@ -182,3 +182,16 @@ export const linkPreviewResponseSchema = z
   })
   .meta({ id: 'LinkPreview' });
 export type LinkPreviewResponse = z.infer<typeof linkPreviewResponseSchema>;
+
+export const bookmarkLookupQuerySchema = z
+  .object({ url: httpUrlSchema })
+  .meta({ id: 'BookmarkLookupQuery' });
+export type BookmarkLookupQuery = z.infer<typeof bookmarkLookupQuerySchema>;
+
+export const bookmarkLookupResponseSchema = z
+  .object({
+    /** The saved bookmark with this URL (normalized comparison, trash excluded), or null. */
+    bookmark: bookmarkSchema.nullable(),
+  })
+  .meta({ id: 'BookmarkLookup' });
+export type BookmarkLookupResponse = z.infer<typeof bookmarkLookupResponseSchema>;

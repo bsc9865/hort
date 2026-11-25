@@ -20,7 +20,7 @@ import { clientIp } from '../auth/request-info.js';
 import { createSession, deleteSession } from '../auth/sessions.js';
 import { toApiUser } from '../auth/users.js';
 import { AppError } from '../errors.js';
-import { json, jsonError } from './openapi.js';
+import { json, jsonError, security } from './openapi.js';
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 const ONE_HOUR = 60 * 60 * 1000;
@@ -83,7 +83,7 @@ const meRoute = createRoute({
   path: '/auth/me',
   tags: ['Auth'],
   summary: 'The signed-in user',
-  security: [{ session: [] }],
+  security,
   responses: {
     200: json(authResponseSchema, 'The current user.'),
     401: jsonError('Not signed in (UNAUTHORIZED).'),

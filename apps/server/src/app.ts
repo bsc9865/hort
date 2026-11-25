@@ -1,6 +1,6 @@
 import type { HttpBindings } from '@hono/node-server';
 import { OpenAPIHono, type Hook } from '@hono/zod-openapi';
-import type { Db, SessionRow, UserRow } from '@hort/db';
+import type { ApiTokenRow, Db, SessionRow, UserRow } from '@hort/db';
 import { HTTPException } from 'hono/http-exception';
 import { secureHeaders } from 'hono/secure-headers';
 import { originCheck, sessionMiddleware } from './auth/middleware.js';
@@ -18,6 +18,7 @@ import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
 import { settingsRoutes } from './routes/settings.js';
 import { tagRoutes } from './routes/tags.js';
+import { tokenRoutes } from './routes/tokens.js';
 import { trashRoutes } from './routes/trash.js';
 import { mountWebApp } from './static.js';
 
@@ -36,6 +37,8 @@ export interface AppEnv {
     /** Signed-in user, or `null`. Set by sessionMiddleware. */
     user: UserRow | null;
     session: SessionRow | null;
+    /** The API token of a token request, or `null`. */
+    apiToken: ApiTokenRow | null;
   };
 }
 
@@ -104,6 +107,7 @@ export function createApp(deps: AppDeps) {
   api.route('/', tagRoutes());
   api.route('/', trashRoutes());
   api.route('/', settingsRoutes());
+  api.route('/', tokenRoutes());
 
   api.doc31('/openapi.json', {
     openapi: '3.1.0',

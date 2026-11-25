@@ -13,3 +13,8 @@ export const jsonError = (description: string) => json(apiErrorSchema, descripti
 export const jsonBody = <T>(schema: T) => ({
   body: { required: true, content: { 'application/json': { schema } } },
 });
+
+/** Routes usable with the session cookie or an API token (`Authorization: Bearer`). */
+export const security = [{ session: [] }, { bearer: [] }];
+/** Account and token management: a real sign-in (session) only. */
+export const sessionSecurity = [{ session: [] }];

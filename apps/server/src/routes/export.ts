@@ -5,7 +5,7 @@ import { exportFormatSchema, exportV1Schema, htmlExportStructureSchema } from '@
 import type { AppEnv } from '../app.js';
 import { requireUser } from '../auth/require-user.js';
 import { buildExport } from '../export/build.js';
-import { jsonError } from './openapi.js';
+import { jsonError, security } from './openapi.js';
 
 const CONTENT_TYPES = {
   json: { type: 'application/json; charset=utf-8', extension: 'json' },
@@ -21,7 +21,7 @@ const exportRoute = createRoute({
   summary: 'Download all your bookmarks',
   description:
     '`json` is the complete, versioned Hort export (backup/restore, see docs/export-format.md). `html` (Netscape bookmark file) imports into browsers and most services; `structure=cockpit` uses tabs and groups as folders instead of collections. `csv` and `markdown` are for spreadsheets and notes. Only `json` contains the trash.',
-  security: [{ session: [] }],
+  security,
   request: {
     query: z.object({
       format: exportFormatSchema.default('json'),
