@@ -48,16 +48,17 @@ Database migrations run automatically on start.
 
 All settings are environment variables (in `docker-compose.yml` or a `.env` file next to it).
 
-| Variable      | Default                    | Description                                                                                                |
-| ------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `HORT_PORT`   | `3000`                     | Host port published by `docker-compose.yml`.                                                               |
-| `PUBLIC_URL`  | –                          | Public base URL, e.g. `https://hort.example.org`. Enables secure cookies and a correct origin check.       |
-| `TRUST_PROXY` | `false`                    | Trust `X-Forwarded-For/-Proto/-Host` from a reverse proxy (client IPs for rate limiting, HTTPS detection). |
-| `PORT`        | `3000`                     | Port inside the container.                                                                                 |
-| `HOST`        | `0.0.0.0`                  | Bind address.                                                                                              |
-| `DATA_DIR`    | `/data` (Docker), `./data` | Database and (later) archived pages.                                                                       |
-| `WEB_DIR`     | bundled web app            | Directory of the built web app.                                                                            |
-| `NODE_ENV`    | `production`               | `development`, `production` or `test`.                                                                     |
+| Variable                 | Default                    | Description                                                                                                             |
+| ------------------------ | -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `HORT_PORT`              | `3000`                     | Host port published by `docker-compose.yml`.                                                                            |
+| `PUBLIC_URL`             | –                          | Public base URL, e.g. `https://hort.example.org`. Enables secure cookies and a correct origin check.                    |
+| `TRUST_PROXY`            | `false`                    | Trust `X-Forwarded-For/-Proto/-Host` from a reverse proxy (client IPs for rate limiting, HTTPS detection).              |
+| `ALLOW_PRIVATE_NETWORKS` | `false`                    | Allow fetching pages in private networks (e.g. a home-lab wiki). Off by default to prevent server-side request forgery. |
+| `PORT`                   | `3000`                     | Port inside the container.                                                                                              |
+| `HOST`                   | `0.0.0.0`                  | Bind address.                                                                                                           |
+| `DATA_DIR`               | `/data` (Docker), `./data` | Database and (later) archived pages.                                                                                    |
+| `WEB_DIR`                | bundled web app            | Directory of the built web app.                                                                                         |
+| `NODE_ENV`               | `production`               | `development`, `production` or `test`.                                                                                  |
 
 ### Behind a reverse proxy (HTTPS)
 

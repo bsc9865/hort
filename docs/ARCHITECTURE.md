@@ -17,21 +17,22 @@ The web app is just one API client; everything it does goes through the document
 
 ## Repository layout
 
-| Path              | Package        | Purpose                                                       |
-| ----------------- | -------------- | ------------------------------------------------------------- |
-| `apps/server`     | `@hort/server` | Hono app: routes, auth, middleware, static serving, startup   |
-| `apps/web`        | `@hort/web`    | React SPA (Vite, TanStack Router + Query, Tailwind CSS)       |
-| `packages/shared` | `@hort/shared` | Zod schemas, types and constants shared by server and clients |
-| `packages/i18n`   | `@hort/i18n`   | `en`/`de` message catalogs, locale resolution                 |
-| `packages/db`     | `@hort/db`     | Drizzle schema, migrations (`drizzle/`), connection, UUIDv7   |
-| `e2e`             | –              | Playwright end-to-end tests                                   |
-| `docs`            | –              | Roadmap, ADRs, generated `openapi.json`                       |
+| Path              | Package        | Purpose                                                                        |
+| ----------------- | -------------- | ------------------------------------------------------------------------------ |
+| `apps/server`     | `@hort/server` | Hono app: routes, auth, middleware, static serving, startup                    |
+| `apps/web`        | `@hort/web`    | React SPA (Vite, TanStack Router + Query, Tailwind CSS)                        |
+| `packages/shared` | `@hort/shared` | Zod schemas, types and constants shared by server and clients                  |
+| `packages/i18n`   | `@hort/i18n`   | `en`/`de` message catalogs, locale resolution                                  |
+| `packages/db`     | `@hort/db`     | Drizzle schema, migrations (`drizzle/`), connection, UUIDv7                    |
+| `packages/jobs`   | `@hort/jobs`   | Durable SQLite job queue and worker ([ADR 0008](adr/0008-sqlite-job-queue.md)) |
+| `e2e`             | –              | Playwright end-to-end tests                                                    |
+| `docs`            | –              | Roadmap, ADRs, generated `openapi.json`                                        |
 
 Packages are TypeScript project references (`tsc -b`). During development and tests, the
 `source` export condition resolves workspace packages to their `src/*.ts`; production uses
 the compiled `dist/`.
 
-Dependency direction: `web → shared, i18n` · `server → shared, i18n, db` · `db → shared` ·
+Dependency direction: `web → shared, i18n` · `server → shared, i18n, db, jobs` · `jobs → db` · `db → shared` ·
 `i18n → shared`. `shared` depends only on Zod.
 
 ## Server
@@ -66,11 +67,30 @@ sliding sessions, first user becomes admin, origin check against CSRF, in-memory
 | `GET /api/auth/session`   | Current user or `null` (always 200)             |
 | `GET /api/auth/me`        | Current user (401 when signed out)              |
 
+## Bookmarks and background work
+
+- `POST /api/bookmarks` saves without network access and enqueues a `fetch-metadata` job in the
+  same transaction. The worker (in the server process) fetches the page via `safeFetch`
+  (SSRF-protected, [ADR 0009](adr/0009-fetching-remote-pages.md)), fills empty title/description
+  and stores favicon and preview image in the content-addressed asset store
+  ([ADR 0010](adr/0010-asset-store.md)), served at `/api/assets/{id}`.
+- `POST /api/link-preview` uses the same `MetadataService`; its short-lived cache means the
+  preview shown in the dialog and the job after saving share one fetch.
+- Duplicate detection compares `normalizeUrl()` (in `@hort/shared`, usable by all clients).
+
+| Endpoint                               | Purpose                                   |
+| -------------------------------------- | ----------------------------------------- |
+| `POST /api/link-preview`               | Metadata of a URL + already-saved check   |
+| `POST /api/bookmarks`                  | Save (metadata follows in the background) |
+| `GET /api/bookmarks`                   | List, newest first, cursor pagination     |
+| `GET/PATCH/DELETE /api/bookmarks/{id}` | Read, update, move to trash               |
+| `GET /api/assets/{id}`                 | Cached favicon / preview image            |
+
 ## Data model
 
 Defined in `packages/db/src/schema.ts` (see [ADR 0003](adr/0003-uuidv7-ids-and-millisecond-timestamps.md)):
 `users`, `sessions`, `instance_settings`, `bookmarks`, `tags`, `bookmark_tags`, `collections`,
-`bookmark_collections`. IDs are UUIDv7, timestamps integer milliseconds (UTC), enum columns
+`bookmark_collections`, `assets`, `jobs`. IDs are UUIDv7, timestamps integer milliseconds (UTC), enum columns
 have CHECK constraints derived from `@hort/shared`, and all user data cascades on user
 deletion. Schema changes always go through a generated migration.
 

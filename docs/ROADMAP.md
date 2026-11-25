@@ -29,10 +29,10 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 
 **Capture**
 
-- [ ] P1 Add bookmark via web UI (URL → auto title, description, favicon, preview image, fetched server-side)
+- [x] P1 Add bookmark via web UI (URL → auto title, description, favicon, preview image, fetched server-side)
 - [ ] P1 Browser extension (WXT): save current page with title, tags, note, target (dashboard group / collection / catalog)
 - [ ] P1 Bookmarklet (fallback for any browser)
-- [ ] P2 "Already saved" detection in extension and UI (normalized URL)
+- [ ] P2 "Already saved" detection in extension and UI (normalized URL) – UI and API done, extension pending
 - [ ] P2 Save all open tabs / current window at once
 
 **Cockpit (dashboard)**
