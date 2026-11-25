@@ -1,0 +1,238 @@
+import { exportV1Schema, type ExportBookmark, type ExportV1 } from '@hort/shared';
+import { describe, expect, it } from 'vitest';
+import { csvField, toCsv } from './csv.js';
+import { escapeMarkdown, toMarkdown } from './markdown.js';
+import { escapeHtml, toNetscapeHtml } from './netscape.js';
+
+const ts = '2026-01-02T03:04:05.000Z';
+
+function bookmark(id: string, overrides: Partial<ExportBookmark> = {}): ExportBookmark {
+  return {
+    id,
+    url: `https://${id}.example/`,
+    title: `Title ${id}`,
+    description: '',
+    note: '',
+    type: 'link',
+    status: 'active',
+    readState: 'unread',
+    pinned: false,
+    source: 'web',
+    openCount: 0,
+    lastOpenedAt: null,
+    trashedAt: null,
+    createdAt: ts,
+    updatedAt: ts,
+    tags: [],
+    collections: [],
+    ...overrides,
+  };
+}
+
+const sample: ExportV1 = {
+  format: 'hort-export',
+  version: 1,
+  exportedAt: ts,
+  app: { name: 'Hort', version: '0.0.0' },
+  account: { locale: 'en', settings: {} },
+  tags: [
+    { id: 't1', parentId: null, name: 'dev', color: null, createdAt: ts },
+    { id: 't2', parentId: null, name: 'a, b', color: null, createdAt: ts },
+  ],
+  collections: [
+    {
+      id: 'c1',
+      parentId: null,
+      name: 'Work',
+      icon: null,
+      color: null,
+      sortOrder: 0,
+      isSmart: false,
+      smartQuery: null,
+      createdAt: ts,
+      updatedAt: ts,
+    },
+    {
+      id: 'c2',
+      parentId: 'c1',
+      name: 'Tools & <Stuff>',
+      icon: null,
+      color: null,
+      sortOrder: 0,
+      isSmart: false,
+      smartQuery: null,
+      createdAt: ts,
+      updatedAt: ts,
+    },
+    {
+      id: 'c3',
+      parentId: null,
+      name: 'Empty',
+      icon: null,
+      color: null,
+      sortOrder: 1,
+      isSmart: false,
+      smartQuery: null,
+      createdAt: ts,
+      updatedAt: ts,
+    },
+  ],
+  bookmarks: [
+    bookmark('one', {
+      title: 'Fish & "Chips" <b>',
+      description: 'Desc',
+      note: 'Line 1\nLine 2',
+      tags: [
+        { tagId: 't1', origin: 'user', confirmed: true },
+        { tagId: 't2', origin: 'user', confirmed: true },
+      ],
+      collections: [
+        { collectionId: 'c2', sortOrder: 0 },
+        { collectionId: 'c1', sortOrder: 0 },
+      ],
+    }),
+    bookmark('loose'),
+    bookmark('gone', { status: 'trashed', trashedAt: ts }),
+    bookmark('formula', {
+      title: '=HYPERLINK("http://evil")',
+      collections: [{ collectionId: 'c2', sortOrder: 1 }],
+    }),
+  ],
+  dashboard: {
+    tabs: [
+      {
+        id: 'tab',
+        name: 'Daily',
+        color: null,
+        columns: 2,
+        sortOrder: 0,
+        groups: [
+          {
+            id: 'g2',
+            name: 'Second',
+            color: null,
+            column: 2,
+            sortOrder: 0,
+            sortMode: 'manual',
+            items: [{ bookmarkId: 'loose', color: null, sortOrder: 0 }],
+          },
+          {
+            id: 'g1',
+            name: 'First',
+            color: null,
+            column: 1,
+            sortOrder: 0,
+            sortMode: 'manual',
+            items: [
+              { bookmarkId: 'one', color: 'red', sortOrder: 0 },
+              { bookmarkId: 'gone', color: null, sortOrder: 1 },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+};
+
+it('the sample is a valid export', () => {
+  expect(exportV1Schema.safeParse(sample).success).toBe(true);
+});
+
+describe('toNetscapeHtml', () => {
+  const html = toNetscapeHtml(sample);
+
+  it('writes a standard header', () => {
+    expect(html.startsWith('<!DOCTYPE NETSCAPE-Bookmark-file-1>')).toBe(true);
+    expect(html).toContain('charset=UTF-8');
+  });
+
+  it('mirrors the collection tree, including empty collections', () => {
+    expect(html).toMatch(
+      /<H3[^>]*>Work<\/H3>\s*<DL><p>\s*<DT><H3[^>]*>Tools &amp; &lt;Stuff&gt;<\/H3>/,
+    );
+    expect(html).toMatch(/<H3[^>]*>Empty<\/H3>\s*<DL><p>\s*<\/DL><p>/);
+  });
+
+  it('lists a bookmark in every collection it belongs to and loose ones at the top level', () => {
+    expect(html.match(/HREF="https:\/\/one\.example\/"/g)).toHaveLength(2);
+    expect(html).toMatch(/^ {4}<DT><A HREF="https:\/\/loose\.example\/"/m);
+  });
+
+  it('escapes titles and attributes and keeps tags, notes, dates and descriptions', () => {
+    expect(html).toContain('>Fish &amp; &quot;Chips&quot; &lt;b&gt;</A>');
+    expect(html).toContain('TAGS="dev,a  b"');
+    expect(html).toContain('NOTES="Line 1&#10;Line 2"');
+    expect(html).toContain(`ADD_DATE="${String(Math.floor(Date.parse(ts) / 1000))}"`);
+    expect(html).toContain('<DD>Desc');
+  });
+
+  it('leaves out trashed bookmarks', () => {
+    expect(html).not.toContain('gone.example');
+  });
+
+  it('can use the cockpit structure (tabs → groups → links)', () => {
+    const cockpit = toNetscapeHtml(sample, 'cockpit');
+    expect(cockpit).toMatch(
+      /<H3>Daily<\/H3>[\s\S]*<H3>First<\/H3>[\s\S]*one\.example[\s\S]*<H3>Second<\/H3>[\s\S]*loose\.example/,
+    );
+    expect(cockpit).not.toContain('gone.example');
+    expect(cockpit).not.toContain('formula.example');
+  });
+});
+
+describe('toCsv', () => {
+  const csv = toCsv(sample);
+  const lines = csv.replace('﻿', '').trimEnd().split('\r\n');
+
+  it('starts with a BOM and a header, uses CRLF', () => {
+    expect(csv.startsWith('﻿')).toBe(true);
+    expect(lines[0]).toBe(
+      'url,title,description,note,tags,collections,status,read_state,pinned,source,created_at,updated_at',
+    );
+  });
+
+  it('quotes fields with commas, quotes and newlines', () => {
+    expect(csv).toContain('"Fish & ""Chips"" <b>"');
+    expect(csv).toContain('"Line 1\nLine 2"');
+    expect(csv).toContain('"dev, a, b"');
+    expect(csv).toContain(',Work / Tools & <Stuff>; Work,'); // no special chars: unquoted
+  });
+
+  it('defuses spreadsheet formulas', () => {
+    expect(csvField('=1+1')).toBe("'=1+1");
+    expect(csvField('-2')).toBe("'-2");
+    expect(csvField('@SUM(A1)')).toBe("'@SUM(A1)");
+    expect(csv).toContain(`"'=HYPERLINK(""http://evil"")"`);
+  });
+
+  it('has one row per non-trashed bookmark', () => {
+    expect(lines).toHaveLength(1 + 3);
+    expect(csv).not.toContain('gone.example');
+  });
+});
+
+describe('toMarkdown', () => {
+  const md = toMarkdown(sample, { title: 'Export', withoutCollection: 'Loose', tags: 'Tags' });
+
+  it('groups by collection path and keeps loose bookmarks', () => {
+    expect(md).toContain('## Work / Tools & \\<Stuff\\>');
+    expect(md).toContain('## Loose');
+    expect(md).not.toContain('## Empty');
+  });
+
+  it('writes escaped links with description, tags and quoted note', () => {
+    expect(md).toContain('- [Fish & "Chips" \\<b\\>](<https://one.example/>) – Desc');
+    expect(md).toContain('  - Tags: dev, a, b');
+    expect(md).toContain('  > Line 1\n  > Line 2');
+  });
+
+  it('escapes Markdown syntax', () => {
+    expect(escapeMarkdown('*bold* [x](y) #h')).toBe('\\*bold\\* \\[x\\]\\(y\\) \\#h');
+  });
+});
+
+describe('escapeHtml', () => {
+  it('escapes markup and newlines', () => {
+    expect(escapeHtml('<a href="x">&\n')).toBe('&lt;a href=&quot;x&quot;&gt;&amp;&#10;');
+  });
+});

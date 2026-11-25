@@ -35,6 +35,12 @@
       "path": "./packages/importers/tsconfig.test.json"
     },
     {
+      "path": "./packages/exporters"
+    },
+    {
+      "path": "./packages/exporters/tsconfig.test.json"
+    },
+    {
       "path": "./apps/server"
     },
     {
