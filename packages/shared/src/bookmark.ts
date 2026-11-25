@@ -71,6 +71,8 @@ export const bookmarkSchema = z
     ),
     openCount: z.number().int().nonnegative(),
     lastOpenedAt: z.iso.datetime().nullable(),
+    /** When the bookmark was moved to the trash; null outside the trash. */
+    trashedAt: z.iso.datetime().nullable(),
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
   })
@@ -140,7 +142,7 @@ export const bookmarkListResponseSchema = z
   .object({
     items: z.array(bookmarkSchema),
     nextCursor: z.string().nullable(),
-    /** Number of matches for a search (`q`); null for plain listings. */
+    /** Number of matches (search) or of bookmarks in the listing; null only from older servers. */
     total: z.number().int().nonnegative().nullable(),
     /** Highlighted matches per bookmark id (searches with text only). */
     highlights: z.record(z.string(), searchHighlightSchema),

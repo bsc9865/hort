@@ -1,6 +1,7 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import {
   and,
+  sql,
   bookmarks,
   desc,
   eq,
@@ -267,17 +268,20 @@ export function bookmarkRoutes() {
       );
     }
 
+    const inListing = and(
+      eq(bookmarks.userId, user.id),
+      status
+        ? eq(bookmarks.status, status)
+        : view
+          ? eq(bookmarks.status, VIEW_STATUS[view])
+          : ne(bookmarks.status, 'trashed'),
+    );
     const rows = db
       .select()
       .from(bookmarks)
       .where(
         and(
-          eq(bookmarks.userId, user.id),
-          status
-            ? eq(bookmarks.status, status)
-            : view
-              ? eq(bookmarks.status, VIEW_STATUS[view])
-              : ne(bookmarks.status, 'trashed'),
+          inListing,
           // UUIDv7 ids are time-ordered, so the id doubles as a stable cursor.
           cursor ? lt(bookmarks.id, cursor) : undefined,
         ),
@@ -295,7 +299,13 @@ export function bookmarkRoutes() {
       {
         items: page.map((row) => toApiBookmark(row, relations.get(row.id))),
         nextCursor: rows.length > limit ? (page.at(-1)?.id ?? null) : null,
-        total: null,
+        // Cheap on the (user, status) index; lets clients show counts like "12 in the trash".
+        total:
+          db
+            .select({ n: sql<number>`count(*)` })
+            .from(bookmarks)
+            .where(inListing)
+            .get()?.n ?? 0,
         highlights: {},
       },
       200,

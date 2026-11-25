@@ -2074,6 +2074,8 @@ export interface components {
             /** Format: date-time */
             lastOpenedAt: string | null;
             /** Format: date-time */
+            trashedAt: string | null;
+            /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;

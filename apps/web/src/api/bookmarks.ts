@@ -14,7 +14,7 @@ export const bookmarkKeys = {
   list: (q = '', view: LibraryView = 'library') => [...bookmarkKeys.all, 'list', view, q] as const,
 };
 
-export type LibraryView = 'library' | 'catalog';
+export type LibraryView = 'library' | 'catalog' | 'trash';
 
 /**
  * Library list (newest first) or search results (ranked) for `q`. Polls while background
@@ -70,4 +70,14 @@ export async function trashBookmark(id: string): Promise<void> {
 /** Restores a trashed bookmark with its previous status. */
 export function restoreBookmark(id: string, status: 'active' | 'catalog'): Promise<Bookmark> {
   return updateBookmark(id, { status });
+}
+
+/** Deletes a bookmark from the trash for good (no undo). */
+export async function deleteForever(id: string): Promise<void> {
+  await unwrap(api.DELETE('/trash/{id}', { params: { path: { id } } }));
+}
+
+/** Empties the trash; returns how many bookmarks were deleted. */
+export async function emptyTrash(): Promise<number> {
+  return (await unwrap(api.DELETE('/trash'))).deleted;
 }

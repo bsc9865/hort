@@ -7,6 +7,7 @@ import { ApiRequestError } from '../api/client.js';
 import {
   bookmarkKeys,
   bookmarkListQuery,
+  deleteForever,
   restoreBookmark,
   trashBookmark,
   updateBookmark,
@@ -15,6 +16,7 @@ import {
 import { dashboardKeys } from '../api/dashboard.js';
 import { hostname } from '../lib/url.js';
 import { AddToCockpitForm } from './AddToCockpitForm.js';
+import { TrashActions } from './TrashActions.js';
 import { BookmarkForm } from './BookmarkForm.js';
 import { Button } from './Button.js';
 import { Dialog } from './Dialog.js';
@@ -76,6 +78,9 @@ interface BookmarkItemProps {
   onEdit: (bookmark: Bookmark) => void;
   onTrash: (bookmark: Bookmark) => void;
   onSetStatus: (bookmark: Bookmark, status: 'active' | 'catalog') => void;
+  onDeleteForever: (bookmark: Bookmark) => void;
+  /** Trash retention in days (0 = never); shows when a trashed bookmark is deleted. */
+  retentionDays: number | undefined;
   onAddToCockpit: (bookmark: Bookmark) => void;
 }
 
@@ -86,7 +91,12 @@ function BookmarkItem({
   onTrash,
   onSetStatus,
   onAddToCockpit,
+  onDeleteForever,
+  retentionDays,
 }: BookmarkItemProps) {
+  const formatDate = (value: Date) =>
+    new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(value);
+  const trashedAt = bookmark.trashedAt ? new Date(bookmark.trashedAt) : null;
   const { t, i18n } = useTranslation();
   const date = new Date(bookmark.createdAt);
   const name = displayTitle(bookmark);
@@ -114,11 +124,24 @@ function BookmarkItem({
         <p className="truncate text-sm text-muted">
           {hostname(bookmark.url)} ·{' '}
           <time dateTime={bookmark.createdAt}>
-            {t('bookmarks.savedOn', {
-              date: new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(date),
-            })}
+            {t('bookmarks.savedOn', { date: formatDate(date) })}
           </time>
         </p>
+        {trashedAt ? (
+          <p className="text-sm text-muted">
+            <time dateTime={trashedAt.toISOString()}>
+              {t('trash.trashedOn', { date: formatDate(trashedAt) })}
+            </time>
+            {retentionDays ? (
+              <>
+                {' · '}
+                {t('trash.deletesOn', {
+                  date: formatDate(new Date(trashedAt.getTime() + retentionDays * 86_400_000)),
+                })}
+              </>
+            ) : null}
+          </p>
+        ) : null}
         {bookmark.description ? (
           <p className="mt-1 line-clamp-2 text-sm">
             {highlight?.description ? (
@@ -167,74 +190,86 @@ function BookmarkItem({
         {bookmark.metadataState === 'pending' ? (
           <p className="mt-1 text-sm text-muted">{t('bookmarks.metadataPending')}</p>
         ) : null}
-        <div className="mt-2 flex gap-2">
-          <Button
-            variant="ghost"
-            className="px-2 py-1 text-xs"
-            aria-label={t('bookmarks.editActionLabel', { title: name })}
-            onClick={() => {
-              onEdit(bookmark);
+        {bookmark.status === 'trashed' ? (
+          <TrashActions
+            title={name}
+            onRestore={() => {
+              onSetStatus(bookmark, 'active');
             }}
-          >
-            {t('bookmarks.editAction')}
-          </Button>
-          {bookmark.status === 'active' ? (
-            <Button
-              variant="ghost"
-              className="px-2 py-1 text-xs"
-              aria-label={t('catalog.toCatalogLabel', { title: name })}
-              onClick={() => {
-                onSetStatus(bookmark, 'catalog');
-              }}
-            >
-              {t('catalog.toCatalog')}
-            </Button>
-          ) : bookmark.cockpitPlacements.length > 0 ? (
-            <Button
-              variant="ghost"
-              className="px-2 py-1 text-xs"
-              aria-label={t('catalog.backToCockpitLabel', { title: name })}
-              onClick={() => {
-                onSetStatus(bookmark, 'active');
-              }}
-            >
-              {t('catalog.backToCockpit')}
-            </Button>
-          ) : (
-            <Button
-              variant="ghost"
-              className="px-2 py-1 text-xs"
-              aria-label={t('catalog.activateLabel', { title: name })}
-              onClick={() => {
-                onSetStatus(bookmark, 'active');
-              }}
-            >
-              {t('catalog.activate')}
-            </Button>
-          )}
-          {bookmark.cockpitPlacements.length === 0 ? (
-            <Button
-              variant="ghost"
-              className="px-2 py-1 text-xs"
-              aria-label={t('catalog.addToCockpitLabel', { title: name })}
-              onClick={() => {
-                onAddToCockpit(bookmark);
-              }}
-            >
-              {t('catalog.addToCockpit')}
-            </Button>
-          ) : null}
-          <Button
-            variant="ghost"
-            className="px-2 py-1 text-xs"
-            aria-label={t('bookmarks.trashActionLabel', { title: name })}
-            onClick={() => {
-              onTrash(bookmark);
+            onDeleteForever={() => {
+              onDeleteForever(bookmark);
             }}
-          >
-            {t('bookmarks.trashAction')}
-          </Button>
-        </div>
+          />
+        ) : (
+          <div className="mt-2 flex gap-2">
+            <Button
+              variant="ghost"
+              className="px-2 py-1 text-xs"
+              aria-label={t('bookmarks.editActionLabel', { title: name })}
+              onClick={() => {
+                onEdit(bookmark);
+              }}
+            >
+              {t('bookmarks.editAction')}
+            </Button>
+            {bookmark.status === 'active' ? (
+              <Button
+                variant="ghost"
+                className="px-2 py-1 text-xs"
+                aria-label={t('catalog.toCatalogLabel', { title: name })}
+                onClick={() => {
+                  onSetStatus(bookmark, 'catalog');
+                }}
+              >
+                {t('catalog.toCatalog')}
+              </Button>
+            ) : bookmark.cockpitPlacements.length > 0 ? (
+              <Button
+                variant="ghost"
+                className="px-2 py-1 text-xs"
+                aria-label={t('catalog.backToCockpitLabel', { title: name })}
+                onClick={() => {
+                  onSetStatus(bookmark, 'active');
+                }}
+              >
+                {t('catalog.backToCockpit')}
+              </Button>
+            ) : (
+              <Button
+                variant="ghost"
+                className="px-2 py-1 text-xs"
+                aria-label={t('catalog.activateLabel', { title: name })}
+                onClick={() => {
+                  onSetStatus(bookmark, 'active');
+                }}
+              >
+                {t('catalog.activate')}
+              </Button>
+            )}
+            {bookmark.cockpitPlacements.length === 0 ? (
+              <Button
+                variant="ghost"
+                className="px-2 py-1 text-xs"
+                aria-label={t('catalog.addToCockpitLabel', { title: name })}
+                onClick={() => {
+                  onAddToCockpit(bookmark);
+                }}
+              >
+                {t('catalog.addToCockpit')}
+              </Button>
+            ) : null}
+            <Button
+              variant="ghost"
+              className="px-2 py-1 text-xs"
+              aria-label={t('bookmarks.trashActionLabel', { title: name })}
+              onClick={() => {
+                onTrash(bookmark);
+              }}
+            >
+              {t('bookmarks.trashAction')}
+            </Button>
+          </div>
+        )}
       </div>
       {bookmark.previewImageUrl ? (
         <img
@@ -253,9 +288,16 @@ interface BookmarkListProps {
   /** Search query; empty shows the bookmarks of `view`. */
   q?: string;
   view?: LibraryView;
+  /** Trash retention (days, 0 = never), to show when trashed bookmarks are deleted. */
+  retentionDays?: number;
 }
 
-export function BookmarkList({ emptyText, q = '', view = 'library' }: BookmarkListProps) {
+export function BookmarkList({
+  emptyText,
+  q = '',
+  view = 'library',
+  retentionDays,
+}: BookmarkListProps) {
   const { t } = useTranslation();
   const query = useInfiniteQuery(bookmarkListQuery(q, view));
   const queryClient = useQueryClient();
@@ -326,14 +368,16 @@ export function BookmarkList({ emptyText, q = '', view = 'library' }: BookmarkLi
 
   const onSetStatus = (bookmark: Bookmark, status: 'active' | 'catalog') => {
     setActionError(null);
+    const fromTrash = bookmark.status === 'trashed';
     const previous = bookmark.status === 'catalog' ? 'catalog' : 'active';
     // In a plain listing the bookmark leaves the current view; search results keep it (with a new badge).
     if (q.trim() === '') {
       focusNeighbour(query.data?.pages.flatMap((page) => page.items) ?? [], bookmark.id);
       removeFromList(bookmark.id);
     }
-    const message =
-      status === 'catalog'
+    const message = fromTrash
+      ? t('trash.restored')
+      : status === 'catalog'
         ? t('catalog.movedToCatalog')
         : bookmark.cockpitPlacements.length > 0
           ? t('catalog.backInCockpit')
@@ -345,15 +389,32 @@ export function BookmarkList({ emptyText, q = '', view = 'library' }: BookmarkLi
           action: {
             label: t('bookmarks.undo'),
             onClick: () => {
-              void updateBookmark(bookmark.id, { status: previous }).then(
-                invalidateAll,
-                (error: unknown) => {
-                  setActionError(error);
-                },
-              );
+              // Undoing a restore moves the bookmark back to the trash.
+              void (
+                fromTrash
+                  ? trashBookmark(bookmark.id)
+                  : updateBookmark(bookmark.id, { status: previous })
+              ).then(invalidateAll, (error: unknown) => {
+                setActionError(error);
+              });
             },
           },
         });
+      },
+      async (error: unknown) => {
+        setActionError(error);
+        await invalidateAll();
+      },
+    );
+  };
+
+  const onDeleteForever = (bookmark: Bookmark) => {
+    setActionError(null);
+    focusNeighbour(query.data?.pages.flatMap((page) => page.items) ?? [], bookmark.id);
+    removeFromList(bookmark.id);
+    deleteForever(bookmark.id).then(
+      () => {
+        toast(t('trash.deleted'));
       },
       async (error: unknown) => {
         setActionError(error);
@@ -401,6 +462,8 @@ export function BookmarkList({ emptyText, q = '', view = 'library' }: BookmarkLi
             onTrash={onTrash}
             onSetStatus={onSetStatus}
             onAddToCockpit={setPlacing}
+            onDeleteForever={onDeleteForever}
+            retentionDays={retentionDays}
           />
         ))}
       </ul>

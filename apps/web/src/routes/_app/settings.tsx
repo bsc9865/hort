@@ -6,6 +6,7 @@ import { ExportSection } from '../../components/ExportSection.js';
 import { ImportSection } from '../../components/ImportSection.js';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher.js';
 import { ThemeSwitcher } from '../../components/ThemeSwitcher.js';
+import { TrashSettings } from '../../components/TrashSettings.js';
 
 export const Route = createFileRoute('/_app/settings')({ component: SettingsPage });
 
@@ -27,6 +28,7 @@ function SettingsPage() {
       </section>
       <ImportSection />
       <ExportSection />
+      <TrashSettings />
       <section
         aria-labelledby="account"
         className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-6"

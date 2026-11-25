@@ -422,6 +422,13 @@
             ],
             "format": "date-time"
           },
+          "trashedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -450,6 +457,7 @@
           "cockpitPlacements",
           "openCount",
           "lastOpenedAt",
+          "trashedAt",
           "createdAt",
           "updatedAt"
         ]

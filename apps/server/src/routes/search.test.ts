@@ -174,8 +174,8 @@ describe('listing behaviour', () => {
 
   it('a query without searchable content falls back to the normal list', async () => {
     const result = await search('...');
-    expect(result.total).toBeNull();
     expect(result.items.length).toBeGreaterThan(0);
+    expect(result.total).toBeGreaterThanOrEqual(result.items.length);
   });
 
   it('survives hostile input', async () => {

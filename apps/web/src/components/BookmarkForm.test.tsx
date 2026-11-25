@@ -127,6 +127,7 @@ describe('BookmarkForm (edit)', () => {
     cockpitPlacements: [],
     openCount: 0,
     lastOpenedAt: null,
+    trashedAt: null,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   };
