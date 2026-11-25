@@ -38,11 +38,13 @@ describe('migrations', () => {
       )
       .all() as { name: string }[];
     expect(rows.map((r) => r.name)).toEqual([
+      'assets',
       'bookmark_collections',
       'bookmark_tags',
       'bookmarks',
       'collections',
       'instance_settings',
+      'jobs',
       'sessions',
       'tags',
       'users',

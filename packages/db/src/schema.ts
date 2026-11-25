@@ -3,6 +3,7 @@ import {
   BOOKMARK_STATUSES,
   BOOKMARK_TYPES,
   DEFAULT_LOCALE,
+  METADATA_STATES,
   READ_STATES,
   SUPPORTED_LOCALES,
   TAG_ORIGINS,
@@ -103,6 +104,59 @@ export const instanceSettings = sqliteTable('instance_settings', {
   updatedAt: updatedAt(),
 });
 
+// ---------- assets ----------
+
+/**
+ * Content-addressed binary files (favicons, preview images, later snapshots) stored under
+ * DATA_DIR/assets/<id>. The id is the SHA-256 of the content, so identical files are stored once.
+ */
+export const assets = sqliteTable(
+  'assets',
+  {
+    id: text('id').primaryKey(),
+    mimeType: text('mime_type').notNull(),
+    size: integer('size').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [check('assets_size_check', sql`${t.size} >= 0`)],
+);
+
+// ---------- jobs ----------
+
+export const JOB_STATUSES = ['queued', 'running', 'done', 'failed'] as const;
+export type JobStatus = (typeof JOB_STATUSES)[number];
+
+/** Durable background job queue (see packages/jobs). */
+export const jobs = sqliteTable(
+  'jobs',
+  {
+    id: id(),
+    type: text('type').notNull(),
+    payload: text('payload', { mode: 'json' }).$type<unknown>().notNull(),
+    status: text('status', { enum: JOB_STATUSES }).notNull().default('queued'),
+    attempts: integer('attempts').notNull().default(0),
+    maxAttempts: integer('max_attempts').notNull().default(5),
+    /** Earliest time the job may run (used for delays and retry backoff). */
+    runAt: timestamp('run_at')
+      .notNull()
+      .$defaultFn(() => new Date()),
+    lockedAt: timestamp('locked_at'),
+    /** Optional key; at most one queued/running job per key (e.g. one metadata fetch per bookmark). */
+    dedupeKey: text('dedupe_key'),
+    lastError: text('last_error'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('jobs_status_run_at_idx').on(t.status, t.runAt),
+    uniqueIndex('jobs_dedupe_key_active_unique')
+      .on(t.dedupeKey)
+      .where(sql`${t.status} in ('queued', 'running') and ${t.dedupeKey} is not null`),
+    check('jobs_status_check', oneOf(t.status, JOB_STATUSES)),
+    check('jobs_attempts_check', sql`${t.attempts} >= 0 and ${t.maxAttempts} >= 1`),
+  ],
+);
+
 // ---------- bookmarks ----------
 
 export const bookmarks = sqliteTable(
@@ -119,8 +173,12 @@ export const bookmarks = sqliteTable(
     description: text('description').notNull().default(''),
     /** Markdown. */
     note: text('note').notNull().default(''),
-    favicon: text('favicon'),
-    previewImage: text('preview_image'),
+    faviconAssetId: text('favicon').references(() => assets.id, { onDelete: 'set null' }),
+    previewImageAssetId: text('preview_image').references(() => assets.id, {
+      onDelete: 'set null',
+    }),
+    /** Background fetch of favicon, preview image and missing title/description. */
+    metadataState: text('metadata_state', { enum: METADATA_STATES }).notNull().default('pending'),
     type: text('type', { enum: BOOKMARK_TYPES }).notNull().default('link'),
     status: text('status', { enum: BOOKMARK_STATUSES }).notNull().default('active'),
     readState: text('read_state', { enum: READ_STATES }).notNull().default('unread'),
@@ -141,6 +199,7 @@ export const bookmarks = sqliteTable(
     check('bookmarks_read_state_check', oneOf(t.readState, READ_STATES)),
     check('bookmarks_source_check', oneOf(t.source, BOOKMARK_SOURCES)),
     check('bookmarks_open_count_check', sql`${t.openCount} >= 0`),
+    check('bookmarks_metadata_state_check', oneOf(t.metadataState, METADATA_STATES)),
   ],
 );
 
@@ -246,3 +305,5 @@ export type BookmarkRow = typeof bookmarks.$inferSelect;
 export type NewBookmarkRow = typeof bookmarks.$inferInsert;
 export type TagRow = typeof tags.$inferSelect;
 export type CollectionRow = typeof collections.$inferSelect;
+export type AssetRow = typeof assets.$inferSelect;
+export type JobRow = typeof jobs.$inferSelect;

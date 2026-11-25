@@ -1,0 +1,88 @@
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { openDatabase, type DatabaseHandle } from './client.js';
+import { MIGRATIONS_FOLDER, runMigrations } from './migrate.js';
+
+interface Journal {
+  entries: { idx: number; tag: string }[];
+}
+
+const cleanups: (() => void)[] = [];
+afterEach(() => {
+  for (const cleanup of cleanups.splice(0)) cleanup();
+});
+
+/** Copy of the migrations folder containing only the first `count` migrations. */
+function migrationsUpTo(count: number): string {
+  const dir = mkdtempSync(join(tmpdir(), 'hort-migrations-'));
+  cleanups.push(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+  cpSync(MIGRATIONS_FOLDER, dir, { recursive: true });
+  const journalPath = join(dir, 'meta', '_journal.json');
+  const journal = JSON.parse(readFileSync(journalPath, 'utf8')) as Journal;
+  journal.entries = journal.entries.slice(0, count);
+  writeFileSync(journalPath, JSON.stringify(journal));
+  return dir;
+}
+
+function open(): DatabaseHandle {
+  const handle = openDatabase(':memory:');
+  cleanups.push(handle.close);
+  return handle;
+}
+
+describe('migration upgrades keep existing data', () => {
+  it('0002 (bookmarks table rebuild) preserves bookmarks and their tag/collection links', () => {
+    const { db, sqlite } = open();
+    runMigrations(db, migrationsUpTo(2));
+
+    sqlite.exec(`
+      insert into users (id, email, password_hash, created_at, updated_at) values ('u1', 'a@b.de', 'x', 0, 0);
+      insert into bookmarks (id, user_id, url, normalized_url, title, created_at, updated_at)
+        values ('b1', 'u1', 'https://example.org/', 'https://example.org/', 'Example', 0, 0);
+      insert into tags (id, user_id, name, created_at, updated_at) values ('t1', 'u1', 'dev', 0, 0);
+      insert into bookmark_tags (bookmark_id, tag_id, created_at) values ('b1', 't1', 0);
+      insert into collections (id, user_id, name, created_at, updated_at) values ('c1', 'u1', 'Read', 0, 0);
+      insert into bookmark_collections (bookmark_id, collection_id, created_at) values ('b1', 'c1', 0);
+    `);
+
+    runMigrations(db);
+
+    expect(sqlite.prepare('select title, metadata_state from bookmarks').get()).toEqual({
+      title: 'Example',
+      metadata_state: 'done',
+    });
+    expect(sqlite.prepare('select count(*) as n from bookmark_tags').get()).toEqual({ n: 1 });
+    expect(sqlite.prepare('select count(*) as n from bookmark_collections').get()).toEqual({
+      n: 1,
+    });
+    expect(sqlite.pragma('foreign_keys', { simple: true })).toBe(1);
+  });
+
+  it('constraints still work after the rebuild', () => {
+    const { db, sqlite } = open();
+    runMigrations(db);
+    sqlite.exec(
+      "insert into users (id, email, password_hash, created_at, updated_at) values ('u1', 'a@b.de', 'x', 0, 0)",
+    );
+    const insert = (status: string) =>
+      sqlite
+        .prepare(
+          `insert into bookmarks (id, user_id, url, normalized_url, status, created_at, updated_at)
+           values (?, 'u1', 'u', 'u', ?, 0, 0)`,
+        )
+        .run(`b-${status}`, status);
+    expect(() => insert('active')).not.toThrow();
+    expect(() => insert('deleted')).toThrow(/CHECK/);
+    expect(() =>
+      sqlite
+        .prepare(
+          "insert into bookmarks (id, user_id, url, normalized_url, created_at, updated_at) values ('x', 'nobody', 'u', 'u', 0, 0)",
+        )
+        .run(),
+    ).toThrow(/FOREIGN KEY/);
+  });
+});

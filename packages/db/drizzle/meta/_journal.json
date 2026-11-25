@@ -15,6 +15,13 @@
       "when": 1795590781035,
       "tag": "0001_instance_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795593857272,
+      "tag": "0002_assets_jobs_metadata",
+      "breakpoints": true
     }
   ]
 }
