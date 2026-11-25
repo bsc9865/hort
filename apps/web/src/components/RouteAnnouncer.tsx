@@ -22,10 +22,15 @@ export function RouteAnnouncer() {
         const title = heading ? `${heading} – ${t('app.name')}` : t('app.name');
         document.title = title;
         if (moveFocus) {
-          // Never steal focus the user moved since the navigation started.
+          // Never steal focus the user moved since the navigation started, and never take it
+          // out of a field the user is typing in (e.g. the search box navigating to results).
           const current = document.activeElement;
           const userMovedFocus = current !== focusedAtNavigation && current !== document.body;
-          if (!userMovedFocus) topRef.current?.focus({ preventScroll: true });
+          const typing =
+            current instanceof HTMLElement &&
+            (current.isContentEditable ||
+              ['INPUT', 'TEXTAREA', 'SELECT'].includes(current.tagName));
+          if (!userMovedFocus && !typing) topRef.current?.focus({ preventScroll: true });
           setAnnouncement(title);
         }
       });

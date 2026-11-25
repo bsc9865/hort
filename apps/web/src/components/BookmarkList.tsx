@@ -1,4 +1,5 @@
-import type { Bookmark, BookmarkListResponse } from '@hort/shared';
+import { splitHighlight } from '@hort/search';
+import type { Bookmark, BookmarkListResponse, SearchHighlight } from '@hort/shared';
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -47,13 +48,32 @@ function Favicon({ bookmark }: { bookmark: Bookmark }) {
   );
 }
 
+/** Renders server-marked matches as <mark> – plain text only, never HTML. */
+function Highlighted({ text }: { text: string }) {
+  return (
+    <>
+      {splitHighlight(text).map((part, index) =>
+        part.match ? (
+          // Parts have no identity besides their position in this string.
+          <mark key={`${String(index)}-m`} className="rounded-sm bg-accent/25 px-0.5 text-inherit">
+            {part.text}
+          </mark>
+        ) : (
+          <span key={`${String(index)}-t`}>{part.text}</span>
+        ),
+      )}
+    </>
+  );
+}
+
 interface BookmarkItemProps {
   bookmark: Bookmark;
+  highlight: SearchHighlight | undefined;
   onEdit: (bookmark: Bookmark) => void;
   onTrash: (bookmark: Bookmark) => void;
 }
 
-function BookmarkItem({ bookmark, onEdit, onTrash }: BookmarkItemProps) {
+function BookmarkItem({ bookmark, highlight, onEdit, onTrash }: BookmarkItemProps) {
   const { t, i18n } = useTranslation();
   const date = new Date(bookmark.createdAt);
   const name = displayTitle(bookmark);
@@ -70,7 +90,7 @@ function BookmarkItem({ bookmark, onEdit, onTrash }: BookmarkItemProps) {
           rel="noopener noreferrer"
           className="font-medium hover:underline"
         >
-          {name}
+          {highlight?.title ? <Highlighted text={highlight.title} /> : name}
           <span className="sr-only"> {t('bookmarks.opensInNewTab')}</span>
         </a>
         <p className="truncate text-sm text-muted">
@@ -82,7 +102,13 @@ function BookmarkItem({ bookmark, onEdit, onTrash }: BookmarkItemProps) {
           </time>
         </p>
         {bookmark.description ? (
-          <p className="mt-1 line-clamp-2 text-sm">{bookmark.description}</p>
+          <p className="mt-1 line-clamp-2 text-sm">
+            {highlight?.description ? (
+              <Highlighted text={highlight.description} />
+            ) : (
+              bookmark.description
+            )}
+          </p>
         ) : null}
         {bookmark.collectionPaths.length > 0 || bookmark.tags.length > 0 ? (
           <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
@@ -144,9 +170,15 @@ function BookmarkItem({ bookmark, onEdit, onTrash }: BookmarkItemProps) {
   );
 }
 
-export function BookmarkList({ emptyText }: { emptyText: string }) {
+interface BookmarkListProps {
+  emptyText: string;
+  /** Search query; empty shows all bookmarks. */
+  q?: string;
+}
+
+export function BookmarkList({ emptyText, q = '' }: BookmarkListProps) {
   const { t } = useTranslation();
-  const query = useInfiniteQuery(bookmarkListQuery);
+  const query = useInfiniteQuery(bookmarkListQuery(q));
   const queryClient = useQueryClient();
   const toast = useToast();
   const [editing, setEditing] = useState<Bookmark | null>(null);
@@ -156,7 +188,7 @@ export function BookmarkList({ emptyText }: { emptyText: string }) {
   }, []);
 
   const removeFromList = (id: string) => {
-    queryClient.setQueryData<ListData>(bookmarkKeys.list(), (data) =>
+    queryClient.setQueryData<ListData>(bookmarkKeys.list(q.trim()), (data) =>
       data
         ? {
             ...data,
@@ -207,22 +239,37 @@ export function BookmarkList({ emptyText }: { emptyText: string }) {
   if (query.isError) return <ErrorAlert error={query.error} />;
 
   const items = query.data.pages.flatMap((page) => page.items);
-  if (items.length === 0) {
-    return (
-      <p className="rounded-xl border border-dashed border-border p-8 text-center text-muted">
-        {emptyText}
-      </p>
-    );
-  }
+  const highlights = Object.assign(
+    {},
+    ...query.data.pages.map((page) => page.highlights),
+  ) as Record<string, SearchHighlight>;
+  const total = query.data.pages[0]?.total ?? null;
+  const searching = q.trim() !== '';
 
   return (
     <div className="flex flex-col gap-4">
+      {searching ? (
+        // Announced politely, so screen reader users hear how many results their typing found.
+        <p role="status" className="text-sm text-muted">
+          {t('search.count', { count: total ?? items.length })}
+        </p>
+      ) : null}
+      {items.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-border p-8 text-center text-muted">
+          {searching ? t('search.noResults', { q: q.trim() }) : emptyText}
+        </p>
+      ) : null}
       <ErrorAlert error={actionError} />
-      <ul aria-label={t('bookmarks.listLabel')} className="flex flex-col gap-3">
+      <ul
+        aria-label={searching ? t('search.resultsLabel') : t('bookmarks.listLabel')}
+        aria-busy={query.isFetching && query.isPlaceholderData}
+        className="flex flex-col gap-3"
+      >
         {items.map((bookmark) => (
           <BookmarkItem
             key={bookmark.id}
             bookmark={bookmark}
+            highlight={highlights[bookmark.id]}
             onEdit={setEditing}
             onTrash={onTrash}
           />

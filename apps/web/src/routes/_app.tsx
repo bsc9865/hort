@@ -6,6 +6,7 @@ import { logout, meQuery } from '../api/auth.js';
 import { BookmarkForm } from '../components/BookmarkForm.js';
 import { Button } from '../components/Button.js';
 import { Dialog } from '../components/Dialog.js';
+import { SearchBox } from '../components/SearchBox.js';
 import { ToastProvider, useToast } from '../components/Toast.js';
 import { useHotkey } from '../lib/hotkeys.js';
 
@@ -73,6 +74,7 @@ function AppLayout() {
               {t('nav.settings')}
             </Link>
           </nav>
+          <SearchBox />
           <div className="ml-auto flex items-center gap-3">
             <Button aria-keyshortcuts="n" title={t('bookmarks.shortcutHint')} onClick={openAdd}>
               {t('bookmarks.add')}

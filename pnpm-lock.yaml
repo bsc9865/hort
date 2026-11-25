@@ -285,6 +285,9 @@ importers:
       '@hort/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@hort/search':
+        specifier: workspace:*
+        version: link:../../packages/search
       '@hort/shared':
         specifier: workspace:*
         version: link:../../packages/shared

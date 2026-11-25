@@ -259,5 +259,24 @@
     "markdownHint": "Readable list grouped by collection, e.g. for Obsidian.",
     "download": "Download {{format}}",
     "imagesNote": "Favicons and preview images are not included; they are fetched again after a restore."
+  },
+  "search": {
+    "label": "Search bookmarks",
+    "placeholder": "Search… (/)",
+    "resultsTitle": "Search results",
+    "resultsLabel": "Search results",
+    "count_one": "{{count}} match",
+    "count_other": "{{count}} matches",
+    "noResults": "No bookmarks match “{{q}}”.",
+    "clear": "Clear search",
+    "helpTitle": "Search syntax",
+    "helpWords": "Words: all must occur; the start of a word is enough (“typ” finds “TypeScript”).",
+    "helpPhrase": "\"exact phrase\"",
+    "helpExclude": "-word or -tag:name excludes",
+    "helpTag": "tag:dev · tag:\"mail client\"",
+    "helpSite": "site:github.com (including subdomains)",
+    "helpIn": "in:Funk · in:\"Work / Tools\" (including sub-collections)",
+    "helpIs": "is:unread · is:read · is:pinned · is:catalog · is:trashed",
+    "helpDate": "after:2024-01-01 · before:2025-01-01 (date saved)"
   }
 }

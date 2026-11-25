@@ -259,5 +259,24 @@
     "markdownHint": "Lesbare Liste nach Collections, z. B. für Obsidian.",
     "download": "{{format}} herunterladen",
     "imagesNote": "Favicons und Vorschaubilder sind nicht enthalten; sie werden nach einer Wiederherstellung neu geladen."
+  },
+  "search": {
+    "label": "Lesezeichen durchsuchen",
+    "placeholder": "Suchen … (/)",
+    "resultsTitle": "Suchergebnisse",
+    "resultsLabel": "Suchergebnisse",
+    "count_one": "{{count}} Treffer",
+    "count_other": "{{count}} Treffer",
+    "noResults": "Keine Lesezeichen passen zu „{{q}}“.",
+    "clear": "Suche leeren",
+    "helpTitle": "Suchsyntax",
+    "helpWords": "Wörter: alle müssen vorkommen; der Wortanfang genügt („typ“ findet „TypeScript“).",
+    "helpPhrase": "\"genaue Phrase\"",
+    "helpExclude": "-wort oder -tag:name schließt aus",
+    "helpTag": "tag:dev · tag:\"mail client\"",
+    "helpSite": "site:github.com (inklusive Subdomains)",
+    "helpIn": "in:Funk · in:\"Firma / Tools\" (inklusive Unter-Collections)",
+    "helpIs": "is:unread · is:read · is:pinned · is:catalog · is:trashed",
+    "helpDate": "after:2024-01-01 · before:2025-01-01 (Speicherdatum)"
   }
 }
