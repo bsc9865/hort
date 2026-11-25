@@ -1,5 +1,5 @@
 import { eq, sessions, users } from '@hort/db';
-import { authResponseSchema, authStatusSchema } from '@hort/shared';
+import { authResponseSchema, authStatusSchema, sessionResponseSchema } from '@hort/shared';
 import { describe, expect, it } from 'vitest';
 import { setRegistrationOpen } from '../auth/instance.js';
 import { ORIGIN, createClient, createTestApp, expectApiError } from '../test/harness.js';
@@ -177,6 +177,20 @@ describe('POST /api/auth/login', () => {
 });
 
 describe('sessions over HTTP', () => {
+  it('GET /api/auth/session answers 200 with or without a session', async () => {
+    const { app } = createTestApp();
+    const client = createClient(app);
+    const anonymous = await client.get('/api/auth/session');
+    expect(anonymous.status).toBe(200);
+    expect(sessionResponseSchema.parse(await anonymous.json())).toEqual({ user: null });
+
+    await client.post('/api/auth/register', ada);
+    const signedIn = sessionResponseSchema.parse(
+      await (await client.get('/api/auth/session')).json(),
+    );
+    expect(signedIn.user?.email).toBe('ada@example.org');
+  });
+
   it('GET /api/auth/me requires a session', async () => {
     const { app } = createTestApp();
     await expectApiError(await createClient(app).get('/api/auth/me'), 401, 'UNAUTHORIZED');
@@ -285,6 +299,7 @@ describe('OpenAPI', () => {
     };
     for (const path of [
       '/auth/status',
+      '/auth/session',
       '/auth/register',
       '/auth/login',
       '/auth/logout',

@@ -45,6 +45,12 @@ export type User = z.infer<typeof userSchema>;
 export const authResponseSchema = z.object({ user: userSchema }).meta({ id: 'AuthResponse' });
 export type AuthResponse = z.infer<typeof authResponseSchema>;
 
+/** Current session state: `user` is `null` when signed out (always HTTP 200). */
+export const sessionResponseSchema = z
+  .object({ user: userSchema.nullable() })
+  .meta({ id: 'SessionResponse' });
+export type SessionResponse = z.infer<typeof sessionResponseSchema>;
+
 /** Public information the login/registration screens need before anyone is signed in. */
 export const authStatusSchema = z
   .object({

@@ -7,6 +7,7 @@ import {
   authStatusSchema,
   loginRequestSchema,
   registerRequestSchema,
+  sessionResponseSchema,
   SESSION_COOKIE,
 } from '@hort/shared';
 import type { Context } from 'hono';
@@ -98,6 +99,16 @@ const meRoute = createRoute({
   },
 });
 
+const sessionRoute = createRoute({
+  method: 'get',
+  path: '/auth/session',
+  tags: ['Auth'],
+  summary: 'Current session (signed-in user or null)',
+  description:
+    'Like `/auth/me`, but answers `200` with `user: null` when signed out, so browsers do not log an error.',
+  responses: { 200: json(sessionResponseSchema, 'The current user, or null.') },
+});
+
 function enforceLimit(c: Context<AppEnv>, limiter: RateLimiter, key: string): void {
   const result = limiter.hit(key);
   if (!result.allowed) {
@@ -184,6 +195,11 @@ export function authRoutes() {
     if (token) deleteSession(c.var.deps.db, token);
     clearSessionCookie(c);
     return c.body(null, 204);
+  });
+
+  router.openapi(sessionRoute, (c) => {
+    const { user } = c.var;
+    return c.json({ user: user ? toApiUser(user) : null }, 200);
   });
 
   router.openapi(meRoute, (c) => {
