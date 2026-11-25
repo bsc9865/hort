@@ -1,9 +1,12 @@
+import type { HttpBindings } from '@hono/node-server';
 import { OpenAPIHono, type Hook } from '@hono/zod-openapi';
-import type { Db } from '@hort/db';
+import type { Db, SessionRow, UserRow } from '@hort/db';
 import { HTTPException } from 'hono/http-exception';
+import { originCheck, sessionMiddleware } from './auth/middleware.js';
 import type { Config } from './config.js';
 import { AppError, codeForStatus, errorBody, issuesFromZod } from './errors.js';
 import type { Logger } from './logger.js';
+import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
 
 export interface AppDeps {
@@ -13,8 +16,15 @@ export interface AppDeps {
   logger: Logger;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- extended with Variables in later steps (session user).
-export interface AppEnv {}
+export interface AppEnv {
+  Bindings: HttpBindings;
+  Variables: {
+    deps: AppDeps;
+    /** Signed-in user, or `null`. Set by sessionMiddleware. */
+    user: UserRow | null;
+    session: SessionRow | null;
+  };
+}
 
 /** Turns request validation failures into a `VALIDATION_FAILED` ApiError response. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Hook is generic over every route's input/output; the handler only reads `result`.
@@ -32,11 +42,19 @@ export function createRouter() {
   return new OpenAPIHono<AppEnv>({ defaultHook: validationHook });
 }
 
-export function createApp({ version, logger }: AppDeps) {
+export function createApp(deps: AppDeps) {
+  const { version, logger } = deps;
   const app = createRouter();
   const api = createRouter();
 
+  app.use('*', async (c, next) => {
+    c.set('deps', deps);
+    await next();
+  });
+  api.use('*', originCheck, sessionMiddleware);
+
   api.route('/', healthRoutes(version));
+  api.route('/', authRoutes());
 
   api.doc31('/openapi.json', {
     openapi: '3.1.0',

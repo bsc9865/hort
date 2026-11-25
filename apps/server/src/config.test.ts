@@ -8,12 +8,23 @@ describe('loadConfig', () => {
       host: '0.0.0.0',
       port: 3000,
       dataDir: './data',
+      publicOrigin: undefined,
+      trustProxy: false,
     });
   });
 
   it('reads and coerces values', () => {
     const config = loadConfig({ NODE_ENV: 'development', PORT: '8080', DATA_DIR: '/data' });
     expect(config).toMatchObject({ env: 'development', port: 8080, dataDir: '/data' });
+  });
+
+  it('derives the public origin and proxy trust', () => {
+    const config = loadConfig({ PUBLIC_URL: 'https://hort.example.org/app/', TRUST_PROXY: 'true' });
+    expect(config).toMatchObject({ publicOrigin: 'https://hort.example.org', trustProxy: true });
+  });
+
+  it('rejects non-http public URLs', () => {
+    expect(() => loadConfig({ PUBLIC_URL: 'ftp://example.org' })).toThrow(ConfigError);
   });
 
   it('reports every invalid variable', () => {

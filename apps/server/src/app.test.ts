@@ -1,34 +1,10 @@
 import { createRoute, z } from '@hono/zod-openapi';
-import { openDatabase, runMigrations } from '@hort/db';
-import { apiErrorSchema, healthResponseSchema } from '@hort/shared';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createApp } from './app.js';
-import { loadConfig } from './config.js';
+import { healthResponseSchema } from '@hort/shared';
+import { describe, expect, it } from 'vitest';
 import { AppError } from './errors.js';
-import type { Logger } from './logger.js';
+import { createTestApp, expectApiError } from './test/harness.js';
 
-const openHandles: (() => void)[] = [];
-afterEach(() => {
-  for (const close of openHandles.splice(0)) close();
-});
-
-function setup() {
-  const database = openDatabase(':memory:');
-  runMigrations(database.db);
-  openHandles.push(database.close);
-  const logError = vi.fn();
-  const logger: Logger = { info: vi.fn(), error: logError };
-  const config = loadConfig({ NODE_ENV: 'test' });
-  const app = createApp({ config, db: database.db, version: '1.2.3', logger });
-  return { app, logError };
-}
-
-async function expectApiError(res: Response, status: number, code: string) {
-  expect(res.status).toBe(status);
-  const body = apiErrorSchema.parse(await res.json());
-  expect(body.error.code).toBe(code);
-  return body;
-}
+const setup = createTestApp;
 
 describe('GET /api/health', () => {
   it('returns ok with the version', async () => {
