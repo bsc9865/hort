@@ -50,6 +50,13 @@
       "when": 1795602240264,
       "tag": "0006_search_index",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1795628813299,
+      "tag": "0007_api_tokens",
+      "breakpoints": true
     }
   ]
 }

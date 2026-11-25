@@ -10,6 +10,7 @@ import {
   READ_STATES,
   SUPPORTED_LOCALES,
   TAG_ORIGINS,
+  TOKEN_SCOPES,
   USER_ROLES,
 } from '@hort/shared';
 import { sql, type SQL } from 'drizzle-orm';
@@ -96,6 +97,30 @@ export const sessions = sqliteTable(
     userAgent: text('user_agent'),
   },
   (t) => [index('sessions_user_idx').on(t.userId), index('sessions_expires_idx').on(t.expiresAt)],
+);
+
+/** API tokens for the extension and scripts; only a SHA-256 hash of the token is stored. */
+export const apiTokens = sqliteTable(
+  'api_tokens',
+  {
+    id: id(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    tokenHash: text('token_hash').notNull(),
+    /** First characters of the token, shown in the UI to tell tokens apart. */
+    prefix: text('prefix').notNull(),
+    scope: text('scope', { enum: TOKEN_SCOPES }).notNull(),
+    createdAt: createdAt(),
+    lastUsedAt: timestamp('last_used_at'),
+    expiresAt: timestamp('expires_at'),
+  },
+  (t) => [
+    uniqueIndex('api_tokens_hash_unique').on(t.tokenHash),
+    index('api_tokens_user_idx').on(t.userId),
+    check('api_tokens_scope_check', oneOf(t.scope, TOKEN_SCOPES)),
+  ],
 );
 
 // ---------- instance ----------
@@ -394,6 +419,7 @@ export const dashboardItems = sqliteTable(
 export type UserRow = typeof users.$inferSelect;
 export type NewUserRow = typeof users.$inferInsert;
 export type SessionRow = typeof sessions.$inferSelect;
+export type ApiTokenRow = typeof apiTokens.$inferSelect;
 export type BookmarkRow = typeof bookmarks.$inferSelect;
 export type NewBookmarkRow = typeof bookmarks.$inferInsert;
 export type TagRow = typeof tags.$inferSelect;

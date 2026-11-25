@@ -38,6 +38,7 @@ describe('migrations', () => {
       )
       .all() as { name: string }[];
     expect(rows.map((r) => r.name)).toEqual([
+      'api_tokens',
       'assets',
       'bookmark_collections',
       'bookmark_tags',
