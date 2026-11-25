@@ -39,6 +39,9 @@ jobs:
         with:
           name: browser-extension
           path: apps/extension/.output/*.zip
+          # WXT writes to the hidden .output directory.
+          include-hidden-files: true
+          if-no-files-found: error
           retention-days: 30
 
       - name: Generated files are up to date
