@@ -2,6 +2,7 @@ import { splitHighlight } from '@hort/search';
 import type { Bookmark, BookmarkListResponse, SearchHighlight } from '@hort/shared';
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
+import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { ApiRequestError } from '../api/client.js';
 import {
@@ -14,6 +15,7 @@ import {
   type LibraryView,
 } from '../api/bookmarks.js';
 import { dashboardKeys } from '../api/dashboard.js';
+import { Markdown } from '../lib/markdown.js';
 import { hostname } from '../lib/url.js';
 import { AddToCockpitForm } from './AddToCockpitForm.js';
 import { TrashActions } from './TrashActions.js';
@@ -70,6 +72,11 @@ function Highlighted({ text }: { text: string }) {
       )}
     </>
   );
+}
+
+/** Search query for one tag; names with spaces or quotes are quoted. */
+export function tagQuery(tag: string): string {
+  return /[\s"]/.test(tag) ? `tag:"${tag.replace(/"/g, '')}"` : `tag:${tag}`;
 }
 
 interface BookmarkItemProps {
@@ -179,13 +186,26 @@ function BookmarkItem({
             {bookmark.tags.length > 0 ? (
               <ul aria-label={t('bookmarks.tagsLabel')} className="flex flex-wrap gap-1">
                 {bookmark.tags.map((tag) => (
-                  <li key={tag} className="rounded bg-bg px-1.5 py-0.5 text-xs text-muted">
-                    #{tag}
+                  <li key={tag}>
+                    <Link
+                      to="/library"
+                      search={{ q: tagQuery(tag) }}
+                      aria-label={t('bookmarks.searchTag', { tag })}
+                      className="block rounded bg-bg px-1.5 py-0.5 text-xs text-muted hover:text-fg hover:underline"
+                    >
+                      #{tag}
+                    </Link>
                   </li>
                 ))}
               </ul>
             ) : null}
           </div>
+        ) : null}
+        {bookmark.note.trim() !== '' ? (
+          <details className="mt-2 text-sm">
+            <summary className="cursor-pointer text-muted">{t('bookmarks.showNote')}</summary>
+            <Markdown text={bookmark.note} className="mt-2 rounded-md border border-border p-3" />
+          </details>
         ) : null}
         {bookmark.metadataState === 'pending' ? (
           <p className="mt-1 text-sm text-muted">{t('bookmarks.metadataPending')}</p>

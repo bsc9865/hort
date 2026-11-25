@@ -130,7 +130,10 @@
     "updated": "Changes saved.",
     "urlChangedHint": "Favicon and preview image will be fetched again for the new address.",
     "tagsLabel": "Tags",
-    "collectionsLabel": "Collections"
+    "collectionsLabel": "Collections",
+    "showNote": "Show note",
+    "notePreview": "Preview",
+    "searchTag": "#{{tag}} – show all bookmarks with this tag"
   },
   "import": {
     "title": "Import",
@@ -337,5 +340,12 @@
     "saved": "Saved.",
     "confirm": "Delete permanently",
     "cancel": "Cancel"
+  },
+  "tags": {
+    "label": "Tags",
+    "selected": "Selected tags",
+    "remove": "Remove tag {{name}}",
+    "suggestions": "Tag suggestions",
+    "hint": "Type a tag and press Enter or comma. Arrow keys choose a suggestion."
   }
 }

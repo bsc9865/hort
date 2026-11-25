@@ -130,7 +130,10 @@
     "updated": "Änderungen gespeichert.",
     "urlChangedHint": "Für die neue Adresse werden Favicon und Vorschaubild neu geladen.",
     "tagsLabel": "Tags",
-    "collectionsLabel": "Collections"
+    "collectionsLabel": "Collections",
+    "showNote": "Notiz anzeigen",
+    "notePreview": "Vorschau",
+    "searchTag": "#{{tag}} – alle Lesezeichen mit diesem Tag zeigen"
   },
   "import": {
     "title": "Import",
@@ -337,5 +340,12 @@
     "saved": "Gespeichert.",
     "confirm": "Endgültig löschen",
     "cancel": "Abbrechen"
+  },
+  "tags": {
+    "label": "Tags",
+    "selected": "Ausgewählte Tags",
+    "remove": "Tag {{name}} entfernen",
+    "suggestions": "Tag-Vorschläge",
+    "hint": "Tag eingeben und mit Enter oder Komma übernehmen. Mit den Pfeiltasten Vorschläge wählen."
   }
 }

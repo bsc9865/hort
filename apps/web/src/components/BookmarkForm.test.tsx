@@ -88,6 +88,7 @@ describe('BookmarkForm (create)', () => {
       description: 'Fetched description',
       note: 'Read later',
       status: 'catalog',
+      tags: [],
       source: 'web',
     });
   });

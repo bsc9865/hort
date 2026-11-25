@@ -3,10 +3,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { bookmarkKeys, createBookmark, previewLink, updateBookmark } from '../api/bookmarks.js';
+import { tagKeys } from '../api/tags.js';
+import { Markdown } from '../lib/markdown.js';
 import { toHttpUrl } from '../lib/url.js';
 import { useDebounced } from '../lib/use-debounced.js';
 import { Button } from './Button.js';
 import { ErrorAlert } from './ErrorAlert.js';
+import { TagInput } from './TagInput.js';
 import { TextField } from './TextField.js';
 
 type EditableStatus = Extract<BookmarkStatus, 'active' | 'catalog'>;
@@ -24,6 +27,7 @@ interface FormValues {
   description: string;
   note: string;
   status: EditableStatus;
+  tags: string[];
 }
 
 /** Only the fields that differ from the stored bookmark. */
@@ -34,6 +38,7 @@ function changedFields(bookmark: Bookmark, values: FormValues): UpdateBookmarkRe
   if (values.description !== bookmark.description) changes.description = values.description;
   if (values.note !== bookmark.note) changes.note = values.note;
   if (values.status !== bookmark.status) changes.status = values.status;
+  if (values.tags.join('\n') !== bookmark.tags.join('\n')) changes.tags = values.tags;
   return changes;
 }
 
@@ -51,6 +56,7 @@ export function BookmarkForm({ bookmark, onSaved, onCancel }: BookmarkFormProps)
     bookmark?.description ?? null,
   );
   const [note, setNote] = useState(bookmark?.note ?? '');
+  const [tags, setTags] = useState<string[]>(bookmark?.tags ?? []);
   const [status, setStatus] = useState<EditableStatus>(
     bookmark?.status === 'catalog' ? 'catalog' : 'active',
   );
@@ -84,7 +90,10 @@ export function BookmarkForm({ bookmark, onSaved, onCancel }: BookmarkFormProps)
     onSuccess: async () => {
       // Cached previews would still claim the URL is not saved yet.
       queryClient.removeQueries({ queryKey: ['link-preview'] });
-      await queryClient.invalidateQueries({ queryKey: bookmarkKeys.all });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: bookmarkKeys.all }),
+        queryClient.invalidateQueries({ queryKey: tagKeys.all }),
+      ]);
       onSaved();
     },
   });
@@ -94,7 +103,7 @@ export function BookmarkForm({ bookmark, onSaved, onCancel }: BookmarkFormProps)
     const valid = toHttpUrl(url);
     setUrlError(valid ? undefined : t('validation.urlInvalid'));
     if (!valid) return;
-    save.mutate({ url: valid, title, description, note, status });
+    save.mutate({ url: valid, title, description, note, status, tags });
   }
 
   const statusText = !target
@@ -167,6 +176,7 @@ export function BookmarkForm({ bookmark, onSaved, onCancel }: BookmarkFormProps)
           setDescriptionInput(event.target.value);
         }}
       />
+      <TagInput value={tags} onChange={setTags} />
       <div className="flex flex-col gap-1">
         <label htmlFor={noteId} className="text-sm font-medium">
           {t('bookmarks.note')}
@@ -185,6 +195,12 @@ export function BookmarkForm({ bookmark, onSaved, onCancel }: BookmarkFormProps)
         <p id={noteHintId} className="text-sm text-muted">
           {t('bookmarks.noteHint')}
         </p>
+        {note.trim() !== '' ? (
+          <details className="text-sm">
+            <summary className="cursor-pointer text-muted">{t('bookmarks.notePreview')}</summary>
+            <Markdown text={note} className="mt-2 rounded-md border border-border p-3" />
+          </details>
+        ) : null}
       </div>
 
       <fieldset className="flex flex-col gap-2">
