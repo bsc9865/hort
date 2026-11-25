@@ -50,7 +50,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 - [ ] P1 Collections (nested, many-to-many)
 - [x] P1 Catalog: archive area for rarely used links (one click to move in/out of dashboard)
 - [ ] P2 Bulk actions: tag add/remove/replace, move, delete, catalog – with undo (AuditLog)
-- [ ] P1 Trash with restore, auto-empty after configurable days
+- [x] P1 Trash with restore, auto-empty after configurable days
 
 **Search**
 
@@ -72,7 +72,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 **Platform**
 
 - [ ] P1 Responsive mobile web UI; installable PWA
-- [ ] P1 Dark mode
+- [x] P1 Dark mode
 
 ## Phase 2 – Market-leader level
 
