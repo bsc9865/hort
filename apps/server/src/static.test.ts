@@ -47,6 +47,13 @@ describe('web app serving', () => {
     expect(manifest.headers.get('content-type')).toContain('application/manifest+json');
   });
 
+  it('keeps public share pages out of search engines', async () => {
+    const res = await app.request('/s/abcdefghijklmnopqrstuvwxyz');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('x-robots-tag')).toBe('noindex, nofollow');
+    expect(res.headers.get('referrer-policy')).toBe('no-referrer');
+  });
+
   it('returns 404 instead of HTML for missing assets', async () => {
     expect((await app.request('/assets/missing-123.js')).status).toBe(404);
   });

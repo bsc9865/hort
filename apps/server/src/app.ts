@@ -18,6 +18,8 @@ import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
 import { settingsRoutes } from './routes/settings.js';
 import { tagRoutes } from './routes/tags.js';
+import { publicShareRoutes } from './routes/public-shares.js';
+import { shareRoutes } from './routes/shares.js';
 import { tokenRoutes } from './routes/tokens.js';
 import { trashRoutes } from './routes/trash.js';
 import { mountWebApp } from './static.js';
@@ -68,7 +70,17 @@ export function createApp(deps: AppDeps) {
     await next();
   });
   // Registered before secureHeaders so it runs last and can tighten the CSP for SVG assets.
-  app.use('/api/assets/*', async (c, next) => {
+  // Public shares (page and API): not for search engines, and the secret link must not leak to
+  // the linked sites via Referer. Registered before secureHeaders so it runs last.
+  app.use('*', async (c, next) => {
+    await next();
+    if (c.req.path.startsWith('/s/') || c.req.path.startsWith('/api/public/')) {
+      c.res.headers.set('X-Robots-Tag', 'noindex, nofollow');
+      c.res.headers.set('Referrer-Policy', 'no-referrer');
+    }
+  });
+  // Also covers favicons of public shares (/api/public/shares/…/assets/…).
+  app.use('/api/*', async (c, next) => {
     await next();
     if (c.res.headers.get('content-type') === 'image/svg+xml') {
       c.res.headers.set('Content-Security-Policy', SVG_CSP);
@@ -108,6 +120,8 @@ export function createApp(deps: AppDeps) {
   api.route('/', trashRoutes());
   api.route('/', settingsRoutes());
   api.route('/', tokenRoutes());
+  api.route('/', shareRoutes());
+  api.route('/', publicShareRoutes());
 
   api.doc31('/openapi.json', {
     openapi: '3.1.0',

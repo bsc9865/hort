@@ -9,13 +9,12 @@ import {
   sessionResponseSchema,
   SESSION_COOKIE,
 } from '@hort/shared';
-import type { Context } from 'hono';
 
 import type { AppEnv } from '../app.js';
 import { clearSessionCookie, readSessionCookie, writeSessionCookie } from '../auth/cookies.js';
 import { hasUsers, isRegistrationOpen } from '../auth/instance.js';
 import { hashPassword, verifyAgainstDummy, verifyPassword } from '../auth/password.js';
-import { RateLimiter } from '../auth/rate-limit.js';
+import { enforceLimit, RateLimiter } from '../auth/rate-limit.js';
 import { clientIp } from '../auth/request-info.js';
 import { createSession, deleteSession } from '../auth/sessions.js';
 import { toApiUser } from '../auth/users.js';
@@ -99,14 +98,6 @@ const sessionRoute = createRoute({
     'Like `/auth/me`, but answers `200` with `user: null` when signed out, so browsers do not log an error.',
   responses: { 200: json(sessionResponseSchema, 'The current user, or null.') },
 });
-
-function enforceLimit(c: Context<AppEnv>, limiter: RateLimiter, key: string): void {
-  const result = limiter.hit(key);
-  if (!result.allowed) {
-    c.header('Retry-After', String(Math.ceil(result.retryAfterMs / 1000)));
-    throw new AppError('RATE_LIMITED', 'Too many attempts');
-  }
-}
 
 function isUniqueViolation(error: unknown): boolean {
   return error instanceof Error && 'code' in error && error.code === 'SQLITE_CONSTRAINT_UNIQUE';

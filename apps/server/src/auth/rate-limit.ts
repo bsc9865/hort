@@ -1,3 +1,7 @@
+import type { Context } from 'hono';
+import type { AppEnv } from '../app.js';
+import { AppError } from '../errors.js';
+
 export interface RateLimitResult {
   allowed: boolean;
   /** Milliseconds until the current window resets. */
@@ -41,5 +45,14 @@ export class RateLimiter {
     for (const [key, window] of this.windows) {
       if (window.resetAt <= now) this.windows.delete(key);
     }
+  }
+}
+
+/** Counts a hit for `key`; throws RATE_LIMITED (with Retry-After) when the limit is reached. */
+export function enforceLimit(c: Context<AppEnv>, limiter: RateLimiter, key: string): void {
+  const result = limiter.hit(key);
+  if (!result.allowed) {
+    c.header('Retry-After', String(Math.ceil(result.retryAfterMs / 1000)));
+    throw new AppError('RATE_LIMITED', 'Too many attempts');
   }
 }
