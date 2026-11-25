@@ -1,14 +1,16 @@
-import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
-import { Link, Outlet, createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { Link, Outlet, createFileRoute, redirect } from '@tanstack/react-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { logout, meQuery } from '../api/auth.js';
+import { meQuery } from '../api/auth.js';
 import { BookmarkForm } from '../components/BookmarkForm.js';
 import { Button } from '../components/Button.js';
 import { Dialog } from '../components/Dialog.js';
 import { SearchBox } from '../components/SearchBox.js';
 import { ToastProvider, useToast } from '../components/Toast.js';
+import { AddIcon, CockpitIcon, LibraryIcon, SettingsIcon } from '../components/icons.js';
 import { useHotkey } from '../lib/hotkeys.js';
+import { useLogout } from '../lib/use-logout.js';
 
 /** Layout for all signed-in pages; redirects to the login page when there is no session. */
 export const Route = createFileRoute('/_app')({
@@ -27,14 +29,16 @@ function AppLayoutWithToasts() {
   );
 }
 
+/** Bottom bar items on small screens (thumb reach); the header nav takes over from md up. */
+const bottomItemClass =
+  'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium text-muted data-[status=active]:text-accent';
+
 const navLinkClass =
   'rounded-md px-3 py-2 text-sm font-medium text-muted hover:text-fg data-[status=active]:bg-surface data-[status=active]:text-fg';
 
 function AppLayout() {
   const { t } = useTranslation();
   const { data: user } = useSuspenseQuery(meQuery);
-  const queryClient = useQueryClient();
-  const navigate = useNavigate();
   const toast = useToast();
   const [adding, setAdding] = useState(false);
   const openAdd = useCallback(() => {
@@ -44,22 +48,16 @@ function AppLayout() {
     setAdding(false);
   }, []);
   useHotkey('n', openAdd);
-  const logoutMutation = useMutation({
-    mutationFn: logout,
-    onSettled: async () => {
-      queryClient.clear();
-      await navigate({ to: '/login' });
-    },
-  });
+  const logoutMutation = useLogout();
 
   return (
     <div className="min-h-screen">
       <header className="border-b border-border">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4 py-3">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2 md:flex-wrap md:gap-4 md:py-3">
           <Link to="/" className="text-lg font-bold tracking-tight">
             {t('app.name')}
           </Link>
-          <nav aria-label={t('nav.main')} className="flex gap-1">
+          <nav aria-label={t('nav.main')} className="hidden gap-1 md:flex">
             <Link
               to="/"
               className={navLinkClass}
@@ -75,7 +73,7 @@ function AppLayout() {
             </Link>
           </nav>
           <SearchBox />
-          <div className="ml-auto flex items-center gap-3">
+          <div className="ml-auto hidden items-center gap-3 md:flex">
             <Button aria-keyshortcuts="n" title={t('bookmarks.shortcutHint')} onClick={openAdd}>
               {t('bookmarks.add')}
             </Button>
@@ -96,9 +94,34 @@ function AppLayout() {
           </div>
         </div>
       </header>
-      <main id="main" className="mx-auto max-w-6xl px-4 py-8">
+      <main id="main" className="mx-auto max-w-6xl px-4 pt-6 pb-28 md:pt-8 md:pb-8">
         <Outlet />
       </main>
+      <nav
+        aria-label={t('nav.main')}
+        className="fixed inset-x-0 bottom-0 z-10 flex border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        <Link
+          to="/"
+          className={bottomItemClass}
+          activeOptions={{ exact: true, includeSearch: false }}
+        >
+          <CockpitIcon />
+          {t('nav.cockpit')}
+        </Link>
+        <Link to="/library" className={bottomItemClass}>
+          <LibraryIcon />
+          {t('nav.library')}
+        </Link>
+        <button type="button" className={bottomItemClass} onClick={openAdd}>
+          <AddIcon />
+          {t('nav.add')}
+        </button>
+        <Link to="/settings" className={bottomItemClass}>
+          <SettingsIcon />
+          {t('nav.settings')}
+        </Link>
+      </nav>
       <Dialog open={adding} onClose={closeAdd} title={t('bookmarks.addTitle')}>
         <BookmarkForm
           onCancel={closeAdd}

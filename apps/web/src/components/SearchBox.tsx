@@ -55,7 +55,7 @@ export function SearchBox() {
   }
 
   return (
-    <form role="search" onSubmit={onSubmit} className="w-full sm:w-64">
+    <form role="search" onSubmit={onSubmit} className="min-w-0 flex-1 md:w-64 md:flex-none">
       <label htmlFor="global-search" className="sr-only">
         {t('search.label')}
       </label>
@@ -83,7 +83,8 @@ export function SearchBox() {
             go('');
           }
         }}
-        className="w-full rounded-md border border-border bg-surface px-3 py-1.5 text-sm"
+        // 16 px on phones: iOS zooms into smaller inputs on focus.
+        className="w-full rounded-md border border-border bg-surface px-3 py-2 text-base md:py-1.5 md:text-sm"
       />
     </form>
   );
