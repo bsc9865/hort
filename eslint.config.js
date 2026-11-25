@@ -15,6 +15,8 @@ export default tseslint.config(
       '**/*.tsbuildinfo',
       '**/*.gen.ts',
       'apps/web/public/**',
+      '**/.output/**',
+      '**/.wxt/**',
     ],
   },
   js.configs.recommended,
@@ -46,7 +48,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['apps/web/**/*.{ts,tsx}'],
+    files: ['apps/web/**/*.{ts,tsx}', 'apps/extension/**/*.{ts,tsx}'],
     ...reactHooks.configs.flat['recommended-latest'],
   },
   {

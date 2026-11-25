@@ -59,6 +59,9 @@
       "path": "./apps/web/tsconfig.node.json"
     },
     {
+      "path": "./apps/extension"
+    },
+    {
       "path": "./e2e"
     }
   ]

@@ -1,0 +1,37 @@
+{
+  "name": "@hort/extension",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Hort browser extension: save the current page to your Hort.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "dev:firefox": "wxt -b firefox",
+    "build": "wxt build && wxt build -b firefox",
+    "zip": "wxt zip && wxt zip -b firefox",
+    "build:e2e": "HORT_E2E_ORIGIN=http://127.0.0.1:4173 wxt build"
+  },
+  "dependencies": {
+    "@hort/i18n": "workspace:*",
+    "@hort/shared": "workspace:*",
+    "i18next": "~27.2.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-i18next": "^18.0.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/react": "~19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "jsdom": "^31.0.1",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.3.8",
+    "wxt": "0.21.5"
+  }
+}

@@ -1,5 +1,8 @@
 node_modules/
 dist/
+# Browser extension build output (WXT)
+.output/
+.wxt/
 coverage/
 *.tsbuildinfo
 .vite/
