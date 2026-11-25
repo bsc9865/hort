@@ -106,6 +106,13 @@ Rarely used links go to the catalog: drag a cockpit link onto the catalog drop z
 The browser extension for Chrome, Edge and Firefox saves with tags, note, collections and a
 cockpit group in one step: [docs/extension.md](docs/extension.md).
 
+## On your phone
+
+Hort works on phones and installs as an app (PWA): open it in the browser, then **Settings →
+App** (Android, desktop Chrome/Edge) or Safari's Share menu → "Add to Home Screen" (iOS).
+On Android, links shared from other apps can go straight to Hort. Installing needs HTTPS
+(see "Behind a reverse proxy") or localhost.
+
 ## Search
 
 Press <kbd>/</kbd> and type. Words match as prefixes, `"phrases"` exactly, `-word` excludes.

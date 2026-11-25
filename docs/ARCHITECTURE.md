@@ -118,6 +118,9 @@ deletion. Schema changes always go through a generated migration.
   the browser languages.
 - **Theme:** light/dark/system via a `dark` class on `<html>`, applied before first paint by
   `public/theme-init.js` (external file because of the strict CSP).
+- **Mobile & PWA:** bottom navigation and full-screen dialogs below `md`; manifest and an own
+  service worker (`src/sw/sw.ts`, built by `service-worker-plugin.ts`) that caches the app
+  shell only, never API data ([ADR 0024](adr/0024-mobile-and-pwa.md)).
 - **Accessibility:** skip link, labelled forms with linked error messages, focus reset and
   live announcement on client-side navigation (`RouteAnnouncer`), axe checks in E2E tests.
 

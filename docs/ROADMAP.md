@@ -71,7 +71,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 
 **Platform**
 
-- [ ] P1 Responsive mobile web UI; installable PWA
+- [x] P1 Responsive mobile web UI; installable PWA
 - [x] P1 Dark mode
 
 ## Phase 2 – Market-leader level
@@ -88,7 +88,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 
 **Capture everywhere**
 
-- [ ] P2 PWA Web Share Target (Android/desktop); iOS Shortcut
+- [ ] P2 PWA Web Share Target (Android/desktop); iOS Shortcut – share target done, iOS Shortcut pending
 - [ ] P2 Save notes, images, PDFs, files (uploads with size limits)
 - [ ] P3 Save-by-email (IMAP inbox polling or inbound address, self-host config)
 - [ ] P2 Importers: Raindrop, Pocket, Pinboard, Instapaper, Linkwarden, Karakeep, Omnivore exports
