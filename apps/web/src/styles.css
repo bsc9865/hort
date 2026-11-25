@@ -14,6 +14,17 @@
   --danger: #b91c1c;
   --danger-bg: #fef2f2;
   --focus: #2563eb;
+  /* Cockpit accent palette (decorative stripes and dots; ≥ 3:1 against the surface). */
+  --palette-slate: #64748b;
+  --palette-red: #dc2626;
+  --palette-orange: #ea580c;
+  --palette-amber: #d97706;
+  --palette-green: #16a34a;
+  --palette-teal: #0d9488;
+  --palette-blue: #2563eb;
+  --palette-indigo: #4f46e5;
+  --palette-purple: #9333ea;
+  --palette-pink: #db2777;
 }
 
 .dark {
@@ -27,6 +38,16 @@
   --danger: #fca5a5;
   --danger-bg: #450a0a;
   --focus: #60a5fa;
+  --palette-slate: #94a3b8;
+  --palette-red: #f87171;
+  --palette-orange: #fb923c;
+  --palette-amber: #fbbf24;
+  --palette-green: #4ade80;
+  --palette-teal: #2dd4bf;
+  --palette-blue: #60a5fa;
+  --palette-indigo: #818cf8;
+  --palette-purple: #c084fc;
+  --palette-pink: #f472b6;
 }
 
 @theme inline {
@@ -40,6 +61,16 @@
   --color-danger: var(--danger);
   --color-danger-bg: var(--danger-bg);
   --color-focus: var(--focus);
+  --color-palette-slate: var(--palette-slate);
+  --color-palette-red: var(--palette-red);
+  --color-palette-orange: var(--palette-orange);
+  --color-palette-amber: var(--palette-amber);
+  --color-palette-green: var(--palette-green);
+  --color-palette-teal: var(--palette-teal);
+  --color-palette-blue: var(--palette-blue);
+  --color-palette-indigo: var(--palette-indigo);
+  --color-palette-purple: var(--palette-purple);
+  --color-palette-pink: var(--palette-pink);
 }
 
 @layer base {
