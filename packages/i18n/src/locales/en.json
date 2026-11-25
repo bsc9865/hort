@@ -14,7 +14,9 @@
     "cockpit": "Cockpit",
     "library": "Library",
     "settings": "Settings",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "main": "Main navigation",
+    "notFoundBack": "Back to the cockpit"
   },
   "auth": {
     "email": "Email",
@@ -27,7 +29,11 @@
     "registerTitle": "Create your account",
     "firstUserHint": "The first account on this instance becomes the administrator.",
     "noAccount": "No account yet?",
-    "haveAccount": "Already have an account?"
+    "haveAccount": "Already have an account?",
+    "signedInAs": "Signed in as {{email}}",
+    "setupTitle": "Welcome to Hort",
+    "setupIntro": "Create the first account to set up this instance.",
+    "submitting": "Please wait…"
   },
   "theme": {
     "label": "Theme",
@@ -52,5 +58,31 @@
     "EMAIL_TAKEN": "An account with this email already exists.",
     "REGISTRATION_CLOSED": "Registration is closed on this instance. Ask the administrator for access.",
     "NETWORK": "The server could not be reached. Check your connection."
+  },
+  "validation": {
+    "required": "This field is required.",
+    "emailInvalid": "Please enter a valid email address.",
+    "passwordTooShort": "The password must be at least {{min}} characters long.",
+    "passwordTooLong": "The password can be at most {{max}} characters long.",
+    "summary": "Please correct the highlighted fields."
+  },
+  "pages": {
+    "cockpit": {
+      "title": "Cockpit",
+      "empty": "Your cockpit is still empty. Dashboards with tabs, groups and links are coming next."
+    },
+    "library": {
+      "title": "Library",
+      "empty": "Your library is still empty. Saved bookmarks will appear here."
+    },
+    "settings": {
+      "title": "Settings",
+      "appearance": "Appearance",
+      "account": "Account"
+    },
+    "notFound": {
+      "title": "Page not found",
+      "text": "This page does not exist."
+    }
   }
 }

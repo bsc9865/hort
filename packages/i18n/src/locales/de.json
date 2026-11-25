@@ -14,7 +14,9 @@
     "cockpit": "Cockpit",
     "library": "Bibliothek",
     "settings": "Einstellungen",
-    "skipToContent": "Zum Inhalt springen"
+    "skipToContent": "Zum Inhalt springen",
+    "main": "Hauptnavigation",
+    "notFoundBack": "Zurück zum Cockpit"
   },
   "auth": {
     "email": "E-Mail",
@@ -27,7 +29,11 @@
     "registerTitle": "Konto erstellen",
     "firstUserHint": "Das erste Konto auf dieser Instanz wird Administrator.",
     "noAccount": "Noch kein Konto?",
-    "haveAccount": "Schon ein Konto?"
+    "haveAccount": "Schon ein Konto?",
+    "signedInAs": "Angemeldet als {{email}}",
+    "setupTitle": "Willkommen bei Hort",
+    "setupIntro": "Lege das erste Konto an, um diese Instanz einzurichten.",
+    "submitting": "Bitte warten …"
   },
   "theme": {
     "label": "Farbschema",
@@ -52,5 +58,31 @@
     "EMAIL_TAKEN": "Mit dieser E-Mail gibt es bereits ein Konto.",
     "REGISTRATION_CLOSED": "Die Registrierung ist auf dieser Instanz geschlossen. Bitte den Administrator um Zugang.",
     "NETWORK": "Der Server ist nicht erreichbar. Prüfe deine Verbindung."
+  },
+  "validation": {
+    "required": "Dieses Feld ist erforderlich.",
+    "emailInvalid": "Bitte gib eine gültige E-Mail-Adresse ein.",
+    "passwordTooShort": "Das Passwort muss mindestens {{min}} Zeichen lang sein.",
+    "passwordTooLong": "Das Passwort darf höchstens {{max}} Zeichen lang sein.",
+    "summary": "Bitte korrigiere die markierten Felder."
+  },
+  "pages": {
+    "cockpit": {
+      "title": "Cockpit",
+      "empty": "Dein Cockpit ist noch leer. Dashboards mit Tabs, Gruppen und Links kommen als Nächstes."
+    },
+    "library": {
+      "title": "Bibliothek",
+      "empty": "Deine Bibliothek ist noch leer. Gespeicherte Lesezeichen erscheinen hier."
+    },
+    "settings": {
+      "title": "Einstellungen",
+      "appearance": "Darstellung",
+      "account": "Konto"
+    },
+    "notFound": {
+      "title": "Seite nicht gefunden",
+      "text": "Diese Seite gibt es nicht."
+    }
   }
 }
