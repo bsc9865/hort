@@ -6,6 +6,7 @@ import { collectionsQuery } from '../../api/collections.js';
 import { dashboardApi, dashboardKeys } from '../../api/dashboard.js';
 import { Button } from '../Button.js';
 import { ErrorAlert } from '../ErrorAlert.js';
+import { DIALOG_ACTIONS } from '../Dialog.js';
 
 interface FromCollectionsFormProps {
   onCreated: (result: FromCollectionsResponse) => void;
@@ -84,7 +85,7 @@ export function FromCollectionsForm({ onCreated, onCancel }: FromCollectionsForm
           {error}
         </p>
       ) : null}
-      <div className="flex justify-end gap-2">
+      <div className={DIALOG_ACTIONS}>
         <Button variant="secondary" onClick={onCancel}>
           {t('cockpit.cancel')}
         </Button>

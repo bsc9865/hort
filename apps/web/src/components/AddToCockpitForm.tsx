@@ -6,6 +6,7 @@ import { bookmarkKeys } from '../api/bookmarks.js';
 import { dashboardApi, dashboardKeys, dashboardQuery } from '../api/dashboard.js';
 import { Button } from './Button.js';
 import { ErrorAlert } from './ErrorAlert.js';
+import { DIALOG_ACTIONS } from './Dialog.js';
 
 interface AddToCockpitFormProps {
   bookmark: Bookmark;
@@ -71,7 +72,7 @@ export function AddToCockpitForm({ bookmark, onAdded, onCancel }: AddToCockpitFo
           </select>
         </div>
       ) : null}
-      <div className="flex justify-end gap-2">
+      <div className={DIALOG_ACTIONS}>
         <Button variant="secondary" onClick={onCancel}>
           {t('cockpit.cancel')}
         </Button>

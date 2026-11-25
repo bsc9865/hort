@@ -22,6 +22,7 @@ import { useToast } from '../Toast.js';
 import { ColorPicker } from './ColorPicker.js';
 import { ConfirmDelete } from './ConfirmDelete.js';
 import { itemTitle } from './GroupCard.js';
+import { DIALOG_ACTIONS } from '../Dialog.js';
 
 interface GroupFormProps {
   /** All tabs (for moving the group and its links); the group's tab is `tabId`. */
@@ -366,7 +367,7 @@ export function GroupForm({ tabs, tabId, group, onSaved, onDeleted, onCancel }: 
           }}
         />
       ) : null}
-      <div className="flex justify-end gap-2">
+      <div className={DIALOG_ACTIONS}>
         <Button variant="secondary" onClick={onCancel}>
           {t('cockpit.cancel')}
         </Button>

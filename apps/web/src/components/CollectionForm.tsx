@@ -16,6 +16,7 @@ import { ConfirmDelete } from './cockpit/ConfirmDelete.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { TextField } from './TextField.js';
 import { useToast } from './Toast.js';
+import { DIALOG_ACTIONS } from './Dialog.js';
 
 interface CollectionFormProps {
   /** Edit this collection; omitted: create a new one. */
@@ -152,7 +153,7 @@ export function CollectionForm({
           }}
         />
       ) : null}
-      <div className="flex justify-end gap-2">
+      <div className={DIALOG_ACTIONS}>
         <Button variant="secondary" onClick={onCancel}>
           {t('collections.cancel')}
         </Button>

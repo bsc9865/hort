@@ -14,6 +14,7 @@ import { CollectionPicker } from './CollectionPicker.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { TagInput } from './TagInput.js';
 import { TextField } from './TextField.js';
+import { DIALOG_ACTIONS } from './Dialog.js';
 
 type EditableStatus = Extract<BookmarkStatus, 'active' | 'catalog'>;
 
@@ -295,7 +296,7 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
         </div>
       ) : null}
 
-      <div className="flex justify-end gap-2">
+      <div className={DIALOG_ACTIONS}>
         <Button variant="secondary" onClick={onCancel}>
           {t('bookmarks.cancel')}
         </Button>

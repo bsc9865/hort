@@ -44,6 +44,11 @@ function LibraryPage() {
   const collections = useQuery(collectionsQuery);
   const current = collections.data?.find((c) => c.id === collectionId);
   const [editing, setEditing] = useState<Editing>(null);
+  // Phones: the collection tree opens as a full-screen panel instead of a sidebar.
+  const [pickingCollection, setPickingCollection] = useState(false);
+  const closePicker = useCallback(() => {
+    setPickingCollection(false);
+  }, [setPickingCollection]);
   const close = useCallback(() => {
     setEditing(null);
   }, [setEditing]);
@@ -77,7 +82,20 @@ function LibraryPage() {
 
   return (
     <div className="grid gap-6 md:grid-cols-[15rem_minmax(0,1fr)]">
-      <aside className="flex flex-col gap-3 md:sticky md:top-4 md:max-h-[calc(100vh-6rem)] md:self-start md:overflow-y-auto">
+      <Button
+        variant="secondary"
+        className="justify-between md:hidden"
+        aria-haspopup="dialog"
+        onClick={() => {
+          setPickingCollection(true);
+        }}
+      >
+        <span className="truncate">
+          {t('collections.current', { name: current ? current.path : t('collections.all') })}
+        </span>
+        <span aria-hidden="true">▾</span>
+      </Button>
+      <aside className="hidden flex-col gap-3 md:sticky md:flex md:top-4 md:max-h-[calc(100vh-6rem)] md:self-start md:overflow-y-auto">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-muted uppercase">{t('collections.title')}</h2>
           <Button
@@ -201,6 +219,32 @@ function LibraryPage() {
           layout={layout}
         />
       </div>
+
+      <Dialog open={pickingCollection} onClose={closePicker} title={t('collections.title')}>
+        {/* Choosing a collection (a link) closes the panel. */}
+        {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- delegation only; the links themselves are keyboard accessible (Enter fires click) */}
+        <div
+          onClick={(event) => {
+            if (event.target instanceof Element && event.target.closest('a')) closePicker();
+          }}
+        >
+          {collections.data ? (
+            <CollectionTree collections={collections.data} selectedId={collectionId} view={view} />
+          ) : null}
+        </div>
+        <div className="flex justify-between gap-2">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              closePicker();
+              setEditing({ mode: 'create', parentId: null });
+            }}
+          >
+            {t('collections.new')}
+          </Button>
+          <Button onClick={closePicker}>{t('collections.close')}</Button>
+        </div>
+      </Dialog>
 
       <Dialog
         open={editing !== null}

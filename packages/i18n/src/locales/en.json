@@ -16,7 +16,8 @@
     "settings": "Settings",
     "skipToContent": "Skip to content",
     "main": "Main navigation",
-    "notFoundBack": "Back to the cockpit"
+    "notFoundBack": "Back to the cockpit",
+    "add": "Add"
   },
   "auth": {
     "email": "Email",
@@ -386,7 +387,9 @@
     "deleted_one": "Collection deleted.",
     "deleted_other": "{{count}} collections deleted.",
     "empty": "This collection is empty.",
-    "none": "No collections yet."
+    "none": "No collections yet.",
+    "current": "Collection: {{name}}",
+    "close": "Close"
   },
   "filters": {
     "label": "Filters",
@@ -410,7 +413,10 @@
       "unread": "Unread",
       "reading": "Reading",
       "read": "Read"
-    }
+    },
+    "toggle": "Filters",
+    "toggleActive_one": "Filters ({{count}} active)",
+    "toggleActive_other": "Filters ({{count}} active)"
   },
   "layout": {
     "label": "Layout",

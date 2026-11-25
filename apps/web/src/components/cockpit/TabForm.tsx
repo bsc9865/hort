@@ -10,6 +10,7 @@ import { ErrorAlert } from '../ErrorAlert.js';
 import { TextField } from '../TextField.js';
 import { ColorPicker } from './ColorPicker.js';
 import { ConfirmDelete } from './ConfirmDelete.js';
+import { DIALOG_ACTIONS } from '../Dialog.js';
 
 interface TabFormProps {
   /** Edit this tab; omitted: create a new one. */
@@ -126,7 +127,7 @@ export function TabForm({ tab, tabs, onSaved, onDeleted, onCancel }: TabFormProp
           }}
         />
       ) : null}
-      <div className="flex justify-end gap-2">
+      <div className={DIALOG_ACTIONS}>
         <Button variant="secondary" onClick={onCancel}>
           {t('cockpit.cancel')}
         </Button>

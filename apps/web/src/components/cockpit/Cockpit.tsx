@@ -174,11 +174,15 @@ export function Cockpit({ selectedTabId, onSelectTab }: CockpitProps) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h1 className="mr-auto text-2xl font-semibold">{t('pages.cockpit.title')}</h1>
+        {/* Phones: heading on its own row, the compact actions fit in one row below. */}
+        <h1 className="w-full text-2xl font-semibold md:mr-auto md:w-auto">
+          {t('pages.cockpit.title')}
+        </h1>
         {tab ? (
           <>
             <Button
               variant="secondary"
+              className="px-3 py-1.5 md:px-4 md:py-2"
               onClick={() => {
                 setDialog({ kind: 'group-new', tabId: tab.id });
               }}
@@ -187,6 +191,7 @@ export function Cockpit({ selectedTabId, onSelectTab }: CockpitProps) {
             </Button>
             <Button
               variant="secondary"
+              className="px-3 py-1.5 md:px-4 md:py-2"
               aria-label={t('cockpit.editTabLabel', { name: tab.name })}
               onClick={() => {
                 setDialog({ kind: 'tab-edit', tabId: tab.id });
@@ -198,6 +203,7 @@ export function Cockpit({ selectedTabId, onSelectTab }: CockpitProps) {
         ) : null}
         <Button
           variant="secondary"
+          className="px-3 py-1.5 md:px-4 md:py-2"
           onClick={() => {
             setDialog({ kind: 'tab-new' });
           }}

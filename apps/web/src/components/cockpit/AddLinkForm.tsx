@@ -8,6 +8,7 @@ import { useDebounced } from '../../lib/use-debounced.js';
 import { Button } from '../Button.js';
 import { ErrorAlert } from '../ErrorAlert.js';
 import { TextField } from '../TextField.js';
+import { DIALOG_ACTIONS } from '../Dialog.js';
 
 interface AddLinkFormProps {
   groupId: string;
@@ -93,7 +94,7 @@ export function AddLinkForm({ groupId, onSaved, onCancel }: AddLinkFormProps) {
           setTitleInput(event.target.value);
         }}
       />
-      <div className="flex justify-end gap-2">
+      <div className={DIALOG_ACTIONS}>
         <Button variant="secondary" onClick={onCancel}>
           {t('cockpit.cancel')}
         </Button>

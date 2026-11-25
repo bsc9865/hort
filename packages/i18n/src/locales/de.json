@@ -16,7 +16,8 @@
     "settings": "Einstellungen",
     "skipToContent": "Zum Inhalt springen",
     "main": "Hauptnavigation",
-    "notFoundBack": "Zurück zum Cockpit"
+    "notFoundBack": "Zurück zum Cockpit",
+    "add": "Hinzufügen"
   },
   "auth": {
     "email": "E-Mail",
@@ -386,7 +387,9 @@
     "deleted_one": "Sammlung gelöscht.",
     "deleted_other": "{{count}} Sammlungen gelöscht.",
     "empty": "Diese Sammlung ist leer.",
-    "none": "Noch keine Sammlungen."
+    "none": "Noch keine Sammlungen.",
+    "current": "Sammlung: {{name}}",
+    "close": "Schließen"
   },
   "filters": {
     "label": "Filter",
@@ -410,7 +413,10 @@
       "unread": "Ungelesen",
       "reading": "In Arbeit",
       "read": "Gelesen"
-    }
+    },
+    "toggle": "Filter",
+    "toggleActive_one": "Filter ({{count}} aktiv)",
+    "toggleActive_other": "Filter ({{count}} aktiv)"
   },
   "layout": {
     "label": "Darstellung",

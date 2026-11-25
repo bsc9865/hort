@@ -63,158 +63,175 @@ export function FilterBar({ query, context, onChange }: FilterBarProps) {
     setSiteText(site);
   }
 
-  const active = Boolean(tag || site || type || readState || pinned || after || before);
+  const activeCount = [tag, site, type, readState, pinned, after, before].filter(Boolean).length;
+  const active = activeCount > 0;
+  // Phones: the filters are collapsed behind a toggle; from md up they are always shown.
+  const [open, setOpen] = useState(false);
   const field = 'flex flex-col gap-1 text-sm';
   const control = 'rounded-md border border-border bg-surface px-2 py-1.5 text-sm';
 
   return (
-    <section
-      aria-label={t('filters.label')}
-      className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-surface p-3"
-    >
-      <div className={field}>
-        <label htmlFor={`${id}-tag`} className="font-medium">
-          {t('filters.tag')}
-        </label>
-        <select
-          id={`${id}-tag`}
-          value={tag}
-          onChange={(event) => {
-            apply('tag', event.target.value);
-          }}
-          className={`${control} max-w-48`}
-        >
-          <option value="">{t('filters.any')}</option>
-          {tag && !sortedTags.some((t2) => t2.name === tag) ? (
-            <option value={tag}>{tag}</option>
-          ) : null}
-          {sortedTags.map((item) => (
-            <option key={item.id} value={item.name}>
-              {item.name} ({item.count})
-            </option>
-          ))}
-        </select>
-      </div>
-      <form
-        className={field}
-        onSubmit={(event) => {
-          event.preventDefault();
-          apply('site', siteText.trim());
+    <>
+      <Button
+        variant="secondary"
+        className="self-start md:hidden"
+        aria-expanded={open}
+        aria-controls={`${id}-filters`}
+        onClick={() => {
+          setOpen(!open);
         }}
       >
-        <label htmlFor={`${id}-site`} className="font-medium">
-          {t('filters.site')}
-        </label>
-        <input
-          id={`${id}-site`}
-          type="text"
-          inputMode="url"
-          placeholder="github.com"
-          value={siteText}
-          onChange={(event) => {
-            setSiteText(event.target.value);
-          }}
-          onBlur={() => {
-            if (siteText.trim() !== site) apply('site', siteText.trim());
-          }}
-          className={`${control} w-40`}
-        />
-      </form>
-      <div className={field}>
-        <label htmlFor={`${id}-type`} className="font-medium">
-          {t('filters.type')}
-        </label>
-        <select
-          id={`${id}-type`}
-          value={type}
-          onChange={(event) => {
-            apply('type', event.target.value);
-          }}
-          className={control}
-        >
-          <option value="">{t('filters.any')}</option>
-          {BOOKMARK_TYPES.map((value) => (
-            <option key={value} value={value}>
-              {t(`filters.types.${value}`)}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div className={field}>
-        <label htmlFor={`${id}-read`} className="font-medium">
-          {t('filters.readState')}
-        </label>
-        <select
-          id={`${id}-read`}
-          value={readState}
-          onChange={(event) => {
-            apply('is', event.target.value, isReadState);
-          }}
-          className={control}
-        >
-          <option value="">{t('filters.any')}</option>
-          {READ_STATES.map((value) => (
-            <option key={value} value={value}>
-              {t(`filters.readStates.${value}`)}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div className={field}>
-        <label htmlFor={`${id}-after`} className="font-medium">
-          {t('filters.from')}
-        </label>
-        <input
-          id={`${id}-after`}
-          type="date"
-          value={after}
-          onChange={(event) => {
-            apply('after', event.target.value);
-          }}
-          className={control}
-        />
-      </div>
-      <div className={field}>
-        <label htmlFor={`${id}-before`} className="font-medium">
-          {t('filters.to')}
-        </label>
-        <input
-          id={`${id}-before`}
-          type="date"
-          // before: is exclusive; the field shows the last included day.
-          value={before ? previousDay(before) : ''}
-          onChange={(event) => {
-            apply('before', event.target.value ? nextDay(event.target.value) : '');
-          }}
-          className={control}
-        />
-      </div>
-      <label className="flex items-center gap-2 self-center text-sm">
-        <input
-          type="checkbox"
-          checked={pinned}
-          onChange={(event) => {
-            apply('is', event.target.checked ? 'pinned' : '', (v) => v === 'pinned');
-          }}
-        />
-        {t('filters.pinned')}
-      </label>
-      {active ? (
-        <Button
-          variant="ghost"
-          className="px-2 py-1 text-xs"
-          onClick={() => {
-            let next = base;
-            for (const operator of ['tag', 'site', 'type', 'after', 'before']) {
-              next = setOperatorValues(next, operator, []);
-            }
-            next = setOperatorValues(next, 'is', [], (v) => isReadState(v) || v === 'pinned');
-            onChange(next.trim());
+        {active ? t('filters.toggleActive', { count: activeCount }) : t('filters.toggle')}
+      </Button>
+      <section
+        id={`${id}-filters`}
+        aria-label={t('filters.label')}
+        className={`${open ? 'flex' : 'hidden'} flex-wrap items-end gap-3 rounded-xl border border-border bg-surface p-3 md:flex`}
+      >
+        <div className={field}>
+          <label htmlFor={`${id}-tag`} className="font-medium">
+            {t('filters.tag')}
+          </label>
+          <select
+            id={`${id}-tag`}
+            value={tag}
+            onChange={(event) => {
+              apply('tag', event.target.value);
+            }}
+            className={`${control} max-w-48`}
+          >
+            <option value="">{t('filters.any')}</option>
+            {tag && !sortedTags.some((t2) => t2.name === tag) ? (
+              <option value={tag}>{tag}</option>
+            ) : null}
+            {sortedTags.map((item) => (
+              <option key={item.id} value={item.name}>
+                {item.name} ({item.count})
+              </option>
+            ))}
+          </select>
+        </div>
+        <form
+          className={field}
+          onSubmit={(event) => {
+            event.preventDefault();
+            apply('site', siteText.trim());
           }}
         >
-          {t('filters.clear')}
-        </Button>
-      ) : null}
-    </section>
+          <label htmlFor={`${id}-site`} className="font-medium">
+            {t('filters.site')}
+          </label>
+          <input
+            id={`${id}-site`}
+            type="text"
+            inputMode="url"
+            placeholder="github.com"
+            value={siteText}
+            onChange={(event) => {
+              setSiteText(event.target.value);
+            }}
+            onBlur={() => {
+              if (siteText.trim() !== site) apply('site', siteText.trim());
+            }}
+            className={`${control} w-40`}
+          />
+        </form>
+        <div className={field}>
+          <label htmlFor={`${id}-type`} className="font-medium">
+            {t('filters.type')}
+          </label>
+          <select
+            id={`${id}-type`}
+            value={type}
+            onChange={(event) => {
+              apply('type', event.target.value);
+            }}
+            className={control}
+          >
+            <option value="">{t('filters.any')}</option>
+            {BOOKMARK_TYPES.map((value) => (
+              <option key={value} value={value}>
+                {t(`filters.types.${value}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className={field}>
+          <label htmlFor={`${id}-read`} className="font-medium">
+            {t('filters.readState')}
+          </label>
+          <select
+            id={`${id}-read`}
+            value={readState}
+            onChange={(event) => {
+              apply('is', event.target.value, isReadState);
+            }}
+            className={control}
+          >
+            <option value="">{t('filters.any')}</option>
+            {READ_STATES.map((value) => (
+              <option key={value} value={value}>
+                {t(`filters.readStates.${value}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className={field}>
+          <label htmlFor={`${id}-after`} className="font-medium">
+            {t('filters.from')}
+          </label>
+          <input
+            id={`${id}-after`}
+            type="date"
+            value={after}
+            onChange={(event) => {
+              apply('after', event.target.value);
+            }}
+            className={control}
+          />
+        </div>
+        <div className={field}>
+          <label htmlFor={`${id}-before`} className="font-medium">
+            {t('filters.to')}
+          </label>
+          <input
+            id={`${id}-before`}
+            type="date"
+            // before: is exclusive; the field shows the last included day.
+            value={before ? previousDay(before) : ''}
+            onChange={(event) => {
+              apply('before', event.target.value ? nextDay(event.target.value) : '');
+            }}
+            className={control}
+          />
+        </div>
+        <label className="flex items-center gap-2 self-center text-sm">
+          <input
+            type="checkbox"
+            checked={pinned}
+            onChange={(event) => {
+              apply('is', event.target.checked ? 'pinned' : '', (v) => v === 'pinned');
+            }}
+          />
+          {t('filters.pinned')}
+        </label>
+        {active ? (
+          <Button
+            variant="ghost"
+            className="px-2 py-1 text-xs"
+            onClick={() => {
+              let next = base;
+              for (const operator of ['tag', 'site', 'type', 'after', 'before']) {
+                next = setOperatorValues(next, operator, []);
+              }
+              next = setOperatorValues(next, 'is', [], (v) => isReadState(v) || v === 'pinned');
+              onChange(next.trim());
+            }}
+          >
+            {t('filters.clear')}
+          </Button>
+        ) : null}
+      </section>
+    </>
   );
 }

@@ -1,5 +1,14 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 
+/**
+ * Class for a form's button row inside a dialog: on phones it sticks to the bottom of the
+ * (full-screen) dialog, so Save is always reachable without scrolling.
+ */
+export const DIALOG_ACTIONS =
+  // -bottom-4 + extra bottom padding covers the scroll container's own padding (p-4), so no
+  // content shows below the bar; the safe area keeps it above the iPhone home indicator.
+  'sticky -bottom-4 flex justify-end gap-2 border-t border-border bg-surface pt-3 pb-[calc(1.75rem+env(safe-area-inset-bottom))] md:static md:border-0 md:p-0';
+
 interface DialogProps {
   open: boolean;
   onClose: () => void;
@@ -56,10 +65,11 @@ export function Dialog({ open, onClose, title, children }: DialogProps) {
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      className="m-auto w-[min(36rem,calc(100vw-2rem))] rounded-xl border border-border bg-surface p-0 text-fg shadow-xl backdrop:bg-black/50"
+      // Full screen on phones, a centered card from md up.
+      className="m-0 h-dvh max-h-none w-screen max-w-none border-border bg-surface p-0 text-fg shadow-xl backdrop:bg-black/50 md:m-auto md:h-auto md:max-h-[85vh] md:w-[min(36rem,calc(100vw-2rem))] md:rounded-xl md:border"
     >
       {open ? (
-        <div className="flex max-h-[85vh] flex-col gap-4 overflow-y-auto p-6">
+        <div className="flex h-full flex-col gap-4 overflow-y-auto p-4 pt-[max(1rem,env(safe-area-inset-top))] md:max-h-[85vh] md:p-6">
           <h2 id={titleId} className="text-xl font-semibold">
             {title}
           </h2>
