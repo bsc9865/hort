@@ -47,6 +47,8 @@ export function Dialog({ open, onClose, title, children }: DialogProps) {
     const dialog = ref.current;
     if (!dialog) return;
     const handleClose = () => {
+      // The close event fires a task later; if the dialog was reopened meanwhile, it is stale.
+      if (dialog.open) return;
       document.documentElement.classList.remove('overflow-hidden');
       // The close event fires a task later; never steal focus the user has moved meanwhile.
       const active = document.activeElement;
@@ -55,9 +57,16 @@ export function Dialog({ open, onClose, title, children }: DialogProps) {
       }
       onClose();
     };
+    // Escape: report the close right away (the close event comes a task later), so state that
+    // depends on it — e.g. a toggle shortcut — is never out of date.
+    const handleCancel = () => {
+      onClose();
+    };
     dialog.addEventListener('close', handleClose);
+    dialog.addEventListener('cancel', handleCancel);
     return () => {
       dialog.removeEventListener('close', handleClose);
+      dialog.removeEventListener('cancel', handleCancel);
     };
   }, [onClose]);
 
