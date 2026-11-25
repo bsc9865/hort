@@ -11,7 +11,8 @@ what today takes four separate tools:
 4. **Finder** – one search box for keyword, full-text and semantic search.
 
 > **Status: early development (phase 1).** You can save, edit and import bookmarks
-> (Settings → Import & export, e.g. from your browser or Bookmark Ninja). See the
+> (Settings → Import & export, e.g. from your browser or Bookmark Ninja) and build your
+> cockpit with tabs, groups and links – also in one click from imported folders. See the
 > [roadmap](docs/ROADMAP.md).
 
 ## Principles

@@ -37,9 +37,9 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 
 **Cockpit (dashboard)**
 
-- [ ] P1 Dashboard tabs → groups → links; 1–6 columns per tab
+- [x] P1 Dashboard tabs → groups → links; 1–6 columns per tab
 - [ ] P1 Drag & drop for links, groups, tabs (dnd-kit), keyboard alternative
-- [ ] P1 Colors for tabs, groups, links; alphabetical sort option
+- [ ] P1 Colors for tabs, groups, links; alphabetical sort option – colors done, sorting pending
 - [ ] P2 Dashboard as browser new-tab page (via extension)
 - [ ] P2 Dynamic tab bar for many tabs; quick filter on the dashboard
 
