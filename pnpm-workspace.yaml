@@ -6,4 +6,5 @@ minimumReleaseAgeExclude:
 
 # Dependencies allowed to run install scripts (native binaries).
 allowBuilds:
+  better-sqlite3: true
   esbuild: true

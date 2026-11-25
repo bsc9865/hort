@@ -17,6 +17,12 @@
       "path": "./packages/i18n/tsconfig.test.json"
     },
     {
+      "path": "./packages/db"
+    },
+    {
+      "path": "./packages/db/tsconfig.test.json"
+    },
+    {
       "path": "./apps/server"
     },
     {
