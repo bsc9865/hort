@@ -1,0 +1,105 @@
+# Architecture
+
+This document describes how Hort is built today (end of phase 0). Decisions and their
+reasons are recorded in [`docs/adr/`](adr/).
+
+## Overview
+
+```
+Browser ──HTTP──▶ Node.js process (Hono)
+                   ├── /api/*        REST API (OpenAPI 3.1, Zod-validated)
+                   │     └── SQLite (better-sqlite3 + Drizzle) in DATA_DIR/hort.db
+                   └── /*            built web app (React SPA) from WEB_DIR
+```
+
+One process serves API and web app – no separate services, no Redis, no external APIs.
+The web app is just one API client; everything it does goes through the documented API.
+
+## Repository layout
+
+| Path              | Package        | Purpose                                                       |
+| ----------------- | -------------- | ------------------------------------------------------------- |
+| `apps/server`     | `@hort/server` | Hono app: routes, auth, middleware, static serving, startup   |
+| `apps/web`        | `@hort/web`    | React SPA (Vite, TanStack Router + Query, Tailwind CSS)       |
+| `packages/shared` | `@hort/shared` | Zod schemas, types and constants shared by server and clients |
+| `packages/i18n`   | `@hort/i18n`   | `en`/`de` message catalogs, locale resolution                 |
+| `packages/db`     | `@hort/db`     | Drizzle schema, migrations (`drizzle/`), connection, UUIDv7   |
+| `e2e`             | –              | Playwright end-to-end tests                                   |
+| `docs`            | –              | Roadmap, ADRs, generated `openapi.json`                       |
+
+Packages are TypeScript project references (`tsc -b`). During development and tests, the
+`source` export condition resolves workspace packages to their `src/*.ts`; production uses
+the compiled `dist/`.
+
+Dependency direction: `web → shared, i18n` · `server → shared, i18n, db` · `db → shared` ·
+`i18n → shared`. `shared` depends only on Zod.
+
+## Server
+
+- **App factory** (`createApp`) receives its dependencies (`config`, `db`, `logger`), which
+  keeps tests fast: each test gets a fresh in-memory SQLite database.
+- **Configuration** comes from environment variables, validated with Zod at startup
+  (`config.ts`); invalid values abort with a readable message.
+- **Routes** are defined with `@hono/zod-openapi`: the same Zod schemas validate requests,
+  type handlers and generate the OpenAPI document (`/api/openapi.json`).
+- **Errors** are typed (`AppError(code)`) and always rendered as
+  `{ error: { code, message, issues? } }`. Clients translate the `code`; unexpected errors are
+  logged and returned as `INTERNAL` without details.
+- **Middleware order:** dependencies → security headers (strict CSP) → `/api`: origin check
+  (CSRF) → session resolution → route.
+- **Startup:** open database (WAL, foreign keys), run pending migrations, delete expired
+  sessions (and hourly), listen; `SIGTERM`/`SIGINT` shut down gracefully.
+
+## Authentication
+
+See [ADR 0004](adr/0004-authentication-and-sessions.md). In short: Argon2id password hashes,
+random session tokens in an `httpOnly` cookie (only the SHA-256 hash is stored), 30-day
+sliding sessions, first user becomes admin, origin check against CSRF, in-memory rate limits.
+
+| Endpoint                  | Purpose                                         |
+| ------------------------- | ----------------------------------------------- |
+| `GET /api/health`         | Liveness and version                            |
+| `GET /api/auth/status`    | Setup required? Registration open?              |
+| `POST /api/auth/register` | Create account (first one is admin) and sign in |
+| `POST /api/auth/login`    | Sign in                                         |
+| `POST /api/auth/logout`   | Sign out                                        |
+| `GET /api/auth/session`   | Current user or `null` (always 200)             |
+| `GET /api/auth/me`        | Current user (401 when signed out)              |
+
+## Data model
+
+Defined in `packages/db/src/schema.ts` (see [ADR 0003](adr/0003-uuidv7-ids-and-millisecond-timestamps.md)):
+`users`, `sessions`, `instance_settings`, `bookmarks`, `tags`, `bookmark_tags`, `collections`,
+`bookmark_collections`. IDs are UUIDv7, timestamps integer milliseconds (UTC), enum columns
+have CHECK constraints derived from `@hort/shared`, and all user data cascades on user
+deletion. Schema changes always go through a generated migration.
+
+## Web app
+
+- **Routing:** file-based TanStack Router (`src/routes`, generated `routeTree.gen.ts`).
+  `_app.tsx` guards signed-in pages; `login`/`register` redirect signed-in users away.
+- **Data:** TanStack Query; the session is the `['auth', 'me']` query (from `/auth/session`).
+- **API client:** `openapi-fetch` typed by `schema.gen.ts`, generated from the OpenAPI spec
+  (`pnpm generate:api`). Errors become `ApiRequestError(code)` → `t('errors.<code>')`.
+- **i18n:** i18next with the catalogs from `@hort/i18n`; language from local storage, else
+  the browser languages.
+- **Theme:** light/dark/system via a `dark` class on `<html>`, applied before first paint by
+  `public/theme-init.js` (external file because of the strict CSP).
+- **Accessibility:** skip link, labelled forms with linked error messages, focus reset and
+  live announcement on client-side navigation (`RouteAnnouncer`), axe checks in E2E tests.
+
+## Testing
+
+| Level            | Tool                                       | Where                                      |
+| ---------------- | ------------------------------------------ | ------------------------------------------ |
+| Unit/integration | Vitest (`app.request()`, in-memory SQLite) | `**/src/**/*.test.ts`                      |
+| Components       | Vitest + Testing Library (jsdom)           | `apps/web/src/**/*.test.tsx`               |
+| End-to-end       | Playwright + axe-core                      | `e2e/` (fresh server and database per run) |
+
+CI (GitHub Actions) runs all of them plus a Docker build with a hardened smoke test
+([ADR 0007](adr/0007-ci-and-supply-chain.md)).
+
+## Deployment
+
+A multi-stage Docker image (`node:24-bookworm-slim`, non-root, read-only root filesystem in
+compose) with a single `/data` volume ([ADR 0006](adr/0006-docker-image.md)).
