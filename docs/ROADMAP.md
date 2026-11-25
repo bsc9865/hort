@@ -65,7 +65,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 
 **Data**
 
-- [ ] P1 Import Netscape HTML (browser, Bookmark Ninja, most tools)
+- [x] P1 Import Netscape HTML (browser, Bookmark Ninja, most tools)
 - [ ] P1 Export Netscape HTML, JSON (versioned, complete), CSV, Markdown
 - [ ] P1 Round-trip test: export → import → identical data
 

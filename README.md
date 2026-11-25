@@ -10,8 +10,9 @@ what today takes four separate tools:
 3. **Archive** – a permanent copy of every page, so dead links never lose their content.
 4. **Finder** – one search box for keyword, full-text and semantic search.
 
-> **Status: early development (phase 0 – foundation).** Accounts, the app shell and the
-> deployment pipeline work; bookmarks arrive in phase 1. See the [roadmap](docs/ROADMAP.md).
+> **Status: early development (phase 1).** You can save, edit and import bookmarks
+> (Settings → Import & export, e.g. from your browser or Bookmark Ninja). See the
+> [roadmap](docs/ROADMAP.md).
 
 ## Principles
 

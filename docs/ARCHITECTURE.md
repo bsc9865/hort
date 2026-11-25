@@ -17,22 +17,23 @@ The web app is just one API client; everything it does goes through the document
 
 ## Repository layout
 
-| Path              | Package        | Purpose                                                                        |
-| ----------------- | -------------- | ------------------------------------------------------------------------------ |
-| `apps/server`     | `@hort/server` | Hono app: routes, auth, middleware, static serving, startup                    |
-| `apps/web`        | `@hort/web`    | React SPA (Vite, TanStack Router + Query, Tailwind CSS)                        |
-| `packages/shared` | `@hort/shared` | Zod schemas, types and constants shared by server and clients                  |
-| `packages/i18n`   | `@hort/i18n`   | `en`/`de` message catalogs, locale resolution                                  |
-| `packages/db`     | `@hort/db`     | Drizzle schema, migrations (`drizzle/`), connection, UUIDv7                    |
-| `packages/jobs`   | `@hort/jobs`   | Durable SQLite job queue and worker ([ADR 0008](adr/0008-sqlite-job-queue.md)) |
-| `e2e`             | –              | Playwright end-to-end tests                                                    |
-| `docs`            | –              | Roadmap, ADRs, generated `openapi.json`                                        |
+| Path                 | Package           | Purpose                                                                        |
+| -------------------- | ----------------- | ------------------------------------------------------------------------------ |
+| `apps/server`        | `@hort/server`    | Hono app: routes, auth, middleware, static serving, startup                    |
+| `apps/web`           | `@hort/web`       | React SPA (Vite, TanStack Router + Query, Tailwind CSS)                        |
+| `packages/shared`    | `@hort/shared`    | Zod schemas, types and constants shared by server and clients                  |
+| `packages/i18n`      | `@hort/i18n`      | `en`/`de` message catalogs, locale resolution                                  |
+| `packages/db`        | `@hort/db`        | Drizzle schema, migrations (`drizzle/`), connection, UUIDv7                    |
+| `packages/importers` | `@hort/importers` | Bookmark file parsers (Netscape HTML; [ADR 0012](adr/0012-bookmark-import.md)) |
+| `packages/jobs`      | `@hort/jobs`      | Durable SQLite job queue and worker ([ADR 0008](adr/0008-sqlite-job-queue.md)) |
+| `e2e`                | –                 | Playwright end-to-end tests                                                    |
+| `docs`               | –                 | Roadmap, ADRs, generated `openapi.json`                                        |
 
 Packages are TypeScript project references (`tsc -b`). During development and tests, the
 `source` export condition resolves workspace packages to their `src/*.ts`; production uses
 the compiled `dist/`.
 
-Dependency direction: `web → shared, i18n` · `server → shared, i18n, db, jobs` · `jobs → db` · `db → shared` ·
+Dependency direction: `web → shared, i18n` · `server → shared, i18n, db, jobs, importers` · `importers → shared` · `jobs → db` · `db → shared` ·
 `i18n → shared`. `shared` depends only on Zod.
 
 ## Server
@@ -78,13 +79,14 @@ sliding sessions, first user becomes admin, origin check against CSRF, in-memory
   preview shown in the dialog and the job after saving share one fetch.
 - Duplicate detection compares `normalizeUrl()` (in `@hort/shared`, usable by all clients).
 
-| Endpoint                               | Purpose                                   |
-| -------------------------------------- | ----------------------------------------- |
-| `POST /api/link-preview`               | Metadata of a URL + already-saved check   |
-| `POST /api/bookmarks`                  | Save (metadata follows in the background) |
-| `GET /api/bookmarks`                   | List, newest first, cursor pagination     |
-| `GET/PATCH/DELETE /api/bookmarks/{id}` | Read, update, move to trash               |
-| `GET /api/assets/{id}`                 | Cached favicon / preview image            |
+| Endpoint                               | Purpose                                           |
+| -------------------------------------- | ------------------------------------------------- |
+| `POST /api/link-preview`               | Metadata of a URL + already-saved check           |
+| `POST /api/bookmarks`                  | Save (metadata follows in the background)         |
+| `GET /api/bookmarks`                   | List, newest first, cursor pagination             |
+| `GET/PATCH/DELETE /api/bookmarks/{id}` | Read, update, move to trash                       |
+| `POST /api/imports`                    | Import a Netscape HTML bookmarks file (multipart) |
+| `GET /api/assets/{id}`                 | Cached favicon / preview image                    |
 
 ## Data model
 
