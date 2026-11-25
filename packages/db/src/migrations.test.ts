@@ -90,6 +90,32 @@ describe('migration upgrades keep existing data', () => {
     ).toThrow(/CHECK/);
   });
 
+  it('0006 (search index) indexes existing bookmarks with their tags', () => {
+    const { db, sqlite } = open();
+    runMigrations(db, migrationsUpTo(6));
+    sqlite.exec(`
+      insert into users (id, email, password_hash, created_at, updated_at) values ('u1', 'a@b.de', 'x', 0, 0);
+      insert into bookmarks (id, user_id, url, normalized_url, title, created_at, updated_at)
+        values ('b1', 'u1', 'https://example.org/', 'https://example.org/', 'Funkgerät Übersicht', 0, 0);
+      insert into tags (id, user_id, name, created_at, updated_at) values ('t1', 'u1', 'ham radio', 0, 0);
+      insert into bookmark_tags (bookmark_id, tag_id, created_at) values ('b1', 't1', 0);
+    `);
+
+    runMigrations(db);
+
+    const match = (query: string) =>
+      (
+        sqlite
+          .prepare('select count(*) as n from bookmarks_fts where bookmarks_fts match ?')
+          .get(query) as {
+          n: number;
+        }
+      ).n;
+    expect(match('"funkger"*')).toBe(1);
+    expect(match('tags:"radio"')).toBe(1);
+    expect(match('"ubersicht"')).toBe(1);
+  });
+
   it('constraints still work after the rebuild', () => {
     const { db, sqlite } = open();
     runMigrations(db);

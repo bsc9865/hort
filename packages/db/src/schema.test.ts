@@ -34,7 +34,7 @@ describe('migrations', () => {
   it('create all tables', () => {
     const rows = handle.sqlite
       .prepare(
-        "select name from sqlite_master where type = 'table' and name not like '\\_\\_%' escape '\\' and name not like 'sqlite_%' order by name",
+        "select name from sqlite_master where type = 'table' and name not like '\\_\\_%' escape '\\' and name not like 'sqlite_%' and name not like 'bookmarks\\_fts\\_%' escape '\\' order by name",
       )
       .all() as { name: string }[];
     expect(rows.map((r) => r.name)).toEqual([
@@ -42,6 +42,7 @@ describe('migrations', () => {
       'bookmark_collections',
       'bookmark_tags',
       'bookmarks',
+      'bookmarks_fts',
       'collections',
       'dashboard_groups',
       'dashboard_items',

@@ -43,6 +43,13 @@
       "when": 1795599831651,
       "tag": "0005_group_sort_mode",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1795602240264,
+      "tag": "0006_search_index",
+      "breakpoints": true
     }
   ]
 }
