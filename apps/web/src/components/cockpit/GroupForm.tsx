@@ -12,6 +12,7 @@ import { useId, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { dashboardApi, dashboardKeys } from '../../api/dashboard.js';
 import { columnsOf, displayItems } from '../../lib/cockpit-order.js';
+import { useMoveToCatalog } from '../../lib/use-catalog.js';
 import { useCockpitMoves } from '../../lib/use-cockpit-moves.js';
 import { validateRequired } from '../../lib/validation.js';
 import { Button } from '../Button.js';
@@ -44,7 +45,7 @@ interface LinkRowProps {
   moves: Moves;
 }
 
-/** One link in the group dialog: color, up/down, move to another group, remove. */
+/** One link in the group dialog: color, up/down, move to another group, catalog, remove. */
 function LinkRow({ item, index, count, group, tabs, moves }: LinkRowProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -53,6 +54,7 @@ function LinkRow({ item, index, count, group, tabs, moves }: LinkRowProps) {
   const moveId = useId();
   const [target, setTarget] = useState('');
   const title = itemTitle(item);
+  const catalog = useMoveToCatalog();
   const manual = group.sortMode === 'manual';
   const invalidate = () => queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
   const recolor = useMutation({
@@ -70,6 +72,7 @@ function LinkRow({ item, index, count, group, tabs, moves }: LinkRowProps) {
   return (
     <li className="flex flex-col gap-1.5 py-2 text-sm">
       <span className="truncate font-medium">{title}</span>
+      <ErrorAlert error={catalog.error} />
       <div className="flex flex-wrap items-center gap-1.5">
         {manual ? (
           <>
@@ -151,6 +154,16 @@ function LinkRow({ item, index, count, group, tabs, moves }: LinkRowProps) {
           }}
         >
           {t('cockpit.move')}
+        </Button>
+        <Button
+          variant="ghost"
+          className="px-2 py-1 text-xs"
+          aria-label={t('catalog.toCatalogLabel', { title })}
+          onClick={() => {
+            void catalog.moveToCatalog(item.bookmark.id);
+          }}
+        >
+          {t('catalog.toCatalog')}
         </Button>
         <Button
           variant="ghost"

@@ -278,5 +278,32 @@
     "helpIn": "in:Funk · in:\"Work / Tools\" (including sub-collections)",
     "helpIs": "is:unread · is:read · is:pinned · is:catalog · is:trashed",
     "helpDate": "after:2024-01-01 · before:2025-01-01 (date saved)"
+  },
+  "catalog": {
+    "viewsLabel": "Library views",
+    "library": "Library",
+    "catalog": "Catalog",
+    "badge": "Catalog",
+    "toCatalog": "Move to catalog",
+    "toCatalogLabel": "Move to catalog: {{title}}",
+    "movedToCatalog": "Moved to the catalog.",
+    "backToCockpit": "Back to cockpit",
+    "backToCockpitLabel": "Back to cockpit: {{title}}",
+    "backInCockpit": "Back in the cockpit.",
+    "activate": "Back to library",
+    "activateLabel": "Back to library: {{title}}",
+    "activated": "Moved to the library.",
+    "addToCockpit": "Add to cockpit",
+    "addToCockpitLabel": "Add to cockpit: {{title}}",
+    "addToCockpitTitle": "Add to cockpit",
+    "group": "Group",
+    "add": "Add",
+    "added": "Added to the cockpit.",
+    "noGroups": "Create a tab and a group in the cockpit first.",
+    "inCockpit": "In cockpit",
+    "placementsLabel": "Cockpit groups",
+    "emptyCatalog": "Your catalog is empty. Move rarely used links here to keep your cockpit tidy – they stay searchable.",
+    "dropZone": "Drop here to move to the catalog",
+    "catalogTitle": "Catalog"
   }
 }

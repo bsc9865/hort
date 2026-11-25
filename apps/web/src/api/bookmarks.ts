@@ -10,18 +10,20 @@ import { api, omitUndefined, unwrap } from './client.js';
 
 export const bookmarkKeys = {
   all: ['bookmarks'] as const,
-  /** One cache entry per search query ('' = plain listing). */
-  list: (q = '') => [...bookmarkKeys.all, 'list', q] as const,
+  /** One cache entry per view and search query ('' = plain listing). */
+  list: (q = '', view: LibraryView = 'library') => [...bookmarkKeys.all, 'list', view, q] as const,
 };
+
+export type LibraryView = 'library' | 'catalog';
 
 /**
  * Library list (newest first) or search results (ranked) for `q`. Polls while background
  * metadata is still loading.
  */
-export function bookmarkListQuery(q = '') {
+export function bookmarkListQuery(q = '', view: LibraryView = 'library') {
   const search = q.trim();
   return infiniteQueryOptions({
-    queryKey: bookmarkKeys.list(search),
+    queryKey: bookmarkKeys.list(search, view),
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam, signal }): Promise<BookmarkListResponse> =>
       unwrap(
@@ -29,7 +31,8 @@ export function bookmarkListQuery(q = '') {
           params: {
             query: {
               ...(pageParam ? { cursor: pageParam } : {}),
-              ...(search ? { q: search } : {}),
+              // A search covers library and catalog; the view only filters plain listings.
+              ...(search ? { q: search } : { view }),
             },
           },
           signal,

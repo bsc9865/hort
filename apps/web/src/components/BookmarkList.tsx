@@ -9,8 +9,12 @@ import {
   bookmarkListQuery,
   restoreBookmark,
   trashBookmark,
+  updateBookmark,
+  type LibraryView,
 } from '../api/bookmarks.js';
+import { dashboardKeys } from '../api/dashboard.js';
 import { hostname } from '../lib/url.js';
+import { AddToCockpitForm } from './AddToCockpitForm.js';
 import { BookmarkForm } from './BookmarkForm.js';
 import { Button } from './Button.js';
 import { Dialog } from './Dialog.js';
@@ -71,9 +75,18 @@ interface BookmarkItemProps {
   highlight: SearchHighlight | undefined;
   onEdit: (bookmark: Bookmark) => void;
   onTrash: (bookmark: Bookmark) => void;
+  onSetStatus: (bookmark: Bookmark, status: 'active' | 'catalog') => void;
+  onAddToCockpit: (bookmark: Bookmark) => void;
 }
 
-function BookmarkItem({ bookmark, highlight, onEdit, onTrash }: BookmarkItemProps) {
+function BookmarkItem({
+  bookmark,
+  highlight,
+  onEdit,
+  onTrash,
+  onSetStatus,
+  onAddToCockpit,
+}: BookmarkItemProps) {
   const { t, i18n } = useTranslation();
   const date = new Date(bookmark.createdAt);
   const name = displayTitle(bookmark);
@@ -93,6 +106,11 @@ function BookmarkItem({ bookmark, highlight, onEdit, onTrash }: BookmarkItemProp
           {highlight?.title ? <Highlighted text={highlight.title} /> : name}
           <span className="sr-only"> {t('bookmarks.opensInNewTab')}</span>
         </a>
+        {bookmark.status === 'catalog' ? (
+          <span className="ml-2 rounded border border-border px-1.5 py-0.5 align-middle text-xs text-muted">
+            {t('catalog.badge')}
+          </span>
+        ) : null}
         <p className="truncate text-sm text-muted">
           {hostname(bookmark.url)} ·{' '}
           <time dateTime={bookmark.createdAt}>
@@ -110,8 +128,22 @@ function BookmarkItem({ bookmark, highlight, onEdit, onTrash }: BookmarkItemProp
             )}
           </p>
         ) : null}
-        {bookmark.collectionPaths.length > 0 || bookmark.tags.length > 0 ? (
+        {bookmark.collectionPaths.length > 0 ||
+        bookmark.tags.length > 0 ||
+        bookmark.cockpitPlacements.length > 0 ? (
           <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+            {bookmark.cockpitPlacements.length > 0 ? (
+              <ul aria-label={t('catalog.placementsLabel')} className="flex flex-wrap gap-1">
+                {bookmark.cockpitPlacements.map((placement) => (
+                  <li
+                    key={placement.groupId}
+                    className="rounded bg-accent/15 px-1.5 py-0.5 text-xs"
+                  >
+                    {t('catalog.inCockpit')}: {placement.tabName} / {placement.groupName}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
             {bookmark.collectionPaths.length > 0 ? (
               <ul aria-label={t('bookmarks.collectionsLabel')} className="flex flex-wrap gap-1">
                 {bookmark.collectionPaths.map((path) => (
@@ -146,6 +178,52 @@ function BookmarkItem({ bookmark, highlight, onEdit, onTrash }: BookmarkItemProp
           >
             {t('bookmarks.editAction')}
           </Button>
+          {bookmark.status === 'active' ? (
+            <Button
+              variant="ghost"
+              className="px-2 py-1 text-xs"
+              aria-label={t('catalog.toCatalogLabel', { title: name })}
+              onClick={() => {
+                onSetStatus(bookmark, 'catalog');
+              }}
+            >
+              {t('catalog.toCatalog')}
+            </Button>
+          ) : bookmark.cockpitPlacements.length > 0 ? (
+            <Button
+              variant="ghost"
+              className="px-2 py-1 text-xs"
+              aria-label={t('catalog.backToCockpitLabel', { title: name })}
+              onClick={() => {
+                onSetStatus(bookmark, 'active');
+              }}
+            >
+              {t('catalog.backToCockpit')}
+            </Button>
+          ) : (
+            <Button
+              variant="ghost"
+              className="px-2 py-1 text-xs"
+              aria-label={t('catalog.activateLabel', { title: name })}
+              onClick={() => {
+                onSetStatus(bookmark, 'active');
+              }}
+            >
+              {t('catalog.activate')}
+            </Button>
+          )}
+          {bookmark.cockpitPlacements.length === 0 ? (
+            <Button
+              variant="ghost"
+              className="px-2 py-1 text-xs"
+              aria-label={t('catalog.addToCockpitLabel', { title: name })}
+              onClick={() => {
+                onAddToCockpit(bookmark);
+              }}
+            >
+              {t('catalog.addToCockpit')}
+            </Button>
+          ) : null}
           <Button
             variant="ghost"
             className="px-2 py-1 text-xs"
@@ -172,23 +250,28 @@ function BookmarkItem({ bookmark, highlight, onEdit, onTrash }: BookmarkItemProp
 
 interface BookmarkListProps {
   emptyText: string;
-  /** Search query; empty shows all bookmarks. */
+  /** Search query; empty shows the bookmarks of `view`. */
   q?: string;
+  view?: LibraryView;
 }
 
-export function BookmarkList({ emptyText, q = '' }: BookmarkListProps) {
+export function BookmarkList({ emptyText, q = '', view = 'library' }: BookmarkListProps) {
   const { t } = useTranslation();
-  const query = useInfiniteQuery(bookmarkListQuery(q));
+  const query = useInfiniteQuery(bookmarkListQuery(q, view));
   const queryClient = useQueryClient();
   const toast = useToast();
   const [editing, setEditing] = useState<Bookmark | null>(null);
+  const [placing, setPlacing] = useState<Bookmark | null>(null);
+  const closePlace = useCallback(() => {
+    setPlacing(null);
+  }, []);
   const [actionError, setActionError] = useState<unknown>(null);
   const closeEdit = useCallback(() => {
     setEditing(null);
   }, []);
 
   const removeFromList = (id: string) => {
-    queryClient.setQueryData<ListData>(bookmarkKeys.list(q.trim()), (data) =>
+    queryClient.setQueryData<ListData>(bookmarkKeys.list(q.trim(), view), (data) =>
       data
         ? {
             ...data,
@@ -235,6 +318,50 @@ export function BookmarkList({ emptyText, q = '' }: BookmarkListProps) {
     );
   };
 
+  const invalidateAll = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: bookmarkKeys.all }),
+      queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
+    ]);
+
+  const onSetStatus = (bookmark: Bookmark, status: 'active' | 'catalog') => {
+    setActionError(null);
+    const previous = bookmark.status === 'catalog' ? 'catalog' : 'active';
+    // In a plain listing the bookmark leaves the current view; search results keep it (with a new badge).
+    if (q.trim() === '') {
+      focusNeighbour(query.data?.pages.flatMap((page) => page.items) ?? [], bookmark.id);
+      removeFromList(bookmark.id);
+    }
+    const message =
+      status === 'catalog'
+        ? t('catalog.movedToCatalog')
+        : bookmark.cockpitPlacements.length > 0
+          ? t('catalog.backInCockpit')
+          : t('catalog.activated');
+    updateBookmark(bookmark.id, { status }).then(
+      async () => {
+        await invalidateAll();
+        toast(message, {
+          action: {
+            label: t('bookmarks.undo'),
+            onClick: () => {
+              void updateBookmark(bookmark.id, { status: previous }).then(
+                invalidateAll,
+                (error: unknown) => {
+                  setActionError(error);
+                },
+              );
+            },
+          },
+        });
+      },
+      async (error: unknown) => {
+        setActionError(error);
+        await invalidateAll();
+      },
+    );
+  };
+
   if (query.isPending) return <p className="text-muted">{t('common.loading')}</p>;
   if (query.isError) return <ErrorAlert error={query.error} />;
 
@@ -272,6 +399,8 @@ export function BookmarkList({ emptyText, q = '' }: BookmarkListProps) {
             highlight={highlights[bookmark.id]}
             onEdit={setEditing}
             onTrash={onTrash}
+            onSetStatus={onSetStatus}
+            onAddToCockpit={setPlacing}
           />
         ))}
       </ul>
@@ -283,6 +412,18 @@ export function BookmarkList({ emptyText, q = '' }: BookmarkListProps) {
             onSaved={() => {
               closeEdit();
               toast(t('bookmarks.updated'));
+            }}
+          />
+        ) : null}
+      </Dialog>
+      <Dialog open={placing !== null} onClose={closePlace} title={t('catalog.addToCockpitTitle')}>
+        {placing ? (
+          <AddToCockpitForm
+            bookmark={placing}
+            onCancel={closePlace}
+            onAdded={() => {
+              closePlace();
+              toast(t('catalog.added'));
             }}
           />
         ) : null}

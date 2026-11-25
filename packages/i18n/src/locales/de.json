@@ -278,5 +278,32 @@
     "helpIn": "in:Funk · in:\"Firma / Tools\" (inklusive Unter-Collections)",
     "helpIs": "is:unread · is:read · is:pinned · is:catalog · is:trashed",
     "helpDate": "after:2024-01-01 · before:2025-01-01 (Speicherdatum)"
+  },
+  "catalog": {
+    "viewsLabel": "Ansichten der Bibliothek",
+    "library": "Bibliothek",
+    "catalog": "Katalog",
+    "badge": "Katalog",
+    "toCatalog": "In den Katalog",
+    "toCatalogLabel": "In den Katalog: {{title}}",
+    "movedToCatalog": "In den Katalog verschoben.",
+    "backToCockpit": "Zurück ins Cockpit",
+    "backToCockpitLabel": "Zurück ins Cockpit: {{title}}",
+    "backInCockpit": "Wieder im Cockpit.",
+    "activate": "Zurück in die Bibliothek",
+    "activateLabel": "Zurück in die Bibliothek: {{title}}",
+    "activated": "In die Bibliothek verschoben.",
+    "addToCockpit": "Ins Cockpit",
+    "addToCockpitLabel": "Ins Cockpit: {{title}}",
+    "addToCockpitTitle": "Ins Cockpit",
+    "group": "Gruppe",
+    "add": "Hinzufügen",
+    "added": "Zum Cockpit hinzugefügt.",
+    "noGroups": "Lege im Cockpit zuerst einen Tab und eine Gruppe an.",
+    "inCockpit": "Im Cockpit",
+    "placementsLabel": "Cockpit-Gruppen",
+    "emptyCatalog": "Dein Katalog ist leer. Verschiebe selten genutzte Links hierher, damit dein Cockpit übersichtlich bleibt – sie bleiben auffindbar.",
+    "dropZone": "Hier ablegen, um in den Katalog zu verschieben",
+    "catalogTitle": "Katalog"
   }
 }

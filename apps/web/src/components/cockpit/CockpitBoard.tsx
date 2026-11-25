@@ -19,6 +19,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { columnsOf } from '../../lib/cockpit-order.js';
 import { GRID_COLUMNS } from '../../lib/palette.js';
+import { useMoveToCatalog } from '../../lib/use-catalog.js';
 import { useCockpitMoves } from '../../lib/use-cockpit-moves.js';
 import { ErrorAlert } from '../ErrorAlert.js';
 import { useToast } from '../Toast.js';
@@ -27,7 +28,7 @@ import { TabBar, tabButtonId, tabPanelId } from './TabBar.js';
 
 /** Which drop targets each kind of draggable may land on. */
 const ACCEPTS: Record<string, DragData['type'][]> = {
-  item: ['item', 'group-drop', 'tab'],
+  item: ['item', 'group-drop', 'tab', 'catalog'],
   group: ['group', 'column'],
   tab: ['tab'],
 };
@@ -42,9 +43,11 @@ const collisionDetection: CollisionDetection = (args) => {
   );
   const within = pointerWithin({ ...args, droppableContainers });
   if (within.length > 0) {
-    // Prefer concrete links over the surrounding group drop zone.
+    // The floating catalog zone covers what is below it; then prefer concrete links over the
+    // surrounding group drop zone.
     return [...within].sort((a, b) => {
-      const rank = (id: string | number) => (String(id).startsWith('item:') ? 0 : 1);
+      const rank = (id: string | number) =>
+        id === 'catalog' ? -1 : String(id).startsWith('item:') ? 0 : 1;
       return rank(a.id) - rank(b.id);
     });
   }
@@ -80,6 +83,24 @@ function Column({
   );
 }
 
+/** Appears while a link is dragged: dropping it there moves its bookmark to the catalog. */
+function CatalogDropZone() {
+  const { t } = useTranslation();
+  const { setNodeRef, isOver } = useDroppable({
+    id: 'catalog',
+    data: { type: 'catalog', name: t('catalog.catalog') } satisfies DragData,
+  });
+  return (
+    <div
+      ref={setNodeRef}
+      data-testid="catalog-drop-zone"
+      className={`fixed inset-x-0 bottom-4 z-40 mx-auto w-fit rounded-xl border-2 border-dashed px-6 py-4 text-sm font-medium shadow-lg ${isOver ? 'border-accent bg-accent text-accent-fg' : 'border-border bg-surface'}`}
+    >
+      {t('catalog.dropZone')}
+    </div>
+  );
+}
+
 interface CockpitBoardProps {
   tabs: DashboardTab[];
   tab: DashboardTab;
@@ -100,6 +121,7 @@ export function CockpitBoard({
   const { t } = useTranslation();
   const toast = useToast();
   const moves = useCockpitMoves();
+  const catalog = useMoveToCatalog();
   const [dragging, setDragging] = useState<DragData | null>(null);
   const sensors = useSensors(
     // A small distance keeps plain clicks on links working.
@@ -134,6 +156,10 @@ export function CockpitBoard({
     if (!from || !to) return;
 
     if (from.type === 'item') {
+      if (to.type === 'catalog') {
+        await catalog.moveToCatalog(from.bookmarkId);
+        return;
+      }
       let groupId: string | undefined;
       let index = Number.MAX_SAFE_INTEGER;
       if (to.type === 'item') {
@@ -193,7 +219,7 @@ export function CockpitBoard({
         void onDragEnd(event);
       }}
     >
-      <ErrorAlert error={moves.error} />
+      <ErrorAlert error={moves.error ?? catalog.error} />
       <TabBar tabs={tabs} selectedId={tab.id} onSelect={onSelectTab} />
       <div role="tabpanel" id={tabPanelId(tab.id)} aria-labelledby={tabButtonId(tab.id)}>
         {tab.groups.length === 0 ? (
@@ -222,6 +248,7 @@ export function CockpitBoard({
           </div>
         )}
       </div>
+      {dragging?.type === 'item' ? <CatalogDropZone /> : null}
       <DragOverlay dropAnimation={null}>
         {dragging ? (
           <div className="max-w-64 truncate rounded-md border border-border bg-surface px-3 py-1.5 text-sm font-medium shadow-lg">

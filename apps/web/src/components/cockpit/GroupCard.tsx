@@ -14,7 +14,8 @@ export const itemTitle = (item: DashboardItem) =>
 
 /** Data attached to draggables/droppables; the board's drop logic reads it. */
 export type DragData =
-  | { type: 'item'; itemId: string; groupId: string; name: string }
+  | { type: 'item'; itemId: string; bookmarkId: string; groupId: string; name: string }
+  | { type: 'catalog'; name: string }
   | { type: 'group-drop'; groupId: string; name: string }
   | { type: 'group'; groupId: string; tabId: string; name: string }
   | { type: 'column'; column: number; name: string }
@@ -34,7 +35,13 @@ function SortableLink({ item, groupId }: { item: DashboardItem; groupId: string 
   const { t } = useTranslation();
   const { bookmark } = item;
   const title = itemTitle(item);
-  const data: DragData = { type: 'item', itemId: item.id, groupId, name: title };
+  const data: DragData = {
+    type: 'item',
+    itemId: item.id,
+    bookmarkId: item.bookmark.id,
+    groupId,
+    name: title,
+  };
   const { setNodeRef, listeners, transform, transition, isDragging } = useSortable({
     id: `item:${item.id}`,
     data,
