@@ -7,3 +7,4 @@ export {
   type ParsedImport,
   type SkippedEntry,
 } from './netscape.js';
+export { looksLikeHortExport, parseHortExport } from './hort-json.js';
