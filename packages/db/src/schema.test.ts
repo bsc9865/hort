@@ -51,6 +51,7 @@ describe('migrations', () => {
       'instance_settings',
       'jobs',
       'sessions',
+      'shares',
       'tags',
       'users',
     ]);

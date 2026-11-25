@@ -11,3 +11,4 @@ export * from './settings.js';
 export * from './tag.js';
 export * from './collection.js';
 export * from './token.js';
+export * from './share.js';

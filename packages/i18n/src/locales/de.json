@@ -62,7 +62,8 @@
     "FETCH_FAILED": "Die Seite konnte nicht geladen werden. Prüfe die Adresse oder versuche es später erneut.",
     "URL_NOT_ALLOWED": "Diese Adresse ist nicht erlaubt (z. B. eine Adresse im privaten Netzwerk).",
     "FILE_TOO_LARGE": "Die Datei ist zu groß (höchstens {{max}} MB).",
-    "INVALID_IMPORT_FILE": "Diese Datei ist kein Lesezeichen-Export. Exportiere deine Lesezeichen als HTML-Datei und versuche es erneut."
+    "INVALID_IMPORT_FILE": "Diese Datei ist kein Lesezeichen-Export. Exportiere deine Lesezeichen als HTML-Datei und versuche es erneut.",
+    "PASSWORD_REQUIRED": "Dieser Link ist passwortgeschützt."
   },
   "validation": {
     "required": "Dieses Feld ist erforderlich.",

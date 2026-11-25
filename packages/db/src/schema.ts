@@ -11,6 +11,8 @@ import {
   SUPPORTED_LOCALES,
   TAG_ORIGINS,
   TOKEN_SCOPES,
+  SHARE_KINDS,
+  SHARE_PERMISSIONS,
   USER_ROLES,
 } from '@hort/shared';
 import { sql, type SQL } from 'drizzle-orm';
@@ -416,10 +418,52 @@ export const dashboardItems = sqliteTable(
   ],
 );
 
+// ---------- public shares ----------
+
+/**
+ * Public read-only links to a collection or a cockpit tab (ADR 0025). Exactly one target is set,
+ * matching `kind`; deleting the target deletes the share.
+ */
+export const shares = sqliteTable(
+  'shares',
+  {
+    id: id(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: SHARE_KINDS }).notNull(),
+    collectionId: text('collection_id').references(() => collections.id, { onDelete: 'cascade' }),
+    tabId: text('tab_id').references(() => dashboardTabs.id, { onDelete: 'cascade' }),
+    /** Secret part of the link; kept readable so the owner can copy the link again. */
+    token: text('token').notNull(),
+    permission: text('permission', { enum: SHARE_PERMISSIONS }).notNull().default('view'),
+    passwordHash: text('password_hash'),
+    includeSubcollections: bool('include_subcollections').notNull().default(true),
+    includeNotesAndTags: bool('include_notes_and_tags').notNull().default(false),
+    expiresAt: timestamp('expires_at'),
+    viewCount: integer('view_count').notNull().default(0),
+    lastViewedAt: timestamp('last_viewed_at'),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('shares_token_unique').on(t.token),
+    index('shares_user_idx').on(t.userId),
+    index('shares_collection_idx').on(t.collectionId),
+    index('shares_tab_idx').on(t.tabId),
+    check('shares_kind_check', oneOf(t.kind, SHARE_KINDS)),
+    check('shares_permission_check', oneOf(t.permission, SHARE_PERMISSIONS)),
+    check(
+      'shares_target_check',
+      sql`(${t.kind} = 'collection' and ${t.collectionId} is not null and ${t.tabId} is null) or (${t.kind} = 'tab' and ${t.tabId} is not null and ${t.collectionId} is null)`,
+    ),
+  ],
+);
+
 export type UserRow = typeof users.$inferSelect;
 export type NewUserRow = typeof users.$inferInsert;
 export type SessionRow = typeof sessions.$inferSelect;
 export type ApiTokenRow = typeof apiTokens.$inferSelect;
+export type ShareRow = typeof shares.$inferSelect;
 export type BookmarkRow = typeof bookmarks.$inferSelect;
 export type NewBookmarkRow = typeof bookmarks.$inferInsert;
 export type TagRow = typeof tags.$inferSelect;

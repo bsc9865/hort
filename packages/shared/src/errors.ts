@@ -23,6 +23,8 @@ export const ERROR_CODES = [
   'FILE_TOO_LARGE',
   /** The uploaded file is not a bookmarks export Hort can read. */
   'INVALID_IMPORT_FILE',
+  /** A shared link is password protected; unlock it first. */
+  'PASSWORD_REQUIRED',
 ] as const;
 
 export const errorCodeSchema = z.enum(ERROR_CODES);
@@ -44,6 +46,7 @@ export const ERROR_HTTP_STATUS = {
   URL_NOT_ALLOWED: 422,
   FILE_TOO_LARGE: 413,
   INVALID_IMPORT_FILE: 422,
+  PASSWORD_REQUIRED: 401,
 } as const satisfies Record<ErrorCode, number>;
 
 export const fieldIssueSchema = z.object({

@@ -62,7 +62,8 @@
     "FETCH_FAILED": "The page could not be loaded. Check the address or try again later.",
     "URL_NOT_ALLOWED": "This address is not allowed (e.g. a private network address).",
     "FILE_TOO_LARGE": "The file is too large (maximum {{max}} MB).",
-    "INVALID_IMPORT_FILE": "This file is not a bookmarks export. Export your bookmarks as an HTML file and try again."
+    "INVALID_IMPORT_FILE": "This file is not a bookmarks export. Export your bookmarks as an HTML file and try again.",
+    "PASSWORD_REQUIRED": "This link is password protected."
   },
   "validation": {
     "required": "This field is required.",
