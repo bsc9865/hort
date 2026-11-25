@@ -4,6 +4,7 @@ import {
   BOOKMARK_TYPES,
   DASHBOARD_COLORS,
   DASHBOARD_MAX_COLUMNS,
+  GROUP_SORT_MODES,
   DEFAULT_LOCALE,
   METADATA_STATES,
   READ_STATES,
@@ -348,12 +349,14 @@ export const dashboardGroups = sqliteTable(
     /** 1-based column within the tab. */
     column: integer('column').notNull().default(1),
     sortOrder: integer('sort_order').notNull().default(0),
+    sortMode: text('sort_mode', { enum: GROUP_SORT_MODES }).notNull().default('manual'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
     index('dashboard_groups_tab_idx').on(t.tabId, t.column, t.sortOrder),
     colorCheck('dashboard_groups_color_check', t.color),
+    check('dashboard_groups_sort_mode_check', oneOf(t.sortMode, GROUP_SORT_MODES)),
     check(
       'dashboard_groups_column_check',
       sql`${t.column} between 1 and ${sql.raw(String(DASHBOARD_MAX_COLUMNS))}`,

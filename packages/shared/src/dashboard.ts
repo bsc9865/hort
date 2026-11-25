@@ -26,6 +26,10 @@ export const DASHBOARD_NAME_MAX = 100;
 const nameSchema = z.string().trim().min(1).max(DASHBOARD_NAME_MAX);
 const columnsSchema = z.number().int().min(1).max(DASHBOARD_MAX_COLUMNS);
 
+export const GROUP_SORT_MODES = ['manual', 'alpha'] as const;
+export const groupSortModeSchema = z.enum(GROUP_SORT_MODES);
+export type GroupSortMode = z.infer<typeof groupSortModeSchema>;
+
 export const dashboardItemSchema = z
   .object({
     id: z.string(),
@@ -48,6 +52,8 @@ export const dashboardGroupSchema = z
     color: dashboardColorSchema.nullable(),
     /** 1-based column; values above the tab's column count are shown in the last column. */
     column: columnsSchema,
+    /** `alpha`: clients show the links sorted by title; the manual order is kept. */
+    sortMode: groupSortModeSchema,
     items: z.array(dashboardItemSchema),
   })
   .meta({ id: 'DashboardGroup' });
@@ -96,7 +102,14 @@ export const createGroupRequestSchema = z
 export type CreateGroupRequest = z.infer<typeof createGroupRequestSchema>;
 
 export const updateGroupRequestSchema = z
-  .object({ name: nameSchema, color: dashboardColorSchema.nullable(), column: columnsSchema })
+  .object({
+    name: nameSchema,
+    color: dashboardColorSchema.nullable(),
+    column: columnsSchema,
+    sortMode: groupSortModeSchema,
+    /** Move the group to another tab (appended to the end of its column). */
+    tabId: z.string().min(1),
+  })
   .partial()
   .refine((value) => Object.keys(value).length > 0, { error: 'At least one field is required' })
   .meta({ id: 'UpdateDashboardGroupRequest' });
@@ -116,9 +129,44 @@ export const createItemRequestSchema = z
 export type CreateItemRequest = z.infer<typeof createItemRequestSchema>;
 
 export const updateItemRequestSchema = z
-  .object({ color: dashboardColorSchema.nullable() })
+  .object({
+    color: dashboardColorSchema.nullable(),
+    /** Move the link to another group (appended at the end). */
+    groupId: z.string().min(1),
+  })
+  .partial()
+  .refine((value) => Object.keys(value).length > 0, { error: 'At least one field is required' })
   .meta({ id: 'UpdateDashboardItemRequest' });
 export type UpdateItemRequest = z.infer<typeof updateItemRequestSchema>;
+
+/** New order of all tabs (must list every tab exactly once). */
+export const reorderTabsRequestSchema = z
+  .object({ tabIds: z.array(z.string().min(1)).min(1).max(1000) })
+  .meta({ id: 'ReorderDashboardTabsRequest' });
+export type ReorderTabsRequest = z.infer<typeof reorderTabsRequestSchema>;
+
+/**
+ * Column layout of one tab: `columns[i]` lists the group ids of column i+1 from top to
+ * bottom. Must list every group of the tab exactly once.
+ */
+export const tabLayoutRequestSchema = z
+  .object({
+    columns: z
+      .array(z.array(z.string().min(1)).max(1000))
+      .min(1)
+      .max(DASHBOARD_MAX_COLUMNS),
+  })
+  .meta({ id: 'DashboardTabLayoutRequest' });
+export type TabLayoutRequest = z.infer<typeof tabLayoutRequestSchema>;
+
+/**
+ * Order of the links in a group. Links of other groups listed here are moved into this group;
+ * links of this group that are not listed keep their relative order after the listed ones.
+ */
+export const groupItemsRequestSchema = z
+  .object({ itemIds: z.array(z.string().min(1)).max(5000) })
+  .meta({ id: 'DashboardGroupItemsRequest' });
+export type GroupItemsRequest = z.infer<typeof groupItemsRequestSchema>;
 
 export const fromCollectionsRequestSchema = z
   .object({ collectionIds: z.array(z.string().min(1)).min(1).max(100) })

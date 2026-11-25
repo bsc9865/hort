@@ -36,6 +36,13 @@
       "when": 1795598025328,
       "tag": "0004_dashboard",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1795599831651,
+      "tag": "0005_group_sort_mode",
+      "breakpoints": true
     }
   ]
 }

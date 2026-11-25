@@ -62,6 +62,34 @@ describe('migration upgrades keep existing data', () => {
     expect(sqlite.pragma('foreign_keys', { simple: true })).toBe(1);
   });
 
+  it('0005 (dashboard_groups rebuild) keeps groups and their links', () => {
+    const { db, sqlite } = open();
+    runMigrations(db, migrationsUpTo(5));
+    sqlite.exec(`
+      insert into users (id, email, password_hash, created_at, updated_at) values ('u1', 'a@b.de', 'x', 0, 0);
+      insert into bookmarks (id, user_id, url, normalized_url, created_at, updated_at)
+        values ('b1', 'u1', 'https://example.org/', 'https://example.org/', 0, 0);
+      insert into dashboard_tabs (id, user_id, name, created_at, updated_at) values ('t1', 'u1', 'Tab', 0, 0);
+      insert into dashboard_groups (id, user_id, tab_id, name, "column", sort_order, created_at, updated_at)
+        values ('g1', 'u1', 't1', 'Group', 2, 3, 0, 0);
+      insert into dashboard_items (id, user_id, group_id, bookmark_id, created_at) values ('i1', 'u1', 'g1', 'b1', 0);
+    `);
+
+    runMigrations(db);
+
+    expect(
+      sqlite.prepare('select "column", sort_order, sort_mode from dashboard_groups').get(),
+    ).toEqual({
+      column: 2,
+      sort_order: 3,
+      sort_mode: 'manual',
+    });
+    expect(sqlite.prepare('select count(*) as n from dashboard_items').get()).toEqual({ n: 1 });
+    expect(() =>
+      sqlite.prepare("update dashboard_groups set sort_mode = 'random' where id = 'g1'").run(),
+    ).toThrow(/CHECK/);
+  });
+
   it('constraints still work after the rebuild', () => {
     const { db, sqlite } = open();
     runMigrations(db);
