@@ -26,3 +26,6 @@ test-results/
 .vscode/*
 !.vscode/extensions.json
 e2e/.data/
+
+# Local scratch files (e.g. private bookmark exports for testing) – never commit
+temp/
