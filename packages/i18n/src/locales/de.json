@@ -1,0 +1,56 @@
+{
+  "app": {
+    "name": "Hort",
+    "tagline": "Deine Lesezeichen – archiviert und gefunden."
+  },
+  "common": {
+    "loading": "Wird geladen …",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "retry": "Erneut versuchen"
+  },
+  "nav": {
+    "cockpit": "Cockpit",
+    "library": "Bibliothek",
+    "settings": "Einstellungen",
+    "skipToContent": "Zum Inhalt springen"
+  },
+  "auth": {
+    "email": "E-Mail",
+    "password": "Passwort",
+    "passwordHint": "Mindestens {{min}} Zeichen.",
+    "login": "Anmelden",
+    "logout": "Abmelden",
+    "register": "Konto erstellen",
+    "loginTitle": "Bei Hort anmelden",
+    "registerTitle": "Konto erstellen",
+    "firstUserHint": "Das erste Konto auf dieser Instanz wird Administrator.",
+    "noAccount": "Noch kein Konto?",
+    "haveAccount": "Schon ein Konto?"
+  },
+  "theme": {
+    "label": "Farbschema",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "system": "System"
+  },
+  "language": {
+    "label": "Sprache",
+    "de": "Deutsch",
+    "en": "English"
+  },
+  "errors": {
+    "VALIDATION_FAILED": "Bitte überprüfe deine Eingaben.",
+    "UNAUTHORIZED": "Bitte melde dich an, um fortzufahren.",
+    "FORBIDDEN": "Dazu bist du nicht berechtigt.",
+    "NOT_FOUND": "Dieser Eintrag wurde nicht gefunden.",
+    "CONFLICT": "Das steht im Konflikt mit vorhandenen Daten.",
+    "RATE_LIMITED": "Zu viele Versuche. Bitte warte kurz und versuche es erneut.",
+    "INTERNAL": "Auf dem Server ist ein Fehler aufgetreten. Bitte versuche es erneut.",
+    "INVALID_CREDENTIALS": "E-Mail oder Passwort ist falsch.",
+    "EMAIL_TAKEN": "Mit dieser E-Mail gibt es bereits ein Konto.",
+    "REGISTRATION_CLOSED": "Die Registrierung ist auf dieser Instanz geschlossen. Bitte den Administrator um Zugang.",
+    "NETWORK": "Der Server ist nicht erreichbar. Prüfe deine Verbindung."
+  }
+}

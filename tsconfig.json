@@ -1,12 +1,10 @@
 {
-  "extends": "./tsconfig.base.json",
-  "compilerOptions": {
-    "composite": false,
-    "declaration": false,
-    "declarationMap": false,
-    "noEmit": true,
-    "types": ["node"]
-  },
-  "include": ["*.ts"],
-  "references": []
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.tools.json" },
+    { "path": "./packages/shared" },
+    { "path": "./packages/shared/tsconfig.test.json" },
+    { "path": "./packages/i18n" },
+    { "path": "./packages/i18n/tsconfig.test.json" }
+  ]
 }

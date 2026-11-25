@@ -1,0 +1,56 @@
+{
+  "app": {
+    "name": "Hort",
+    "tagline": "Your bookmarks, archived and found."
+  },
+  "common": {
+    "loading": "Loading…",
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "retry": "Try again"
+  },
+  "nav": {
+    "cockpit": "Cockpit",
+    "library": "Library",
+    "settings": "Settings",
+    "skipToContent": "Skip to content"
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least {{min}} characters.",
+    "login": "Sign in",
+    "logout": "Sign out",
+    "register": "Create account",
+    "loginTitle": "Sign in to Hort",
+    "registerTitle": "Create your account",
+    "firstUserHint": "The first account on this instance becomes the administrator.",
+    "noAccount": "No account yet?",
+    "haveAccount": "Already have an account?"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "language": {
+    "label": "Language",
+    "de": "Deutsch",
+    "en": "English"
+  },
+  "errors": {
+    "VALIDATION_FAILED": "Please check your input.",
+    "UNAUTHORIZED": "Please sign in to continue.",
+    "FORBIDDEN": "You are not allowed to do this.",
+    "NOT_FOUND": "This item could not be found.",
+    "CONFLICT": "This conflicts with existing data.",
+    "RATE_LIMITED": "Too many attempts. Please wait a moment and try again.",
+    "INTERNAL": "Something went wrong on the server. Please try again.",
+    "INVALID_CREDENTIALS": "Email or password is incorrect.",
+    "EMAIL_TAKEN": "An account with this email already exists.",
+    "REGISTRATION_CLOSED": "Registration is closed on this instance. Ask the administrator for access.",
+    "NETWORK": "The server could not be reached. Check your connection."
+  }
+}
