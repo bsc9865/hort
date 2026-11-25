@@ -446,6 +446,7 @@ export interface paths {
                     limit?: number;
                     status?: "active" | "catalog" | "trashed";
                     view?: "library" | "catalog" | "trash";
+                    collectionId?: string;
                     q?: string;
                 };
                 header?: never;
@@ -1751,7 +1752,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** All collections of the user (flat, with parent ids) */
+        /** All collections of the user (flat, depth-first, with paths) */
         get: {
             parameters: {
                 query?: never;
@@ -1782,11 +1783,171 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
+        /**
+         * Create a collection
+         * @description New collections go to the end of their parent.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateCollectionRequest"];
+                };
+            };
+            responses: {
+                /** @description The new collection. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CollectionSummary"];
+                    };
+                };
+                /** @description Invalid input or unknown parent (VALIDATION_FAILED). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/collections/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a collection and its sub-collections
+         * @description Bookmarks are never deleted; they only leave the deleted collections (and stay in their other collections).
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description How many collections were deleted. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DeleteCollectionResponse"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No such collection (NOT_FOUND). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * Rename, recolor or move a collection
+         * @description `parentId` moves the collection with everything below it; it cannot be moved into itself or one of its sub-collections.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateCollectionRequest"];
+                };
+            };
+            responses: {
+                /** @description The updated collection. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CollectionSummary"];
+                    };
+                };
+                /** @description Invalid input, unknown parent or a cycle (VALIDATION_FAILED). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No such collection (NOT_FOUND). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/tags": {
@@ -2115,6 +2276,10 @@ export interface components {
             metadataState: "pending" | "done" | "failed";
             tags: string[];
             collectionPaths: string[];
+            collections: {
+                id: string;
+                path: string;
+            }[];
             cockpitPlacements: {
                 tabId: string;
                 tabName: string;
@@ -2141,6 +2306,7 @@ export interface components {
             /** @enum {string} */
             source?: "web" | "extension" | "import" | "email" | "api" | "share";
             tags?: string[];
+            collectionIds?: string[];
         };
         BookmarkList: {
             items: components["schemas"]["Bookmark"][];
@@ -2164,6 +2330,7 @@ export interface components {
             readState?: "unread" | "reading" | "read";
             pinned?: boolean;
             tags?: string[];
+            collectionIds?: string[];
         };
         ImportResult: {
             created: number;
@@ -2375,7 +2542,25 @@ export interface components {
             id: string;
             parentId: string | null;
             name: string;
+            path: string;
+            /** @enum {string|null} */
+            color: "slate" | "red" | "orange" | "amber" | "green" | "teal" | "blue" | "indigo" | "purple" | "pink" | null;
             bookmarkCount: number;
+        };
+        CreateCollectionRequest: {
+            name: string;
+            parentId?: string | null;
+            /** @enum {string|null} */
+            color?: "slate" | "red" | "orange" | "amber" | "green" | "teal" | "blue" | "indigo" | "purple" | "pink" | null;
+        };
+        UpdateCollectionRequest: {
+            name?: string;
+            parentId?: string | null;
+            /** @enum {string|null} */
+            color?: "slate" | "red" | "orange" | "amber" | "green" | "teal" | "blue" | "indigo" | "purple" | "pink" | null;
+        };
+        DeleteCollectionResponse: {
+            collectionsDeleted: number;
         };
         TagList: {
             items: components["schemas"]["Tag"][];

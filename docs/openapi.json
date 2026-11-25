@@ -385,6 +385,24 @@
               "type": "string"
             }
           },
+          "collections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "path"
+              ]
+            }
+          },
           "cockpitPlacements": {
             "type": "array",
             "items": {
@@ -454,6 +472,7 @@
           "metadataState",
           "tags",
           "collectionPaths",
+          "collections",
           "cockpitPlacements",
           "openCount",
           "lastOpenedAt",
@@ -503,6 +522,15 @@
             "type": "array",
             "items": {
               "type": "string"
+            },
+            "maxItems": 100
+          },
+          "collectionIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
             },
             "maxItems": 100
           }
@@ -606,6 +634,15 @@
             "type": "array",
             "items": {
               "type": "string"
+            },
+            "maxItems": 100
+          },
+          "collectionIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
             },
             "maxItems": 100
           }
@@ -1700,6 +1737,28 @@
           "name": {
             "type": "string"
           },
+          "path": {
+            "type": "string"
+          },
+          "color": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "slate",
+              "red",
+              "orange",
+              "amber",
+              "green",
+              "teal",
+              "blue",
+              "indigo",
+              "purple",
+              "pink",
+              null
+            ]
+          },
           "bookmarkCount": {
             "type": "integer",
             "minimum": 0
@@ -1709,7 +1768,94 @@
           "id",
           "parentId",
           "name",
+          "path",
+          "color",
           "bookmarkCount"
+        ]
+      },
+      "CreateCollectionRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "parentId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "color": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "slate",
+              "red",
+              "orange",
+              "amber",
+              "green",
+              "teal",
+              "blue",
+              "indigo",
+              "purple",
+              "pink",
+              null
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateCollectionRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "parentId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "color": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "slate",
+              "red",
+              "orange",
+              "amber",
+              "green",
+              "teal",
+              "blue",
+              "indigo",
+              "purple",
+              "pink",
+              null
+            ]
+          }
+        }
+      },
+      "DeleteCollectionResponse": {
+        "type": "object",
+        "properties": {
+          "collectionsDeleted": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "collectionsDeleted"
         ]
       },
       "TagList": {
@@ -2220,6 +2366,15 @@
             },
             "required": false,
             "name": "view",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "collectionId",
             "in": "query"
           },
           {
@@ -3577,7 +3732,7 @@
         "tags": [
           "Collections"
         ],
-        "summary": "All collections of the user (flat, with parent ids)",
+        "summary": "All collections of the user (flat, depth-first, with paths)",
         "security": [
           {
             "session": []
@@ -3596,6 +3751,192 @@
           },
           "401": {
             "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Collections"
+        ],
+        "summary": "Create a collection",
+        "description": "New collections go to the end of their parent.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCollectionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or unknown parent (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collections/{id}": {
+      "patch": {
+        "tags": [
+          "Collections"
+        ],
+        "summary": "Rename, recolor or move a collection",
+        "description": "`parentId` moves the collection with everything below it; it cannot be moved into itself or one of its sub-collections.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCollectionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, unknown parent or a cycle (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such collection (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Collections"
+        ],
+        "summary": "Delete a collection and its sub-collections",
+        "description": "Bookmarks are never deleted; they only leave the deleted collections (and stay in their other collections).",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "How many collections were deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteCollectionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such collection (NOT_FOUND).",
             "content": {
               "application/json": {
                 "schema": {

@@ -125,6 +125,7 @@ describe('BookmarkForm (edit)', () => {
     metadataState: 'done' as const,
     tags: [],
     collectionPaths: [],
+    collections: [],
     cockpitPlacements: [],
     openCount: 0,
     lastOpenedAt: null,

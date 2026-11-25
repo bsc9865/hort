@@ -1,0 +1,65 @@
+import { z } from 'zod';
+import { dashboardColorSchema } from './dashboard.js';
+
+export const COLLECTION_NAME_MAX = 200;
+export const COLLECTIONS_PER_BOOKMARK_MAX = 100;
+
+const collectionNameSchema = z.string().trim().min(1).max(COLLECTION_NAME_MAX);
+
+export const collectionSummarySchema = z
+  .object({
+    id: z.string(),
+    parentId: z.string().nullable(),
+    name: z.string(),
+    /** Full path like "Work / Tools". */
+    path: z.string(),
+    color: dashboardColorSchema.nullable(),
+    /** Bookmarks directly in this collection (trash excluded). */
+    bookmarkCount: z.number().int().nonnegative(),
+  })
+  .meta({ id: 'CollectionSummary' });
+export type CollectionSummary = z.infer<typeof collectionSummarySchema>;
+
+export const collectionListResponseSchema = z
+  .object({
+    /** Depth-first order: every collection follows its parent; siblings by sort order, name. */
+    items: z.array(collectionSummarySchema),
+  })
+  .meta({ id: 'CollectionList' });
+export type CollectionListResponse = z.infer<typeof collectionListResponseSchema>;
+
+export const createCollectionRequestSchema = z
+  .object({
+    name: collectionNameSchema,
+    /** Omitted or null: top level. */
+    parentId: z.string().nullable().optional(),
+    color: dashboardColorSchema.nullable().optional(),
+  })
+  .meta({ id: 'CreateCollectionRequest' });
+export type CreateCollectionRequest = z.infer<typeof createCollectionRequestSchema>;
+
+export const updateCollectionRequestSchema = z
+  .object({
+    name: collectionNameSchema,
+    /** Moves the collection (with its sub-collections); null = top level. */
+    parentId: z.string().nullable(),
+    color: dashboardColorSchema.nullable(),
+  })
+  .partial()
+  .refine((value) => Object.keys(value).length > 0, { error: 'At least one field is required' })
+  .meta({ id: 'UpdateCollectionRequest' });
+export type UpdateCollectionRequest = z.infer<typeof updateCollectionRequestSchema>;
+
+export const deleteCollectionResponseSchema = z
+  .object({
+    /** The collection and its sub-collections. Bookmarks are never deleted. */
+    collectionsDeleted: z.number().int().nonnegative(),
+  })
+  .meta({ id: 'DeleteCollectionResponse' });
+export type DeleteCollectionResponse = z.infer<typeof deleteCollectionResponseSchema>;
+
+/** Collection ids for a bookmark; duplicates are dropped. */
+export const collectionIdListSchema = z
+  .array(z.string().min(1).max(64))
+  .max(COLLECTIONS_PER_BOOKMARK_MAX)
+  .transform((ids) => [...new Set(ids)]);

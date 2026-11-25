@@ -22,12 +22,14 @@ export interface CockpitPlacement {
 export interface BookmarkRelations {
   tags: string[];
   collectionPaths: string[];
+  collections: { id: string; path: string }[];
   cockpitPlacements: CockpitPlacement[];
 }
 
 export const NO_RELATIONS: BookmarkRelations = {
   tags: [],
   collectionPaths: [],
+  collections: [],
   cockpitPlacements: [],
 };
 
@@ -63,7 +65,10 @@ export function loadRelations(
   bookmarkIds: string[],
 ): Map<string, BookmarkRelations> {
   const result = new Map<string, BookmarkRelations>(
-    bookmarkIds.map((id) => [id, { tags: [], collectionPaths: [], cockpitPlacements: [] }]),
+    bookmarkIds.map((id) => [
+      id,
+      { tags: [], collectionPaths: [], collections: [], cockpitPlacements: [] },
+    ]),
   );
   if (bookmarkIds.length === 0) return result;
 
@@ -88,10 +93,12 @@ export function loadRelations(
     const paths = collectionPaths(db, userId);
     for (const row of collectionRows) {
       const path = paths.get(row.collectionId);
-      if (path) result.get(row.bookmarkId)?.collectionPaths.push(path);
+      if (path) result.get(row.bookmarkId)?.collections.push({ id: row.collectionId, path });
     }
-    for (const relations of result.values())
-      relations.collectionPaths.sort((a, b) => a.localeCompare(b));
+    for (const relations of result.values()) {
+      relations.collections.sort((a, b) => a.path.localeCompare(b.path));
+      relations.collectionPaths = relations.collections.map((c) => c.path);
+    }
   }
 
   const placements = db

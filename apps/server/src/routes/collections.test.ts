@@ -1,0 +1,139 @@
+import {
+  apiErrorSchema,
+  bookmarkListResponseSchema,
+  bookmarkSchema,
+  collectionListResponseSchema,
+  collectionSummarySchema,
+  deleteCollectionResponseSchema,
+} from '@hort/shared';
+import { describe, expect, it } from 'vitest';
+import { setRegistrationOpen } from '../auth/instance.js';
+import { createClient, createTestApp } from '../test/harness.js';
+
+async function signedIn() {
+  const ctx = createTestApp();
+  const client = createClient(ctx.app);
+  await client.post('/api/auth/register', { email: 'ada@example.org', password: 'correct horse' });
+  const create = async (name: string, parentId: string | null = null) =>
+    collectionSummarySchema.parse(
+      await (await client.post('/api/collections', { name, parentId })).json(),
+    );
+  const paths = async () =>
+    collectionListResponseSchema
+      .parse(await (await client.get('/api/collections')).json())
+      .items.map((item) => item.path);
+  const save = async (title: string, collectionIds: string[] = []) =>
+    bookmarkSchema.parse(
+      await (
+        await client.post('/api/bookmarks', {
+          url: `https://${title}.example/`,
+          title,
+          collectionIds,
+        })
+      ).json(),
+    );
+  const titlesIn = async (collectionId: string) =>
+    bookmarkListResponseSchema
+      .parse(await (await client.get(`/api/bookmarks?collectionId=${collectionId}`)).json())
+      .items.map((b) => b.title)
+      .sort();
+  return { ...ctx, client, create, paths, save, titlesIn };
+}
+
+describe('collections', () => {
+  it('creates nested collections and lists them depth-first with paths', async () => {
+    const { create, paths } = await signedIn();
+    const work = await create('Work');
+    const tools = await create('Tools', work.id);
+    await create('CLI', tools.id);
+    await create('Home');
+    expect(tools.path).toBe('Work / Tools');
+    expect(await paths()).toEqual(['Work', 'Work / Tools', 'Work / Tools / CLI', 'Home']);
+  });
+
+  it('renames, recolors and moves, refusing cycles and unknown parents', async () => {
+    const { client, create, paths } = await signedIn();
+    const a = await create('A');
+    const b = await create('B', a.id);
+    const patch = (id: string, body: unknown) => client.patch(`/api/collections/${id}`, body);
+
+    const renamed = collectionSummarySchema.parse(
+      await (await patch(b.id, { name: 'Bee', color: 'blue' })).json(),
+    );
+    expect(renamed).toMatchObject({ name: 'Bee', path: 'A / Bee', color: 'blue' });
+
+    const cycle = await patch(a.id, { parentId: b.id });
+    expect(cycle.status).toBe(400);
+    expect(apiErrorSchema.parse(await cycle.json()).error.code).toBe('VALIDATION_FAILED');
+    expect((await patch(a.id, { parentId: a.id })).status).toBe(400);
+    expect((await patch(a.id, { parentId: 'nope' })).status).toBe(400);
+    expect((await patch(a.id, { name: '   ' })).status).toBe(400);
+
+    await patch(b.id, { parentId: null });
+    expect(await paths()).toEqual(['A', 'Bee']);
+  });
+
+  it('deletes a collection with its sub-collections but keeps the bookmarks', async () => {
+    const { client, create, save, paths } = await signedIn();
+    const a = await create('A');
+    const b = await create('B', a.id);
+    const other = await create('Other');
+    const bookmark = await save('kept', [b.id, other.id]);
+
+    const res = await client.delete(`/api/collections/${a.id}`);
+    expect(deleteCollectionResponseSchema.parse(await res.json())).toEqual({
+      collectionsDeleted: 2,
+    });
+    expect(await paths()).toEqual(['Other']);
+    const after = bookmarkSchema.parse(
+      await (await client.get(`/api/bookmarks/${bookmark.id}`)).json(),
+    );
+    expect(after.status).toBe('active');
+    expect(after.collections).toEqual([{ id: other.id, path: 'Other' }]);
+  });
+
+  it('assigns bookmarks, replaces assignments and filters including sub-collections', async () => {
+    const { client, create, save, titlesIn } = await signedIn();
+    const a = await create('A');
+    const b = await create('B', a.id);
+    const one = await save('one', [a.id]);
+    await save('two', [b.id, b.id]);
+    await save('loose');
+    expect(one.collections).toEqual([{ id: a.id, path: 'A' }]);
+    expect(await titlesIn(a.id)).toEqual(['one', 'two']);
+    expect(await titlesIn(b.id)).toEqual(['two']);
+    expect(await titlesIn('unknown')).toEqual([]);
+
+    const moved = bookmarkSchema.parse(
+      await (await client.patch(`/api/bookmarks/${one.id}`, { collectionIds: [b.id] })).json(),
+    );
+    expect(moved.collectionPaths).toEqual(['A / B']);
+    expect(await titlesIn(b.id)).toEqual(['one', 'two']);
+  });
+
+  it("refuses other users' collections everywhere", async () => {
+    const { app, db, create } = await signedIn();
+    const secret = await create('Secret');
+    setRegistrationOpen(db, true);
+    const eve = createClient(app);
+    await eve.post('/api/auth/register', { email: 'eve@example.org', password: 'correct horse' });
+
+    expect(
+      (await eve.post('/api/bookmarks', { url: 'https://x.example/', collectionIds: [secret.id] }))
+        .status,
+    ).toBe(400);
+    expect((await eve.post('/api/collections', { name: 'X', parentId: secret.id })).status).toBe(
+      400,
+    );
+    expect((await eve.patch(`/api/collections/${secret.id}`, { name: 'Mine' })).status).toBe(404);
+    expect((await eve.delete(`/api/collections/${secret.id}`)).status).toBe(404);
+    expect(
+      collectionListResponseSchema.parse(await (await eve.get('/api/collections')).json()).items,
+    ).toEqual([]);
+    expect(
+      bookmarkListResponseSchema.parse(
+        await (await eve.get(`/api/bookmarks?collectionId=${secret.id}`)).json(),
+      ).items,
+    ).toEqual([]);
+  });
+});

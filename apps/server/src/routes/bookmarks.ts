@@ -1,6 +1,8 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import {
   and,
+  inArray,
+  bookmarkCollections,
   sql,
   bookmarks,
   desc,
@@ -29,6 +31,7 @@ import { RateLimiter } from '../auth/rate-limit.js';
 import { requireUser } from '../auth/require-user.js';
 import { FETCH_METADATA } from '../bookmarks/fetch-metadata-job.js';
 import { loadRelations } from '../bookmarks/relations.js';
+import { loadCollectionTree, setBookmarkCollections } from '../bookmarks/collections.js';
 import { setBookmarkTags } from '../bookmarks/tags.js';
 import { toApiBookmark } from '../bookmarks/serialize.js';
 import { AppError } from '../errors.js';
@@ -156,6 +159,12 @@ function findOwnBookmark(db: Db, userId: string, id: string): BookmarkRow {
   return row;
 }
 
+/** A collection and its sub-collections; empty for unknown or foreign ids (→ no results). */
+function collectionScope(db: Db, userId: string, collectionId: string): string[] {
+  const tree = loadCollectionTree(db, userId);
+  return tree.byId.has(collectionId) ? tree.descendants(collectionId) : [];
+}
+
 function enqueueMetadata(db: DbExecutor, bookmarkId: string): void {
   enqueueJob(
     db,
@@ -235,6 +244,9 @@ export function bookmarkRoutes() {
         .returning()
         .get();
       if (body.tags) setBookmarkTags(tx, user.id, created.id, body.tags);
+      if (body.collectionIds) {
+        setBookmarkCollections(tx, user.id, created.id, body.collectionIds);
+      }
       enqueueMetadata(tx, created.id);
       return created;
     });
@@ -245,7 +257,7 @@ export function bookmarkRoutes() {
   router.openapi(listBookmarksRoute, (c) => {
     const user = requireUser(c);
     const { db } = c.var.deps;
-    const { cursor, limit, status, view, q } = c.req.valid('query');
+    const { cursor, limit, status, view, collectionId, q } = c.req.valid('query');
 
     const parsed = parseQuery(q ?? '');
     if (!isEmptyQuery(parsed)) {
@@ -277,6 +289,20 @@ export function bookmarkRoutes() {
         : view
           ? eq(bookmarks.status, VIEW_STATUS[view])
           : ne(bookmarks.status, 'trashed'),
+      collectionId
+        ? inArray(
+            bookmarks.id,
+            db
+              .select({ id: bookmarkCollections.bookmarkId })
+              .from(bookmarkCollections)
+              .where(
+                inArray(
+                  bookmarkCollections.collectionId,
+                  collectionScope(db, user.id, collectionId),
+                ),
+              ),
+          )
+        : undefined,
     );
     const rows = db
       .select()
@@ -325,7 +351,7 @@ export function bookmarkRoutes() {
     const user = requireUser(c);
     const { db, services } = c.var.deps;
     const existing = findOwnBookmark(db, user.id, c.req.valid('param').id);
-    const { tags: tagNames, ...changes } = c.req.valid('json');
+    const { tags: tagNames, collectionIds, ...changes } = c.req.valid('json');
     const urlChanged = changes.url !== undefined && changes.url !== existing.url;
 
     const row = db.transaction((tx) => {
@@ -345,6 +371,7 @@ export function bookmarkRoutes() {
         .returning()
         .get();
       if (tagNames) setBookmarkTags(tx, user.id, existing.id, tagNames);
+      if (collectionIds) setBookmarkCollections(tx, user.id, existing.id, collectionIds);
       if (urlChanged) enqueueMetadata(tx, existing.id);
       return updated;
     });

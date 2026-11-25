@@ -1,5 +1,6 @@
 import { httpUrlSchema } from './url.js';
 import { z } from 'zod';
+import { collectionIdListSchema } from './collection.js';
 import { tagListSchema } from './tag.js';
 
 export const BOOKMARK_TYPES = ['link', 'note', 'image', 'file', 'pdf'] as const;
@@ -58,6 +59,8 @@ export const bookmarkSchema = z
     tags: z.array(z.string()),
     /** Collections the bookmark is in, as paths like "Work / Tools". */
     collectionPaths: z.array(z.string()),
+    /** The same collections with ids, sorted by path. */
+    collections: z.array(z.object({ id: z.string(), path: z.string() })),
     /**
      * Cockpit groups this bookmark is placed in. While the bookmark is in the catalog the
      * placements are hidden in the cockpit but kept, so "back to cockpit" restores them.
@@ -91,6 +94,8 @@ export const createBookmarkRequestSchema = z
     source: bookmarkSourceSchema.optional(),
     /** Tag names; existing tags are reused case-insensitively, new ones are created. */
     tags: tagListSchema.optional(),
+    /** Collections to put the bookmark in (ids of your collections). */
+    collectionIds: collectionIdListSchema.optional(),
   })
   .meta({ id: 'CreateBookmarkRequest' });
 export type CreateBookmarkRequest = z.infer<typeof createBookmarkRequestSchema>;
@@ -106,6 +111,8 @@ export const updateBookmarkRequestSchema = z
     pinned: z.boolean(),
     /** Replaces the bookmark's tags. */
     tags: tagListSchema,
+    /** Replaces the bookmark's collections. */
+    collectionIds: collectionIdListSchema,
   })
   .partial()
   .refine((value) => Object.keys(value).length > 0, { error: 'At least one field is required' })
@@ -128,6 +135,8 @@ export const bookmarkListQuerySchema = z.object({
    * `status` takes precedence; ignored when `q` is given.
    */
   view: z.enum(['library', 'catalog', 'trash']).optional(),
+  /** Only bookmarks in this collection or one of its sub-collections. Ignored with `q`. */
+  collectionId: z.string().max(64).optional(),
   /**
    * Search query (see docs/search.md): words, "phrases", -exclusions, tag:, site:, in:,
    * is:, before:, after:. With text, results are ranked by relevance.

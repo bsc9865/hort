@@ -183,19 +183,3 @@ export const fromCollectionsResponseSchema = z
   })
   .meta({ id: 'DashboardFromCollectionsResult' });
 export type FromCollectionsResponse = z.infer<typeof fromCollectionsResponseSchema>;
-
-/** Minimal collection listing (the full collections feature follows later). */
-export const collectionSummarySchema = z
-  .object({
-    id: z.string(),
-    parentId: z.string().nullable(),
-    name: z.string(),
-    /** Bookmarks directly in this collection (trash excluded). */
-    bookmarkCount: z.number().int().nonnegative(),
-  })
-  .meta({ id: 'CollectionSummary' });
-export type CollectionSummary = z.infer<typeof collectionSummarySchema>;
-
-export const collectionListResponseSchema = z
-  .object({ items: z.array(collectionSummarySchema) })
-  .meta({ id: 'CollectionList' });
