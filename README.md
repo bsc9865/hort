@@ -1,1 +1,130 @@
-# hort
+# Hort
+
+**A free, open-source, self-hostable bookmark manager.**
+
+Hort (German for _treasure_ and _refuge_ – in English it echoes _hoard_) aims to combine
+what today takes four separate tools:
+
+1. **Cockpit** – a fast visual dashboard (new-tab page) for the links you use daily.
+2. **Library** – every bookmark you ever saved, with tags, nested collections and notes.
+3. **Archive** – a permanent copy of every page, so dead links never lose their content.
+4. **Finder** – one search box for keyword, full-text and semantic search.
+
+> **Status: early development (phase 0 – foundation).** Accounts, the app shell and the
+> deployment pipeline work; bookmarks arrive in phase 1. See the [roadmap](docs/ROADMAP.md).
+
+## Principles
+
+- **Free and open source** – AGPL-3.0, no paid tiers, no telemetry, no tracking.
+- **Your data is yours** – full export in open formats at any time.
+- **Self-hosting first** – one `docker compose up`, SQLite, no external services.
+- **Private by default** – the browser never talks to third parties; AI features (later) are
+  optional, off by default and work with local models.
+- **Fast, keyboard-first and accessible** (WCAG 2.2 AA), **API-first**, **German and English**.
+
+## Quick start (Docker)
+
+Requirements: [Docker](https://docs.docker.com/get-docker/) with Compose.
+
+```sh
+git clone https://github.com/bsc9865/hort.git
+cd hort
+docker compose up -d
+```
+
+Open <http://localhost:3000> and create the first account – **it becomes the administrator**.
+Afterwards registration is closed.
+
+Update to a newer version:
+
+```sh
+git pull
+docker compose up -d --build
+```
+
+Database migrations run automatically on start.
+
+## Configuration
+
+All settings are environment variables (in `docker-compose.yml` or a `.env` file next to it).
+
+| Variable      | Default                    | Description                                                                                                |
+| ------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `HORT_PORT`   | `3000`                     | Host port published by `docker-compose.yml`.                                                               |
+| `PUBLIC_URL`  | –                          | Public base URL, e.g. `https://hort.example.org`. Enables secure cookies and a correct origin check.       |
+| `TRUST_PROXY` | `false`                    | Trust `X-Forwarded-For/-Proto/-Host` from a reverse proxy (client IPs for rate limiting, HTTPS detection). |
+| `PORT`        | `3000`                     | Port inside the container.                                                                                 |
+| `HOST`        | `0.0.0.0`                  | Bind address.                                                                                              |
+| `DATA_DIR`    | `/data` (Docker), `./data` | Database and (later) archived pages.                                                                       |
+| `WEB_DIR`     | bundled web app            | Directory of the built web app.                                                                            |
+| `NODE_ENV`    | `production`               | `development`, `production` or `test`.                                                                     |
+
+### Behind a reverse proxy (HTTPS)
+
+Terminate TLS in your proxy (Caddy, Traefik, nginx …), forward to port 3000 and set:
+
+```sh
+PUBLIC_URL=https://hort.example.org
+TRUST_PROXY=true   # only if the proxy sets X-Forwarded-* headers
+```
+
+Example for Caddy:
+
+```
+hort.example.org {
+  reverse_proxy localhost:3000
+}
+```
+
+### Backup
+
+Everything lives in the `hort-data` volume (`/data/hort.db`). For a consistent copy, stop the
+container briefly (on shutdown the database is checkpointed into a single file):
+
+```sh
+docker compose stop hort
+docker run --rm -v hort_hort-data:/data -v "$PWD":/backup debian:bookworm-slim \
+  cp /data/hort.db /backup/hort-$(date +%F).db
+docker compose start hort
+```
+
+Using a bind mount (e.g. `./data:/data`) instead of the named volume? Make it writable for the
+container user: `sudo chown 1000:1000 ./data`.
+
+## API
+
+Hort is API-first: everything the web app does goes through the documented REST API.
+The OpenAPI 3.1 spec is served at `/api/openapi.json` and committed as
+[`docs/openapi.json`](docs/openapi.json).
+
+## Development
+
+Requirements: Node.js 24 LTS and Corepack (bundled with Node).
+
+```sh
+corepack enable
+pnpm install
+pnpm dev            # API on :3000 + web app with hot reload on http://localhost:5173
+```
+
+| Command             | Purpose                                                 |
+| ------------------- | ------------------------------------------------------- |
+| `pnpm dev`          | Server and web app in watch mode                        |
+| `pnpm build`        | Type-check/compile all packages and build the web app   |
+| `pnpm test`         | Unit and integration tests (Vitest)                     |
+| `pnpm test:e2e`     | End-to-end tests (Playwright, builds first)             |
+| `pnpm lint`         | ESLint                                                  |
+| `pnpm typecheck`    | TypeScript (project references)                         |
+| `pnpm format`       | Prettier                                                |
+| `pnpm db:generate`  | Create a migration from schema changes                  |
+| `pnpm db:migrate`   | Apply migrations to `DATA_DIR`                          |
+| `pnpm generate:api` | Regenerate `docs/openapi.json` and the typed API client |
+
+First E2E run: `pnpm exec playwright install chromium`.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## License
+
+[GNU Affero General Public License v3.0](LICENSE). If you run a modified version of Hort as
+a network service, you must offer its source code to its users.
