@@ -1,9 +1,11 @@
 import type { DashboardGroup } from '@hort/shared';
 import { useQuery } from '@tanstack/react-query';
-import { useCallback, useState } from 'react';
+import { useCallback, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { collectionsQuery } from '../../api/collections.js';
 import { dashboardQuery } from '../../api/dashboard.js';
+import { filterWords, matchCounts } from '../../lib/cockpit-filter.js';
+import { useHotkey } from '../../lib/hotkeys.js';
 import { Button } from '../Button.js';
 import { Dialog } from '../Dialog.js';
 import { ErrorAlert } from '../ErrorAlert.js';
@@ -40,6 +42,14 @@ export function Cockpit({ selectedTabId, onSelectTab }: CockpitProps) {
   const close = useCallback(() => {
     setDialog(null);
   }, []);
+  const [filter, setFilter] = useState('');
+  const filterRef = useRef<HTMLInputElement>(null);
+  const filterId = useId();
+  const filterHintId = useId();
+  const focusFilter = useCallback(() => {
+    filterRef.current?.focus();
+  }, []);
+  useHotkey('f', focusFilter);
 
   // The heading is rendered in every state: the route announcer derives the page title from it.
   if (dashboard.isPending || dashboard.isError) {
@@ -61,6 +71,24 @@ export function Cockpit({ selectedTabId, onSelectTab }: CockpitProps) {
   const findGroup = (id: string) => allGroups.find((group) => group.id === id);
   const tabOfGroup = (group: DashboardGroup) =>
     tabs.find((candidate) => candidate.id === group.tabId);
+  const words = filterWords(filter);
+  const counts = matchCounts(tabs, words);
+  const here = tab ? (counts.get(tab.id) ?? 0) : 0;
+  const elsewhere = [...counts.values()].reduce((sum, n) => sum + n, 0) - here;
+  const otherTabs = tabs.filter((other) => other.id !== tab?.id && (counts.get(other.id) ?? 0) > 0);
+
+  const onFilterKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Escape' && filter !== '') {
+      event.preventDefault();
+      setFilter('');
+    } else if (event.key === 'Enter') {
+      // Opens the first visible link in a new tab (still inside the key press: no popup block).
+      event.preventDefault();
+      document
+        .querySelector<HTMLAnchorElement>('[role="tabpanel"] a[data-dashboard-link]')
+        ?.click();
+    }
+  };
 
   const dialogTitle = (() => {
     switch (dialog?.kind) {
@@ -241,12 +269,71 @@ export function Cockpit({ selectedTabId, onSelectTab }: CockpitProps) {
         </Button>
       </div>
 
+      {tabs.some((candidate) => candidate.groups.length > 0) ? (
+        <div className="flex flex-col gap-1">
+          <label htmlFor={filterId} className="sr-only">
+            {t('cockpit.filterLabel')}
+          </label>
+          <input
+            ref={filterRef}
+            id={filterId}
+            type="search"
+            value={filter}
+            placeholder={t('cockpit.filterPlaceholder')}
+            aria-describedby={filterHintId}
+            onChange={(event) => {
+              setFilter(event.target.value);
+            }}
+            onKeyDown={onFilterKeyDown}
+            className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm md:max-w-sm"
+          />
+          <p id={filterHintId} className="sr-only">
+            {t('cockpit.filterHint')}
+          </p>
+          {words.length > 0 ? (
+            <p role="status" className="text-sm text-muted">
+              {t('cockpit.filterCount', { count: here })}
+              {elsewhere > 0 ? ` · ${t('cockpit.filterOther', { count: elsewhere })}` : ''}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
       {tab ? (
         <CockpitBoard
           tabs={tabs}
           tab={tab}
           onSelectTab={onSelectTab}
           emptyTabText={t('cockpit.emptyTab')}
+          filter={words}
+          noMatches={
+            <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border p-8 text-center">
+              <p className="text-muted">
+                {otherTabs.length > 0
+                  ? t('cockpit.filterNone')
+                  : t('cockpit.filterNoneAnywhere', { q: filter.trim() })}
+              </p>
+              {otherTabs.length > 0 ? (
+                <div className="flex flex-wrap justify-center gap-2">
+                  {otherTabs.map((other) => (
+                    <Button
+                      key={other.id}
+                      variant="secondary"
+                      className="px-3 py-1.5"
+                      onClick={() => {
+                        onSelectTab(other.id);
+                      }}
+                    >
+                      {t('cockpit.filterJump', {
+                        name: other.name,
+                        count: counts.get(other.id) ?? 0,
+                      })}
+                    </Button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          }
           onAddLink={(g) => {
             setDialog({ kind: 'link-add', groupId: g.id });
           }}

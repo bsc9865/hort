@@ -247,7 +247,23 @@
       "dropped": "Dropped {{name}}.",
       "cancelled": "Moving {{name}} cancelled.",
       "instructions": "To move links, groups or tabs with the keyboard, use their edit dialogs."
-    }
+    },
+    "filterLabel": "Filter links",
+    "filterPlaceholder": "Filter links… (F)",
+    "filterHint": "Enter opens the first link, Escape clears the filter.",
+    "filterCount_one": "{{count}} link in this tab",
+    "filterCount_other": "{{count}} links in this tab",
+    "filterOther_one": "{{count}} more in other tabs",
+    "filterOther_other": "{{count}} more in other tabs",
+    "filterNone": "No links match in this tab.",
+    "filterNoneAnywhere": "No links match “{{q}}”.",
+    "filterJump": "Show {{name}} ({{count}})",
+    "tabMatches_one": "{{count}} match",
+    "tabMatches_other": "{{count}} matches",
+    "allTabs": "All tabs ({{count}})",
+    "allTabsFilter": "Find tab",
+    "allTabsLabel": "All tabs",
+    "noTabs": "No tab found."
   },
   "export": {
     "markdownTitle": "Hort export",

@@ -17,6 +17,7 @@ import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import type { DashboardGroup, DashboardTab } from '@hort/shared';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { filterGroups, matchCounts } from '../../lib/cockpit-filter.js';
 import { columnsOf } from '../../lib/cockpit-order.js';
 import { GRID_COLUMNS } from '../../lib/palette.js';
 import { useMoveToCatalog } from '../../lib/use-catalog.js';
@@ -108,6 +109,10 @@ interface CockpitBoardProps {
   onAddLink: (group: DashboardGroup) => void;
   onEditGroup: (group: DashboardGroup) => void;
   emptyTabText: string;
+  /** Folded quick filter words; empty shows everything. */
+  filter?: string[];
+  /** Shown instead of the groups when the filter leaves nothing in this tab. */
+  noMatches?: ReactNode;
 }
 
 export function CockpitBoard({
@@ -117,7 +122,11 @@ export function CockpitBoard({
   onAddLink,
   onEditGroup,
   emptyTabText,
+  filter = [],
+  noMatches = null,
 }: CockpitBoardProps) {
+  const filtering = filter.length > 0;
+  const shown = filtering ? { ...tab, groups: filterGroups(tab.groups, filter) } : tab;
   const { t } = useTranslation();
   const toast = useToast();
   const moves = useCockpitMoves();
@@ -220,15 +229,22 @@ export function CockpitBoard({
       }}
     >
       <ErrorAlert error={moves.error ?? catalog.error} />
-      <TabBar tabs={tabs} selectedId={tab.id} onSelect={onSelectTab} />
+      <TabBar
+        tabs={tabs}
+        selectedId={tab.id}
+        onSelect={onSelectTab}
+        matchCounts={filtering ? matchCounts(tabs, filter) : undefined}
+      />
       <div role="tabpanel" id={tabPanelId(tab.id)} aria-labelledby={tabButtonId(tab.id)}>
         {tab.groups.length === 0 ? (
           <p className="rounded-xl border border-dashed border-border p-8 text-center text-muted">
             {emptyTabText}
           </p>
+        ) : filtering && shown.groups.length === 0 ? (
+          noMatches
         ) : (
           <div className={`grid gap-4 ${GRID_COLUMNS[tab.columns] ?? GRID_COLUMNS[3] ?? ''}`}>
-            {columnsOf(tab).map((groups, index) => (
+            {columnsOf(shown).map((groups, index) => (
               <Column key={`column-${String(index + 1)}`} tabId={tab.id} column={index + 1}>
                 <SortableContext
                   items={groups.map((g) => `group:${g.id}`)}
@@ -238,6 +254,7 @@ export function CockpitBoard({
                     <GroupCard
                       key={group.id}
                       group={group}
+                      filtering={filtering}
                       onAddLink={onAddLink}
                       onEdit={onEditGroup}
                     />

@@ -23,6 +23,8 @@ export type DragData =
 
 interface GroupCardProps {
   group: DashboardGroup;
+  /** While the quick filter is active, links and groups cannot be dragged. */
+  filtering?: boolean;
   onAddLink: (group: DashboardGroup) => void;
   onEdit: (group: DashboardGroup) => void;
 }
@@ -31,7 +33,15 @@ interface GroupCardProps {
  * Pointer/touch drag only (listeners without the keyboard attributes): keeps one tab stop per
  * link. Keyboard users move links through the group dialog instead.
  */
-function SortableLink({ item, groupId }: { item: DashboardItem; groupId: string }) {
+function SortableLink({
+  item,
+  groupId,
+  disabled,
+}: {
+  item: DashboardItem;
+  groupId: string;
+  disabled: boolean;
+}) {
   const { t } = useTranslation();
   const { bookmark } = item;
   const title = itemTitle(item);
@@ -45,6 +55,7 @@ function SortableLink({ item, groupId }: { item: DashboardItem; groupId: string 
   const { setNodeRef, listeners, transform, transition, isDragging } = useSortable({
     id: `item:${item.id}`,
     data,
+    disabled,
   });
   return (
     <li
@@ -90,7 +101,7 @@ function SortableLink({ item, groupId }: { item: DashboardItem; groupId: string 
   );
 }
 
-export function GroupCard({ group, onAddLink, onEdit }: GroupCardProps) {
+export function GroupCard({ group, filtering = false, onAddLink, onEdit }: GroupCardProps) {
   const { t, i18n } = useTranslation();
   const headingId = useId();
   const items = displayItems(group, i18n.language);
@@ -102,6 +113,7 @@ export function GroupCard({ group, onAddLink, onEdit }: GroupCardProps) {
       tabId: group.tabId,
       name: group.name,
     } satisfies DragData,
+    disabled: filtering,
   });
   const { setNodeRef: setDropRef, isOver: dropIsOver } = useDroppable({
     id: `group-drop:${group.id}`,
@@ -124,7 +136,7 @@ export function GroupCard({ group, onAddLink, onEdit }: GroupCardProps) {
       <h2
         id={headingId}
         {...listeners}
-        className="cursor-grab touch-manipulation px-3 pt-2.5 pb-1 text-sm font-semibold active:cursor-grabbing"
+        className={`touch-manipulation px-3 pt-2.5 pb-1 text-sm font-semibold ${filtering ? '' : 'cursor-grab active:cursor-grabbing'}`}
       >
         {group.name}
       </h2>
@@ -139,7 +151,7 @@ export function GroupCard({ group, onAddLink, onEdit }: GroupCardProps) {
           {items.length > 0 ? (
             <ul>
               {items.map((item) => (
-                <SortableLink key={item.id} item={item} groupId={group.id} />
+                <SortableLink key={item.id} item={item} groupId={group.id} disabled={filtering} />
               ))}
             </ul>
           ) : (

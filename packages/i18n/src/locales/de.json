@@ -247,7 +247,23 @@
       "dropped": "{{name}} abgelegt.",
       "cancelled": "Verschieben von {{name}} abgebrochen.",
       "instructions": "Um Links, Gruppen oder Tabs per Tastatur zu verschieben, nutze ihre Bearbeiten-Dialoge."
-    }
+    },
+    "filterLabel": "Links filtern",
+    "filterPlaceholder": "Links filtern… (F)",
+    "filterHint": "Enter öffnet den ersten Link, Escape leert den Filter.",
+    "filterCount_one": "{{count}} Link in diesem Tab",
+    "filterCount_other": "{{count}} Links in diesem Tab",
+    "filterOther_one": "{{count}} weiterer in anderen Tabs",
+    "filterOther_other": "{{count}} weitere in anderen Tabs",
+    "filterNone": "In diesem Tab passt kein Link.",
+    "filterNoneAnywhere": "Kein Link passt zu „{{q}}“.",
+    "filterJump": "{{name}} anzeigen ({{count}})",
+    "tabMatches_one": "{{count}} Treffer",
+    "tabMatches_other": "{{count}} Treffer",
+    "allTabs": "Alle Tabs ({{count}})",
+    "allTabsFilter": "Tab suchen",
+    "allTabsLabel": "Alle Tabs",
+    "noTabs": "Kein Tab gefunden."
   },
   "export": {
     "markdownTitle": "Hort-Export",
