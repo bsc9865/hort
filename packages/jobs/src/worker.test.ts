@@ -86,6 +86,30 @@ describe('JobWorker', () => {
     expect(order).toEqual(['interactive', 'bulk']);
   });
 
+  it('keeps a job type within its own concurrency limit', async () => {
+    const started: string[] = [];
+    const slow = defineJob({
+      type: 'archive',
+      payload: z.object({ name: z.string() }),
+      concurrency: 1,
+      handler: (p) => {
+        started.push(p.name);
+        return Promise.resolve();
+      },
+    });
+    const quick = vi.fn(() => Promise.resolve());
+    enqueueJob(handle.db, 'archive', { name: 'a1' }, { priority: 5 });
+    enqueueJob(handle.db, 'archive', { name: 'a2' }, { priority: 5 });
+    enqueueJob(handle.db, 'greet', { name: 'g' });
+    const w = worker([slow, greet(quick)], 2);
+    // Two slots, but only one archive job at a time: the second slot takes the other type.
+    expect(await w.runDue()).toBe(2);
+    expect(started).toEqual(['a1']);
+    expect(quick).toHaveBeenCalledTimes(1);
+    await w.runDue();
+    expect(started).toEqual(['a1', 'a2']);
+  });
+
   it('runs due jobs with the validated payload and marks them done', async () => {
     const handler = vi.fn(() => Promise.resolve());
     const id = enqueueJob(handle.db, 'greet', { name: 'Ada' }) ?? '';

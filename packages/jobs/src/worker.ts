@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, jobs, lt, lte, sql, type Db, type JobRow } from '@hort/db';
+import { and, asc, desc, eq, jobs, lt, lte, notInArray, sql, type Db, type JobRow } from '@hort/db';
 import type { ZodType } from 'zod';
 import { JobTimeoutError, PermanentJobError } from './errors.js';
 
@@ -17,6 +17,11 @@ export interface JobDefinition<P = unknown> {
   // Method syntax (bivariant) so definitions with specific payloads fit JobDefinition<unknown>[].
   handler(payload: P, context: JobContext): Promise<void>;
   timeoutMs?: number;
+  /**
+   * At most this many jobs of this type run at the same time (e.g. 1 for jobs sharing one
+   * browser), so they never take every worker slot. Default: no extra limit.
+   */
+  concurrency?: number;
 }
 
 export interface JobLogger {
@@ -59,6 +64,7 @@ export class JobWorker {
   private readonly now: () => Date;
   private readonly backoffMs: (attempt: number) => number;
   private readonly running = new Set<Promise<void>>();
+  private readonly runningByType = new Map<string, number>();
   private readonly shutdown = new AbortController();
   private timer: NodeJS.Timeout | undefined;
   private started = false;
@@ -97,9 +103,13 @@ export class JobWorker {
   async runDue(): Promise<number> {
     const started: Promise<void>[] = [];
     while (this.running.size < this.concurrency) {
-      const job = this.claim();
+      const job = this.claim(this.saturatedTypes());
       if (!job) break;
-      const run = this.execute(job).finally(() => this.running.delete(run));
+      this.runningByType.set(job.type, (this.runningByType.get(job.type) ?? 0) + 1);
+      const run = this.execute(job).finally(() => {
+        this.running.delete(run);
+        this.runningByType.set(job.type, (this.runningByType.get(job.type) ?? 1) - 1);
+      });
       this.running.add(run);
       started.push(run);
     }
@@ -151,14 +161,31 @@ export class JobWorker {
     }
   }
 
-  private claim(): JobRow | undefined {
+  /** Job types that reached their own concurrency limit. */
+  private saturatedTypes(): string[] {
+    return [...this.definitions.values()]
+      .filter(
+        (definition) =>
+          definition.concurrency !== undefined &&
+          (this.runningByType.get(definition.type) ?? 0) >= definition.concurrency,
+      )
+      .map((definition) => definition.type);
+  }
+
+  private claim(skipTypes: string[] = []): JobRow | undefined {
     const { db } = this.options;
     const now = this.now();
     return db.transaction((tx) => {
       const next = tx
         .select({ id: jobs.id })
         .from(jobs)
-        .where(and(eq(jobs.status, 'queued'), lte(jobs.runAt, now)))
+        .where(
+          and(
+            eq(jobs.status, 'queued'),
+            lte(jobs.runAt, now),
+            skipTypes.length > 0 ? notInArray(jobs.type, skipTypes) : undefined,
+          ),
+        )
         .orderBy(desc(jobs.priority), asc(jobs.runAt), asc(jobs.id))
         .limit(1)
         .get();
