@@ -45,6 +45,13 @@ e.g. `{"ids":["…","…"],"action":{"type":"addTags","tags":["docs"]}}`. Action
 restores the previous state (once, within 30 days). See
 [ADR 0027](adr/0027-bulk-actions-and-undo.md).
 
+## Duplicates
+
+`GET /api/bookmarks/duplicates` returns groups of bookmarks with the same normalized address and
+a `suggestedKeepId` each. `POST /api/bookmarks/merge` (`{"keepId":"…","mergeIds":["…"]}`) merges
+tags, collections, notes and cockpit places into the kept bookmark and moves the others to the
+trash. See [ADR 0028](adr/0028-duplicate-finder-and-merge.md).
+
 ## Public share links
 
 `POST /api/shares` creates a read-only link to a collection or cockpit tab

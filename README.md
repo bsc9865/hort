@@ -120,6 +120,12 @@ add, remove or replace tags, move them to a collection, send them to the catalog
 in one go. Every bulk change can be undone from the message that follows (for 30 days via the
 API).
 
+## Duplicates
+
+**Library → Duplicates** lists addresses you saved more than once (http/https, `www.`, trailing
+slashes and tracking parameters do not matter). Merging keeps one bookmark with all tags,
+collections, notes and cockpit places; the other copies go to the trash.
+
 ## Sharing
 
 **Share** on a collection or cockpit tab creates a public read-only link, optionally with a
