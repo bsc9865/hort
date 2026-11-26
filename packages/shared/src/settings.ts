@@ -16,6 +16,8 @@ export const userSettingsSchema = z
       .min(0)
       .max(TRASH_RETENTION_MAX_DAYS)
       .default(TRASH_RETENTION_DEFAULT_DAYS),
+    /** Check saved links for dead pages in the background (ADR 0029). */
+    linkCheckEnabled: z.boolean().default(true),
   })
   .meta({ id: 'UserSettings' });
 export type UserSettings = z.infer<typeof userSettingsSchema>;
@@ -23,6 +25,7 @@ export type UserSettings = z.infer<typeof userSettingsSchema>;
 export const updateUserSettingsSchema = z
   .object({
     trashRetentionDays: z.number().int().min(0).max(TRASH_RETENTION_MAX_DAYS).optional(),
+    linkCheckEnabled: z.boolean().optional(),
   })
   .strict()
   .meta({ id: 'UpdateUserSettingsRequest' });

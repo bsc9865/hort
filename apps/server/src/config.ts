@@ -16,6 +16,8 @@ const envSchema = z.object({
   TRUST_PROXY: z.stringbool().default(false),
   /** Allow fetching pages in private networks (home lab). Off by default: SSRF protection. */
   ALLOW_PRIVATE_NETWORKS: z.stringbool().default(false),
+  /** Check saved links for dead pages in the background (ADR 0029). */
+  LINK_CHECK: z.stringbool().default(true),
   /** Directory with the built web app (index.html + assets). */
   WEB_DIR: z.string().min(1).default(DEFAULT_WEB_DIR),
 });
@@ -30,6 +32,7 @@ export interface Config {
   trustProxy: boolean;
   webDir: string;
   allowPrivateNetworks: boolean;
+  linkCheck: boolean;
 }
 
 export class ConfigError extends Error {
@@ -58,6 +61,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     TRUST_PROXY,
     WEB_DIR,
     ALLOW_PRIVATE_NETWORKS,
+    LINK_CHECK,
   } = result.data;
   return {
     env: NODE_ENV,
@@ -68,5 +72,6 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     trustProxy: TRUST_PROXY,
     webDir: WEB_DIR,
     allowPrivateNetworks: ALLOW_PRIVATE_NETWORKS,
+    linkCheck: LINK_CHECK,
   };
 }

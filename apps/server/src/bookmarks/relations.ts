@@ -8,9 +8,11 @@ import {
   dashboardTabs,
   eq,
   inArray,
+  linkChecks,
   tags,
   type DbExecutor,
 } from '@hort/db';
+import type { LinkCheck } from '@hort/shared';
 
 export interface CockpitPlacement {
   tabId: string;
@@ -24,6 +26,7 @@ export interface BookmarkRelations {
   collectionPaths: string[];
   collections: { id: string; path: string }[];
   cockpitPlacements: CockpitPlacement[];
+  linkCheck: LinkCheck | null;
 }
 
 export const NO_RELATIONS: BookmarkRelations = {
@@ -31,6 +34,7 @@ export const NO_RELATIONS: BookmarkRelations = {
   collectionPaths: [],
   collections: [],
   cockpitPlacements: [],
+  linkCheck: null,
 };
 
 /** Full path ("Work / Tools") for every collection of a user. */
@@ -67,7 +71,7 @@ export function loadRelations(
   const result = new Map<string, BookmarkRelations>(
     bookmarkIds.map((id) => [
       id,
-      { tags: [], collectionPaths: [], collections: [], cockpitPlacements: [] },
+      { tags: [], collectionPaths: [], collections: [], cockpitPlacements: [], linkCheck: null },
     ]),
   );
   if (bookmarkIds.length === 0) return result;
@@ -121,6 +125,22 @@ export function loadRelations(
     .all();
   for (const { bookmarkId, ...placement } of placements) {
     result.get(bookmarkId)?.cockpitPlacements.push(placement);
+  }
+
+  const checks = db
+    .select()
+    .from(linkChecks)
+    .where(inArray(linkChecks.bookmarkId, bookmarkIds))
+    .all();
+  for (const check of checks) {
+    const relations = result.get(check.bookmarkId);
+    if (!relations) continue;
+    relations.linkCheck = {
+      state: check.state,
+      httpStatus: check.httpStatus,
+      finalUrl: check.finalUrl,
+      checkedAt: check.checkedAt.toISOString(),
+    };
   }
   return result;
 }

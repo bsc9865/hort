@@ -22,6 +22,7 @@ import { publicShareRoutes } from './routes/public-shares.js';
 import { shareRoutes } from './routes/shares.js';
 import { tokenRoutes } from './routes/tokens.js';
 import { trashRoutes } from './routes/trash.js';
+import { linkCheckRoutes } from './routes/link-checks.js';
 import { mountWebApp } from './static.js';
 
 export interface AppDeps {
@@ -118,6 +119,7 @@ export function createApp(deps: AppDeps) {
   api.route('/', collectionRoutes());
   api.route('/', tagRoutes());
   api.route('/', trashRoutes());
+  api.route('/', linkCheckRoutes());
   api.route('/', settingsRoutes());
   api.route('/', tokenRoutes());
   api.route('/', shareRoutes());

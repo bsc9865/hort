@@ -7,7 +7,16 @@
 
 import { BOOKMARK_TYPES, type BookmarkType } from '@hort/shared';
 
-export const IS_VALUES = ['unread', 'reading', 'read', 'pinned', 'catalog', 'trashed'] as const;
+export const IS_VALUES = [
+  'unread',
+  'reading',
+  'read',
+  'pinned',
+  'catalog',
+  'trashed',
+  'broken',
+  'redirect',
+] as const;
 export type IsValue = (typeof IS_VALUES)[number];
 
 export interface TextTerm {

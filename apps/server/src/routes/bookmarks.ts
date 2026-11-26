@@ -7,6 +7,7 @@ import {
   bookmarks,
   desc,
   eq,
+  linkChecks,
   lt,
   ne,
   type BookmarkRow,
@@ -495,6 +496,8 @@ export function bookmarkRoutes() {
       if (tagNames) setBookmarkTags(tx, user.id, existing.id, tagNames);
       if (collectionIds) setBookmarkCollections(tx, user.id, existing.id, collectionIds);
       if (urlChanged) enqueueMetadata(tx, existing.id);
+      // The old check result belongs to the old address.
+      if (urlChanged) tx.delete(linkChecks).where(eq(linkChecks.bookmarkId, existing.id)).run();
       return updated;
     });
     if (urlChanged) services.worker.notify();

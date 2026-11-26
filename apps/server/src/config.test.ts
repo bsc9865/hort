@@ -12,6 +12,7 @@ describe('loadConfig', () => {
       publicOrigin: undefined,
       trustProxy: false,
       allowPrivateNetworks: false,
+      linkCheck: true,
     });
   });
 

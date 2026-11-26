@@ -104,6 +104,7 @@ describe('settings and auto-empty', () => {
     const { client } = await signedIn();
     expect(userSettingsSchema.parse(await (await client.get('/api/settings')).json())).toEqual({
       trashRetentionDays: 30,
+      linkCheckEnabled: true,
     });
     expect((await client.patch('/api/settings', { trashRetentionDays: -1 })).status).toBe(400);
     expect((await client.patch('/api/settings', { unknown: 1 })).status).toBe(400);

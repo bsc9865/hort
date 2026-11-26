@@ -1,5 +1,6 @@
 import {
   BULK_ACTION_TYPES,
+  LINK_CHECK_STATES,
   BOOKMARK_SOURCES,
   BOOKMARK_STATUSES,
   BOOKMARK_TYPES,
@@ -460,6 +461,31 @@ export const shares = sqliteTable(
   ],
 );
 
+// ---------- link checks ----------
+
+/** Latest dead link check per bookmark (ADR 0029); reset when the URL changes. */
+export const linkChecks = sqliteTable(
+  'link_checks',
+  {
+    bookmarkId: text('bookmark_id')
+      .primaryKey()
+      .references(() => bookmarks.id, { onDelete: 'cascade' }),
+    state: text('state', { enum: LINK_CHECK_STATES }).notNull(),
+    httpStatus: integer('http_status'),
+    finalUrl: text('final_url'),
+    /** Transient failures in a row (timeouts, server errors). */
+    failures: integer('failures').notNull().default(0),
+    checkedAt: timestamp('checked_at').notNull(),
+    nextCheckAt: timestamp('next_check_at').notNull(),
+  },
+  (t) => [
+    index('link_checks_next_idx').on(t.nextCheckAt),
+    index('link_checks_state_idx').on(t.state),
+    check('link_checks_state_check', oneOf(t.state, LINK_CHECK_STATES)),
+    check('link_checks_failures_check', sql`${t.failures} >= 0`),
+  ],
+);
+
 // ---------- audit log ----------
 
 /**
@@ -494,6 +520,7 @@ export type SessionRow = typeof sessions.$inferSelect;
 export type ApiTokenRow = typeof apiTokens.$inferSelect;
 export type ShareRow = typeof shares.$inferSelect;
 export type AuditLogRow = typeof auditLog.$inferSelect;
+export type LinkCheckRow = typeof linkChecks.$inferSelect;
 export type BookmarkRow = typeof bookmarks.$inferSelect;
 export type NewBookmarkRow = typeof bookmarks.$inferInsert;
 export type TagRow = typeof tags.$inferSelect;

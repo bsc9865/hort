@@ -1,6 +1,7 @@
 import { httpUrlSchema } from './url.js';
 import { z } from 'zod';
 import { collectionIdListSchema } from './collection.js';
+import { linkCheckSchema } from './link-check.js';
 import { tagListSchema } from './tag.js';
 
 export const BOOKMARK_TYPES = ['link', 'note', 'image', 'file', 'pdf'] as const;
@@ -73,6 +74,8 @@ export const bookmarkSchema = z
         groupName: z.string(),
       }),
     ),
+    /** Latest result of the dead link checker; null until checked. */
+    linkCheck: linkCheckSchema.nullable(),
     openCount: z.number().int().nonnegative(),
     lastOpenedAt: z.iso.datetime().nullable(),
     /** When the bookmark was moved to the trash; null outside the trash. */

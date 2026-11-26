@@ -14,3 +14,4 @@ export * from './token.js';
 export * from './share.js';
 export * from './bulk.js';
 export * from './duplicates.js';
+export * from './link-check.js';

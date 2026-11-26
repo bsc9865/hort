@@ -46,6 +46,7 @@ export function createTestApp(env: Record<string, string> = {}): TestContext {
   // Outgoing fetches may only reach local fixture servers (127.0.0.1).
   const services = createServices(config, database.db, logger, {
     isAllowedAddress: onlyLoopbackV4,
+    linkCheckSpacingMs: 0,
   });
   const app = createApp({ config, db: database.db, version: '1.2.3', logger, services });
   return { app, db: database.db, logError, services };

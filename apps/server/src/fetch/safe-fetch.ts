@@ -16,6 +16,10 @@ export interface SafeFetchOptions {
   maxRedirects?: number;
   accept?: string;
   signal?: AbortSignal;
+  /** `HEAD` asks for headers only; default `GET`. */
+  method?: 'GET' | 'HEAD';
+  /** Stop after the status line and headers of the final response (empty body). */
+  headersOnly?: boolean;
   /** Decides whether an IP may be contacted; defaults to blocking private/reserved ranges. */
   isAllowedAddress?: (address: string) => boolean;
 }
@@ -71,7 +75,7 @@ export async function safeFetch(input: string, options: SafeFetchOptions): Promi
   for (let redirects = 0; ; redirects++) {
     let response: IncomingMessage;
     try {
-      response = await request(url, isAllowed, signal, options.accept);
+      response = await request(url, isAllowed, signal, options.accept, options.method);
     } catch (error) {
       throw toFetchError(error, timeout, timeoutMs);
     }
@@ -93,6 +97,17 @@ export async function safeFetch(input: string, options: SafeFetchOptions): Promi
     if (status < 200 || status >= 300) {
       response.resume();
       throw new FetchFailedError('http_status', `HTTP ${String(status)}`, status);
+    }
+
+    if (options.headersOnly || options.method === 'HEAD') {
+      response.destroy();
+      return {
+        url: url.toString(),
+        status,
+        headers: response.headers,
+        contentType: response.headers['content-type']?.split(';')[0]?.trim().toLowerCase(),
+        body: Buffer.alloc(0),
+      };
     }
 
     const declared = Number(response.headers['content-length']);
@@ -165,6 +180,7 @@ function request(
   isAllowed: (address: string) => boolean,
   signal: AbortSignal,
   accept = 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8',
+  method: 'GET' | 'HEAD' = 'GET',
 ): Promise<IncomingMessage> {
   const host = url.hostname.replace(/^\[|\]$/g, '');
   if (isIP(host) && !isAllowed(host)) {
@@ -175,7 +191,7 @@ function request(
     const req = client.request(
       url,
       {
-        method: 'GET',
+        method,
         signal,
         lookup: guardedLookup(isAllowed),
         headers: {

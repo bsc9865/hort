@@ -6,7 +6,9 @@ import { deleteExpiredSessions } from './auth/sessions.js';
 import { ConfigError, loadConfig } from './config.js';
 import { consoleLogger as logger } from './logger.js';
 import { createServices } from './services.js';
+import { enqueueJob } from '@hort/jobs';
 import { purgeExpiredAuditLog } from './bookmarks/bulk.js';
+import { LINK_CHECK_BATCH } from './link-check/job.js';
 import { purgeExpiredTrash } from './trash/service.js';
 import { readVersion } from './version.js';
 
@@ -38,6 +40,20 @@ function main() {
     if (purged > 0) logger.info('Emptied expired trash', { deleted: purged });
     const expiredUndo = purgeExpiredAuditLog(database.db);
     if (expiredUndo > 0) logger.info('Removed expired undo entries', { removed: expiredUndo });
+    if (config.linkCheck) {
+      // At most one batch at a time; low priority, so metadata of new bookmarks comes first.
+      enqueueJob(
+        database.db,
+        LINK_CHECK_BATCH,
+        {},
+        {
+          dedupeKey: LINK_CHECK_BATCH,
+          maxAttempts: 1,
+          priority: -1,
+        },
+      );
+      services.worker.notify();
+    }
   };
   cleanup();
   const cleanupTimer = setInterval(cleanup, 60 * 60 * 1000);

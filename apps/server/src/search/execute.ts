@@ -146,6 +146,12 @@ export function searchBookmarks(
             return { sql: 'b.pinned = 1', params: [] };
           case 'catalog':
             return { sql: "b.status = 'catalog'", params: [] };
+          case 'broken':
+          case 'redirect':
+            return {
+              sql: 'EXISTS (SELECT 1 FROM link_checks lc WHERE lc.bookmark_id = b.id AND lc.state = ?)',
+              params: [filter.value],
+            };
           case 'trashed':
             return null; // handled above
         }
