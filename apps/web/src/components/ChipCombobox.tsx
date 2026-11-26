@@ -23,6 +23,11 @@ interface ChipComboboxProps {
   /** Free text committed with Enter/comma (split at commas); omitted: only options can be picked. */
   onCreate?: (names: string[]) => void;
   maxLength?: number;
+  /**
+   * Suggestions push the content below down instead of covering it (short dialogs); they show
+   * only while typing.
+   */
+  inlineSuggestions?: boolean;
 }
 
 /** Splits typed or pasted text into names ("a, b" → ["a", "b"]). */
@@ -53,6 +58,7 @@ export function ChipCombobox({
   onRemove,
   onCreate,
   maxLength = 200,
+  inlineSuggestions = false,
 }: ChipComboboxProps) {
   const inputId = useId();
   const listId = useId();
@@ -64,7 +70,8 @@ export function ChipCombobox({
 
   const selectedKeys = new Set(selected.map((option) => option.key));
   const options = allOptions.filter((option) => !selectedKeys.has(option.key));
-  const expanded = open && options.length > 0;
+  // Inline suggestions only show while typing, so the layout does not jump after adding a chip.
+  const expanded = open && options.length > 0 && (!inlineSuggestions || text.trim() !== '');
 
   const setText = (value: string) => {
     setTextState(value);
@@ -202,7 +209,11 @@ export function ChipCombobox({
           role="listbox"
           aria-label={suggestionsLabel}
           hidden={!expanded}
-          className="absolute top-full right-0 left-0 z-50 mt-1 max-h-60 overflow-auto rounded-md border border-border bg-surface py-1 shadow-lg"
+          className={
+            inlineSuggestions
+              ? '-mx-2 -mb-1.5 max-h-48 basis-[calc(100%+1rem)] overflow-auto border-t border-border py-1'
+              : 'absolute top-full right-0 left-0 z-50 mt-1 max-h-60 overflow-auto rounded-md border border-border bg-surface py-1 shadow-lg'
+          }
         >
           {options.map((option, index) => (
             // Keyboard use goes through the input (aria-activedescendant); the mouse handler is extra.

@@ -746,6 +746,135 @@ export interface paths {
         };
         trace?: never;
     };
+    "/bookmarks/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change many bookmarks at once
+         * @description Adds, removes or replaces tags, moves bookmarks to a collection, changes their status, moves them to the trash or deletes trashed ones for good – in one transaction. Ids of other users are skipped. Except for `deleteForever`, the response carries an `operationId` that undoes the whole operation for 30 days.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BulkRequest"];
+                };
+            };
+            responses: {
+                /** @description Number of changed bookmarks and the undo handle. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BulkResponse"];
+                    };
+                };
+                /** @description Invalid input or unknown collection (VALIDATION_FAILED). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bookmarks/bulk/{id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Undo a bulk operation
+         * @description Restores tags, collections or status of the affected bookmarks as they were before the operation. Later edits to these fields are overwritten; deleted bookmarks, tags and collections are skipped.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Number of restored bookmarks. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UndoResponse"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No such operation, or older than 30 days (NOT_FOUND). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description The operation was already undone (CONFLICT). */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/assets/{id}": {
         parameters: {
             query?: never;
@@ -2955,6 +3084,49 @@ export interface components {
             pinned?: boolean;
             tags?: string[];
             collectionIds?: string[];
+        };
+        BulkResponse: {
+            affected: number;
+            operationId: string | null;
+        };
+        BulkRequest: {
+            ids: string[];
+            action: components["schemas"]["BulkAction"];
+        };
+        BulkAction: {
+            /** @enum {string} */
+            type: "addTags";
+            tags: string[];
+        } | {
+            /** @enum {string} */
+            type: "removeTags";
+            tags: string[];
+        } | {
+            /** @enum {string} */
+            type: "setTags";
+            tags: string[];
+        } | {
+            /** @enum {string} */
+            type: "move";
+            collectionId: string | null;
+        } | {
+            /** @enum {string} */
+            type: "addToCollection";
+            collectionId: string;
+        } | {
+            /** @enum {string} */
+            type: "setStatus";
+            /** @enum {string} */
+            status: "active" | "catalog";
+        } | {
+            /** @enum {string} */
+            type: "trash";
+        } | {
+            /** @enum {string} */
+            type: "deleteForever";
+        };
+        UndoResponse: {
+            restored: number;
         };
         ImportResult: {
             created: number;

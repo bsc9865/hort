@@ -9,10 +9,12 @@ import { ChipCombobox } from './ChipCombobox.js';
 interface TagInputProps {
   value: string[];
   onChange: (tags: string[]) => void;
+  /** See ChipCombobox: suggestions in the flow instead of an overlay. */
+  inlineSuggestions?: boolean;
 }
 
 /** Tag editor with suggestions from existing tags; new tags are created by typing them. */
-export function TagInput({ value, onChange }: TagInputProps) {
+export function TagInput({ value, onChange, inlineSuggestions = false }: TagInputProps) {
   const { t } = useTranslation();
   const [text, setText] = useState('');
   const [open, setOpen] = useState(false);
@@ -57,6 +59,7 @@ export function TagInput({ value, onChange }: TagInputProps) {
       }}
       onCreate={add}
       maxLength={TAG_NAME_MAX}
+      inlineSuggestions={inlineSuggestions}
     />
   );
 }

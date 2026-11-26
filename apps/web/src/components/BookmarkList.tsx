@@ -1,7 +1,7 @@
 import { splitHighlight } from '@hort/search';
 import type { Bookmark, BookmarkListResponse, SearchHighlight } from '@hort/shared';
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { ApiRequestError } from '../api/client.js';
@@ -20,6 +20,7 @@ import { hostname } from '../lib/url.js';
 import { AddToCockpitForm } from './AddToCockpitForm.js';
 import { TrashActions } from './TrashActions.js';
 import { BookmarkForm } from './BookmarkForm.js';
+import { BulkBar } from './BulkBar.js';
 import { Button } from './Button.js';
 import { Dialog } from './Dialog.js';
 import { ErrorAlert } from './ErrorAlert.js';
@@ -92,6 +93,8 @@ interface BookmarkItemProps {
   retentionDays: number | undefined;
   onAddToCockpit: (bookmark: Bookmark) => void;
   layout: Layout;
+  /** Set while selecting for a bulk action. */
+  selection: { checked: boolean; onToggle: (id: string, range: boolean) => void } | null;
 }
 
 function BookmarkItem({
@@ -104,6 +107,7 @@ function BookmarkItem({
   onDeleteForever,
   retentionDays,
   layout,
+  selection,
 }: BookmarkItemProps) {
   const formatDate = (value: Date) =>
     new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(value);
@@ -129,6 +133,19 @@ function BookmarkItem({
         />
       ) : null}
       <div className={layout === 'cards' ? 'flex gap-3 p-4' : 'contents'}>
+        {selection ? (
+          <input
+            type="checkbox"
+            checked={selection.checked}
+            aria-label={t('bulk.selectItem', { title: name })}
+            className="mt-0.5 size-5 shrink-0"
+            onChange={(event) => {
+              // React fires change on click, so the native event knows about Shift (range).
+              const native = event.nativeEvent;
+              selection.onToggle(bookmark.id, native instanceof MouseEvent && native.shiftKey);
+            }}
+          />
+        ) : null}
         <Favicon bookmark={bookmark} />
         <div className="min-w-0 flex-1">
           <a
@@ -360,6 +377,10 @@ export function BookmarkList({
   const closeEdit = useCallback(() => {
     setEditing(null);
   }, []);
+  const [selecting, setSelecting] = useState(false);
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  /** Last toggled bookmark: Shift+click selects the range from here. */
+  const anchor = useRef<string | null>(null);
 
   const removeFromList = (id: string) => {
     queryClient.setQueryData<ListData>(bookmarkKeys.list(q.trim(), view, collectionId), (data) =>
@@ -482,9 +503,56 @@ export function BookmarkList({
   ) as Record<string, SearchHighlight>;
   const total = query.data.pages[0]?.total ?? null;
   const searching = q.trim() !== '';
+  // Only listed bookmarks count (the selection survives paging, but not a new query).
+  const selectedIds = items.filter((b) => selected.has(b.id)).map((b) => b.id);
+
+  const onToggle = (id: string, range: boolean) => {
+    const next = new Set(selected);
+    const select = !next.has(id);
+    const from = range && anchor.current ? items.findIndex((b) => b.id === anchor.current) : -1;
+    const to = items.findIndex((b) => b.id === id);
+    const span =
+      from === -1 ? [id] : items.slice(Math.min(from, to), Math.max(from, to) + 1).map((b) => b.id);
+    for (const each of span) {
+      if (select) next.add(each);
+      else next.delete(each);
+    }
+    anchor.current = id;
+    setSelected(next);
+  };
 
   return (
     <div className="flex flex-col gap-4">
+      {selecting ? (
+        <BulkBar
+          view={view}
+          selected={selectedIds}
+          loaded={items.length}
+          onSelectAll={() => {
+            setSelected(new Set(items.map((b) => b.id)));
+          }}
+          onSelectNone={() => {
+            setSelected(new Set());
+          }}
+          onFinish={() => {
+            setSelecting(false);
+            setSelected(new Set());
+            anchor.current = null;
+          }}
+        />
+      ) : items.length > 0 ? (
+        <div className="flex justify-end">
+          <Button
+            variant="secondary"
+            className="px-3 py-1.5"
+            onClick={() => {
+              setSelecting(true);
+            }}
+          >
+            {t('bulk.select')}
+          </Button>
+        </div>
+      ) : null}
       {searching ? (
         // Announced politely, so screen reader users hear how many results their typing found.
         <p role="status" className="text-sm text-muted">
@@ -516,6 +584,7 @@ export function BookmarkList({
             onDeleteForever={onDeleteForever}
             retentionDays={retentionDays}
             layout={layout}
+            selection={selecting ? { checked: selected.has(bookmark.id), onToggle } : null}
           />
         ))}
       </ul>

@@ -1,6 +1,8 @@
 import type {
   Bookmark,
   BookmarkListResponse,
+  BulkAction,
+  BulkResponse,
   CreateBookmarkRequest,
   LinkPreviewResponse,
   UpdateBookmarkRequest,
@@ -82,4 +84,16 @@ export async function deleteForever(id: string): Promise<void> {
 /** Empties the trash; returns how many bookmarks were deleted. */
 export async function emptyTrash(): Promise<number> {
   return (await unwrap(api.DELETE('/trash'))).deleted;
+}
+
+/** Applies one action to many bookmarks; `operationId` undoes it (null for "delete forever"). */
+export function bulkAction(ids: string[], action: BulkAction): Promise<BulkResponse> {
+  return unwrap(api.POST('/bookmarks/bulk', { body: { ids, action } }));
+}
+
+/** Undoes a bulk operation; returns how many bookmarks were restored. */
+export async function undoBulk(operationId: string): Promise<number> {
+  return (
+    await unwrap(api.POST('/bookmarks/bulk/{id}/undo', { params: { path: { id: operationId } } }))
+  ).restored;
 }
