@@ -35,6 +35,13 @@ curl -H "Authorization: Bearer $TOKEN" -H "content-type: application/json" \
   https://hort.example.org/api/bookmarks
 ```
 
+## Saving many at once
+
+`POST /api/bookmarks/batch` saves up to 100 addresses in one transaction with shared `tags`,
+`collectionIds` and optionally a `newCollectionName`; already saved and repeated addresses are
+skipped (`skipDuplicates`, default true). `POST /api/bookmarks/lookup` (`{"urls":[…]}`) tells which
+of up to 100 URLs are already saved. See [ADR 0031](adr/0031-save-all-tabs-and-new-tab-page.md).
+
 ## Bulk changes
 
 `POST /api/bookmarks/bulk` applies one action to up to 1000 bookmarks in a single transaction,

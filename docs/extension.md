@@ -15,13 +15,24 @@ Policy; use the extension there.
 
 ## Extension (Chrome, Edge, Firefox)
 
-Not yet in the browser stores. Build it yourself or download the `browser-extension` artifact
+There are two variants from the same code; install **one** of them:
+
+- **Hort** – save pages (popup, "save all tabs").
+- **Hort – cockpit new tab** – the same, plus your cockpit as the browser's new-tab page. A
+  new-tab override cannot be switched off inside an extension, hence a separate variant.
+
+Not yet in the browser stores. Build them yourself or download the `browser-extension` artifact
 of a CI run:
 
 ```
 pnpm install
-pnpm --filter @hort/extension zip   # apps/extension/.output/hort-extension-*-{chrome,firefox}.zip
+pnpm --filter @hort/extension zip
+# apps/extension/.output/hort-extension-*-{chrome,firefox}.zip
+# apps/extension/.output/newtab/hort-extension-newtab-*-{chrome,firefox}.zip
 ```
+
+For an unpacked install use `apps/extension/.output/chrome-mv3` (plain) or
+`apps/extension/.output/newtab/chrome-mv3` (new tab) after `pnpm --filter @hort/extension build`.
 
 **Chrome / Edge**: open `chrome://extensions`, enable _Developer mode_, _Load unpacked_ and pick
 `apps/extension/.output/chrome-mv3` (after `pnpm --filter @hort/extension build`).
@@ -44,13 +55,31 @@ note, collections, library or catalog, and optionally a cockpit group. Save with
 <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd>. Pages you already saved are recognized; saving
 then updates the existing bookmark.
 
+### Save all tabs
+
+**Save all tabs of this window** in the popup lists the window's web pages (each address once,
+up to 100). Pages you already saved are marked and unticked. Choose tags and a collection –
+by default a new one named "Tabs of <date>" – and save them in one go. The first time, the
+browser asks for access to your tabs (needed to read their addresses); in Firefox the popup may
+close while asking, just open it again.
+
+### Cockpit as new tab (new-tab variant)
+
+Every new tab shows your cockpit: tabs, groups and links (read only), with the quick filter
+(<kbd>F</kbd>, <kbd>Enter</kbd> opens the first match). Links open in the same tab. The last
+cockpit is kept locally, so the page appears instantly and also works offline; fresh data loads
+in the background. **Edit in Hort** opens the web app. A read-only token is enough for this page.
+
 ### Privacy
 
 The extension talks only to your Hort server. It reads the address and title of the current
-tab when you open the popup (`activeTab`), stores the server address and token locally, and
-sends no cookies, telemetry or anything to third parties.
+tab when you open the popup (`activeTab`), the addresses of all tabs of a window only for
+"save all tabs" (optional `tabs` permission, asked on first use), stores the server address,
+token and – in the new-tab variant – the last cockpit and favicons locally, and sends no
+cookies, telemetry or anything to third parties.
 
 ### Development
 
 `pnpm --filter @hort/extension dev` (Chrome) or `dev:firefox` starts a browser with the
-extension and hot reload. See [ADR 0023](adr/0023-browser-extension-and-bookmarklet.md).
+extension and hot reload (`HORT_NEWTAB=1` for the new-tab variant). See
+[ADR 0023](adr/0023-browser-extension-and-bookmarklet.md) and [ADR 0031](adr/0031-save-all-tabs-and-new-tab-page.md).

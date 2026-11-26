@@ -33,14 +33,14 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 - [x] P1 Browser extension (WXT): save current page with title, tags, note, target (dashboard group / collection / catalog)
 - [x] P1 Bookmarklet (fallback for any browser)
 - [x] P2 "Already saved" detection in extension and UI (normalized URL)
-- [ ] P2 Save all open tabs / current window at once
+- [x] P2 Save all open tabs / current window at once
 
 **Cockpit (dashboard)**
 
 - [x] P1 Dashboard tabs → groups → links; 1–6 columns per tab
 - [x] P1 Drag & drop for links, groups, tabs (dnd-kit), keyboard alternative
 - [x] P1 Colors for tabs, groups, links; alphabetical sort option
-- [ ] P2 Dashboard as browser new-tab page (via extension)
+- [x] P2 Dashboard as browser new-tab page (via extension)
 - [x] P2 Dynamic tab bar for many tabs; quick filter on the dashboard
 
 **Library**

@@ -94,6 +94,7 @@ hashed, revocable; [ADR 0022](adr/0022-api-tokens.md), [docs/api.md](api.md)).
 | `GET/PATCH/DELETE /api/bookmarks/{id}`                                       | Read, update, move to trash                                                                                        |
 | `POST /api/bookmarks/{id}/check`, `/api/link-checks/{run,summary}`           | Dead link checker ([ADR 0029](adr/0029-dead-link-checker.md))                                                      |
 | `GET /api/bookmarks/duplicates`, `POST /api/bookmarks/merge`                 | Duplicate finder and merge ([ADR 0028](adr/0028-duplicate-finder-and-merge.md))                                    |
+| `POST /api/bookmarks/batch`, `POST /api/bookmarks/lookup`                    | Save many / look up many URLs ([ADR 0031](adr/0031-save-all-tabs-and-new-tab-page.md))                             |
 | `POST /api/bookmarks/bulk`, `…/bulk/{id}/undo`                               | Bulk actions with undo ([ADR 0027](adr/0027-bulk-actions-and-undo.md))                                             |
 | `GET /api/dashboard`                                                         | Whole cockpit (tabs → groups → links) in one request                                                               |
 | `POST/PATCH/DELETE /api/dashboard/{tabs,groups,items}`                       | Edit the cockpit ([ADR 0013](adr/0013-cockpit.md))                                                                 |

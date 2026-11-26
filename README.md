@@ -111,7 +111,8 @@ Rarely used links go to the catalog: drag a cockpit link onto the catalog drop z
 
 **Settings → Bookmarklet** gives you a button for the bookmarks bar that works in every browser.
 The browser extension for Chrome, Edge and Firefox saves with tags, note, collections and a
-cockpit group in one step: [docs/extension.md](docs/extension.md).
+cockpit group in one step, saves all tabs of a window at once, and – in its "cockpit new tab"
+variant – shows your cockpit on every new tab: [docs/extension.md](docs/extension.md).
 
 ## On your phone
 
