@@ -1,14 +1,18 @@
 import {
   apiErrorSchema,
   authResponseSchema,
+  bookmarkLookupManyResponseSchema,
   bookmarkLookupResponseSchema,
   bookmarkSchema,
   collectionListResponseSchema,
+  createBookmarksBatchResponseSchema,
   dashboardSchema,
   tagListResponseSchema,
   type Bookmark,
   type CollectionSummary,
   type CreateBookmarkRequest,
+  type CreateBookmarksBatchRequest,
+  type CreateBookmarksBatchResponse,
   type Dashboard,
   type ErrorCode,
   type UpdateBookmarkRequest,
@@ -103,6 +107,54 @@ export class HortClient {
 
   updateBookmark(id: string, changes: UpdateBookmarkRequest): Promise<Bookmark> {
     return this.request('PATCH', `/bookmarks/${encodeURIComponent(id)}`, bookmarkSchema, changes);
+  }
+
+  /** Saves many pages at once (all tabs of a window); duplicates are skipped by the server. */
+  createBatch(body: CreateBookmarksBatchRequest): Promise<CreateBookmarksBatchResponse> {
+    return this.request('POST', '/bookmarks/batch', createBookmarksBatchResponseSchema, body);
+  }
+
+  /** Bookmark ids of the URLs that are already saved. */
+  async lookupMany(urls: string[]): Promise<Map<string, string>> {
+    if (urls.length === 0) return new Map();
+    const { matches } = await this.request(
+      'POST',
+      '/bookmarks/lookup',
+      bookmarkLookupManyResponseSchema,
+      { urls },
+    );
+    return new Map(matches.map((match) => [match.url, match.bookmarkId]));
+  }
+
+  /**
+   * A cached image (favicon) as a data URL, or null. Assets need the token, so `<img src>`
+   * cannot load them directly.
+   */
+  async assetDataUrl(path: string): Promise<string | null> {
+    if (!path.startsWith('/api/assets/')) return null;
+    let res: Response;
+    try {
+      res = await this.fetchImpl(`${this.connection.serverUrl}${path}`, {
+        headers: { authorization: `Bearer ${this.connection.token}` },
+        credentials: 'omit',
+      });
+    } catch {
+      // Offline: the letter placeholder stays.
+      return null;
+    }
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    if (!blob.type.startsWith('image/')) return null;
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        resolve(typeof reader.result === 'string' ? reader.result : null);
+      };
+      reader.onerror = () => {
+        resolve(null);
+      };
+      reader.readAsDataURL(blob);
+    });
   }
 
   /** Places the bookmark in a cockpit group; already being there is fine. */

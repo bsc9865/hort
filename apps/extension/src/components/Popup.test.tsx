@@ -34,6 +34,8 @@ function setup({
   existing = null as ReturnType<typeof sampleBookmark> | null,
   connected = true,
   currentTab = tab,
+  windowTabs = [] as { url: string; title: string }[],
+  tabsGranted = true,
 } = {}) {
   const { fetchImpl, calls } = fakeFetch({
     'GET /bookmarks/lookup': () => ({ status: 200, body: { bookmark: existing } }),
@@ -56,6 +58,18 @@ function setup({
     }),
     'PATCH /bookmarks/b1': () => ({ status: 200, body: sampleBookmark() }),
     'POST /dashboard/items': () => ({ status: 201, body: {} }),
+    'POST /bookmarks/lookup': () => ({
+      status: 200,
+      body: { matches: [{ url: 'https://example.org/known', bookmarkId: 'k1' }] },
+    }),
+    'POST /bookmarks/batch': (call: Call) => ({
+      status: 201,
+      body: {
+        createdIds: (call.body as { items: unknown[] }).items.map((_, i) => `n${String(i)}`),
+        skipped: 0,
+        collectionId: 'c-new',
+      },
+    }),
   });
   const deps: PopupDeps = {
     loadConnection: () => Promise.resolve(connected ? connection : null),
@@ -64,6 +78,8 @@ function setup({
     openOptions: vi.fn(),
     openUrl: vi.fn(),
     close: vi.fn(),
+    windowTabs: () => Promise.resolve(windowTabs),
+    requestTabsPermission: vi.fn(() => Promise.resolve(tabsGranted)),
   };
   render(<Popup deps={deps} />);
   return { deps, calls };
@@ -145,5 +161,54 @@ describe('Popup', () => {
   it('refuses pages that are not web addresses', async () => {
     setup({ currentTab: { url: 'chrome://extensions', title: 'Extensions' } });
     expect(await screen.findByText(/can’t be saved/)).toBeInTheDocument();
+  });
+
+  it('saves all tabs of the window into a new collection, skipping saved ones', async () => {
+    const { calls, deps } = setup({
+      windowTabs: [
+        { url: 'https://example.org/one', title: 'One' },
+        { url: 'chrome://settings', title: 'Settings' },
+        { url: 'https://example.org/known', title: 'Known' },
+        { url: 'https://example.org/one', title: 'One again' },
+        { url: 'https://example.org/two', title: 'Two' },
+      ],
+    });
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Save all tabs of this window' }),
+    );
+    expect(deps.requestTabsPermission).toHaveBeenCalled();
+    const list = await screen.findByRole('list', { name: 'Tabs to save' });
+    expect(within(list).getAllByRole('checkbox')).toHaveLength(3);
+    expect(within(list).getByRole('checkbox', { name: /Known/ })).not.toBeChecked();
+    expect(screen.getByLabelText<HTMLInputElement>('Name of the new collection').value).toMatch(
+      /^Tabs of /,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Save 2 tabs' }));
+    expect(await screen.findByText('2 tabs saved.')).toBeInTheDocument();
+    const batch = calls.find((call) => call.path === '/bookmarks/batch');
+    expect(batch?.body).toMatchObject({
+      items: [
+        { url: 'https://example.org/one', title: 'One' },
+        { url: 'https://example.org/two', title: 'Two' },
+      ],
+      source: 'extension',
+    });
+    expect((batch?.body as { newCollectionName: string }).newCollectionName).toMatch(/^Tabs of /);
+    // The confirmation stays a moment longer than for a single page.
+    await waitFor(
+      () => {
+        expect(deps.close).toHaveBeenCalled();
+      },
+      { timeout: 3000 },
+    );
+  });
+
+  it('explains when access to the tabs is refused', async () => {
+    setup({ tabsGranted: false });
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Save all tabs of this window' }),
+    );
+    expect(await screen.findByText(/Without access to your tabs/)).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Tabs to save' })).not.toBeInTheDocument();
   });
 });

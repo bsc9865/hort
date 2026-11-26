@@ -5,6 +5,7 @@ import type { HortClient } from '../lib/client.js';
 import type { Connection } from '../lib/settings.js';
 import { CollectionChecklist } from './CollectionChecklist.js';
 import { ErrorMessage } from './ErrorMessage.js';
+import { SaveTabs } from './SaveTabs.js';
 import { TagField } from './TagField.js';
 
 export interface Tab {
@@ -20,6 +21,10 @@ export interface PopupDeps {
   openOptions: () => void;
   openUrl: (url: string) => void;
   close: () => void;
+  /** Address and title of every tab in the current window (needs the "tabs" permission). */
+  windowTabs: () => Promise<Tab[]>;
+  /** Asks for the optional "tabs" permission (must run in a click handler). */
+  requestTabsPermission: () => Promise<boolean>;
 }
 
 interface Loaded {
@@ -35,7 +40,7 @@ interface Loaded {
 type State =
   | { kind: 'loading' }
   | { kind: 'notConnected' }
-  | { kind: 'unsupported' }
+  | { kind: 'unsupported'; connection: Connection }
   | { kind: 'failed'; error: unknown }
   | { kind: 'ready'; data: Loaded };
 
@@ -45,13 +50,29 @@ const CLOSE_DELAY_MS = 800;
 export function Popup({ deps }: { deps: PopupDeps }) {
   const { t } = useTranslation();
   const [state, setState] = useState<State>({ kind: 'loading' });
+  // "Save all tabs" view: its client is created once, when the view opens.
+  const [tabsClient, setTabsClient] = useState<HortClient | null>(null);
+  const [tabsDenied, setTabsDenied] = useState(false);
+  const connection =
+    state.kind === 'ready'
+      ? state.data.connection
+      : state.kind === 'unsupported'
+        ? state.connection
+        : null;
+
+  const openTabs = async () => {
+    if (!connection) return;
+    const granted = await deps.requestTabsPermission();
+    setTabsDenied(!granted);
+    if (granted) setTabsClient(deps.createClient(connection));
+  };
 
   useEffect(() => {
     let active = true;
     const load = async (): Promise<State> => {
       const [connection, tab] = await Promise.all([deps.loadConnection(), deps.currentTab()]);
       if (!connection) return { kind: 'notConnected' };
-      if (!tab || !/^https?:\/\//i.test(tab.url)) return { kind: 'unsupported' };
+      if (!tab || !/^https?:\/\//i.test(tab.url)) return { kind: 'unsupported', connection };
       const client = deps.createClient(connection);
       // In parallel: the confirmation budget is < 500 ms.
       const [existing, tags, collections, dashboard] = await Promise.all([
@@ -101,7 +122,36 @@ export function Popup({ deps }: { deps: PopupDeps }) {
           <OptionsButton onClick={deps.openOptions} />
         </>
       ) : null}
-      {state.kind === 'ready' ? <SaveForm data={state.data} deps={deps} /> : null}
+      {tabsClient ? (
+        <SaveTabs
+          client={tabsClient}
+          windowTabs={deps.windowTabs}
+          onBack={() => {
+            setTabsClient(null);
+          }}
+          onDone={deps.close}
+        />
+      ) : (
+        <>
+          {state.kind === 'ready' ? <SaveForm data={state.data} deps={deps} /> : null}
+          {connection ? (
+            <div className="flex flex-col gap-1 border-t border-border pt-3">
+              <button
+                type="button"
+                onClick={() => {
+                  void openTabs();
+                }}
+                className="self-start rounded-md border border-border px-3 py-1.5 text-sm font-medium hover:bg-surface"
+              >
+                {t('extension.saveAllTabs')}
+              </button>
+              <p className="text-xs text-muted">
+                {tabsDenied ? t('extension.tabsPermissionDenied') : t('extension.tabsPermission')}
+              </p>
+            </div>
+          ) : null}
+        </>
+      )}
     </main>
   );
 }

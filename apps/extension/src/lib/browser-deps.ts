@@ -1,7 +1,16 @@
 import { browser } from 'wxt/browser';
+import type { NewTabDeps } from '../components/NewTab.js';
 import type { OptionsDeps } from '../components/Options.js';
 import type { PopupDeps } from '../components/Popup.js';
 import { HortClient } from './client.js';
+import {
+  loadCockpitCache,
+  loadFavicons,
+  loadSelectedTab,
+  saveCockpitCache,
+  saveFavicons,
+  saveSelectedTab,
+} from './cockpit-cache.js';
 import { loadConnection, saveConnection } from './settings.js';
 
 const createClient = (connection: Parameters<PopupDeps['createClient']>[0]) =>
@@ -26,6 +35,11 @@ export const popupDeps: PopupDeps = {
   close: () => {
     window.close();
   },
+  windowTabs: async () => {
+    const tabs = await browser.tabs.query({ currentWindow: true });
+    return tabs.flatMap((tab) => (tab.url ? [{ url: tab.url, title: tab.title ?? '' }] : []));
+  },
+  requestTabsPermission: () => browser.permissions.request({ permissions: ['tabs'] }),
 };
 
 /** Wiring of the options page to the real browser APIs. */
@@ -35,4 +49,19 @@ export const optionsDeps: OptionsDeps = {
   requestPermission: (pattern) => browser.permissions.request({ origins: [pattern] }),
   createClient,
   openUrl,
+};
+
+/** Wiring of the new-tab page (only in the "Hort with cockpit new tab" variant). */
+export const newTabDeps: NewTabDeps = {
+  loadConnection,
+  createClient,
+  loadCache: loadCockpitCache,
+  saveCache: saveCockpitCache,
+  loadFavicons,
+  saveFavicons,
+  loadSelectedTab,
+  saveSelectedTab,
+  openOptions: () => {
+    void browser.runtime.openOptionsPage();
+  },
 };

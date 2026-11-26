@@ -32,13 +32,15 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
-      - name: Build the browser extension (Chrome/Edge, Firefox)
+      - name: Build the browser extension (Chrome/Edge, Firefox; plain and new-tab variant)
         run: pnpm --filter @hort/extension zip
       - name: Upload extension packages
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: browser-extension
-          path: apps/extension/.output/*.zip
+          path: |
+            apps/extension/.output/*.zip
+            apps/extension/.output/newtab/hort-extension-newtab-*.zip
           # WXT writes to the hidden .output directory.
           include-hidden-files: true
           if-no-files-found: error

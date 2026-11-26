@@ -9,14 +9,23 @@ import { defineConfig } from 'wxt';
  */
 const e2eOrigin = process.env.HORT_E2E_ORIGIN;
 
+/**
+ * Variant "Hort – cockpit new tab" (ADR 0031): the same extension plus the new-tab page. A new-tab
+ * override cannot be optional, so it ships as its own extension; users install one of the two.
+ */
+const newTab = process.env.HORT_NEWTAB === '1';
+const variant = newTab ? '-newtab' : '';
+
 // https://wxt.dev/api/config.html
 export default defineConfig({
   srcDir: 'src',
   // Manifest V3 for every browser (Firefox would default to V2).
   manifestVersion: 3,
-  ...(e2eOrigin ? { outDir: '.output/e2e' } : {}),
+  outDir: e2eOrigin ? `.output/e2e${variant}` : `.output${newTab ? '/newtab' : ''}`,
+  // The plain variant leaves the new-tab entrypoint out.
+  ...(newTab ? {} : { filterEntrypoints: ['popup', 'options'] }),
   zip: {
-    artifactTemplate: 'hort-extension-{{version}}-{{browser}}.zip',
+    artifactTemplate: `hort-extension${variant}-{{version}}-{{browser}}.zip`,
     sourcesTemplate: 'hort-extension-{{version}}-sources.zip',
   },
   // Explicit imports everywhere: plain TypeScript, no generated globals needed for typecheck.
@@ -27,10 +36,14 @@ export default defineConfig({
     resolve: { conditions: ['source', ...defaultClientConditions] },
   }),
   manifest: ({ browser }) => ({
-    name: 'Hort',
-    description: 'Save the current page to your Hort, the self-hosted bookmark manager.',
+    name: newTab ? 'Hort – cockpit new tab' : 'Hort',
+    description: newTab
+      ? 'Your Hort cockpit as the new-tab page, and save pages to your self-hosted bookmark manager.'
+      : 'Save the current page to your Hort, the self-hosted bookmark manager.',
     // activeTab: address and title of the current tab, only when you open the popup.
-    permissions: ['activeTab', 'storage'],
+    // tabs (optional): addresses of all tabs, asked for on first use of "Save all tabs".
+    permissions: ['activeTab', 'storage', ...(e2eOrigin ? ['tabs'] : [])],
+    optional_permissions: e2eOrigin ? [] : ['tabs'],
     // Access to your Hort server only, requested at runtime for exactly its address.
     optional_host_permissions: ['http://*/*', 'https://*/*'],
     ...(e2eOrigin ? { host_permissions: [`${e2eOrigin}/*`] } : {}),
@@ -44,7 +57,7 @@ export default defineConfig({
       ? {
           browser_specific_settings: {
             gecko: {
-              id: 'extension@hort.invalid',
+              id: newTab ? 'newtab@hort.invalid' : 'extension@hort.invalid',
               strict_min_version: '140.0',
               // Talks only to the user's own server; nothing goes to developers or third parties.
               data_collection_permissions: { required: ['none'] },
