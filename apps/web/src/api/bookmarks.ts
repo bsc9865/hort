@@ -3,11 +3,13 @@ import type {
   BookmarkListResponse,
   BulkAction,
   BulkResponse,
+  DuplicateListResponse,
+  MergeResponse,
   CreateBookmarkRequest,
   LinkPreviewResponse,
   UpdateBookmarkRequest,
 } from '@hort/shared';
-import { infiniteQueryOptions } from '@tanstack/react-query';
+import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 import { api, omitUndefined, unwrap } from './client.js';
 
 export const bookmarkKeys = {
@@ -15,6 +17,7 @@ export const bookmarkKeys = {
   /** One cache entry per view and search query ('' = plain listing). */
   list: (q = '', view: LibraryView = 'library', collectionId = '') =>
     [...bookmarkKeys.all, 'list', view, collectionId, q] as const,
+  duplicates: () => [...bookmarkKeys.all, 'duplicates'] as const,
 };
 
 export type LibraryView = 'library' | 'catalog' | 'trash';
@@ -96,4 +99,16 @@ export async function undoBulk(operationId: string): Promise<number> {
   return (
     await unwrap(api.POST('/bookmarks/bulk/{id}/undo', { params: { path: { id: operationId } } }))
   ).restored;
+}
+
+/** Groups of bookmarks with the same (normalized) address. */
+export const duplicatesQuery = queryOptions({
+  queryKey: bookmarkKeys.duplicates(),
+  queryFn: ({ signal }): Promise<DuplicateListResponse> =>
+    unwrap(api.GET('/bookmarks/duplicates', { signal })),
+});
+
+/** Merges `mergeIds` into `keepId`; the merged bookmarks move to the trash. */
+export function mergeBookmarks(keepId: string, mergeIds: string[]): Promise<MergeResponse> {
+  return unwrap(api.POST('/bookmarks/merge', { body: { keepId, mergeIds } }));
 }

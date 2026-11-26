@@ -83,6 +83,12 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
       label: t('palette.goTrash'),
       run: go('/library', { search: { view: 'trash' } }),
     },
+    {
+      id: 'go-duplicates',
+      label: t('palette.goDuplicates'),
+      keywords: t('palette.duplicatesKeywords'),
+      run: go('/duplicates'),
+    },
     { id: 'go-settings', label: t('palette.goSettings'), run: go('/settings') },
     {
       id: 'add',

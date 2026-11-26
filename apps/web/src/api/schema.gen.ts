@@ -537,6 +537,124 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/bookmarks/duplicates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Find duplicate bookmarks
+         * @description Groups bookmarks that point to the same address (compared normalized: http/https, `www.`, trailing slashes, tracking parameters and fragments do not matter). Library and catalog; the trash is ignored. Largest groups first, at most 100.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Duplicate groups with a suggested bookmark to keep. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DuplicateListResponse"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bookmarks/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Merge bookmarks into one
+         * @description The kept bookmark gets the tags, collections and cockpit places of the others, their notes (appended), missing title, description and images, the summed open count and the oldest save date. The merged bookmarks move to the trash.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MergeRequest"];
+                };
+            };
+            responses: {
+                /** @description The kept bookmark after the merge. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MergeResponse"];
+                    };
+                };
+                /** @description Invalid input (VALIDATION_FAILED). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description A bookmark does not exist or is in the trash (NOT_FOUND). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/bookmarks/lookup": {
         parameters: {
             query?: never;
@@ -3068,6 +3186,23 @@ export interface components {
                     description: string | null;
                 };
             };
+        };
+        DuplicateListResponse: {
+            groups: components["schemas"]["DuplicateGroup"][];
+            totalGroups: number;
+        };
+        DuplicateGroup: {
+            normalizedUrl: string;
+            suggestedKeepId: string;
+            items: components["schemas"]["Bookmark"][];
+        };
+        MergeResponse: {
+            bookmark: components["schemas"]["Bookmark"];
+            merged: number;
+        };
+        MergeRequest: {
+            keepId: string;
+            mergeIds: string[];
         };
         BookmarkLookup: {
             bookmark: components["schemas"]["Bookmark"] & (Record<string, never> | null);

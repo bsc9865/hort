@@ -623,7 +623,9 @@
     "language": "Sprache: {{language}}",
     "searchFor": "Bibliothek nach „{{query}}“ durchsuchen",
     "empty": "Nichts gefunden.",
-    "hint": "↑↓ wählen, Enter ausführen, Esc schließen. Lesezeichen öffnen in einem neuen Tab."
+    "hint": "↑↓ wählen, Enter ausführen, Esc schließen. Lesezeichen öffnen in einem neuen Tab.",
+    "goDuplicates": "Duplikate finden",
+    "duplicatesKeywords": "doppelt gleich zusammenführen duplicate"
   },
   "bulk": {
     "select": "Auswählen",
@@ -682,5 +684,38 @@
     "nothingChanged": "Nichts zu ändern.",
     "undone_one": "Rückgängig gemacht: {{count}} Lesezeichen wiederhergestellt.",
     "undone_other": "Rückgängig gemacht: {{count}} Lesezeichen wiederhergestellt."
+  },
+  "duplicates": {
+    "title": "Duplikate",
+    "navLink": "Duplikate",
+    "intro": "Lesezeichen mit derselben Adresse (http/https, www., Schrägstriche am Ende und Tracking-Parameter spielen keine Rolle). Beim Zusammenführen bleibt ein Lesezeichen mit allen Tags, Sammlungen, Notizen und Cockpit-Plätzen; die anderen kommen in den Papierkorb.",
+    "none": "Keine Duplikate gefunden.",
+    "count_one": "{{count}} Adresse mehrfach gespeichert",
+    "count_other": "{{count}} Adressen mehrfach gespeichert",
+    "moreGroups": "Angezeigt werden die größten {{shown}} von {{total}} Gruppen. Führe sie zusammen, um den Rest zu sehen.",
+    "groupLabel": "{{url}} – {{count}} Kopien",
+    "copies_one": "{{count}} Kopie",
+    "copies_other": "{{count}} Kopien",
+    "keep": "Behalten",
+    "keepLabel": "Behalten: {{title}}",
+    "suggested": "Vorschlag",
+    "merge": "Zusammenführen",
+    "mergeLabel": "{{count}} Kopien von {{url}} zusammenführen",
+    "merging": "Wird zusammengeführt…",
+    "merged_one": "{{count}} Kopie zusammengeführt; sie liegt im Papierkorb.",
+    "merged_other": "{{count}} Kopien zusammengeführt; sie liegen im Papierkorb.",
+    "mergeAll": "Alle nach Vorschlag zusammenführen",
+    "mergeAllTitle": "Alle {{count}} Gruppen zusammenführen?",
+    "mergeAllText": "Jede Gruppe behält das vorgeschlagene Lesezeichen. Die anderen Kopien kommen in den Papierkorb, dort kannst du sie wiederherstellen.",
+    "mergeAllConfirm": "Alle zusammenführen",
+    "mergeAllProgress": "{{done}} von {{total}} zusammengeführt…",
+    "mergedAll_one": "{{count}} Gruppe zusammengeführt.",
+    "mergedAll_other": "{{count}} Gruppen zusammengeführt.",
+    "cancel": "Abbrechen",
+    "savedOn": "Gespeichert am {{date}}",
+    "opened_one": "{{count}}-mal geöffnet",
+    "opened_other": "{{count}}-mal geöffnet",
+    "hasNote": "Hat eine Notiz",
+    "inCockpit": "Im Cockpit: {{places}}"
   }
 }

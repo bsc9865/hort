@@ -599,6 +599,88 @@
           "highlights"
         ]
       },
+      "DuplicateListResponse": {
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DuplicateGroup"
+            }
+          },
+          "totalGroups": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "groups",
+          "totalGroups"
+        ]
+      },
+      "DuplicateGroup": {
+        "type": "object",
+        "properties": {
+          "normalizedUrl": {
+            "type": "string"
+          },
+          "suggestedKeepId": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Bookmark"
+            },
+            "minItems": 2
+          }
+        },
+        "required": [
+          "normalizedUrl",
+          "suggestedKeepId",
+          "items"
+        ]
+      },
+      "MergeResponse": {
+        "type": "object",
+        "properties": {
+          "bookmark": {
+            "$ref": "#/components/schemas/Bookmark"
+          },
+          "merged": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "bookmark",
+          "merged"
+        ]
+      },
+      "MergeRequest": {
+        "type": "object",
+        "properties": {
+          "keepId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mergeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "minItems": 1,
+            "maxItems": 50
+          }
+        },
+        "required": [
+          "keepId",
+          "mergeIds"
+        ]
+      },
       "BookmarkLookup": {
         "type": "object",
         "properties": {
@@ -3172,6 +3254,114 @@
           },
           "401": {
             "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookmarks/duplicates": {
+      "get": {
+        "tags": [
+          "Bookmarks"
+        ],
+        "summary": "Find duplicate bookmarks",
+        "description": "Groups bookmarks that point to the same address (compared normalized: http/https, `www.`, trailing slashes, tracking parameters and fragments do not matter). Library and catalog; the trash is ignored. Largest groups first, at most 100.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Duplicate groups with a suggested bookmark to keep.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuplicateListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookmarks/merge": {
+      "post": {
+        "tags": [
+          "Bookmarks"
+        ],
+        "summary": "Merge bookmarks into one",
+        "description": "The kept bookmark gets the tags, collections and cockpit places of the others, their notes (appended), missing title, description and images, the summed open count and the oldest save date. The merged bookmarks move to the trash.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The kept bookmark after the merge.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MergeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A bookmark does not exist or is in the trash (NOT_FOUND).",
             "content": {
               "application/json": {
                 "schema": {

@@ -623,7 +623,9 @@
     "language": "Language: {{language}}",
     "searchFor": "Search library for “{{query}}”",
     "empty": "Nothing found.",
-    "hint": "↑↓ to choose, Enter to run, Esc to close. Bookmarks open in a new tab."
+    "hint": "↑↓ to choose, Enter to run, Esc to close. Bookmarks open in a new tab.",
+    "goDuplicates": "Find duplicates",
+    "duplicatesKeywords": "duplicate double same merge doppelt"
   },
   "bulk": {
     "select": "Select",
@@ -682,5 +684,38 @@
     "nothingChanged": "Nothing to change.",
     "undone_one": "Undone: {{count}} bookmark restored.",
     "undone_other": "Undone: {{count}} bookmarks restored."
+  },
+  "duplicates": {
+    "title": "Duplicates",
+    "navLink": "Duplicates",
+    "intro": "Bookmarks that point to the same address (http/https, www., trailing slashes and tracking parameters do not matter). Merging keeps one bookmark with all tags, collections, notes and cockpit places; the others go to the trash.",
+    "none": "No duplicates found.",
+    "count_one": "{{count}} address saved more than once",
+    "count_other": "{{count}} addresses saved more than once",
+    "moreGroups": "Showing the largest {{shown}} of {{total}} groups. Merge them to see the rest.",
+    "groupLabel": "{{url}} – {{count}} copies",
+    "copies_one": "{{count}} copy",
+    "copies_other": "{{count}} copies",
+    "keep": "Keep",
+    "keepLabel": "Keep: {{title}}",
+    "suggested": "Suggested",
+    "merge": "Merge",
+    "mergeLabel": "Merge {{count}} copies of {{url}}",
+    "merging": "Merging…",
+    "merged_one": "Merged {{count}} copy; it is in the trash.",
+    "merged_other": "Merged {{count}} copies; they are in the trash.",
+    "mergeAll": "Merge all as suggested",
+    "mergeAllTitle": "Merge all {{count}} groups?",
+    "mergeAllText": "Every group keeps the suggested bookmark. The other copies go to the trash, where you can restore them.",
+    "mergeAllConfirm": "Merge all",
+    "mergeAllProgress": "Merging {{done}} of {{total}}…",
+    "mergedAll_one": "Merged {{count}} group.",
+    "mergedAll_other": "Merged {{count}} groups.",
+    "cancel": "Cancel",
+    "savedOn": "Saved {{date}}",
+    "opened_one": "opened {{count}} time",
+    "opened_other": "opened {{count}} times",
+    "hasNote": "Has a note",
+    "inCockpit": "In the cockpit: {{places}}"
   }
 }

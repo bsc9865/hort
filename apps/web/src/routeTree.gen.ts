@@ -14,6 +14,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as SaveRouteImport } from './routes/save'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppDuplicatesRouteImport } from './routes/_app/duplicates'
 import { Route as AppLibraryRouteImport } from './routes/_app/library'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as STokenRouteImport } from './routes/s.$token'
@@ -42,6 +43,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppDuplicatesRoute = AppDuplicatesRouteImport.update({
+  id: '/duplicates',
+  path: '/duplicates',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppLibraryRoute = AppLibraryRouteImport.update({
   id: '/library',
   path: '/library',
@@ -63,6 +69,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/save': typeof SaveRoute
+  '/duplicates': typeof AppDuplicatesRoute
   '/library': typeof AppLibraryRoute
   '/settings': typeof AppSettingsRoute
   '/s/$token': typeof STokenRoute
@@ -71,6 +78,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/save': typeof SaveRoute
+  '/duplicates': typeof AppDuplicatesRoute
   '/library': typeof AppLibraryRoute
   '/settings': typeof AppSettingsRoute
   '/s/$token': typeof STokenRoute
@@ -82,6 +90,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/save': typeof SaveRoute
+  '/_app/duplicates': typeof AppDuplicatesRoute
   '/_app/library': typeof AppLibraryRoute
   '/_app/settings': typeof AppSettingsRoute
   '/s/$token': typeof STokenRoute
@@ -94,6 +103,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/save'
+    | '/duplicates'
     | '/library'
     | '/settings'
     | '/s/$token'
@@ -102,6 +112,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/save'
+    | '/duplicates'
     | '/library'
     | '/settings'
     | '/s/$token'
@@ -112,6 +123,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/save'
+    | '/_app/duplicates'
     | '/_app/library'
     | '/_app/settings'
     | '/s/$token'
@@ -163,6 +175,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/duplicates': {
+      id: '/_app/duplicates'
+      path: '/duplicates'
+      fullPath: '/duplicates'
+      preLoaderRoute: typeof AppDuplicatesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/library': {
       id: '/_app/library'
       path: '/library'
@@ -188,12 +207,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppDuplicatesRoute: typeof AppDuplicatesRoute
   AppLibraryRoute: typeof AppLibraryRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppIndexRoute: typeof AppIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppDuplicatesRoute: AppDuplicatesRoute,
   AppLibraryRoute: AppLibraryRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,

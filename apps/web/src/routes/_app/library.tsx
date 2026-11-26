@@ -187,6 +187,11 @@ function LibraryPage() {
                   {t('trash.view')}
                 </Link>
               </li>
+              <li>
+                <Link to="/duplicates" className={tabClass}>
+                  {t('duplicates.navLink')}
+                </Link>
+              </li>
             </ul>
           </nav>
         )}
