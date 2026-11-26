@@ -113,6 +113,13 @@ App** (Android, desktop Chrome/Edge) or Safari's Share menu → "Add to Home Scr
 On Android, links shared from other apps can go straight to Hort. Installing needs HTTPS
 (see "Behind a reverse proxy") or localhost.
 
+## Bulk changes
+
+**Select** above any bookmark list lets you tick several bookmarks (Shift+click for a range) and
+add, remove or replace tags, move them to a collection, send them to the catalog or the trash
+in one go. Every bulk change can be undone from the message that follows (for 30 days via the
+API).
+
 ## Sharing
 
 **Share** on a collection or cockpit tab creates a public read-only link, optionally with a

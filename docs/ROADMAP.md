@@ -49,7 +49,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 - [x] P1 Tags with autocomplete; notes in Markdown
 - [x] P1 Collections (nested, many-to-many)
 - [x] P1 Catalog: archive area for rarely used links (one click to move in/out of dashboard)
-- [ ] P2 Bulk actions: tag add/remove/replace, move, delete, catalog – with undo (AuditLog)
+- [x] P2 Bulk actions: tag add/remove/replace, move, delete, catalog – with undo (AuditLog)
 - [x] P1 Trash with restore, auto-empty after configurable days
 
 **Search**

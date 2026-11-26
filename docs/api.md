@@ -35,6 +35,16 @@ curl -H "Authorization: Bearer $TOKEN" -H "content-type: application/json" \
   https://hort.example.org/api/bookmarks
 ```
 
+## Bulk changes
+
+`POST /api/bookmarks/bulk` applies one action to up to 1000 bookmarks in a single transaction,
+e.g. `{"ids":["…","…"],"action":{"type":"addTags","tags":["docs"]}}`. Actions: `addTags`,
+`removeTags`, `setTags`, `move` (`collectionId` or `null`), `addToCollection`, `setStatus`
+(`active`/`catalog`), `trash`, `deleteForever` (trashed bookmarks only). The response
+`{"affected":2,"operationId":"…"}` carries an undo handle: `POST /api/bookmarks/bulk/{operationId}/undo`
+restores the previous state (once, within 30 days). See
+[ADR 0027](adr/0027-bulk-actions-and-undo.md).
+
 ## Public share links
 
 `POST /api/shares` creates a read-only link to a collection or cockpit tab

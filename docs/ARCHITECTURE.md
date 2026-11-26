@@ -92,6 +92,7 @@ hashed, revocable; [ADR 0022](adr/0022-api-tokens.md), [docs/api.md](api.md)).
 | `POST /api/bookmarks`                                                        | Save (metadata follows in the background)                                                                          |
 | `GET /api/bookmarks`                                                         | List (newest first; `view=library` or `view=catalog`) or search with `q` (ranked, highlights; [syntax](search.md)) |
 | `GET/PATCH/DELETE /api/bookmarks/{id}`                                       | Read, update, move to trash                                                                                        |
+| `POST /api/bookmarks/bulk`, `…/bulk/{id}/undo`                               | Bulk actions with undo ([ADR 0027](adr/0027-bulk-actions-and-undo.md))                                             |
 | `GET /api/dashboard`                                                         | Whole cockpit (tabs → groups → links) in one request                                                               |
 | `POST/PATCH/DELETE /api/dashboard/{tabs,groups,items}`                       | Edit the cockpit ([ADR 0013](adr/0013-cockpit.md))                                                                 |
 | `PUT /api/dashboard/tabs/order`, `…/tabs/{id}/layout`, `…/groups/{id}/items` | Reorder and move ([ADR 0014](adr/0014-cockpit-drag-and-drop.md))                                                   |
@@ -105,7 +106,7 @@ hashed, revocable; [ADR 0022](adr/0022-api-tokens.md), [docs/api.md](api.md)).
 
 Defined in `packages/db/src/schema.ts` (see [ADR 0003](adr/0003-uuidv7-ids-and-millisecond-timestamps.md)):
 `users`, `sessions`, `instance_settings`, `bookmarks`, `tags`, `bookmark_tags`, `collections`,
-`bookmark_collections`, `assets`, `jobs`, `dashboard_tabs`, `dashboard_groups`, `dashboard_items`. IDs are UUIDv7, timestamps integer milliseconds (UTC), enum columns
+`bookmark_collections`, `assets`, `jobs`, `dashboard_tabs`, `dashboard_groups`, `dashboard_items`, `api_tokens`, `shares`, `audit_log` (undo of bulk actions). IDs are UUIDv7, timestamps integer milliseconds (UTC), enum columns
 have CHECK constraints derived from `@hort/shared`, and all user data cascades on user
 deletion. Schema changes always go through a generated migration.
 
