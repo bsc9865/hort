@@ -13,3 +13,4 @@ export * from './collection.js';
 export * from './token.js';
 export * from './share.js';
 export * from './bulk.js';
+export * from './duplicates.js';

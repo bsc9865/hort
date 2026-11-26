@@ -24,6 +24,9 @@ import {
   bulkRequestSchema,
   bulkResponseSchema,
   createBookmarkRequestSchema,
+  duplicateListResponseSchema,
+  mergeRequestSchema,
+  mergeResponseSchema,
   undoResponseSchema,
   linkPreviewRequestSchema,
   linkPreviewResponseSchema,
@@ -34,6 +37,7 @@ import type { AppEnv } from '../app.js';
 import { assetUrl } from '../assets/store.js';
 import { RateLimiter } from '../auth/rate-limit.js';
 import { requireUser } from '../auth/require-user.js';
+import { findDuplicates, mergeBookmarks } from '../bookmarks/duplicates.js';
 import { runBulkAction, undoBulkAction } from '../bookmarks/bulk.js';
 import { FETCH_METADATA } from '../bookmarks/fetch-metadata-job.js';
 import { loadRelations } from '../bookmarks/relations.js';
@@ -198,6 +202,37 @@ const undoBulkRoute = createRoute({
     401: jsonError('Not signed in (UNAUTHORIZED).'),
     404: jsonError('No such operation, or older than 30 days (NOT_FOUND).'),
     409: jsonError('The operation was already undone (CONFLICT).'),
+  },
+});
+
+const duplicatesRoute = createRoute({
+  method: 'get',
+  path: '/bookmarks/duplicates',
+  tags: ['Bookmarks'],
+  summary: 'Find duplicate bookmarks',
+  description:
+    'Groups bookmarks that point to the same address (compared normalized: http/https, `www.`, trailing slashes, tracking parameters and fragments do not matter). Library and catalog; the trash is ignored. Largest groups first, at most 100.',
+  security,
+  responses: {
+    200: json(duplicateListResponseSchema, 'Duplicate groups with a suggested bookmark to keep.'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+  },
+});
+
+const mergeRoute = createRoute({
+  method: 'post',
+  path: '/bookmarks/merge',
+  tags: ['Bookmarks'],
+  summary: 'Merge bookmarks into one',
+  description:
+    'The kept bookmark gets the tags, collections and cockpit places of the others, their notes (appended), missing title, description and images, the summed open count and the oldest save date. The merged bookmarks move to the trash.',
+  security,
+  request: jsonBody(mergeRequestSchema),
+  responses: {
+    200: json(mergeResponseSchema, 'The kept bookmark after the merge.'),
+    400: jsonError('Invalid input (VALIDATION_FAILED).'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+    404: jsonError('A bookmark does not exist or is in the trash (NOT_FOUND).'),
   },
 });
 
@@ -391,6 +426,18 @@ export function bookmarkRoutes() {
       },
       200,
     );
+  });
+
+  // Registered before /bookmarks/{id}, which would otherwise match "duplicates".
+  router.openapi(duplicatesRoute, (c) => {
+    const user = requireUser(c);
+    return c.json(findDuplicates(c.var.deps.db, user.id), 200);
+  });
+
+  router.openapi(mergeRoute, (c) => {
+    const user = requireUser(c);
+    const { keepId, mergeIds } = c.req.valid('json');
+    return c.json(mergeBookmarks(c.var.deps.db, user.id, keepId, mergeIds), 200);
   });
 
   // Registered before /bookmarks/{id}, which would otherwise match "lookup".
