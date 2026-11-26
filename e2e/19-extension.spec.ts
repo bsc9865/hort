@@ -94,3 +94,54 @@ test('extension connects with a token and saves the current page', async ({
   await expect(again.getByText(/Already saved on/)).toBeVisible();
   await expect(again.getByRole('button', { name: 'Update' })).toBeVisible();
 });
+
+test('extension saves all tabs of a window into a new collection', async ({ page, request }) => {
+  await ensureAdmin(request);
+  await login(page);
+  const known = `${FIXTURE_ORIGIN}/article?tabs=known`;
+  await page.request.post('/api/bookmarks', { data: { url: known, title: 'Known tab' } });
+
+  // The connection from the first test is still stored in this browser profile.
+  const popup = await context.newPage();
+  await popup.addInitScript(
+    ({ origin, knownUrl }) => {
+      const tabs = (globalThis as unknown as { chrome: { tabs: { query: unknown } } }).chrome.tabs;
+      const all = [
+        { url: `${origin}/article?tabs=1`, title: 'Tab One' },
+        { url: knownUrl, title: 'Known tab' },
+        { url: 'chrome://extensions', title: 'Extensions' },
+        { url: `${origin}/recipe?tabs=2`, title: 'Tab Two' },
+      ];
+      tabs.query = (query: { active?: boolean }) =>
+        Promise.resolve(query.active ? [{ url: 'chrome://newtab', title: 'New tab' }] : all);
+    },
+    { origin: FIXTURE_ORIGIN, knownUrl: known },
+  );
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  // The current tab cannot be saved, but all tabs can.
+  await expect(popup.getByText(/This page can’t be saved/)).toBeVisible();
+  await popup.getByRole('button', { name: 'Save all tabs of this window' }).click();
+
+  const list = popup.getByRole('list', { name: 'Tabs to save' });
+  await expect(list.getByRole('checkbox')).toHaveCount(3);
+  await expect(list.getByRole('checkbox', { name: /Known tab/ })).not.toBeChecked();
+  await expect(list.getByText('already saved')).toBeVisible();
+  await popup.getByLabel('Name of the new collection').fill('E2E window');
+  await popup.getByLabel('Tags').fill('session');
+  await popup.getByLabel('Tags').press('Enter');
+  await expectNoA11yViolations(popup);
+  await popup.getByRole('button', { name: 'Save 2 tabs' }).click();
+  await expect(popup.getByText('2 tabs saved.')).toBeVisible();
+
+  const collections = (await (await page.request.get('/api/collections')).json()) as {
+    items: { id: string; name: string; bookmarkCount: number }[];
+  };
+  const created = collections.items.find((item) => item.name === 'E2E window');
+  expect(created?.bookmarkCount).toBe(2);
+  const one = (await (
+    await page.request.get(
+      `/api/bookmarks/lookup?url=${encodeURIComponent(`${FIXTURE_ORIGIN}/article?tabs=1`)}`,
+    )
+  ).json()) as { bookmark: { title: string; tags: string[]; source: string } };
+  expect(one.bookmark).toMatchObject({ title: 'Tab One', tags: ['session'], source: 'extension' });
+});
