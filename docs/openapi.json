@@ -134,7 +134,8 @@
                   "URL_NOT_ALLOWED",
                   "FILE_TOO_LARGE",
                   "INVALID_IMPORT_FILE",
-                  "PASSWORD_REQUIRED"
+                  "PASSWORD_REQUIRED",
+                  "LINK_CHECK_DISABLED"
                 ]
               },
               "message": {
@@ -435,6 +436,9 @@
               ]
             }
           },
+          "linkCheck": {
+            "$ref": "#/components/schemas/LinkCheck"
+          },
           "openCount": {
             "type": "integer",
             "minimum": 0
@@ -480,11 +484,52 @@
           "collectionPaths",
           "collections",
           "cockpitPlacements",
+          "linkCheck",
           "openCount",
           "lastOpenedAt",
           "trashedAt",
           "createdAt",
           "updatedAt"
+        ]
+      },
+      "LinkCheck": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "redirect",
+              "broken",
+              "failing",
+              "blocked"
+            ]
+          },
+          "httpStatus": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "finalUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "state",
+          "httpStatus",
+          "finalUrl",
+          "checkedAt"
         ]
       },
       "CreateBookmarkRequest": {
@@ -2229,6 +2274,79 @@
           "deleted"
         ]
       },
+      "RunLinkChecksResponse": {
+        "type": "object",
+        "properties": {
+          "scheduled": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "scheduled"
+        ]
+      },
+      "LinkCheckSummary": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "redirect": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "broken": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "failing": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "blocked": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unchecked": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "ok",
+              "redirect",
+              "broken",
+              "failing",
+              "blocked",
+              "unchecked"
+            ]
+          },
+          "lastCheckedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "available",
+          "enabled",
+          "counts",
+          "lastCheckedAt"
+        ]
+      },
       "UserSettings": {
         "type": "object",
         "properties": {
@@ -2237,6 +2355,10 @@
             "minimum": 0,
             "maximum": 3650,
             "default": 30
+          },
+          "linkCheckEnabled": {
+            "type": "boolean",
+            "default": true
           }
         }
       },
@@ -2247,6 +2369,9 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 3650
+          },
+          "linkCheckEnabled": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -5302,6 +5427,174 @@
           },
           "404": {
             "description": "No such bookmark in the trash (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookmarks/{id}/check": {
+      "post": {
+        "tags": [
+          "Link checks"
+        ],
+        "summary": "Check a link now",
+        "description": "Requests the page (headers only, SSRF-protected) and stores the result in `linkCheck`. Takes up to about 30 seconds for unresponsive sites.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The bookmark with its new `linkCheck`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bookmark"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such bookmark, or it is in the trash (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Link checks are turned off on this server (LINK_CHECK_DISABLED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many checks (RATE_LIMITED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/link-checks/run": {
+      "post": {
+        "tags": [
+          "Link checks"
+        ],
+        "summary": "Check all links soon",
+        "description": "Makes every bookmark due and starts the background checker. Large libraries take a while: requests to one site are spaced out.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Number of bookmarks scheduled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunLinkChecksResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Link checks are turned off (LINK_CHECK_DISABLED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/link-checks/summary": {
+      "get": {
+        "tags": [
+          "Link checks"
+        ],
+        "summary": "Link check counts",
+        "description": "How many of your bookmarks are ok, redirected, broken, failing once, not checkable or not checked yet. List them with the search operators `is:broken` and `is:redirect`.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Counts and the time of the latest check.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkCheckSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
             "content": {
               "application/json": {
                 "schema": {

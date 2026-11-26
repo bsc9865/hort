@@ -15,6 +15,7 @@ import {
   type LibraryView,
 } from '../api/bookmarks.js';
 import { dashboardKeys } from '../api/dashboard.js';
+import { checkLink, linkCheckKeys } from '../api/link-checks.js';
 import { Markdown } from '../lib/markdown.js';
 import { hostname } from '../lib/url.js';
 import { AddToCockpitForm } from './AddToCockpitForm.js';
@@ -80,6 +81,61 @@ export function tagQuery(tag: string): string {
   return /[\s"]/.test(tag) ? `tag:"${tag.replace(/"/g, '')}"` : `tag:${tag}`;
 }
 
+/** Result of the dead link checker, shown for broken and redirected links only. */
+function LinkCheckBadge({
+  bookmark,
+  name,
+  checking,
+  onRecheck,
+}: {
+  bookmark: Bookmark;
+  name: string;
+  checking: boolean;
+  onRecheck: (bookmark: Bookmark) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const check = bookmark.linkCheck;
+  if (!check || (check.state !== 'broken' && check.state !== 'redirect')) return null;
+  const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(
+    new Date(check.checkedAt),
+  );
+  const broken = check.state === 'broken';
+  return (
+    <p
+      className={`mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md px-2 py-1 text-sm ${
+        broken ? 'bg-danger-bg text-danger' : 'bg-accent/10'
+      }`}
+    >
+      <span className="font-medium">
+        {broken
+          ? check.httpStatus
+            ? t('linkCheck.badgeBrokenStatus', { status: check.httpStatus })
+            : t('linkCheck.badgeBroken')
+          : t('linkCheck.badgeRedirect')}
+      </span>
+      {!broken && check.finalUrl ? (
+        <span className="min-w-0 break-all text-muted">
+          {t('linkCheck.redirectTo', { url: check.finalUrl })}
+        </span>
+      ) : null}
+      <span className="text-xs text-muted">
+        <time dateTime={check.checkedAt}>{t('linkCheck.checkedOn', { date })}</time>
+      </span>
+      <Button
+        variant="ghost"
+        className="px-2 py-0.5 text-xs text-fg"
+        disabled={checking}
+        aria-label={t('linkCheck.recheckLabel', { title: name })}
+        onClick={() => {
+          onRecheck(bookmark);
+        }}
+      >
+        {checking ? t('linkCheck.checking') : t('linkCheck.recheck')}
+      </Button>
+    </p>
+  );
+}
+
 export type Layout = 'list' | 'cards';
 
 interface BookmarkItemProps {
@@ -92,6 +148,8 @@ interface BookmarkItemProps {
   /** Trash retention in days (0 = never); shows when a trashed bookmark is deleted. */
   retentionDays: number | undefined;
   onAddToCockpit: (bookmark: Bookmark) => void;
+  onRecheck: (bookmark: Bookmark) => void;
+  checking: boolean;
   layout: Layout;
   /** Set while selecting for a bulk action. */
   selection: { checked: boolean; onToggle: (id: string, range: boolean) => void } | null;
@@ -108,6 +166,8 @@ function BookmarkItem({
   retentionDays,
   layout,
   selection,
+  onRecheck,
+  checking,
 }: BookmarkItemProps) {
   const formatDate = (value: Date) =>
     new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(value);
@@ -247,6 +307,12 @@ function BookmarkItem({
               <Markdown text={bookmark.note} className="mt-2 rounded-md border border-border p-3" />
             </details>
           ) : null}
+          <LinkCheckBadge
+            bookmark={bookmark}
+            name={name}
+            checking={checking}
+            onRecheck={onRecheck}
+          />
           {bookmark.metadataState === 'pending' ? (
             <p className="mt-1 text-sm text-muted">{t('bookmarks.metadataPending')}</p>
           ) : null}
@@ -377,6 +443,7 @@ export function BookmarkList({
   const closeEdit = useCallback(() => {
     setEditing(null);
   }, []);
+  const [checking, setChecking] = useState<string | null>(null);
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   /** Last toggled bookmark: Shift+click selects the range from here. */
@@ -474,6 +541,34 @@ export function BookmarkList({
       async (error: unknown) => {
         setActionError(error);
         await invalidateAll();
+      },
+    );
+  };
+
+  const onRecheck = (bookmark: Bookmark) => {
+    setActionError(null);
+    setChecking(bookmark.id);
+    checkLink(bookmark.id).then(
+      async (checked) => {
+        const state = checked.linkCheck?.state;
+        toast(
+          state === 'ok'
+            ? t('linkCheck.recheckedOk')
+            : state === 'redirect'
+              ? t('linkCheck.recheckedRedirect')
+              : state === 'broken'
+                ? t('linkCheck.recheckedBroken')
+                : t('linkCheck.recheckedOther'),
+        );
+        setChecking(null);
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: bookmarkKeys.all }),
+          queryClient.invalidateQueries({ queryKey: linkCheckKeys.all }),
+        ]);
+      },
+      (error: unknown) => {
+        setChecking(null);
+        setActionError(error);
       },
     );
   };
@@ -584,6 +679,8 @@ export function BookmarkList({
             onDeleteForever={onDeleteForever}
             retentionDays={retentionDays}
             layout={layout}
+            onRecheck={onRecheck}
+            checking={checking === bookmark.id}
             selection={selecting ? { checked: selected.has(bookmark.id), onToggle } : null}
           />
         ))}

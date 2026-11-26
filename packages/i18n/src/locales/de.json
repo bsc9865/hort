@@ -63,7 +63,8 @@
     "URL_NOT_ALLOWED": "Diese Adresse ist nicht erlaubt (z. B. eine Adresse im privaten Netzwerk).",
     "FILE_TOO_LARGE": "Die Datei ist zu groß (höchstens {{max}} MB).",
     "INVALID_IMPORT_FILE": "Diese Datei ist kein Lesezeichen-Export. Exportiere deine Lesezeichen als HTML-Datei und versuche es erneut.",
-    "PASSWORD_REQUIRED": "Dieser Link ist passwortgeschützt."
+    "PASSWORD_REQUIRED": "Dieser Link ist passwortgeschützt.",
+    "LINK_CHECK_DISABLED": "Die Linkprüfung ist ausgeschaltet."
   },
   "validation": {
     "required": "Dieses Feld ist erforderlich.",
@@ -284,7 +285,7 @@
     "helpTag": "tag:dev · tag:\"mail client\"",
     "helpSite": "site:github.com (inklusive Subdomains)",
     "helpIn": "in:Funk · in:\"Firma / Tools\" (inklusive Unter-Collections)",
-    "helpIs": "is:unread · is:read · is:pinned · is:catalog · is:trashed",
+    "helpIs": "is:unread · is:read · is:pinned · is:catalog · is:trashed · is:broken · is:redirect",
     "helpDate": "after:2024-01-01 · before:2025-01-01 (Speicherdatum)",
     "helpType": "type:link · type:note · type:pdf (Art des Lesezeichens)"
   },
@@ -615,7 +616,8 @@
       "tokens": "Einstellungen: API-Tokens",
       "sharedLinks": "Einstellungen: geteilte Links",
       "install": "Einstellungen: App installieren",
-      "trashSettings": "Einstellungen: Papierkorb automatisch leeren"
+      "trashSettings": "Einstellungen: Papierkorb automatisch leeren",
+      "linkCheck": "Einstellungen: Tote Links"
     },
     "settingsKeywords": "einstellungen optionen settings",
     "theme": "Farbschema: {{theme}}",
@@ -625,7 +627,9 @@
     "empty": "Nichts gefunden.",
     "hint": "↑↓ wählen, Enter ausführen, Esc schließen. Lesezeichen öffnen in einem neuen Tab.",
     "goDuplicates": "Duplikate finden",
-    "duplicatesKeywords": "doppelt gleich zusammenführen duplicate"
+    "duplicatesKeywords": "doppelt gleich zusammenführen duplicate",
+    "goBroken": "Kaputte Links anzeigen",
+    "brokenKeywords": "tot defekt 404 prüfen"
   },
   "bulk": {
     "select": "Auswählen",
@@ -717,5 +721,38 @@
     "opened_other": "{{count}}-mal geöffnet",
     "hasNote": "Hat eine Notiz",
     "inCockpit": "Im Cockpit: {{places}}"
+  },
+  "linkCheck": {
+    "title": "Tote Links",
+    "intro": "Hort prüft deine gespeicherten Links etwa einmal im Monat im Hintergrund (nur die Header, pro Website immer nur eine Anfrage). Kaputte Links bekommen ein Badge; mit „Nur kaputte Links“ in den Filtern listest du sie auf.",
+    "enabled": "Meine Links automatisch prüfen",
+    "unavailable": "Die Linkprüfung ist auf diesem Server ausgeschaltet.",
+    "summaryLabel": "Ergebnisse der Linkprüfung",
+    "ok": "Funktioniert",
+    "broken": "Kaputt",
+    "redirect": "Weitergeleitet",
+    "failing": "Einmal fehlgeschlagen",
+    "blocked": "Nicht prüfbar",
+    "unchecked": "Noch nicht geprüft",
+    "lastChecked": "Letzte Prüfung: {{date}}",
+    "showBroken": "Kaputte Links anzeigen",
+    "showRedirects": "Weitergeleitete Links anzeigen",
+    "runAll": "Alle jetzt prüfen",
+    "scheduled_one": "{{count}} Link wird im Hintergrund geprüft.",
+    "scheduled_other": "{{count}} Links werden im Hintergrund geprüft.",
+    "saved": "Einstellung gespeichert.",
+    "badgeBroken": "Link kaputt",
+    "badgeBrokenStatus": "Link kaputt (HTTP {{status}})",
+    "badgeRedirect": "Leitet weiter",
+    "redirectTo": "jetzt unter {{url}}",
+    "checkedOn": "geprüft am {{date}}",
+    "recheck": "Link erneut prüfen",
+    "recheckLabel": "Link erneut prüfen: {{title}}",
+    "checking": "Wird geprüft…",
+    "recheckedOk": "Der Link funktioniert.",
+    "recheckedRedirect": "Der Link leitet weiter.",
+    "recheckedBroken": "Der Link ist weiterhin kaputt.",
+    "recheckedOther": "Geprüft.",
+    "filter": "Nur kaputte Links"
   }
 }

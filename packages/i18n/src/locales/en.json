@@ -63,7 +63,8 @@
     "URL_NOT_ALLOWED": "This address is not allowed (e.g. a private network address).",
     "FILE_TOO_LARGE": "The file is too large (maximum {{max}} MB).",
     "INVALID_IMPORT_FILE": "This file is not a bookmarks export. Export your bookmarks as an HTML file and try again.",
-    "PASSWORD_REQUIRED": "This link is password protected."
+    "PASSWORD_REQUIRED": "This link is password protected.",
+    "LINK_CHECK_DISABLED": "Link checks are turned off."
   },
   "validation": {
     "required": "This field is required.",
@@ -284,7 +285,7 @@
     "helpTag": "tag:dev · tag:\"mail client\"",
     "helpSite": "site:github.com (including subdomains)",
     "helpIn": "in:Funk · in:\"Work / Tools\" (including sub-collections)",
-    "helpIs": "is:unread · is:read · is:pinned · is:catalog · is:trashed",
+    "helpIs": "is:unread · is:read · is:pinned · is:catalog · is:trashed · is:broken · is:redirect",
     "helpDate": "after:2024-01-01 · before:2025-01-01 (date saved)",
     "helpType": "type:link · type:note · type:pdf (bookmark type)"
   },
@@ -615,7 +616,8 @@
       "tokens": "Settings: API tokens",
       "sharedLinks": "Settings: shared links",
       "install": "Settings: install app",
-      "trashSettings": "Settings: empty trash automatically"
+      "trashSettings": "Settings: empty trash automatically",
+      "linkCheck": "Settings: dead links"
     },
     "settingsKeywords": "settings preferences options",
     "theme": "Theme: {{theme}}",
@@ -625,7 +627,9 @@
     "empty": "Nothing found.",
     "hint": "↑↓ to choose, Enter to run, Esc to close. Bookmarks open in a new tab.",
     "goDuplicates": "Find duplicates",
-    "duplicatesKeywords": "duplicate double same merge doppelt"
+    "duplicatesKeywords": "duplicate double same merge doppelt",
+    "goBroken": "Show broken links",
+    "brokenKeywords": "dead link 404 check"
   },
   "bulk": {
     "select": "Select",
@@ -717,5 +721,38 @@
     "opened_other": "opened {{count}} times",
     "hasNote": "Has a note",
     "inCockpit": "In the cockpit: {{places}}"
+  },
+  "linkCheck": {
+    "title": "Dead links",
+    "intro": "Hort checks your saved links about once a month in the background (only the headers, one request per site at a time). Broken links get a badge; list them with “Broken links only” in the filters.",
+    "enabled": "Check my links automatically",
+    "unavailable": "Link checks are turned off on this server.",
+    "summaryLabel": "Link check results",
+    "ok": "Working",
+    "broken": "Broken",
+    "redirect": "Redirected",
+    "failing": "Failed once",
+    "blocked": "Not checkable",
+    "unchecked": "Not checked yet",
+    "lastChecked": "Last check: {{date}}",
+    "showBroken": "Show broken links",
+    "showRedirects": "Show redirected links",
+    "runAll": "Check all now",
+    "scheduled_one": "{{count}} link will be checked in the background.",
+    "scheduled_other": "{{count}} links will be checked in the background.",
+    "saved": "Setting saved.",
+    "badgeBroken": "Link broken",
+    "badgeBrokenStatus": "Link broken (HTTP {{status}})",
+    "badgeRedirect": "Redirects",
+    "redirectTo": "now at {{url}}",
+    "checkedOn": "checked {{date}}",
+    "recheck": "Check link again",
+    "recheckLabel": "Check link again: {{title}}",
+    "checking": "Checking…",
+    "recheckedOk": "The link works.",
+    "recheckedRedirect": "The link redirects.",
+    "recheckedBroken": "The link is still broken.",
+    "recheckedOther": "Checked.",
+    "filter": "Broken links only"
   }
 }

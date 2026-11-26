@@ -2409,6 +2409,188 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/bookmarks/{id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check a link now
+         * @description Requests the page (headers only, SSRF-protected) and stores the result in `linkCheck`. Takes up to about 30 seconds for unresponsive sites.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The bookmark with its new `linkCheck`. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Bookmark"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No such bookmark, or it is in the trash (NOT_FOUND). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Link checks are turned off on this server (LINK_CHECK_DISABLED). */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Too many checks (RATE_LIMITED). */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/link-checks/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check all links soon
+         * @description Makes every bookmark due and starts the background checker. Large libraries take a while: requests to one site are spaced out.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Number of bookmarks scheduled. */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RunLinkChecksResponse"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Link checks are turned off (LINK_CHECK_DISABLED). */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/link-checks/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Link check counts
+         * @description How many of your bookmarks are ok, redirected, broken, failing once, not checkable or not checked yet. List them with the search operators `is:broken` and `is:redirect`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Counts and the time of the latest check. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LinkCheckSummary"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/settings": {
         parameters: {
             query?: never;
@@ -3091,7 +3273,7 @@ export interface components {
         ApiError: {
             error: {
                 /** @enum {string} */
-                code: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL" | "INVALID_CREDENTIALS" | "EMAIL_TAKEN" | "REGISTRATION_CLOSED" | "FETCH_FAILED" | "URL_NOT_ALLOWED" | "FILE_TOO_LARGE" | "INVALID_IMPORT_FILE" | "PASSWORD_REQUIRED";
+                code: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL" | "INVALID_CREDENTIALS" | "EMAIL_TAKEN" | "REGISTRATION_CLOSED" | "FETCH_FAILED" | "URL_NOT_ALLOWED" | "FILE_TOO_LARGE" | "INVALID_IMPORT_FILE" | "PASSWORD_REQUIRED" | "LINK_CHECK_DISABLED";
                 message: string;
                 issues?: {
                     path: (string | number)[];
@@ -3154,6 +3336,7 @@ export interface components {
                 groupId: string;
                 groupName: string;
             }[];
+            linkCheck: components["schemas"]["LinkCheck"];
             openCount: number;
             /** Format: date-time */
             lastOpenedAt: string | null;
@@ -3164,6 +3347,14 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        LinkCheck: {
+            /** @enum {string} */
+            state: "ok" | "redirect" | "broken" | "failing" | "blocked";
+            httpStatus: number | null;
+            finalUrl: string | null;
+            /** Format: date-time */
+            checkedAt: string;
+        } | null;
         CreateBookmarkRequest: {
             url: string;
             title?: string;
@@ -3504,12 +3695,32 @@ export interface components {
         EmptyTrashResponse: {
             deleted: number;
         };
+        RunLinkChecksResponse: {
+            scheduled: number;
+        };
+        LinkCheckSummary: {
+            available: boolean;
+            enabled: boolean;
+            counts: {
+                ok: number;
+                redirect: number;
+                broken: number;
+                failing: number;
+                blocked: number;
+                unchecked: number;
+            };
+            /** Format: date-time */
+            lastCheckedAt: string | null;
+        };
         UserSettings: {
             /** @default 30 */
             trashRetentionDays: number;
+            /** @default true */
+            linkCheckEnabled: boolean;
         };
         UpdateUserSettingsRequest: {
             trashRetentionDays?: number;
+            linkCheckEnabled?: boolean;
         };
         ApiTokenListResponse: {
             items: components["schemas"]["ApiToken"][];

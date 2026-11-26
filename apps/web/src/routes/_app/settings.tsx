@@ -13,6 +13,7 @@ import { ImportSection } from '../../components/ImportSection.js';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher.js';
 import { ThemeSwitcher } from '../../components/ThemeSwitcher.js';
 import { TrashSettings } from '../../components/TrashSettings.js';
+import { LinkCheckSettings } from '../../components/LinkCheckSettings.js';
 
 export const Route = createFileRoute('/_app/settings')({ component: SettingsPage });
 
@@ -37,6 +38,7 @@ function SettingsPage() {
       <ImportSection />
       <ExportSection />
       <TrashSettings />
+      <LinkCheckSettings />
       <BookmarkletSection />
       <SharedLinksSection />
       <ApiTokensSection />

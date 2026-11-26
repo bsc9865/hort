@@ -54,6 +54,7 @@ export function FilterBar({ query, context, onChange }: FilterBarProps) {
   ).toLowerCase();
   const readState = first('is', isReadState).toLowerCase();
   const pinned = getOperatorValues(base, 'is').some((v) => v.toLowerCase() === 'pinned');
+  const broken = getOperatorValues(base, 'is').some((v) => v.toLowerCase() === 'broken');
   const after = first('after');
   const before = first('before');
   const [siteText, setSiteText] = useState(site);
@@ -63,7 +64,9 @@ export function FilterBar({ query, context, onChange }: FilterBarProps) {
     setSiteText(site);
   }
 
-  const activeCount = [tag, site, type, readState, pinned, after, before].filter(Boolean).length;
+  const activeCount = [tag, site, type, readState, pinned, broken, after, before].filter(
+    Boolean,
+  ).length;
   const active = activeCount > 0;
   // Phones: the filters are collapsed behind a toggle; from md up they are always shown.
   const [open, setOpen] = useState(false);
@@ -215,6 +218,16 @@ export function FilterBar({ query, context, onChange }: FilterBarProps) {
           />
           {t('filters.pinned')}
         </label>
+        <label className="flex items-center gap-2 self-center text-sm">
+          <input
+            type="checkbox"
+            checked={broken}
+            onChange={(event) => {
+              apply('is', event.target.checked ? 'broken' : '', (v) => v === 'broken');
+            }}
+          />
+          {t('linkCheck.filter')}
+        </label>
         {active ? (
           <Button
             variant="ghost"
@@ -224,7 +237,12 @@ export function FilterBar({ query, context, onChange }: FilterBarProps) {
               for (const operator of ['tag', 'site', 'type', 'after', 'before']) {
                 next = setOperatorValues(next, operator, []);
               }
-              next = setOperatorValues(next, 'is', [], (v) => isReadState(v) || v === 'pinned');
+              next = setOperatorValues(
+                next,
+                'is',
+                [],
+                (v) => isReadState(v) || v === 'pinned' || v === 'broken',
+              );
               onChange(next.trim());
             }}
           >

@@ -84,6 +84,12 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
       run: go('/library', { search: { view: 'trash' } }),
     },
     {
+      id: 'go-broken',
+      label: t('palette.goBroken'),
+      keywords: t('palette.brokenKeywords'),
+      run: go('/library', { search: { q: 'is:broken' } }),
+    },
+    {
       id: 'go-duplicates',
       label: t('palette.goDuplicates'),
       keywords: t('palette.duplicatesKeywords'),
@@ -106,6 +112,7 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
         ['shared-links', 'sharedLinks'],
         ['install', 'install'],
         ['trash-settings', 'trashSettings'],
+        ['link-check', 'linkCheck'],
       ] as const
     ).map(([hash, key]) => ({
       id: `settings-${hash}`,
