@@ -81,7 +81,7 @@ test('tags with suggestions, Markdown note, and tag links to the search', async 
   await expect(
     page
       .getByRole('list', { name: 'Search results' })
-      .getByRole('link', { name: /Tagged Article/ }),
+      .getByRole('link', { name: /^Tagged Article/ }),
   ).toBeVisible();
 
   // Removing a tag while editing.

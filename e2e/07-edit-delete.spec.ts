@@ -42,8 +42,8 @@ test('edit a bookmark', async ({ page }) => {
 
   await expect(dialog).toBeHidden();
   await expect(page.getByText('Changes saved.')).toBeVisible();
-  await expect(list(page).getByRole('link', { name: /Final Title/ })).toBeVisible();
-  await expect(list(page).getByRole('link', { name: /Draft Title/ })).toHaveCount(0);
+  await expect(list(page).getByRole('link', { name: /^Final Title/ })).toBeVisible();
+  await expect(list(page).getByRole('link', { name: /^Draft Title/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Edit: Final Title' })).toBeFocused();
 });
 
@@ -53,16 +53,16 @@ test('move to trash and undo', async ({ page }) => {
   await page.getByRole('link', { name: 'Library' }).click();
 
   await page.getByRole('button', { name: 'Move to trash: Trash Me' }).click();
-  await expect(list(page).getByRole('link', { name: /Trash Me/ })).toHaveCount(0);
+  await expect(list(page).getByRole('link', { name: /^Trash Me/ })).toHaveCount(0);
   // Focus moves to the next bookmark instead of getting lost.
-  await expect(list(page).getByRole('link', { name: /Keep Me/ })).toBeFocused();
+  await expect(list(page).getByRole('link', { name: /^Keep Me/ })).toBeFocused();
 
   const toast = page.getByRole('status').filter({ hasText: 'Moved to trash.' });
   await expect(toast).toBeVisible();
   await toast.getByRole('button', { name: 'Undo' }).click();
 
   await expect(page.getByText('Bookmark restored.')).toBeVisible();
-  await expect(list(page).getByRole('link', { name: /Trash Me/ })).toBeVisible();
+  await expect(list(page).getByRole('link', { name: /^Trash Me/ })).toBeVisible();
 });
 
 test('trashed bookmarks stay gone after a reload', async ({ page }) => {
@@ -72,7 +72,7 @@ test('trashed bookmarks stay gone after a reload', async ({ page }) => {
   await expect(page.getByText('Moved to trash.')).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Library' })).toBeVisible();
-  await expect(list(page).getByRole('link', { name: /Really Gone/ })).toHaveCount(0);
+  await expect(list(page).getByRole('link', { name: /^Really Gone/ })).toHaveCount(0);
 });
 
 test('edit and trash work with the keyboard', async ({ page }) => {
@@ -92,7 +92,7 @@ test('edit and trash work with the keyboard', async ({ page }) => {
     await expect(page.getByRole('button', { name: `${name}: Keyboard Item` })).toBeFocused();
   }
   await page.keyboard.press('Enter');
-  await expect(list(page).getByRole('link', { name: /Keyboard Item/ })).toHaveCount(0);
+  await expect(list(page).getByRole('link', { name: /^Keyboard Item/ })).toHaveCount(0);
 });
 
 test('edit dialog has no accessibility violations', async ({ page }) => {

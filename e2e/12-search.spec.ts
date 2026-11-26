@@ -41,7 +41,7 @@ test('typing shows ranked, highlighted results and keeps focus', async ({ page }
   await expect(page.getByRole('heading', { name: 'Search results' })).toBeVisible();
   await expect(page.getByRole('status').filter({ hasText: 'match' })).toHaveText('1 match');
   const item = results(page).getByRole('listitem').first();
-  await expect(item.getByRole('link', { name: /Quokka Zoo Guide/ })).toBeVisible();
+  await expect(item.getByRole('link', { name: /^Quokka Zoo Guide/ })).toBeVisible();
   await expect(item.locator('mark').first()).toHaveText('Quokka');
   await expect(searchBox(page)).toBeFocused();
 });
@@ -50,7 +50,7 @@ test('the slash key focuses the search and Escape clears it', async ({ page }) =
   await page.keyboard.press('/');
   await expect(searchBox(page)).toBeFocused();
   await page.keyboard.type('zebra');
-  await expect(results(page).getByRole('link', { name: /Zebra Crossing Rules/ })).toBeVisible();
+  await expect(results(page).getByRole('link', { name: /^Zebra Crossing Rules/ })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(searchBox(page)).toHaveValue('');
   await expect(page).toHaveURL(/\/library$/);
@@ -59,11 +59,17 @@ test('the slash key focuses the search and Escape clears it', async ({ page }) =
 
 test('operators and exclusions', async ({ page }) => {
   await searchBox(page).fill('qu -quantum');
-  await expect(results(page).getByRole('link')).toHaveText([/Quokka Zoo Guide/]);
+  await expect(results(page).getByRole('link', { name: /opens in a new tab/ })).toHaveText([
+    /Quokka Zoo Guide/,
+  ]);
   await searchBox(page).fill('"crossing rules"');
-  await expect(results(page).getByRole('link')).toHaveText([/Zebra Crossing Rules/]);
+  await expect(results(page).getByRole('link', { name: /opens in a new tab/ })).toHaveText([
+    /Zebra Crossing Rules/,
+  ]);
   await searchBox(page).fill('site:127.0.0.1 quantum');
-  await expect(results(page).getByRole('link')).toHaveText([/Quantum Computing Primer/]);
+  await expect(results(page).getByRole('link', { name: /opens in a new tab/ })).toHaveText([
+    /Quantum Computing Primer/,
+  ]);
 });
 
 test('no results message and the syntax help', async ({ page }) => {
@@ -76,7 +82,9 @@ test('no results message and the syntax help', async ({ page }) => {
 test('the search is part of the URL (reload, back and forward)', async ({ page }) => {
   await page.goto('/library?q=quantum');
   await expect(searchBox(page)).toHaveValue('quantum');
-  await expect(results(page).getByRole('link')).toHaveText([/Quantum Computing Primer/]);
+  await expect(results(page).getByRole('link', { name: /opens in a new tab/ })).toHaveText([
+    /Quantum Computing Primer/,
+  ]);
   await page.getByRole('link', { name: 'Cockpit', exact: true }).click();
   await expect(searchBox(page)).toHaveValue('');
   await page.goBack();

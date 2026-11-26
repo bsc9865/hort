@@ -64,7 +64,7 @@ test('create nested collections, assign a bookmark, browse, rename and delete', 
   await tree(page)
     .getByRole('link', { name: /^Radio/ })
     .click();
-  await expect(list(page).getByRole('link', { name: /Dipole Guide/ })).toBeVisible();
+  await expect(list(page).getByRole('link', { name: /^Dipole Guide/ })).toBeVisible();
   await expect(tree(page).getByRole('link', { name: /^Radio/ })).toContainText('1');
 
   // The chip in the list leads to the collection.
@@ -97,5 +97,5 @@ test('create nested collections, assign a bookmark, browse, rename and delete', 
   await expect(page.getByText('Collection deleted.')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Library', level: 1 })).toBeVisible();
   await expect(tree(page).getByRole('link', { name: /^Aerials/ })).toHaveCount(0);
-  await expect(list(page).getByRole('link', { name: /Dipole Guide/ })).toBeVisible();
+  await expect(list(page).getByRole('link', { name: /^Dipole Guide/ })).toBeVisible();
 });

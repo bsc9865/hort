@@ -41,7 +41,17 @@ export async function ensureAdmin(request: APIRequestContext): Promise<void> {
   if (status.setupRequired) {
     const res = await request.post('/api/auth/register', { data: ADMIN });
     expect(res.status()).toBe(201);
+    await disableAutoArchive(request);
   }
+}
+
+/**
+ * The shared test instance would otherwise archive every bookmark the tests save (a browser
+ * running in the background, badges appearing). The archive test archives explicitly.
+ */
+export async function disableAutoArchive(request: APIRequestContext): Promise<void> {
+  const res = await request.patch('/api/settings', { data: { archiveOnSave: false } });
+  expect(res.ok()).toBe(true);
 }
 
 export async function login(page: Page, user = ADMIN): Promise<void> {

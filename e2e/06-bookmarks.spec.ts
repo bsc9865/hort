@@ -45,7 +45,7 @@ test('add a bookmark with a server-side preview', async ({ page }) => {
     .filter({ hasText: 'A Fixture Article' })
     .first();
   await expect(item).toBeVisible();
-  await expect(item.getByRole('link', { name: /A Fixture Article/ })).toHaveAttribute(
+  await expect(item.getByRole('link', { name: /^A Fixture Article/ })).toHaveAttribute(
     'href',
     `${FIXTURE_ORIGIN}/article`,
   );

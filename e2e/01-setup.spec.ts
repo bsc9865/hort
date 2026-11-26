@@ -1,4 +1,4 @@
-import { ADMIN, expect, test } from './fixtures.js';
+import { ADMIN, disableAutoArchive, expect, test } from './fixtures.js';
 
 test.describe('first-run setup', () => {
   test('the first visitor creates the admin account', async ({ page }) => {
@@ -26,6 +26,7 @@ test.describe('first-run setup', () => {
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole('heading', { name: 'Cockpit', exact: true })).toBeVisible();
     await expect(page.getByText(`Signed in as ${ADMIN.email}`)).toBeVisible();
+    await disableAutoArchive(page.request);
   });
 
   test('registration is closed afterwards', async ({ page }) => {
