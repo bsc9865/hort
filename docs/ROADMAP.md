@@ -41,7 +41,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 - [x] P1 Drag & drop for links, groups, tabs (dnd-kit), keyboard alternative
 - [x] P1 Colors for tabs, groups, links; alphabetical sort option
 - [ ] P2 Dashboard as browser new-tab page (via extension)
-- [ ] P2 Dynamic tab bar for many tabs; quick filter on the dashboard
+- [x] P2 Dynamic tab bar for many tabs; quick filter on the dashboard
 
 **Library**
 
