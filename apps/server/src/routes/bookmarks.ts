@@ -21,7 +21,10 @@ import {
   bookmarkLookupQuerySchema,
   bookmarkLookupResponseSchema,
   bookmarkSchema,
+  bulkRequestSchema,
+  bulkResponseSchema,
   createBookmarkRequestSchema,
+  undoResponseSchema,
   linkPreviewRequestSchema,
   linkPreviewResponseSchema,
   normalizeUrl,
@@ -31,6 +34,7 @@ import type { AppEnv } from '../app.js';
 import { assetUrl } from '../assets/store.js';
 import { RateLimiter } from '../auth/rate-limit.js';
 import { requireUser } from '../auth/require-user.js';
+import { runBulkAction, undoBulkAction } from '../bookmarks/bulk.js';
 import { FETCH_METADATA } from '../bookmarks/fetch-metadata-job.js';
 import { loadRelations } from '../bookmarks/relations.js';
 import { loadCollectionTree, setBookmarkCollections } from '../bookmarks/collections.js';
@@ -161,6 +165,39 @@ const deleteBookmarkRoute = createRoute({
     204: { description: 'Moved to the trash.' },
     401: jsonError('Not signed in (UNAUTHORIZED).'),
     404: jsonError('No such bookmark (NOT_FOUND).'),
+  },
+});
+
+const bulkRoute = createRoute({
+  method: 'post',
+  path: '/bookmarks/bulk',
+  tags: ['Bookmarks'],
+  summary: 'Change many bookmarks at once',
+  description:
+    'Adds, removes or replaces tags, moves bookmarks to a collection, changes their status, moves them to the trash or deletes trashed ones for good – in one transaction. Ids of other users are skipped. Except for `deleteForever`, the response carries an `operationId` that undoes the whole operation for 30 days.',
+  security,
+  request: jsonBody(bulkRequestSchema),
+  responses: {
+    200: json(bulkResponseSchema, 'Number of changed bookmarks and the undo handle.'),
+    400: jsonError('Invalid input or unknown collection (VALIDATION_FAILED).'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+  },
+});
+
+const undoBulkRoute = createRoute({
+  method: 'post',
+  path: '/bookmarks/bulk/{id}/undo',
+  tags: ['Bookmarks'],
+  summary: 'Undo a bulk operation',
+  description:
+    'Restores tags, collections or status of the affected bookmarks as they were before the operation. Later edits to these fields are overwritten; deleted bookmarks, tags and collections are skipped.',
+  security,
+  request: { params: idParam },
+  responses: {
+    200: json(undoResponseSchema, 'Number of restored bookmarks.'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+    404: jsonError('No such operation, or older than 30 days (NOT_FOUND).'),
+    409: jsonError('The operation was already undone (CONFLICT).'),
   },
 });
 
@@ -415,6 +452,17 @@ export function bookmarkRoutes() {
     });
     if (urlChanged) services.worker.notify();
     return c.json(toApiBookmark(row, loadRelations(db, user.id, [row.id]).get(row.id)), 200);
+  });
+
+  router.openapi(bulkRoute, (c) => {
+    const user = requireUser(c);
+    const { ids, action } = c.req.valid('json');
+    return c.json(runBulkAction(c.var.deps.db, user.id, ids, action), 200);
+  });
+
+  router.openapi(undoBulkRoute, (c) => {
+    const user = requireUser(c);
+    return c.json(undoBulkAction(c.var.deps.db, user.id, c.req.valid('param').id), 200);
   });
 
   router.openapi(deleteBookmarkRoute, (c) => {

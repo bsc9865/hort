@@ -6,6 +6,7 @@ import { deleteExpiredSessions } from './auth/sessions.js';
 import { ConfigError, loadConfig } from './config.js';
 import { consoleLogger as logger } from './logger.js';
 import { createServices } from './services.js';
+import { purgeExpiredAuditLog } from './bookmarks/bulk.js';
 import { purgeExpiredTrash } from './trash/service.js';
 import { readVersion } from './version.js';
 
@@ -35,6 +36,8 @@ function main() {
     if (removedJobs > 0) logger.info('Removed finished jobs', { removed: removedJobs });
     const purged = purgeExpiredTrash(database.db);
     if (purged > 0) logger.info('Emptied expired trash', { deleted: purged });
+    const expiredUndo = purgeExpiredAuditLog(database.db);
+    if (expiredUndo > 0) logger.info('Removed expired undo entries', { removed: expiredUndo });
   };
   cleanup();
   const cleanupTimer = setInterval(cleanup, 60 * 60 * 1000);

@@ -16,6 +16,7 @@ export {
   isNull,
   lt,
   lte,
+  notInArray,
   ne,
   or,
   sql,

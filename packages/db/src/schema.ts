@@ -1,4 +1,5 @@
 import {
+  BULK_ACTION_TYPES,
   BOOKMARK_SOURCES,
   BOOKMARK_STATUSES,
   BOOKMARK_TYPES,
@@ -459,11 +460,40 @@ export const shares = sqliteTable(
   ],
 );
 
+// ---------- audit log ----------
+
+/**
+ * Bulk operations with the state of the affected bookmarks before the change, so they can be
+ * undone (ADR 0027). Entries are deleted after `UNDO_RETENTION_DAYS`.
+ */
+export const auditLog = sqliteTable(
+  'audit_log',
+  {
+    id: id(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    action: text('action', { enum: BULK_ACTION_TYPES }).notNull(),
+    /** The request's action parameters (JSON). */
+    params: text('params').notNull().default('{}'),
+    /** State of the affected bookmarks before the operation (JSON, see `auditSnapshotSchema`). */
+    snapshot: text('snapshot').notNull(),
+    affected: integer('affected').notNull().default(0),
+    undoneAt: timestamp('undone_at'),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('audit_log_user_created_idx').on(t.userId, t.createdAt),
+    check('audit_log_action_check', oneOf(t.action, BULK_ACTION_TYPES)),
+  ],
+);
+
 export type UserRow = typeof users.$inferSelect;
 export type NewUserRow = typeof users.$inferInsert;
 export type SessionRow = typeof sessions.$inferSelect;
 export type ApiTokenRow = typeof apiTokens.$inferSelect;
 export type ShareRow = typeof shares.$inferSelect;
+export type AuditLogRow = typeof auditLog.$inferSelect;
 export type BookmarkRow = typeof bookmarks.$inferSelect;
 export type NewBookmarkRow = typeof bookmarks.$inferInsert;
 export type TagRow = typeof tags.$inferSelect;
