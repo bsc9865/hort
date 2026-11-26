@@ -64,6 +64,9 @@ const titlesIn = async (page: Page, groupId: string) =>
 
 /** Real pointer drag: press, move past the activation distance in steps, release. */
 async function drag(page: Page, source: Locator, target: Locator, offsetY = 0) {
+  // Tabs scroll sideways when there are many: bring both ends of the drag into view.
+  await target.scrollIntoViewIfNeeded();
+  await source.scrollIntoViewIfNeeded();
   const from = await source.boundingBox();
   const to = await target.boundingBox();
   if (!from || !to) throw new Error('element not visible');
