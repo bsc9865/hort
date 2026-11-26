@@ -1,7 +1,6 @@
-/** Lower case without diacritics: "Café" → "cafe", so typing without accents still matches. */
-export function fold(text: string): string {
-  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-}
+import { fold } from '@hort/shared';
+
+export { fold };
 
 /** How well one query word matches a text (higher is better), or 0 for no match. */
 function wordScore(word: string, text: string): number {

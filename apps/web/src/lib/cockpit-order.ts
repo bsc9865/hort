@@ -1,19 +1,10 @@
-import type { Dashboard, DashboardGroup, DashboardItem, DashboardTab } from '@hort/shared';
+import type { Dashboard, DashboardGroup, DashboardItem } from '@hort/shared';
 
-/** Links in display order: alphabetical groups sort by title (locale-aware), others keep their order. */
-export function displayItems(group: DashboardGroup, locale: string): DashboardItem[] {
-  if (group.sortMode !== 'alpha') return group.items;
-  const collator = new Intl.Collator(locale, { sensitivity: 'base', numeric: true });
-  const title = (item: DashboardItem) => item.bookmark.title || item.bookmark.url;
-  return [...group.items].sort((a, b) => collator.compare(title(a), title(b)));
-}
+// Shared with the extension's new-tab page.
+import { columnsOf } from '@hort/shared';
 
-/** Groups per column (1-based columns beyond the tab's count land in the last column). */
-export function columnsOf(tab: DashboardTab): DashboardGroup[][] {
-  const columns: DashboardGroup[][] = Array.from({ length: tab.columns }, () => []);
-  for (const group of tab.groups) columns[Math.min(group.column, tab.columns) - 1]?.push(group);
-  return columns;
-}
+export { columnsOf };
+export { displayItems } from '@hort/shared';
 
 function findGroup(dashboard: Dashboard, groupId: string): DashboardGroup | undefined {
   for (const tab of dashboard.tabs) {
