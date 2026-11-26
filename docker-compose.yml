@@ -5,7 +5,7 @@ services:
     build: .
     image: hort:latest
     restart: unless-stopped
-    init: true # reaps child processes (e.g. headless browsers for archiving later)
+    init: true # reaps child processes (the headless browser used for archiving)
     ports:
       - '${HORT_PORT:-3000}:3000'
     environment:
@@ -14,7 +14,7 @@ services:
       # Set to "true" when a trusted reverse proxy sets X-Forwarded-* headers.
       TRUST_PROXY: ${TRUST_PROXY:-false}
     volumes:
-      - hort-data:/data # database (and later archived snapshots) – back up this volume
+      - hort-data:/data # database and archived pages – back up this volume
     # Hardening: the app only writes to /data.
     read_only: true
     tmpfs:

@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---------- base: Node 24 LTS + pnpm via Corepack ----------
-FROM node:24-bookworm-slim AS base
+FROM node:24-trixie-slim AS base
 ENV PNPM_HOME=/pnpm \
     COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 ENV PATH=$PNPM_HOME:$PATH
@@ -36,7 +36,7 @@ RUN pnpm build \
  && cp -r apps/web/dist /out/public
 
 # ---------- runtime: minimal, non-root ----------
-FROM node:24-bookworm-slim AS runtime
+FROM node:24-trixie-slim AS runtime
 LABEL org.opencontainers.image.title="Hort" \
       org.opencontainers.image.description="Free, open-source, self-hostable bookmark manager" \
       org.opencontainers.image.licenses="AGPL-3.0-only" \
@@ -47,6 +47,15 @@ ENV NODE_ENV=production \
     PORT=3000 \
     DATA_DIR=/data \
     WEB_DIR=/app/public
+
+# Headless Chromium for the page archive (ADR 0032), from Debian: security updates via the
+# distribution, also on arm64, and no desktop libraries (the headless shell). Basic fonts so
+# archived pages and screenshots render text. ARCHIVE=false turns archiving off; the browser
+# only runs while pages are being archived.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends chromium-headless-shell fonts-liberation fonts-dejavu-core fonts-noto-color-emoji \
+ && rm -rf /var/lib/apt/lists/*
+ENV CHROMIUM_PATH=/usr/bin/chromium-headless-shell
 
 WORKDIR /app
 COPY --from=build --chown=root:root /out /app
