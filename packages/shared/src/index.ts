@@ -15,3 +15,5 @@ export * from './share.js';
 export * from './bulk.js';
 export * from './duplicates.js';
 export * from './link-check.js';
+export * from './batch.js';
+export * from './cockpit-view.js';

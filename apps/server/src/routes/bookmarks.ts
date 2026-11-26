@@ -21,8 +21,12 @@ import {
   bookmarkListResponseSchema,
   bookmarkLookupQuerySchema,
   bookmarkLookupResponseSchema,
+  bookmarkLookupManyRequestSchema,
+  bookmarkLookupManyResponseSchema,
   bookmarkSchema,
   bulkRequestSchema,
+  createBookmarksBatchRequestSchema,
+  createBookmarksBatchResponseSchema,
   bulkResponseSchema,
   createBookmarkRequestSchema,
   duplicateListResponseSchema,
@@ -38,6 +42,7 @@ import type { AppEnv } from '../app.js';
 import { assetUrl } from '../assets/store.js';
 import { RateLimiter } from '../auth/rate-limit.js';
 import { requireUser } from '../auth/require-user.js';
+import { createBookmarksBatch, lookupMany } from '../bookmarks/batch.js';
 import { findDuplicates, mergeBookmarks } from '../bookmarks/duplicates.js';
 import { runBulkAction, undoBulkAction } from '../bookmarks/bulk.js';
 import { FETCH_METADATA } from '../bookmarks/fetch-metadata-job.js';
@@ -234,6 +239,38 @@ const mergeRoute = createRoute({
     400: jsonError('Invalid input (VALIDATION_FAILED).'),
     401: jsonError('Not signed in (UNAUTHORIZED).'),
     404: jsonError('A bookmark does not exist or is in the trash (NOT_FOUND).'),
+  },
+});
+
+const batchRoute = createRoute({
+  method: 'post',
+  path: '/bookmarks/batch',
+  tags: ['Bookmarks'],
+  summary: 'Save many bookmarks at once',
+  description:
+    'Saves up to 100 addresses in one transaction with shared tags and collections, optionally in a new collection (`newCollectionName`). Addresses already saved or repeated in the request are skipped unless `skipDuplicates` is false. Used by the browser extension for "save all tabs".',
+  security,
+  request: jsonBody(createBookmarksBatchRequestSchema),
+  responses: {
+    201: json(createBookmarksBatchResponseSchema, 'Ids of the new bookmarks and skipped count.'),
+    400: jsonError('Invalid input or unknown collection (VALIDATION_FAILED).'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+  },
+});
+
+const lookupManyRoute = createRoute({
+  method: 'post',
+  path: '/bookmarks/lookup',
+  tags: ['Bookmarks'],
+  summary: 'Find the bookmarks for many URLs',
+  description:
+    'Like `GET /bookmarks/lookup` for up to 100 URLs at once (normalized comparison, trash excluded).',
+  security,
+  request: jsonBody(bookmarkLookupManyRequestSchema),
+  responses: {
+    200: json(bookmarkLookupManyResponseSchema, 'The URLs that are already saved.'),
+    400: jsonError('Invalid input (VALIDATION_FAILED).'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
   },
 });
 
@@ -502,6 +539,19 @@ export function bookmarkRoutes() {
     });
     if (urlChanged) services.worker.notify();
     return c.json(toApiBookmark(row, loadRelations(db, user.id, [row.id]).get(row.id)), 200);
+  });
+
+  router.openapi(batchRoute, (c) => {
+    const user = requireUser(c);
+    const { db, services } = c.var.deps;
+    const result = createBookmarksBatch(db, user.id, c.req.valid('json'));
+    if (result.createdIds.length > 0) services.worker.notify();
+    return c.json(result, 201);
+  });
+
+  router.openapi(lookupManyRoute, (c) => {
+    const user = requireUser(c);
+    return c.json(lookupMany(c.var.deps.db, user.id, c.req.valid('json').urls), 200);
   });
 
   router.openapi(bulkRoute, (c) => {

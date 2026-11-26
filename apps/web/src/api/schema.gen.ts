@@ -707,7 +707,52 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
+        /**
+         * Find the bookmarks for many URLs
+         * @description Like `GET /bookmarks/lookup` for up to 100 URLs at once (normalized comparison, trash excluded).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BookmarkLookupManyRequest"];
+                };
+            };
+            responses: {
+                /** @description The URLs that are already saved. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BookmarkLookupManyResponse"];
+                    };
+                };
+                /** @description Invalid input (VALIDATION_FAILED). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -862,6 +907,67 @@ export interface paths {
                 };
             };
         };
+        trace?: never;
+    };
+    "/bookmarks/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save many bookmarks at once
+         * @description Saves up to 100 addresses in one transaction with shared tags and collections, optionally in a new collection (`newCollectionName`). Addresses already saved or repeated in the request are skipped unless `skipDuplicates` is false. Used by the browser extension for "save all tabs".
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateBookmarksBatchRequest"];
+                };
+            };
+            responses: {
+                /** @description Ids of the new bookmarks and skipped count. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreateBookmarksBatchResponse"];
+                    };
+                };
+                /** @description Invalid input or unknown collection (VALIDATION_FAILED). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/bookmarks/bulk": {
@@ -3410,6 +3516,35 @@ export interface components {
             pinned?: boolean;
             tags?: string[];
             collectionIds?: string[];
+        };
+        CreateBookmarksBatchResponse: {
+            createdIds: string[];
+            skipped: number;
+            collectionId: string | null;
+        };
+        CreateBookmarksBatchRequest: {
+            items: {
+                url: string;
+                title?: string;
+            }[];
+            tags?: string[];
+            collectionIds?: string[];
+            newCollectionName?: string;
+            /** @enum {string} */
+            status?: "active" | "catalog";
+            /** @enum {string} */
+            source?: "web" | "extension" | "import" | "email" | "api" | "share";
+            /** @default true */
+            skipDuplicates: boolean;
+        };
+        BookmarkLookupManyResponse: {
+            matches: {
+                url: string;
+                bookmarkId: string;
+            }[];
+        };
+        BookmarkLookupManyRequest: {
+            urls: string[];
         };
         BulkResponse: {
             affected: number;

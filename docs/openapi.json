@@ -802,6 +802,147 @@
           }
         }
       },
+      "CreateBookmarksBatchResponse": {
+        "type": "object",
+        "properties": {
+          "createdIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "skipped": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "collectionId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "createdIds",
+          "skipped",
+          "collectionId"
+        ]
+      },
+      "CreateBookmarksBatchRequest": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "maxLength": 2048
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "url"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100
+          },
+          "collectionIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 100
+          },
+          "newCollectionName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "catalog"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "web",
+              "extension",
+              "import",
+              "email",
+              "api",
+              "share"
+            ]
+          },
+          "skipDuplicates": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "BookmarkLookupManyResponse": {
+        "type": "object",
+        "properties": {
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string"
+                },
+                "bookmarkId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "url",
+                "bookmarkId"
+              ]
+            }
+          }
+        },
+        "required": [
+          "matches"
+        ]
+      },
+      "BookmarkLookupManyRequest": {
+        "type": "object",
+        "properties": {
+          "urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2048
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "urls"
+        ]
+      },
       "BulkResponse": {
         "type": "object",
         "properties": {
@@ -3556,6 +3697,63 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "Bookmarks"
+        ],
+        "summary": "Find the bookmarks for many URLs",
+        "description": "Like `GET /bookmarks/lookup` for up to 100 URLs at once (normalized comparison, trash excluded).",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookmarkLookupManyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The URLs that are already saved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookmarkLookupManyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/bookmarks/{id}": {
@@ -3734,6 +3932,65 @@
           },
           "404": {
             "description": "No such bookmark (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookmarks/batch": {
+      "post": {
+        "tags": [
+          "Bookmarks"
+        ],
+        "summary": "Save many bookmarks at once",
+        "description": "Saves up to 100 addresses in one transaction with shared tags and collections, optionally in a new collection (`newCollectionName`). Addresses already saved or repeated in the request are skipped unless `skipDuplicates` is false. Used by the browser extension for \"save all tabs\".",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBookmarksBatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Ids of the new bookmarks and skipped count.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateBookmarksBatchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or unknown collection (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
             "content": {
               "application/json": {
                 "schema": {
