@@ -57,6 +57,8 @@ All settings are environment variables (in `docker-compose.yml` or a `.env` file
 | `TRUST_PROXY`            | `false`                    | Trust `X-Forwarded-For/-Proto/-Host` from a reverse proxy (client IPs for rate limiting, HTTPS detection).              |
 | `ALLOW_PRIVATE_NETWORKS` | `false`                    | Allow fetching pages in private networks (e.g. a home-lab wiki). Off by default to prevent server-side request forgery. |
 | `LINK_CHECK`             | `true`                     | Check saved links for dead pages in the background (users can also turn it off in their settings).                      |
+| `ARCHIVE`                | `true`                     | Archive saved pages with the bundled headless Chromium (users choose in their settings what is archived).               |
+| `CHROMIUM_PATH`          | image: headless Chromium   | Browser used for archiving.                                                                                             |
 | `PORT`                   | `3000`                     | Port inside the container.                                                                                              |
 | `HOST`                   | `0.0.0.0`                  | Bind address.                                                                                                           |
 | `DATA_DIR`               | `/data` (Docker), `./data` | Database and (later) archived pages.                                                                                    |
@@ -127,6 +129,15 @@ On Android, links shared from other apps can go straight to Hort. Installing nee
 add, remove or replace tags, move them to a collection, send them to the catalog or the trash
 in one go. Every bulk change can be undone from the message that follows (for 30 days via the
 API).
+
+## Archive
+
+Hort keeps a copy of every page you save: the page itself as one file, a reader view and a
+screenshot (optionally a PDF) – readable even after the original disappears. **Archive** next
+to a bookmark shows them; **Settings → Archive** archives your existing bookmarks, sets which
+domains are never archived and shows the space used. Pages that ask not to be archived
+(`noarchive`) are skipped. The Docker image includes a headless Chromium for this (about
+1.2 GB in total); `ARCHIVE=false` turns archiving off.
 
 ## Dead links
 

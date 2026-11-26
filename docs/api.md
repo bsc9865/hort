@@ -52,6 +52,15 @@ e.g. `{"ids":["…","…"],"action":{"type":"addTags","tags":["docs"]}}`. Action
 restores the previous state (once, within 30 days). See
 [ADR 0027](adr/0027-bulk-actions-and-undo.md).
 
+## Archive
+
+Bookmarks carry `archive` (`state`: `pending`, `done`, `failed`, `skipped`; `reason`,
+`archivedAt`, `size`). `POST /api/bookmarks/{id}/archive` captures a page again,
+`GET /api/bookmarks/{id}/snapshots` lists the files (`html`, `readable`, `screenshot`, `pdf`),
+`GET /api/snapshots/{id}/content` serves one (HTML in a sandbox: no scripts, nothing external),
+`POST /api/archive/run` archives everything not yet archived, `GET /api/archive/summary` returns
+counts and bytes. See [ADR 0032](adr/0032-page-archive.md).
+
 ## Link checks
 
 Every bookmark carries `linkCheck` (`state`: `ok`, `redirect`, `broken`, `failing`, `blocked`;

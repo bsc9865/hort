@@ -86,30 +86,31 @@ hashed, revocable; [ADR 0022](adr/0022-api-tokens.md), [docs/api.md](api.md)).
   preview shown in the dialog and the job after saving share one fetch.
 - Duplicate detection compares `normalizeUrl()` (in `@hort/shared`, usable by all clients).
 
-| Endpoint                                                                     | Purpose                                                                                                            |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `POST /api/link-preview`                                                     | Metadata of a URL + already-saved check                                                                            |
-| `POST /api/bookmarks`                                                        | Save (metadata follows in the background)                                                                          |
-| `GET /api/bookmarks`                                                         | List (newest first; `view=library` or `view=catalog`) or search with `q` (ranked, highlights; [syntax](search.md)) |
-| `GET/PATCH/DELETE /api/bookmarks/{id}`                                       | Read, update, move to trash                                                                                        |
-| `POST /api/bookmarks/{id}/check`, `/api/link-checks/{run,summary}`           | Dead link checker ([ADR 0029](adr/0029-dead-link-checker.md))                                                      |
-| `GET /api/bookmarks/duplicates`, `POST /api/bookmarks/merge`                 | Duplicate finder and merge ([ADR 0028](adr/0028-duplicate-finder-and-merge.md))                                    |
-| `POST /api/bookmarks/batch`, `POST /api/bookmarks/lookup`                    | Save many / look up many URLs ([ADR 0031](adr/0031-save-all-tabs-and-new-tab-page.md))                             |
-| `POST /api/bookmarks/bulk`, `…/bulk/{id}/undo`                               | Bulk actions with undo ([ADR 0027](adr/0027-bulk-actions-and-undo.md))                                             |
-| `GET /api/dashboard`                                                         | Whole cockpit (tabs → groups → links) in one request                                                               |
-| `POST/PATCH/DELETE /api/dashboard/{tabs,groups,items}`                       | Edit the cockpit ([ADR 0013](adr/0013-cockpit.md))                                                                 |
-| `PUT /api/dashboard/tabs/order`, `…/tabs/{id}/layout`, `…/groups/{id}/items` | Reorder and move ([ADR 0014](adr/0014-cockpit-drag-and-drop.md))                                                   |
-| `POST /api/dashboard/from-collections`                                       | Build cockpit tabs from collections                                                                                |
-| `GET /api/collections`                                                       | Collections (flat, with parent ids and counts)                                                                     |
-| `POST /api/imports`                                                          | Import a Netscape HTML file or restore a Hort JSON export (multipart)                                              |
-| `GET /api/export?format=json\|html\|csv\|markdown`                           | Download all data ([format](export-format.md))                                                                     |
-| `GET /api/assets/{id}`                                                       | Cached favicon / preview image                                                                                     |
+| Endpoint                                                                                                       | Purpose                                                                                                            |
+| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `POST /api/link-preview`                                                                                       | Metadata of a URL + already-saved check                                                                            |
+| `POST /api/bookmarks`                                                                                          | Save (metadata follows in the background)                                                                          |
+| `GET /api/bookmarks`                                                                                           | List (newest first; `view=library` or `view=catalog`) or search with `q` (ranked, highlights; [syntax](search.md)) |
+| `GET/PATCH/DELETE /api/bookmarks/{id}`                                                                         | Read, update, move to trash                                                                                        |
+| `POST /api/bookmarks/{id}/check`, `/api/link-checks/{run,summary}`                                             | Dead link checker ([ADR 0029](adr/0029-dead-link-checker.md))                                                      |
+| `GET /api/bookmarks/duplicates`, `POST /api/bookmarks/merge`                                                   | Duplicate finder and merge ([ADR 0028](adr/0028-duplicate-finder-and-merge.md))                                    |
+| `POST /api/bookmarks/{id}/archive`, `…/snapshots`, `/api/snapshots/{id}/content`, `/api/archive/{run,summary}` | Page archive ([ADR 0032](adr/0032-page-archive.md))                                                                |
+| `POST /api/bookmarks/batch`, `POST /api/bookmarks/lookup`                                                      | Save many / look up many URLs ([ADR 0031](adr/0031-save-all-tabs-and-new-tab-page.md))                             |
+| `POST /api/bookmarks/bulk`, `…/bulk/{id}/undo`                                                                 | Bulk actions with undo ([ADR 0027](adr/0027-bulk-actions-and-undo.md))                                             |
+| `GET /api/dashboard`                                                                                           | Whole cockpit (tabs → groups → links) in one request                                                               |
+| `POST/PATCH/DELETE /api/dashboard/{tabs,groups,items}`                                                         | Edit the cockpit ([ADR 0013](adr/0013-cockpit.md))                                                                 |
+| `PUT /api/dashboard/tabs/order`, `…/tabs/{id}/layout`, `…/groups/{id}/items`                                   | Reorder and move ([ADR 0014](adr/0014-cockpit-drag-and-drop.md))                                                   |
+| `POST /api/dashboard/from-collections`                                                                         | Build cockpit tabs from collections                                                                                |
+| `GET /api/collections`                                                                                         | Collections (flat, with parent ids and counts)                                                                     |
+| `POST /api/imports`                                                                                            | Import a Netscape HTML file or restore a Hort JSON export (multipart)                                              |
+| `GET /api/export?format=json\|html\|csv\|markdown`                                                             | Download all data ([format](export-format.md))                                                                     |
+| `GET /api/assets/{id}`                                                                                         | Cached favicon / preview image                                                                                     |
 
 ## Data model
 
 Defined in `packages/db/src/schema.ts` (see [ADR 0003](adr/0003-uuidv7-ids-and-millisecond-timestamps.md)):
 `users`, `sessions`, `instance_settings`, `bookmarks`, `tags`, `bookmark_tags`, `collections`,
-`bookmark_collections`, `assets`, `jobs`, `dashboard_tabs`, `dashboard_groups`, `dashboard_items`, `api_tokens`, `shares`, `audit_log` (undo of bulk actions), `link_checks`. IDs are UUIDv7, timestamps integer milliseconds (UTC), enum columns
+`bookmark_collections`, `assets`, `jobs`, `dashboard_tabs`, `dashboard_groups`, `dashboard_items`, `api_tokens`, `shares`, `audit_log` (undo of bulk actions), `link_checks`, `archives`, `snapshots`. IDs are UUIDv7, timestamps integer milliseconds (UTC), enum columns
 have CHECK constraints derived from `@hort/shared`, and all user data cascades on user
 deletion. Schema changes always go through a generated migration.
 
@@ -143,5 +144,5 @@ CI (GitHub Actions) runs all of them plus a Docker build with a hardened smoke t
 
 ## Deployment
 
-A multi-stage Docker image (`node:24-bookworm-slim`, non-root, read-only root filesystem in
+A multi-stage Docker image (`node:24-trixie-slim` with headless Chromium for the archive, non-root, read-only root filesystem in
 compose) with a single `/data` volume ([ADR 0006](adr/0006-docker-image.md)).

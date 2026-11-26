@@ -78,7 +78,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 
 **Archive & reading**
 
-- [ ] P2 Automatic snapshot on save: single-file HTML, readable view (Readability), screenshot, optional PDF
+- [x] P2 Automatic snapshot on save: single-file HTML, readable view (Readability), screenshot, optional PDF
 - [ ] P2 Reader view with typography settings, progress, read state
 - [ ] P2 Highlights with colors and notes; highlight list per bookmark and global
 - [ ] P2 Full-text search inside archived content
