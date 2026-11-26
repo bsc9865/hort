@@ -18,6 +18,7 @@ import { Route as AppDuplicatesRouteImport } from './routes/_app/duplicates'
 import { Route as AppLibraryRouteImport } from './routes/_app/library'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as STokenRouteImport } from './routes/s.$token'
+import { Route as AppArchiveBookmarkIdRouteImport } from './routes/_app/archive.$bookmarkId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -63,6 +64,11 @@ const STokenRoute = STokenRouteImport.update({
   path: '/s/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppArchiveBookmarkIdRoute = AppArchiveBookmarkIdRouteImport.update({
+  id: '/archive/$bookmarkId',
+  path: '/archive/$bookmarkId',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -73,6 +79,7 @@ export interface FileRoutesByFullPath {
   '/library': typeof AppLibraryRoute
   '/settings': typeof AppSettingsRoute
   '/s/$token': typeof STokenRoute
+  '/archive/$bookmarkId': typeof AppArchiveBookmarkIdRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
@@ -83,6 +90,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AppSettingsRoute
   '/s/$token': typeof STokenRoute
   '/': typeof AppIndexRoute
+  '/archive/$bookmarkId': typeof AppArchiveBookmarkIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -95,6 +103,7 @@ export interface FileRoutesById {
   '/_app/settings': typeof AppSettingsRoute
   '/s/$token': typeof STokenRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/archive/$bookmarkId': typeof AppArchiveBookmarkIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -107,6 +116,7 @@ export interface FileRouteTypes {
     | '/library'
     | '/settings'
     | '/s/$token'
+    | '/archive/$bookmarkId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/s/$token'
     | '/'
+    | '/archive/$bookmarkId'
   id:
     | '__root__'
     | '/_app'
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/_app/settings'
     | '/s/$token'
     | '/_app/'
+    | '/_app/archive/$bookmarkId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -203,6 +215,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof STokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/archive/$bookmarkId': {
+      id: '/_app/archive/$bookmarkId'
+      path: '/archive/$bookmarkId'
+      fullPath: '/archive/$bookmarkId'
+      preLoaderRoute: typeof AppArchiveBookmarkIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -211,6 +230,7 @@ interface AppRouteChildren {
   AppLibraryRoute: typeof AppLibraryRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppArchiveBookmarkIdRoute: typeof AppArchiveBookmarkIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -218,6 +238,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppLibraryRoute: AppLibraryRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,
+  AppArchiveBookmarkIdRoute: AppArchiveBookmarkIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

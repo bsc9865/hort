@@ -112,3 +112,12 @@ export const duplicatesQuery = queryOptions({
 export function mergeBookmarks(keepId: string, mergeIds: string[]): Promise<MergeResponse> {
   return unwrap(api.POST('/bookmarks/merge', { body: { keepId, mergeIds } }));
 }
+
+/** One bookmark (e.g. for its archive page). */
+export function bookmarkQuery(id: string) {
+  return queryOptions({
+    queryKey: [...bookmarkKeys.all, 'one', id] as const,
+    queryFn: ({ signal }): Promise<Bookmark> =>
+      unwrap(api.GET('/bookmarks/{id}', { params: { path: { id } }, signal })),
+  });
+}

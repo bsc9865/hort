@@ -14,6 +14,7 @@ import { LanguageSwitcher } from '../../components/LanguageSwitcher.js';
 import { ThemeSwitcher } from '../../components/ThemeSwitcher.js';
 import { TrashSettings } from '../../components/TrashSettings.js';
 import { LinkCheckSettings } from '../../components/LinkCheckSettings.js';
+import { ArchiveSettings } from '../../components/ArchiveSettings.js';
 
 export const Route = createFileRoute('/_app/settings')({ component: SettingsPage });
 
@@ -39,6 +40,7 @@ function SettingsPage() {
       <ExportSection />
       <TrashSettings />
       <LinkCheckSettings />
+      <ArchiveSettings />
       <BookmarkletSection />
       <SharedLinksSection />
       <ApiTokensSection />

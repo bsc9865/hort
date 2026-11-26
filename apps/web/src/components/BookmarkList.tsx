@@ -81,6 +81,33 @@ export function tagQuery(tag: string): string {
   return /[\s"]/.test(tag) ? `tag:"${tag.replace(/"/g, '')}"` : `tag:${tag}`;
 }
 
+/** Archive state next to the title; links to the archive page when there is something to see. */
+function ArchiveBadge({ bookmark, name }: { bookmark: Bookmark; name: string }) {
+  const { t } = useTranslation();
+  const state = bookmark.archive?.state;
+  if (!state) return null;
+  const label =
+    state === 'done'
+      ? t('archive.badgeDone')
+      : state === 'pending'
+        ? t('archive.badgePending')
+        : state === 'failed'
+          ? t('archive.badgeFailed')
+          : t('archive.badgeSkipped');
+  return (
+    <Link
+      to="/archive/$bookmarkId"
+      params={{ bookmarkId: bookmark.id }}
+      aria-label={`${label}: ${name}`}
+      className={`ml-2 rounded border px-1.5 py-0.5 align-middle text-xs hover:underline ${
+        state === 'failed' ? 'border-danger text-danger' : 'border-border text-muted'
+      }`}
+    >
+      {label}
+    </Link>
+  );
+}
+
 /** Result of the dead link checker, shown for broken and redirected links only. */
 function LinkCheckBadge({
   bookmark,
@@ -222,6 +249,7 @@ function BookmarkItem({
               {t('catalog.badge')}
             </span>
           ) : null}
+          <ArchiveBadge bookmark={bookmark} name={name} />
           <p className="truncate text-sm text-muted">
             {hostname(bookmark.url)} ·{' '}
             <time dateTime={bookmark.createdAt}>
@@ -394,6 +422,14 @@ function BookmarkItem({
               >
                 {t('bookmarks.trashAction')}
               </Button>
+              <Link
+                to="/archive/$bookmarkId"
+                params={{ bookmarkId: bookmark.id }}
+                aria-label={t('archive.openArchiveLabel', { title: name })}
+                className="rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap hover:bg-surface"
+              >
+                {t('archive.openArchive')}
+              </Link>
             </div>
           )}
         </div>

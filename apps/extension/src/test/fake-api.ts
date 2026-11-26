@@ -58,6 +58,7 @@ export const sampleBookmark = (overrides: Partial<Bookmark> = {}): Bookmark =>
     collections: [],
     cockpitPlacements: [],
     linkCheck: null,
+    archive: null,
     createdAt: '2026-03-04T10:00:00.000Z',
     updatedAt: '2026-03-04T10:00:00.000Z',
     lastOpenedAt: null,

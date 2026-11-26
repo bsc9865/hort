@@ -113,6 +113,7 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
         ['install', 'install'],
         ['trash-settings', 'trashSettings'],
         ['link-check', 'linkCheck'],
+        ['archive-settings', 'archive'],
       ] as const
     ).map(([hash, key]) => ({
       id: `settings-${hash}`,

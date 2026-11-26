@@ -191,6 +191,7 @@ describe('BookmarkForm (edit)', () => {
     collections: [],
     cockpitPlacements: [],
     linkCheck: null,
+    archive: null,
     openCount: 0,
     lastOpenedAt: null,
     trashedAt: null,
