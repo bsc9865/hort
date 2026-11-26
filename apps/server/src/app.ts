@@ -23,6 +23,7 @@ import { shareRoutes } from './routes/shares.js';
 import { tokenRoutes } from './routes/tokens.js';
 import { trashRoutes } from './routes/trash.js';
 import { linkCheckRoutes } from './routes/link-checks.js';
+import { SNAPSHOT_CSP, archiveRoutes } from './routes/archive.js';
 import { mountWebApp } from './static.js';
 
 export interface AppDeps {
@@ -83,6 +84,12 @@ export function createApp(deps: AppDeps) {
   // Also covers favicons of public shares (/api/public/shares/…/assets/…).
   app.use('/api/*', async (c, next) => {
     await next();
+    // Archived pages: sandboxed, and only framable by Hort's own archive page.
+    if (/^\/api\/snapshots\/[^/]+\/content$/.test(c.req.path) && c.res.ok) {
+      c.res.headers.set('Content-Security-Policy', SNAPSHOT_CSP);
+      c.res.headers.set('X-Frame-Options', 'SAMEORIGIN');
+      c.res.headers.set('Cross-Origin-Resource-Policy', 'same-origin');
+    }
     if (c.res.headers.get('content-type') === 'image/svg+xml') {
       c.res.headers.set('Content-Security-Policy', SVG_CSP);
     }
@@ -120,6 +127,7 @@ export function createApp(deps: AppDeps) {
   api.route('/', tagRoutes());
   api.route('/', trashRoutes());
   api.route('/', linkCheckRoutes());
+  api.route('/', archiveRoutes());
   api.route('/', settingsRoutes());
   api.route('/', tokenRoutes());
   api.route('/', shareRoutes());

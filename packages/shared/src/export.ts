@@ -61,6 +61,26 @@ export const exportBookmarkSchema = z.object({
   updatedAt: timestamp,
   tags: z.array(z.object({ tagId: id, origin: tagOriginSchema, confirmed: z.boolean() })),
   collections: z.array(z.object({ collectionId: id, sortOrder: z.number().int() })),
+  /**
+   * Archive metadata (since Hort 2026-11, informational): which snapshot files existed. The
+   * files themselves are in the data directory (`archive/`), not in this export; importers
+   * ignore this field.
+   */
+  archive: z
+    .object({
+      archivedAt: timestamp.nullable(),
+      finalUrl: z.string().max(4096).nullable(),
+      title: z.string().max(1000).nullable(),
+      snapshots: z.array(
+        z.object({
+          kind: z.string().max(50),
+          mimeType: z.string().max(100),
+          size: z.number().int().nonnegative(),
+          contentHash: z.string().max(128),
+        }),
+      ),
+    })
+    .optional(),
 });
 
 export const exportDashboardItemSchema = z.object({

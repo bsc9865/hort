@@ -439,6 +439,9 @@
           "linkCheck": {
             "$ref": "#/components/schemas/LinkCheck"
           },
+          "archive": {
+            "$ref": "#/components/schemas/ArchiveInfo"
+          },
           "openCount": {
             "type": "integer",
             "minimum": 0
@@ -485,6 +488,7 @@
           "collections",
           "cockpitPlacements",
           "linkCheck",
+          "archive",
           "openCount",
           "lastOpenedAt",
           "trashedAt",
@@ -530,6 +534,65 @@
           "httpStatus",
           "finalUrl",
           "checkedAt"
+        ]
+      },
+      "ArchiveInfo": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "done",
+              "failed",
+              "skipped"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "noarchive",
+              "excluded",
+              "blocked",
+              "timeout",
+              "http_error",
+              "network",
+              "too_large",
+              "not_html",
+              "browser",
+              null
+            ]
+          },
+          "httpStatus": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "archivedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "state",
+          "reason",
+          "httpStatus",
+          "archivedAt",
+          "size"
         ]
       },
       "CreateBookmarkRequest": {
@@ -1513,6 +1576,68 @@
                       "sortOrder"
                     ]
                   }
+                },
+                "archive": {
+                  "type": "object",
+                  "properties": {
+                    "archivedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time"
+                    },
+                    "finalUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 4096
+                    },
+                    "title": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 1000
+                    },
+                    "snapshots": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "maxLength": 50
+                          },
+                          "mimeType": {
+                            "type": "string",
+                            "maxLength": 100
+                          },
+                          "size": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "contentHash": {
+                            "type": "string",
+                            "maxLength": 128
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "mimeType",
+                          "size",
+                          "contentHash"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "archivedAt",
+                    "finalUrl",
+                    "title",
+                    "snapshots"
+                  ]
                 }
               },
               "required": [
@@ -2488,6 +2613,142 @@
           "lastCheckedAt"
         ]
       },
+      "SnapshotListResponse": {
+        "type": "object",
+        "properties": {
+          "archive": {
+            "$ref": "#/components/schemas/ArchiveInfo"
+          },
+          "finalUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Snapshot"
+            }
+          }
+        },
+        "required": [
+          "archive",
+          "finalUrl",
+          "title",
+          "items"
+        ]
+      },
+      "Snapshot": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "html",
+              "readable",
+              "screenshot",
+              "pdf"
+            ]
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "contentHash": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "mimeType",
+          "size",
+          "contentHash",
+          "createdAt",
+          "url"
+        ]
+      },
+      "RunArchiveResponse": {
+        "type": "object",
+        "properties": {
+          "scheduled": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "scheduled"
+        ]
+      },
+      "ArchiveSummary": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "done": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pending": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "failed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "skipped": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "none": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "done",
+              "pending",
+              "failed",
+              "skipped",
+              "none"
+            ]
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "available",
+          "counts",
+          "bytes"
+        ]
+      },
       "UserSettings": {
         "type": "object",
         "properties": {
@@ -2500,6 +2761,27 @@
           "linkCheckEnabled": {
             "type": "boolean",
             "default": true
+          },
+          "archiveOnSave": {
+            "type": "boolean",
+            "default": true
+          },
+          "archiveRespectNoarchive": {
+            "type": "boolean",
+            "default": true
+          },
+          "archivePdf": {
+            "type": "boolean",
+            "default": false
+          },
+          "archiveExcludedDomains": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 253
+            },
+            "maxItems": 200,
+            "default": []
           }
         }
       },
@@ -2513,6 +2795,24 @@
           },
           "linkCheckEnabled": {
             "type": "boolean"
+          },
+          "archiveOnSave": {
+            "type": "boolean"
+          },
+          "archiveRespectNoarchive": {
+            "type": "boolean"
+          },
+          "archivePdf": {
+            "type": "boolean"
+          },
+          "archiveExcludedDomains": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 253,
+              "pattern": "^(?:[a-z0-9-]+\\.)*[a-z0-9-]+$"
+            },
+            "maxItems": 200
           }
         },
         "additionalProperties": false
@@ -5846,6 +6146,268 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LinkCheckSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookmarks/{id}/archive": {
+      "post": {
+        "tags": [
+          "Archive"
+        ],
+        "summary": "Archive a bookmark now",
+        "description": "Queues a new capture of the page (single-file HTML, reader view, screenshot, PDF if enabled). Watch `archive.state` on the bookmark.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Queued."
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such bookmark, or it is in the trash (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Archiving is not available on this server (CONFLICT).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookmarks/{id}/snapshots": {
+      "get": {
+        "tags": [
+          "Archive"
+        ],
+        "summary": "Snapshots of a bookmark",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Archive state and stored files.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapshotListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such bookmark (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/snapshots/{id}/content": {
+      "get": {
+        "tags": [
+          "Archive"
+        ],
+        "summary": "Content of a snapshot",
+        "description": "Serves the archived file. HTML is served with a sandboxing Content-Security-Policy: no scripts run and nothing is loaded from other sites.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file (HTML, JPEG or PDF)."
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such snapshot (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/archive/run": {
+      "post": {
+        "tags": [
+          "Archive"
+        ],
+        "summary": "Archive all bookmarks without an archive",
+        "description": "Queues every bookmark that has no archive yet (or a failed one). Runs in the background, one page at a time, after other work.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Number of bookmarks queued.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunArchiveResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Archiving is not available on this server (CONFLICT).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/archive/summary": {
+      "get": {
+        "tags": [
+          "Archive"
+        ],
+        "summary": "Archive counts and space used",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Counts per state and bytes used.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchiveSummary"
                 }
               }
             }

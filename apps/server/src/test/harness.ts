@@ -28,7 +28,10 @@ export interface TestContext {
   services: Services;
 }
 
-export function createTestApp(env: Record<string, string> = {}): TestContext {
+export function createTestApp(
+  env: Record<string, string> = {},
+  options: { chromiumPath?: string | null } = {},
+): TestContext {
   const database = openDatabase(':memory:');
   runMigrations(database.db);
   openHandles.push(database);
@@ -47,6 +50,8 @@ export function createTestApp(env: Record<string, string> = {}): TestContext {
   const services = createServices(config, database.db, logger, {
     isAllowedAddress: onlyLoopbackV4,
     linkCheckSpacingMs: 0,
+    // No browser unless a test asks for one (archiving launches Chromium).
+    chromiumPath: options.chromiumPath ?? null,
   });
   const app = createApp({ config, db: database.db, version: '1.2.3', logger, services });
   return { app, db: database.db, logError, services };

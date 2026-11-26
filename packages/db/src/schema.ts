@@ -1,4 +1,7 @@
 import {
+  ARCHIVE_REASONS,
+  ARCHIVE_STATES,
+  SNAPSHOT_KINDS,
   BULK_ACTION_TYPES,
   LINK_CHECK_STATES,
   BOOKMARK_SOURCES,
@@ -461,6 +464,63 @@ export const shares = sqliteTable(
   ],
 );
 
+// ---------- archive ----------
+
+/** Archive state per bookmark (ADR 0032); one row once the bookmark was queued. */
+export const archives = sqliteTable(
+  'archives',
+  {
+    bookmarkId: text('bookmark_id')
+      .primaryKey()
+      .references(() => bookmarks.id, { onDelete: 'cascade' }),
+    state: text('state', { enum: ARCHIVE_STATES }).notNull(),
+    reason: text('reason', { enum: ARCHIVE_REASONS }),
+    httpStatus: integer('http_status'),
+    /** Address after redirects when captured. */
+    finalUrl: text('final_url'),
+    /** Title found by the reader view. */
+    title: text('title'),
+    size: integer('size').notNull().default(0),
+    archivedAt: timestamp('archived_at'),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('archives_state_idx').on(t.state),
+    check('archives_state_check', oneOf(t.state, ARCHIVE_STATES)),
+    check('archives_reason_check', sql`${t.reason} is null or ${oneOf(t.reason, ARCHIVE_REASONS)}`),
+    check('archives_size_check', sql`${t.size} >= 0`),
+  ],
+);
+
+/**
+ * Files of the latest archive of a bookmark. Files live in DATA_DIR/archive, named by content
+ * hash (shared between identical snapshots); unreferenced files are removed by the cleanup.
+ */
+export const snapshots = sqliteTable(
+  'snapshots',
+  {
+    id: id(),
+    bookmarkId: text('bookmark_id')
+      .notNull()
+      .references(() => bookmarks.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: SNAPSHOT_KINDS }).notNull(),
+    /** Path relative to DATA_DIR/archive. */
+    file: text('file').notNull(),
+    mimeType: text('mime_type').notNull(),
+    size: integer('size').notNull(),
+    contentHash: text('content_hash').notNull(),
+    /** Plain text of the reader view (for full-text search). */
+    text: text('text'),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('snapshots_bookmark_kind_unique').on(t.bookmarkId, t.kind),
+    index('snapshots_file_idx').on(t.file),
+    check('snapshots_kind_check', oneOf(t.kind, SNAPSHOT_KINDS)),
+    check('snapshots_size_check', sql`${t.size} >= 0`),
+  ],
+);
+
 // ---------- link checks ----------
 
 /** Latest dead link check per bookmark (ADR 0029); reset when the URL changes. */
@@ -521,6 +581,8 @@ export type ApiTokenRow = typeof apiTokens.$inferSelect;
 export type ShareRow = typeof shares.$inferSelect;
 export type AuditLogRow = typeof auditLog.$inferSelect;
 export type LinkCheckRow = typeof linkChecks.$inferSelect;
+export type ArchiveRow = typeof archives.$inferSelect;
+export type SnapshotRow = typeof snapshots.$inferSelect;
 export type BookmarkRow = typeof bookmarks.$inferSelect;
 export type NewBookmarkRow = typeof bookmarks.$inferInsert;
 export type TagRow = typeof tags.$inferSelect;

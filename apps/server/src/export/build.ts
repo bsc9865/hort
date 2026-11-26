@@ -1,4 +1,6 @@
 import {
+  and,
+  archives,
   asc,
   bookmarkCollections,
   bookmarks,
@@ -8,6 +10,7 @@ import {
   dashboardItems,
   dashboardTabs,
   eq,
+  snapshots,
   tags,
   users,
   type DbExecutor,
@@ -95,6 +98,37 @@ export function buildExport(db: DbExecutor, userId: string, appVersion: string):
     (row) => row.groupId,
   );
 
+  const archiveRows = new Map(
+    db
+      .select({
+        bookmarkId: archives.bookmarkId,
+        archivedAt: archives.archivedAt,
+        finalUrl: archives.finalUrl,
+        title: archives.title,
+      })
+      .from(archives)
+      .innerJoin(bookmarks, eq(bookmarks.id, archives.bookmarkId))
+      .where(and(eq(bookmarks.userId, userId), eq(archives.state, 'done')))
+      .all()
+      .map((row) => [row.bookmarkId, row]),
+  );
+  const snapshotsByBookmark = groupBy(
+    db
+      .select({
+        bookmarkId: snapshots.bookmarkId,
+        kind: snapshots.kind,
+        mimeType: snapshots.mimeType,
+        size: snapshots.size,
+        contentHash: snapshots.contentHash,
+      })
+      .from(snapshots)
+      .innerJoin(bookmarks, eq(bookmarks.id, snapshots.bookmarkId))
+      .where(eq(bookmarks.userId, userId))
+      .orderBy(asc(snapshots.kind))
+      .all(),
+    (row) => row.bookmarkId,
+  );
+
   const exportBookmarks: ExportBookmark[] = bookmarkRows.map((b) => ({
     id: b.id,
     url: b.url,
@@ -120,6 +154,18 @@ export function buildExport(db: DbExecutor, userId: string, appVersion: string):
       collectionId: c.collectionId,
       sortOrder: c.sortOrder,
     })),
+    ...(archiveRows.has(b.id)
+      ? {
+          archive: {
+            archivedAt: isoOrNull(archiveRows.get(b.id)?.archivedAt ?? null),
+            finalUrl: archiveRows.get(b.id)?.finalUrl ?? null,
+            title: archiveRows.get(b.id)?.title ?? null,
+            snapshots: (snapshotsByBookmark.get(b.id) ?? []).map(
+              ({ bookmarkId: _, ...rest }) => rest,
+            ),
+          },
+        }
+      : {}),
   }));
 
   return {

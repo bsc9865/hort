@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { parseUserSettings, TRASH_RETENTION_DEFAULT_DAYS } from './settings.js';
 
-const defaults = { trashRetentionDays: TRASH_RETENTION_DEFAULT_DAYS, linkCheckEnabled: true };
+const defaults = {
+  trashRetentionDays: TRASH_RETENTION_DEFAULT_DAYS,
+  linkCheckEnabled: true,
+  archiveOnSave: true,
+  archiveRespectNoarchive: true,
+  archivePdf: false,
+  archiveExcludedDomains: [],
+};
 
 describe('parseUserSettings', () => {
   it('falls back to defaults for missing or invalid values', () => {
@@ -14,6 +21,6 @@ describe('parseUserSettings', () => {
   it('keeps valid values and drops unknown keys', () => {
     expect(
       parseUserSettings({ trashRetentionDays: 0, linkCheckEnabled: false, other: true }),
-    ).toEqual({ trashRetentionDays: 0, linkCheckEnabled: false });
+    ).toEqual({ ...defaults, trashRetentionDays: 0, linkCheckEnabled: false });
   });
 });

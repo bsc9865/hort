@@ -9,6 +9,7 @@ import { createServices } from './services.js';
 import { enqueueJob } from '@hort/jobs';
 import { purgeExpiredAuditLog } from './bookmarks/bulk.js';
 import { LINK_CHECK_BATCH } from './link-check/job.js';
+import { sweepArchiveFiles } from './archive/service.js';
 import { purgeExpiredTrash } from './trash/service.js';
 import { readVersion } from './version.js';
 
@@ -40,6 +41,8 @@ function main() {
     if (purged > 0) logger.info('Emptied expired trash', { deleted: purged });
     const expiredUndo = purgeExpiredAuditLog(database.db);
     if (expiredUndo > 0) logger.info('Removed expired undo entries', { removed: expiredUndo });
+    const swept = sweepArchiveFiles(database.db, services.archive.files);
+    if (swept > 0) logger.info('Removed unused archive files', { removed: swept });
     if (config.linkCheck) {
       // At most one batch at a time; low priority, so metadata of new bookmarks comes first.
       enqueueJob(
@@ -72,10 +75,12 @@ function main() {
     logger.info('Shutting down', { signal });
     clearInterval(cleanupTimer);
     server.close(() => {
-      void services.worker.stop().finally(() => {
-        database.close();
-        process.exit(0);
-      });
+      void Promise.allSettled([services.worker.stop(), services.archive.browser?.close()]).finally(
+        () => {
+          database.close();
+          process.exit(0);
+        },
+      );
     });
     setTimeout(() => process.exit(1), SHUTDOWN_TIMEOUT_MS).unref();
   };

@@ -18,6 +18,10 @@ const envSchema = z.object({
   ALLOW_PRIVATE_NETWORKS: z.stringbool().default(false),
   /** Check saved links for dead pages in the background (ADR 0029). */
   LINK_CHECK: z.stringbool().default(true),
+  /** Archive pages with a headless browser (ADR 0032). */
+  ARCHIVE: z.stringbool().default(true),
+  /** Chromium executable for archiving; default: the system Chromium (Docker image). */
+  CHROMIUM_PATH: z.string().min(1).optional(),
   /** Directory with the built web app (index.html + assets). */
   WEB_DIR: z.string().min(1).default(DEFAULT_WEB_DIR),
 });
@@ -33,6 +37,8 @@ export interface Config {
   webDir: string;
   allowPrivateNetworks: boolean;
   linkCheck: boolean;
+  archive: boolean;
+  chromiumPath: string | undefined;
 }
 
 export class ConfigError extends Error {
@@ -62,6 +68,8 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     WEB_DIR,
     ALLOW_PRIVATE_NETWORKS,
     LINK_CHECK,
+    ARCHIVE,
+    CHROMIUM_PATH,
   } = result.data;
   return {
     env: NODE_ENV,
@@ -73,5 +81,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     webDir: WEB_DIR,
     allowPrivateNetworks: ALLOW_PRIVATE_NETWORKS,
     linkCheck: LINK_CHECK,
+    archive: ARCHIVE,
+    chromiumPath: CHROMIUM_PATH,
   };
 }

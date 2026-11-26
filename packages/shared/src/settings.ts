@@ -3,6 +3,8 @@ import { z } from 'zod';
 /** Days after which trashed bookmarks are deleted for good; 0 = never. */
 export const TRASH_RETENTION_DEFAULT_DAYS = 30;
 export const TRASH_RETENTION_MAX_DAYS = 3650;
+/** Most domains on the "never archive" list. */
+export const ARCHIVE_EXCLUDED_MAX = 200;
 
 /**
  * Per-user settings stored on the server (users.settings JSON). Unknown keys in the stored JSON
@@ -18,6 +20,14 @@ export const userSettingsSchema = z
       .default(TRASH_RETENTION_DEFAULT_DAYS),
     /** Check saved links for dead pages in the background (ADR 0029). */
     linkCheckEnabled: z.boolean().default(true),
+    /** Archive new bookmarks automatically (ADR 0032). */
+    archiveOnSave: z.boolean().default(true),
+    /** Skip pages that ask not to be archived (`noarchive` meta tag or X-Robots-Tag). */
+    archiveRespectNoarchive: z.boolean().default(true),
+    /** Also store a PDF of each archived page. */
+    archivePdf: z.boolean().default(false),
+    /** Domains never archived (subdomains included), e.g. "bank.example". */
+    archiveExcludedDomains: z.array(z.string().max(253)).max(ARCHIVE_EXCLUDED_MAX).default([]),
   })
   .meta({ id: 'UserSettings' });
 export type UserSettings = z.infer<typeof userSettingsSchema>;
@@ -26,6 +36,21 @@ export const updateUserSettingsSchema = z
   .object({
     trashRetentionDays: z.number().int().min(0).max(TRASH_RETENTION_MAX_DAYS).optional(),
     linkCheckEnabled: z.boolean().optional(),
+    archiveOnSave: z.boolean().optional(),
+    archiveRespectNoarchive: z.boolean().optional(),
+    archivePdf: z.boolean().optional(),
+    archiveExcludedDomains: z
+      .array(
+        z
+          .string()
+          .trim()
+          .toLowerCase()
+          .regex(/^(?:[a-z0-9-]+\.)*[a-z0-9-]+$/, 'Domain like example.org')
+          .max(253),
+      )
+      .max(ARCHIVE_EXCLUDED_MAX)
+      .transform((domains) => [...new Set(domains.map((d) => d.replace(/^www\./, '')))])
+      .optional(),
   })
   .strict()
   .meta({ id: 'UpdateUserSettingsRequest' });

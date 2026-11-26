@@ -1,6 +1,7 @@
 import { httpUrlSchema } from './url.js';
 import { z } from 'zod';
 import { collectionIdListSchema } from './collection.js';
+import { archiveInfoSchema } from './archive.js';
 import { linkCheckSchema } from './link-check.js';
 import { tagListSchema } from './tag.js';
 
@@ -76,6 +77,8 @@ export const bookmarkSchema = z
     ),
     /** Latest result of the dead link checker; null until checked. */
     linkCheck: linkCheckSchema.nullable(),
+    /** Archive state; null until the bookmark was queued for archiving. */
+    archive: archiveInfoSchema.nullable(),
     openCount: z.number().int().nonnegative(),
     lastOpenedAt: z.iso.datetime().nullable(),
     /** When the bookmark was moved to the trash; null outside the trash. */

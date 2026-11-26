@@ -42,6 +42,7 @@ import type { AppEnv } from '../app.js';
 import { assetUrl } from '../assets/store.js';
 import { RateLimiter } from '../auth/rate-limit.js';
 import { requireUser } from '../auth/require-user.js';
+import { archivesOnSave, enqueueArchive } from '../archive/service.js';
 import { createBookmarksBatch, lookupMany } from '../bookmarks/batch.js';
 import { findDuplicates, mergeBookmarks } from '../bookmarks/duplicates.js';
 import { runBulkAction, undoBulkAction } from '../bookmarks/bulk.js';
@@ -374,6 +375,9 @@ export function bookmarkRoutes() {
         setBookmarkCollections(tx, user.id, created.id, body.collectionIds);
       }
       enqueueMetadata(tx, created.id);
+      if (services.archive.available && archivesOnSave(user.settings)) {
+        enqueueArchive(tx, created.id);
+      }
       return created;
     });
     services.worker.notify();
@@ -545,6 +549,11 @@ export function bookmarkRoutes() {
     const user = requireUser(c);
     const { db, services } = c.var.deps;
     const result = createBookmarksBatch(db, user.id, c.req.valid('json'));
+    if (services.archive.available && archivesOnSave(user.settings)) {
+      db.transaction((tx) => {
+        for (const id of result.createdIds) enqueueArchive(tx, id);
+      });
+    }
     if (result.createdIds.length > 0) services.worker.notify();
     return c.json(result, 201);
   });

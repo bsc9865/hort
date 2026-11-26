@@ -8,12 +8,23 @@ import { createLinkChecker, type LinkChecker } from './link-check/checker.js';
 import { linkCheckJob } from './link-check/job.js';
 import type { Logger } from './logger.js';
 import { MetadataService } from './metadata/service.js';
+import { ArchiveBrowser, findChromium } from './archive/browser.js';
+import { ArchiveFiles } from './archive/files.js';
+import { archiveJob } from './archive/job.js';
+import { SsrfProxy } from './archive/proxy.js';
+import { defaultIsAllowedAddress } from './fetch/safe-fetch.js';
 
 export interface Services {
   assets: AssetStore;
   metadata: MetadataService;
   linkChecker: LinkChecker;
   worker: JobWorker;
+  archive: {
+    /** False when turned off (`ARCHIVE=false`) or no Chromium was found. */
+    available: boolean;
+    files: ArchiveFiles;
+    browser: ArchiveBrowser | null;
+  };
 }
 
 export interface ServiceOverrides {
@@ -21,6 +32,8 @@ export interface ServiceOverrides {
   isAllowedAddress?: (address: string) => boolean;
   /** Pause between requests to one host during link checks (tests: 0). */
   linkCheckSpacingMs?: number;
+  /** Browser for archiving (tests: a local Chromium or none). */
+  chromiumPath?: string | null;
 }
 
 /** Wires the stateful services shared by routes and background jobs. */
@@ -38,6 +51,18 @@ export function createServices(
     ...(isAllowedAddress ? { isAllowedAddress } : {}),
   });
   const linkChecker = createLinkChecker(isAllowedAddress ? { isAllowedAddress } : {});
+  const archiveFiles = new ArchiveFiles(join(config.dataDir, 'archive'));
+  const chromiumPath =
+    overrides.chromiumPath === undefined
+      ? config.archive
+        ? findChromium(config.chromiumPath)
+        : null
+      : overrides.chromiumPath;
+  const allowed = isAllowedAddress ?? defaultIsAllowedAddress;
+  const browser = chromiumPath ? new ArchiveBrowser(chromiumPath, new SsrfProxy(allowed)) : null;
+  if (config.archive && !chromiumPath) {
+    logger.info('Archiving unavailable: no Chromium found (set CHROMIUM_PATH)');
+  }
   const worker = new JobWorker({
     db,
     logger,
@@ -50,7 +75,21 @@ export function createServices(
           ? {}
           : { spacingMs: overrides.linkCheckSpacingMs }),
       }),
+      archiveJob({
+        db,
+        files: archiveFiles,
+        browser,
+        assets,
+        isAllowedAddress: allowed,
+        logger,
+      }),
     ],
   });
-  return { assets, metadata, linkChecker, worker };
+  return {
+    assets,
+    metadata,
+    linkChecker,
+    worker,
+    archive: { available: browser !== null, files: archiveFiles, browser },
+  };
 }

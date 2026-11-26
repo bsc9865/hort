@@ -7,12 +7,13 @@ import {
   dashboardItems,
   dashboardTabs,
   eq,
+  archives,
   inArray,
   linkChecks,
   tags,
   type DbExecutor,
 } from '@hort/db';
-import type { LinkCheck } from '@hort/shared';
+import type { ArchiveInfo, LinkCheck } from '@hort/shared';
 
 export interface CockpitPlacement {
   tabId: string;
@@ -27,6 +28,7 @@ export interface BookmarkRelations {
   collections: { id: string; path: string }[];
   cockpitPlacements: CockpitPlacement[];
   linkCheck: LinkCheck | null;
+  archive: ArchiveInfo | null;
 }
 
 export const NO_RELATIONS: BookmarkRelations = {
@@ -35,6 +37,7 @@ export const NO_RELATIONS: BookmarkRelations = {
   collections: [],
   cockpitPlacements: [],
   linkCheck: null,
+  archive: null,
 };
 
 /** Full path ("Work / Tools") for every collection of a user. */
@@ -71,7 +74,14 @@ export function loadRelations(
   const result = new Map<string, BookmarkRelations>(
     bookmarkIds.map((id) => [
       id,
-      { tags: [], collectionPaths: [], collections: [], cockpitPlacements: [], linkCheck: null },
+      {
+        tags: [],
+        collectionPaths: [],
+        collections: [],
+        cockpitPlacements: [],
+        linkCheck: null,
+        archive: null,
+      },
     ]),
   );
   if (bookmarkIds.length === 0) return result;
@@ -140,6 +150,23 @@ export function loadRelations(
       httpStatus: check.httpStatus,
       finalUrl: check.finalUrl,
       checkedAt: check.checkedAt.toISOString(),
+    };
+  }
+
+  const archiveRows = db
+    .select()
+    .from(archives)
+    .where(inArray(archives.bookmarkId, bookmarkIds))
+    .all();
+  for (const row of archiveRows) {
+    const relations = result.get(row.bookmarkId);
+    if (!relations) continue;
+    relations.archive = {
+      state: row.state,
+      reason: row.reason,
+      httpStatus: row.httpStatus,
+      archivedAt: row.archivedAt?.toISOString() ?? null,
+      size: row.size,
     };
   }
   return result;

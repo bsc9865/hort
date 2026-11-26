@@ -13,6 +13,8 @@ describe('loadConfig', () => {
       trustProxy: false,
       allowPrivateNetworks: false,
       linkCheck: true,
+      archive: true,
+      chromiumPath: undefined,
     });
   });
 

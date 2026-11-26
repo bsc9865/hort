@@ -27,6 +27,7 @@ export function toApiBookmark(
     collections: relations.collections,
     cockpitPlacements: relations.cockpitPlacements,
     linkCheck: relations.linkCheck,
+    archive: relations.archive,
     openCount: row.openCount,
     lastOpenedAt: row.lastOpenedAt?.toISOString() ?? null,
     trashedAt: row.status === 'trashed' ? (row.trashedAt?.toISOString() ?? null) : null,

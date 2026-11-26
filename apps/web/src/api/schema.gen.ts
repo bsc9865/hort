@@ -2697,6 +2697,287 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/bookmarks/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive a bookmark now
+         * @description Queues a new capture of the page (single-file HTML, reader view, screenshot, PDF if enabled). Watch `archive.state` on the bookmark.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Queued. */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No such bookmark, or it is in the trash (NOT_FOUND). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Archiving is not available on this server (CONFLICT). */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bookmarks/{id}/snapshots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Snapshots of a bookmark */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Archive state and stored files. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SnapshotListResponse"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No such bookmark (NOT_FOUND). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/snapshots/{id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Content of a snapshot
+         * @description Serves the archived file. HTML is served with a sandboxing Content-Security-Policy: no scripts run and nothing is loaded from other sites.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The file (HTML, JPEG or PDF). */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No such snapshot (NOT_FOUND). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/archive/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive all bookmarks without an archive
+         * @description Queues every bookmark that has no archive yet (or a failed one). Runs in the background, one page at a time, after other work.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Number of bookmarks queued. */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RunArchiveResponse"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Archiving is not available on this server (CONFLICT). */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/archive/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Archive counts and space used */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Counts per state and bytes used. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ArchiveSummary"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/settings": {
         parameters: {
             query?: never;
@@ -3443,6 +3724,7 @@ export interface components {
                 groupName: string;
             }[];
             linkCheck: components["schemas"]["LinkCheck"];
+            archive: components["schemas"]["ArchiveInfo"];
             openCount: number;
             /** Format: date-time */
             lastOpenedAt: string | null;
@@ -3460,6 +3742,16 @@ export interface components {
             finalUrl: string | null;
             /** Format: date-time */
             checkedAt: string;
+        } | null;
+        ArchiveInfo: {
+            /** @enum {string} */
+            state: "pending" | "done" | "failed" | "skipped";
+            /** @enum {string|null} */
+            reason: "noarchive" | "excluded" | "blocked" | "timeout" | "http_error" | "network" | "too_large" | "not_html" | "browser" | null;
+            httpStatus: number | null;
+            /** Format: date-time */
+            archivedAt: string | null;
+            size: number;
         } | null;
         CreateBookmarkRequest: {
             url: string;
@@ -3672,6 +3964,18 @@ export interface components {
                     collectionId: string;
                     sortOrder: number;
                 }[];
+                archive?: {
+                    /** Format: date-time */
+                    archivedAt: string | null;
+                    finalUrl: string | null;
+                    title: string | null;
+                    snapshots: {
+                        kind: string;
+                        mimeType: string;
+                        size: number;
+                        contentHash: string;
+                    }[];
+                };
             }[];
             dashboard: {
                 tabs: {
@@ -3847,15 +4151,58 @@ export interface components {
             /** Format: date-time */
             lastCheckedAt: string | null;
         };
+        SnapshotListResponse: {
+            archive: components["schemas"]["ArchiveInfo"];
+            finalUrl: string | null;
+            title: string | null;
+            items: components["schemas"]["Snapshot"][];
+        };
+        Snapshot: {
+            id: string;
+            /** @enum {string} */
+            kind: "html" | "readable" | "screenshot" | "pdf";
+            mimeType: string;
+            size: number;
+            contentHash: string;
+            /** Format: date-time */
+            createdAt: string;
+            url: string;
+        };
+        RunArchiveResponse: {
+            scheduled: number;
+        };
+        ArchiveSummary: {
+            available: boolean;
+            counts: {
+                done: number;
+                pending: number;
+                failed: number;
+                skipped: number;
+                none: number;
+            };
+            bytes: number;
+        };
         UserSettings: {
             /** @default 30 */
             trashRetentionDays: number;
             /** @default true */
             linkCheckEnabled: boolean;
+            /** @default true */
+            archiveOnSave: boolean;
+            /** @default true */
+            archiveRespectNoarchive: boolean;
+            /** @default false */
+            archivePdf: boolean;
+            /** @default [] */
+            archiveExcludedDomains: string[];
         };
         UpdateUserSettingsRequest: {
             trashRetentionDays?: number;
             linkCheckEnabled?: boolean;
+            archiveOnSave?: boolean;
+            archiveRespectNoarchive?: boolean;
+            archivePdf?: boolean;
+            archiveExcludedDomains?: string[];
         };
         ApiTokenListResponse: {
             items: components["schemas"]["ApiToken"][];
