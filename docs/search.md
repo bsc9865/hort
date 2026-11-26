@@ -18,6 +18,7 @@ API: `GET /api/bookmarks?q=…`.
 | `is:unread` · `is:reading` · `is:read`     | by read state                                                                                |
 | `is:pinned` · `is:catalog`                 | pinned bookmarks / bookmarks in the catalog                                                  |
 | `is:trashed`                               | bookmarks in the trash (otherwise the trash is never searched)                               |
+| `is:broken` · `is:redirect`                | dead links / links that redirect elsewhere (from the link checker)                           |
 | `type:note` (link, note, image, file, pdf) | by bookmark type                                                                             |
 | `after:2024-01-01` · `before:2025-01-01`   | by the date the bookmark was saved (UTC)                                                     |
 

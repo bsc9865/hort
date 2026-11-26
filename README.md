@@ -56,6 +56,7 @@ All settings are environment variables (in `docker-compose.yml` or a `.env` file
 | `PUBLIC_URL`             | –                          | Public base URL, e.g. `https://hort.example.org`. Enables secure cookies and a correct origin check.                    |
 | `TRUST_PROXY`            | `false`                    | Trust `X-Forwarded-For/-Proto/-Host` from a reverse proxy (client IPs for rate limiting, HTTPS detection).              |
 | `ALLOW_PRIVATE_NETWORKS` | `false`                    | Allow fetching pages in private networks (e.g. a home-lab wiki). Off by default to prevent server-side request forgery. |
+| `LINK_CHECK`             | `true`                     | Check saved links for dead pages in the background (users can also turn it off in their settings).                      |
 | `PORT`                   | `3000`                     | Port inside the container.                                                                                              |
 | `HOST`                   | `0.0.0.0`                  | Bind address.                                                                                                           |
 | `DATA_DIR`               | `/data` (Docker), `./data` | Database and (later) archived pages.                                                                                    |
@@ -119,6 +120,12 @@ On Android, links shared from other apps can go straight to Hort. Installing nee
 add, remove or replace tags, move them to a collection, send them to the catalog or the trash
 in one go. Every bulk change can be undone from the message that follows (for 30 days via the
 API).
+
+## Dead links
+
+Hort checks your links about once a month in the background (headers only, one request per site
+at a time) and marks broken or redirected ones. **Broken links only** in the library filters
+lists them; **Settings → Dead links** shows counts and lets you turn checking off.
 
 ## Duplicates
 

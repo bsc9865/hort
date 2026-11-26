@@ -45,6 +45,14 @@ e.g. `{"ids":["…","…"],"action":{"type":"addTags","tags":["docs"]}}`. Action
 restores the previous state (once, within 30 days). See
 [ADR 0027](adr/0027-bulk-actions-and-undo.md).
 
+## Link checks
+
+Every bookmark carries `linkCheck` (`state`: `ok`, `redirect`, `broken`, `failing`, `blocked`;
+`httpStatus`, `finalUrl`, `checkedAt`) or `null` until checked. `POST /api/bookmarks/{id}/check`
+checks one link now, `POST /api/link-checks/run` schedules all, `GET /api/link-checks/summary`
+returns counts. Search with `is:broken` / `is:redirect`. See
+[ADR 0029](adr/0029-dead-link-checker.md).
+
 ## Duplicates
 
 `GET /api/bookmarks/duplicates` returns groups of bookmarks with the same normalized address and

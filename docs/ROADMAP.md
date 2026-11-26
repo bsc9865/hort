@@ -61,7 +61,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 **Maintenance**
 
 - [x] P2 Duplicate finder with merge (keeps tags, notes, collections)
-- [ ] P2 Dead link checker (scheduled job), status badge, list of broken links
+- [x] P2 Dead link checker (scheduled job), status badge, list of broken links
 
 **Data**
 
