@@ -83,6 +83,12 @@ test('reader view with typography settings, progress and read state', async ({ p
   await page.getByRole('button', { name: 'Mark as unread' }).click();
   await expect(page.getByText('Marked as unread.')).toBeVisible();
 
+  // The archived text is searchable, with an excerpt.
+  await page.goto(`/library?q=${encodeURIComponent('disappears archive:only')}`);
+  const hit = page.locator(`[data-bookmark-id="${bookmark.id}"]`);
+  await expect(hit.getByText('In the archived page:')).toBeVisible();
+  await expect(hit.locator('mark').filter({ hasText: 'disappears' }).first()).toBeVisible();
+
   // Back to the defaults for the other tests.
   await page.request.patch('/api/settings', {
     data: { readerFontSize: 19, readerTheme: 'auto', readerFont: 'serif' },
