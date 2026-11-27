@@ -19,13 +19,17 @@ API: `GET /api/bookmarks?q=…`.
 | `is:pinned` · `is:catalog`                 | pinned bookmarks / bookmarks in the catalog                                                  |
 | `is:trashed`                               | bookmarks in the trash (otherwise the trash is never searched)                               |
 | `is:broken` · `is:redirect`                | dead links / links that redirect elsewhere (from the link checker)                           |
+| `is:archived`                              | bookmarks with an archived copy of the page                                                  |
+| `archive:only` · `archive:no`              | search words only in archived page text / everywhere except there                            |
 | `type:note` (link, note, image, file, pdf) | by bookmark type                                                                             |
 | `after:2024-01-01` · `before:2025-01-01`   | by the date the bookmark was saved (UTC)                                                     |
 
 Every operator can be negated (`-tag:contest`, `-site:youtube.com`, `-in:Archive`) and all
 parts combine freely: `site:youtube.com tag:funk -contest after:2025-06-01`.
 
-Searched fields, in order of weight: title, tags, URL, description, note.
+Searched fields, in order of weight: title, tags, URL, description, note, and the text of the
+archived page (first 200,000 characters). Results that match only in the archived text show an
+excerpt around the match.
 
 ## Details
 
@@ -35,4 +39,5 @@ Searched fields, in order of weight: title, tags, URL, description, note.
   (`funkger` finds _Funkgerät_ and _Funkgeräte_). Semantic search is planned for phase 3.
 - Anything the parser does not understand (unknown operators, invalid dates) is searched as
   plain text – a query never fails.
-- Full-text search inside archived page content arrives with the archive (phase 2).
+- Archived page text is indexed when a page is archived and replaced when it is archived again
+  (see [ADR 0034](adr/0034-search-in-archived-content.md)).

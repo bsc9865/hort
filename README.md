@@ -167,7 +167,8 @@ notes and tags only if you enable them. Revoke links any time (Settings → Shar
 
 <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd> opens the command palette: actions, collections, cockpit tabs and
 bookmarks in one box. Press <kbd>/</kbd> and type. Words match as prefixes, `"phrases"` exactly, `-word` excludes.
-Operators: `tag:`, `site:`, `in:` (collection), `is:unread|read|pinned|catalog|trashed`,
+Pages you archived are searched too (`archive:only` / `archive:no` to limit that).
+Operators: `tag:`, `site:`, `in:` (collection), `is:unread|read|pinned|catalog|trashed|archived`,
 `after:`/`before:` (dates). Full syntax: [docs/search.md](docs/search.md).
 
 ## Your data
