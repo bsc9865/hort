@@ -26,6 +26,8 @@ export interface TestContext {
   logError: Mock;
   /** Not started: call `services.worker.runDue()` to process background jobs. */
   services: Services;
+  /** Temporary DATA_DIR of this app (deleted after the test file). */
+  dataDir: string;
 }
 
 export function createTestApp(
@@ -54,7 +56,7 @@ export function createTestApp(
     chromiumPath: options.chromiumPath ?? null,
   });
   const app = createApp({ config, db: database.db, version: '1.2.3', logger, services });
-  return { app, db: database.db, logError, services };
+  return { app, db: database.db, logError, services, dataDir };
 }
 
 /** Minimal browser-like client: keeps cookies and sends a same-origin Origin header. */

@@ -3435,6 +3435,363 @@
           "code"
         ]
       },
+      "BackupStatus": {
+        "type": "object",
+        "properties": {
+          "settings": {
+            "$ref": "#/components/schemas/BackupSettings"
+          },
+          "lastRun": {
+            "$ref": "#/components/schemas/BackupRun"
+          },
+          "nextRunAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "running": {
+            "type": "boolean"
+          },
+          "localFiles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BackupFile"
+            }
+          }
+        },
+        "required": [
+          "settings",
+          "lastRun",
+          "nextRunAt",
+          "running",
+          "localFiles"
+        ]
+      },
+      "BackupSettings": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "weekly"
+            ]
+          },
+          "hour": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 23
+          },
+          "weekday": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "keep": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365
+          },
+          "target": {
+            "type": "string",
+            "enum": [
+              "local",
+              "webdav",
+              "s3"
+            ]
+          },
+          "local": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "path"
+            ]
+          },
+          "webdav": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "username": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "hasPassword": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "url",
+              "username",
+              "hasPassword"
+            ]
+          },
+          "s3": {
+            "type": "object",
+            "properties": {
+              "endpoint": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "region": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "bucket": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "prefix": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "accessKeyId": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "hasSecretAccessKey": {
+                "type": "boolean"
+              },
+              "pathStyle": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "endpoint",
+              "region",
+              "bucket",
+              "prefix",
+              "accessKeyId",
+              "hasSecretAccessKey",
+              "pathStyle"
+            ]
+          }
+        },
+        "required": [
+          "enabled",
+          "frequency",
+          "hour",
+          "weekday",
+          "keep",
+          "target",
+          "local",
+          "webdav",
+          "s3"
+        ]
+      },
+      "BackupRun": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "target": {
+            "type": "string",
+            "enum": [
+              "local",
+              "webdav",
+              "s3"
+            ]
+          },
+          "file": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "size": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "startedAt",
+          "finishedAt",
+          "ok",
+          "target",
+          "file",
+          "size",
+          "error"
+        ]
+      },
+      "BackupFile": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "name",
+          "size",
+          "createdAt"
+        ]
+      },
+      "UpdateBackupSettings": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "weekly"
+            ]
+          },
+          "hour": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 23
+          },
+          "weekday": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "keep": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365
+          },
+          "target": {
+            "type": "string",
+            "enum": [
+              "local",
+              "webdav",
+              "s3"
+            ]
+          },
+          "local": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "path"
+            ]
+          },
+          "webdav": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "username": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "password": {
+                "type": "string",
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "url",
+              "username"
+            ]
+          },
+          "s3": {
+            "type": "object",
+            "properties": {
+              "endpoint": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "region": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "bucket": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "prefix": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "accessKeyId": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "secretAccessKey": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "pathStyle": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "endpoint",
+              "region",
+              "bucket",
+              "prefix",
+              "accessKeyId",
+              "pathStyle"
+            ]
+          }
+        },
+        "required": [
+          "enabled",
+          "frequency",
+          "hour",
+          "weekday",
+          "keep",
+          "target",
+          "local",
+          "webdav",
+          "s3"
+        ]
+      },
       "UserSettings": {
         "type": "object",
         "properties": {
@@ -8448,6 +8805,232 @@
           },
           "429": {
             "description": "Too many attempts (RATE_LIMITED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/backup": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Backup settings and state",
+        "description": "Secrets (WebDAV password, S3 secret key) are never returned, only whether they are set.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Settings, last run, next run, local files.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackupStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only administrators, only with a browser session (FORBIDDEN).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Change the backup settings",
+        "description": "Omitted `webdav.password` / `s3.secretAccessKey` keep the stored value; an empty string removes it. Saving does not start a backup for a time slot that has already passed.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBackupSettings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The new state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackupStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or incomplete target (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only administrators, only with a browser session (FORBIDDEN).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/backup/run": {
+      "post": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Back up now",
+        "description": "Queues a backup to the configured target; poll `GET /admin/backup` for the result.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Queued (or already running).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackupStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only administrators, only with a browser session (FORBIDDEN).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/backup/files/{name}": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Download a local backup",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "name",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The backup archive (application/zip)."
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only administrators, only with a browser session (FORBIDDEN).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such backup in the local folder (NOT_FOUND).",
             "content": {
               "application/json": {
                 "schema": {

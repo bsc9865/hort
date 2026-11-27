@@ -12,6 +12,7 @@ import { LINK_CHECK_BATCH } from './link-check/job.js';
 import { sweepArchiveFiles } from './archive/service.js';
 import { purgeExpiredTrash } from './trash/service.js';
 import { readVersion } from './version.js';
+import { enqueueDueBackup } from './backup/job.js';
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
 
@@ -61,6 +62,13 @@ function main() {
   cleanup();
   const cleanupTimer = setInterval(cleanup, 60 * 60 * 1000);
   cleanupTimer.unref();
+  // Scheduled backups (ADR 0039): checked every five minutes, so they start close to their hour.
+  const checkBackup = () => {
+    if (enqueueDueBackup(database.db)) services.worker.notify();
+  };
+  checkBackup();
+  const backupTimer = setInterval(checkBackup, 5 * 60 * 1000);
+  backupTimer.unref();
 
   const server = serve({ fetch: app.fetch, hostname: config.host, port: config.port }, (info) => {
     logger.info('Hort server listening', {
@@ -74,6 +82,7 @@ function main() {
   const shutdown = (signal: string) => {
     logger.info('Shutting down', { signal });
     clearInterval(cleanupTimer);
+    clearInterval(backupTimer);
     server.close(() => {
       void Promise.allSettled([services.worker.stop(), services.archive.browser?.close()]).finally(
         () => {

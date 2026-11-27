@@ -4163,6 +4163,237 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/backup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Backup settings and state
+         * @description Secrets (WebDAV password, S3 secret key) are never returned, only whether they are set.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Settings, last run, next run, local files. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BackupStatus"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Only administrators, only with a browser session (FORBIDDEN). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        /**
+         * Change the backup settings
+         * @description Omitted `webdav.password` / `s3.secretAccessKey` keep the stored value; an empty string removes it. Saving does not start a backup for a time slot that has already passed.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateBackupSettings"];
+                };
+            };
+            responses: {
+                /** @description The new state. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BackupStatus"];
+                    };
+                };
+                /** @description Invalid or incomplete target (VALIDATION_FAILED). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Only administrators, only with a browser session (FORBIDDEN). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/backup/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Back up now
+         * @description Queues a backup to the configured target; poll `GET /admin/backup` for the result.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Queued (or already running). */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BackupStatus"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Only administrators, only with a browser session (FORBIDDEN). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/backup/files/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download a local backup */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    name: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The backup archive (application/zip). */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Only administrators, only with a browser session (FORBIDDEN). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No such backup in the local folder (NOT_FOUND). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/settings": {
         parameters: {
             query?: never;
@@ -5525,6 +5756,86 @@ export interface components {
         TwoFactorConfirmRequest: {
             password: string;
             code: string;
+        };
+        BackupStatus: {
+            settings: components["schemas"]["BackupSettings"];
+            lastRun: components["schemas"]["BackupRun"];
+            /** Format: date-time */
+            nextRunAt: string | null;
+            running: boolean;
+            localFiles: components["schemas"]["BackupFile"][];
+        };
+        BackupSettings: {
+            enabled: boolean;
+            /** @enum {string} */
+            frequency: "daily" | "weekly";
+            hour: number;
+            weekday: number;
+            keep: number;
+            /** @enum {string} */
+            target: "local" | "webdav" | "s3";
+            local: {
+                path: string;
+            };
+            webdav: {
+                url: string;
+                username: string;
+                hasPassword: boolean;
+            };
+            s3: {
+                endpoint: string;
+                region: string;
+                bucket: string;
+                prefix: string;
+                accessKeyId: string;
+                hasSecretAccessKey: boolean;
+                pathStyle: boolean;
+            };
+        };
+        BackupRun: {
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            finishedAt: string | null;
+            ok: boolean;
+            /** @enum {string} */
+            target: "local" | "webdav" | "s3";
+            file: string | null;
+            size: number | null;
+            error: string | null;
+        } | null;
+        BackupFile: {
+            name: string;
+            size: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        UpdateBackupSettings: {
+            enabled: boolean;
+            /** @enum {string} */
+            frequency: "daily" | "weekly";
+            hour: number;
+            weekday: number;
+            keep: number;
+            /** @enum {string} */
+            target: "local" | "webdav" | "s3";
+            local: {
+                path: string;
+            };
+            webdav: {
+                url: string;
+                username: string;
+                password?: string;
+            };
+            s3: {
+                endpoint: string;
+                region: string;
+                bucket: string;
+                prefix: string;
+                accessKeyId: string;
+                secretAccessKey?: string;
+                pathStyle: boolean;
+            };
         };
         UserSettings: {
             /** @default 30 */

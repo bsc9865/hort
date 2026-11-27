@@ -6,6 +6,8 @@ import { fetchMetadataJob } from './bookmarks/fetch-metadata-job.js';
 import type { Config } from './config.js';
 import { createLinkChecker, type LinkChecker } from './link-check/checker.js';
 import { linkCheckJob } from './link-check/job.js';
+import { backupJob } from './backup/job.js';
+import { readVersion } from './version.js';
 import type { Logger } from './logger.js';
 import { MetadataService } from './metadata/service.js';
 import { ArchiveBrowser, findChromium } from './archive/browser.js';
@@ -75,6 +77,7 @@ export function createServices(
           ? {}
           : { spacingMs: overrides.linkCheckSpacingMs }),
       }),
+      backupJob({ db, dataDir: config.dataDir, version: readVersion(), logger }),
       archiveJob({
         db,
         files: archiveFiles,
