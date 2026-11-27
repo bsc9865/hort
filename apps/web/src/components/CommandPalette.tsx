@@ -96,6 +96,12 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
       run: go('/highlights'),
     },
     {
+      id: 'go-tags',
+      label: t('palette.goTags'),
+      keywords: t('palette.tagsKeywords'),
+      run: go('/tags'),
+    },
+    {
       id: 'go-duplicates',
       label: t('palette.goDuplicates'),
       keywords: t('palette.duplicatesKeywords'),

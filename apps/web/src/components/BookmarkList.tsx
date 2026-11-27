@@ -1,5 +1,11 @@
 import { splitHighlight } from '@hort/search';
-import type { Bookmark, BookmarkListResponse, SearchHighlight } from '@hort/shared';
+import {
+  tagKey,
+  type Bookmark,
+  type BookmarkListResponse,
+  type SearchHighlight,
+  type TagColor,
+} from '@hort/shared';
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { useCallback, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -16,6 +22,8 @@ import {
 } from '../api/bookmarks.js';
 import { dashboardKeys } from '../api/dashboard.js';
 import { checkLink, linkCheckKeys } from '../api/link-checks.js';
+import { useTagColors } from '../api/tags.js';
+import { PALETTE_BG } from '../lib/palette.js';
 import { Markdown } from '../lib/markdown.js';
 import { hostname } from '../lib/url.js';
 import { AddToCockpitForm } from './AddToCockpitForm.js';
@@ -74,6 +82,13 @@ function Highlighted({ text }: { text: string }) {
       )}
     </>
   );
+}
+
+/** Colored dot of a tag (decorative; the name carries the meaning). */
+function TagDot({ color }: { color: TagColor | undefined }) {
+  return color ? (
+    <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${PALETTE_BG[color]}`} />
+  ) : null;
 }
 
 /** Search query for one tag; names with spaces or quotes are quoted. */
@@ -196,6 +211,7 @@ function BookmarkItem({
   onRecheck,
   checking,
 }: BookmarkItemProps) {
+  const tagColors = useTagColors();
   const formatDate = (value: Date) =>
     new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(value);
   const trashedAt = bookmark.trashedAt ? new Date(bookmark.trashedAt) : null;
@@ -325,9 +341,9 @@ function BookmarkItem({
                         to="/library"
                         search={{ q: tagQuery(tag) }}
                         aria-label={t('bookmarks.searchTag', { tag })}
-                        className="block rounded bg-bg px-1.5 py-0.5 text-xs text-muted hover:text-fg hover:underline"
+                        className="flex items-center gap-1 rounded bg-bg px-1.5 py-0.5 text-xs text-muted hover:text-fg hover:underline"
                       >
-                        #{tag}
+                        <TagDot color={tagColors.get(tagKey(tag))} />#{tag}
                       </Link>
                     </li>
                   ))}
