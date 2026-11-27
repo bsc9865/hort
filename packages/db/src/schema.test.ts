@@ -61,6 +61,8 @@ describe('migrations', () => {
       'snapshots',
       'tags',
       'users',
+      'webhook_deliveries',
+      'webhooks',
     ]);
   });
 

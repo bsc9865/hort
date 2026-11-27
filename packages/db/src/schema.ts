@@ -619,6 +619,56 @@ export const linkChecks = sqliteTable(
  * Bulk operations with the state of the affected bookmarks before the change, so they can be
  * undone (ADR 0027). Entries are deleted after `UNDO_RETENTION_DAYS`.
  */
+// ---------- webhooks ----------
+
+/** Outgoing webhooks of a user (ADR 0041). */
+export const webhooks = sqliteTable(
+  'webhooks',
+  {
+    id: id(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    url: text('url').notNull(),
+    /** HMAC-SHA256 signing key; readable because every delivery is signed with it. */
+    secret: text('secret').notNull(),
+    events: text('events', { mode: 'json' }).$type<string[]>().notNull(),
+    enabled: bool('enabled').notNull().default(true),
+    consecutiveFailures: integer('consecutive_failures').notNull().default(0),
+    disabledReason: text('disabled_reason', { enum: ['failures'] }),
+    lastDeliveryAt: timestamp('last_delivery_at'),
+    lastStatus: text('last_status', { enum: ['ok', 'failed'] }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index('webhooks_user_idx').on(t.userId)],
+);
+
+/** Recent deliveries per webhook (pruned to the newest ones), for debugging integrations. */
+export const webhookDeliveries = sqliteTable(
+  'webhook_deliveries',
+  {
+    id: id(),
+    webhookId: text('webhook_id')
+      .notNull()
+      .references(() => webhooks.id, { onDelete: 'cascade' }),
+    event: text('event').notNull(),
+    /** The JSON body that is sent (fixed at the time of the event). */
+    payload: text('payload').notNull(),
+    status: text('status', { enum: ['pending', 'ok', 'failed'] })
+      .notNull()
+      .default('pending'),
+    httpStatus: integer('http_status'),
+    error: text('error'),
+    attempts: integer('attempts').notNull().default(0),
+    durationMs: integer('duration_ms'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index('webhook_deliveries_webhook_idx').on(t.webhookId, t.createdAt)],
+);
+
 export const auditLog = sqliteTable(
   'audit_log',
   {
@@ -657,3 +707,5 @@ export type TagRow = typeof tags.$inferSelect;
 export type CollectionRow = typeof collections.$inferSelect;
 export type AssetRow = typeof assets.$inferSelect;
 export type JobRow = typeof jobs.$inferSelect;
+export type WebhookRow = typeof webhooks.$inferSelect;
+export type WebhookDeliveryRow = typeof webhookDeliveries.$inferSelect;

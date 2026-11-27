@@ -303,18 +303,20 @@ export function runBulkAction(
   ids: string[],
   action: BulkAction,
   now = new Date(),
-): BulkResponse {
+): BulkResponse & { affectedIds: string[] } {
   return db.transaction((tx) => {
     const rows = targets(ownBookmarks(tx, userId, ids), action);
     // Validate the target collection also when no bookmark matched.
     if ((action.type === 'move' && action.collectionId) || action.type === 'addToCollection') {
       assertOwnCollection(tx, userId, action.collectionId ?? '');
     }
-    if (rows.length === 0) return { affected: 0, operationId: null };
+    if (rows.length === 0) return { affected: 0, operationId: null, affectedIds: [] };
     const snapshot = takeSnapshot(tx, rows, action);
     const affectedIds = rows.map((row) => row.id);
     apply(tx, userId, affectedIds, action, now);
-    if (action.type === 'deleteForever') return { affected: rows.length, operationId: null };
+    if (action.type === 'deleteForever') {
+      return { affected: rows.length, operationId: null, affectedIds };
+    }
     const { type, ...params } = action;
     const entry = tx
       .insert(auditLog)
@@ -328,7 +330,7 @@ export function runBulkAction(
       })
       .returning({ id: auditLog.id })
       .get();
-    return { affected: rows.length, operationId: entry.id };
+    return { affected: rows.length, operationId: entry.id, affectedIds };
   });
 }
 
@@ -441,7 +443,7 @@ export function undoBulkAction(db: Db, userId: string, operationId: string, now 
       .set({ undoneAt: now })
       .where(and(eq(auditLog.id, entry.id), isNull(auditLog.undoneAt)))
       .run();
-    return { restored: items.length };
+    return { restored: items.length, restoredIds: items.map((item) => item.id) };
   });
 }
 

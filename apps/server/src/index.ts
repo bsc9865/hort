@@ -13,6 +13,7 @@ import { sweepArchiveFiles } from './archive/service.js';
 import { purgeExpiredTrash } from './trash/service.js';
 import { readVersion } from './version.js';
 import { enqueueDueBackup } from './backup/job.js';
+import { emitBookmarkEvent, snapshotForDelete } from './webhooks/service.js';
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
 
@@ -38,7 +39,13 @@ function main() {
     if (removed > 0) logger.info('Removed expired sessions', { removed });
     const removedJobs = services.worker.cleanup();
     if (removedJobs > 0) logger.info('Removed finished jobs', { removed: removedJobs });
-    const purged = purgeExpiredTrash(database.db);
+    const pending = { notify: false };
+    const purged = purgeExpiredTrash(database.db, new Date(), (userId, ids) => {
+      const gone = snapshotForDelete(database.db, userId, ids);
+      if (emitBookmarkEvent(database.db, userId, 'bookmark.deleted', gone) > 0)
+        pending.notify = true;
+    });
+    if (pending.notify) services.worker.notify();
     if (purged > 0) logger.info('Emptied expired trash', { deleted: purged });
     const expiredUndo = purgeExpiredAuditLog(database.db);
     if (expiredUndo > 0) logger.info('Removed expired undo entries', { removed: expiredUndo });

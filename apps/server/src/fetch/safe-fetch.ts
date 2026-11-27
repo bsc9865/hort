@@ -16,8 +16,12 @@ export interface SafeFetchOptions {
   maxRedirects?: number;
   accept?: string;
   signal?: AbortSignal;
-  /** `HEAD` asks for headers only; default `GET`. */
-  method?: 'GET' | 'HEAD';
+  /** `HEAD` asks for headers only; default `GET`. `POST` sends `body` (webhooks). */
+  method?: 'GET' | 'HEAD' | 'POST';
+  /** Request body for `POST`. */
+  body?: Buffer;
+  /** Extra request headers (override the defaults). */
+  headers?: Record<string, string>;
   /** Stop after the status line and headers of the final response (empty body). */
   headersOnly?: boolean;
   /** Decides whether an IP may be contacted; defaults to blocking private/reserved ranges. */
@@ -75,7 +79,7 @@ export async function safeFetch(input: string, options: SafeFetchOptions): Promi
   for (let redirects = 0; ; redirects++) {
     let response: IncomingMessage;
     try {
-      response = await request(url, isAllowed, signal, options.accept, options.method);
+      response = await request(url, isAllowed, signal, options);
     } catch (error) {
       throw toFetchError(error, timeout, timeoutMs);
     }
@@ -179,9 +183,10 @@ function request(
   url: URL,
   isAllowed: (address: string) => boolean,
   signal: AbortSignal,
-  accept = 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8',
-  method: 'GET' | 'HEAD' = 'GET',
+  options: Pick<SafeFetchOptions, 'accept' | 'method' | 'body' | 'headers'>,
 ): Promise<IncomingMessage> {
+  const method = options.method ?? 'GET';
+  const accept = options.accept ?? 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8';
   const host = url.hostname.replace(/^\[|\]$/g, '');
   if (isIP(host) && !isAllowed(host)) {
     return Promise.reject(new UrlNotAllowedError(`${host} is a blocked address`));
@@ -199,12 +204,14 @@ function request(
           accept,
           'accept-encoding': 'gzip, deflate, br',
           'accept-language': 'en;q=0.9, de;q=0.8, *;q=0.5',
+          ...(options.body ? { 'content-length': String(options.body.length) } : {}),
+          ...options.headers,
         },
       },
       resolve,
     );
     req.on('error', reject);
-    req.end();
+    req.end(options.body);
   });
 }
 

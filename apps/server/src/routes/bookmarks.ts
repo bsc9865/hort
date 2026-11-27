@@ -46,6 +46,7 @@ import { archivesOnSave, enqueueArchive } from '../archive/service.js';
 import { createBookmarksBatch, lookupMany } from '../bookmarks/batch.js';
 import { findDuplicates, mergeBookmarks } from '../bookmarks/duplicates.js';
 import { runBulkAction, undoBulkAction } from '../bookmarks/bulk.js';
+import { emitBookmarkEvent, snapshotForDelete } from '../webhooks/service.js';
 import { FETCH_METADATA } from '../bookmarks/fetch-metadata-job.js';
 import { loadRelations } from '../bookmarks/relations.js';
 import { loadCollectionTree, setBookmarkCollections } from '../bookmarks/collections.js';
@@ -380,6 +381,7 @@ export function bookmarkRoutes() {
       }
       return created;
     });
+    emitBookmarkEvent(db, user.id, 'bookmark.created', [row.id]);
     services.worker.notify();
     return c.json(toApiBookmark(row, loadRelations(db, user.id, [row.id]).get(row.id)), 201);
   });
@@ -482,7 +484,12 @@ export function bookmarkRoutes() {
   router.openapi(mergeRoute, (c) => {
     const user = requireUser(c);
     const { keepId, mergeIds } = c.req.valid('json');
-    return c.json(mergeBookmarks(c.var.deps.db, user.id, keepId, mergeIds), 200);
+    const result = mergeBookmarks(c.var.deps.db, user.id, keepId, mergeIds);
+    // The kept bookmark gained tags and collections; the others went to the trash.
+    if (emitBookmarkEvent(c.var.deps.db, user.id, 'bookmark.updated', [keepId, ...mergeIds]) > 0) {
+      c.var.deps.services.worker.notify();
+    }
+    return c.json(result, 200);
   });
 
   // Registered before /bookmarks/{id}, which would otherwise match "lookup".
@@ -544,7 +551,8 @@ export function bookmarkRoutes() {
       if (urlChanged) tx.delete(linkChecks).where(eq(linkChecks.bookmarkId, existing.id)).run();
       return updated;
     });
-    if (urlChanged) services.worker.notify();
+    const queued = emitBookmarkEvent(db, user.id, 'bookmark.updated', [row.id]);
+    if (urlChanged || queued > 0) services.worker.notify();
     return c.json(toApiBookmark(row, loadRelations(db, user.id, [row.id]).get(row.id)), 200);
   });
 
@@ -557,6 +565,7 @@ export function bookmarkRoutes() {
         for (const id of result.createdIds) enqueueArchive(tx, id);
       });
     }
+    emitBookmarkEvent(db, user.id, 'bookmark.created', result.createdIds);
     if (result.createdIds.length > 0) services.worker.notify();
     return c.json(result, 201);
   });
@@ -568,13 +577,31 @@ export function bookmarkRoutes() {
 
   router.openapi(bulkRoute, (c) => {
     const user = requireUser(c);
+    const { db, services } = c.var.deps;
     const { ids, action } = c.req.valid('json');
-    return c.json(runBulkAction(c.var.deps.db, user.id, ids, action), 200);
+    // Deleted bookmarks are gone afterwards: remember what receivers should hear about them.
+    const gone = action.type === 'deleteForever' ? snapshotForDelete(db, user.id, ids) : [];
+    const { affectedIds, ...result } = runBulkAction(db, user.id, ids, action);
+    const queued =
+      action.type === 'deleteForever'
+        ? emitBookmarkEvent(
+            db,
+            user.id,
+            'bookmark.deleted',
+            gone.filter((b) => affectedIds.includes(b.id)),
+          )
+        : emitBookmarkEvent(db, user.id, 'bookmark.updated', affectedIds);
+    if (queued > 0) services.worker.notify();
+    return c.json(result, 200);
   });
 
   router.openapi(undoBulkRoute, (c) => {
     const user = requireUser(c);
-    return c.json(undoBulkAction(c.var.deps.db, user.id, c.req.valid('param').id), 200);
+    const { db, services } = c.var.deps;
+    const { restoredIds, ...result } = undoBulkAction(db, user.id, c.req.valid('param').id);
+    if (emitBookmarkEvent(db, user.id, 'bookmark.updated', restoredIds) > 0)
+      services.worker.notify();
+    return c.json(result, 200);
   });
 
   router.openapi(deleteBookmarkRoute, (c) => {
@@ -585,6 +612,10 @@ export function bookmarkRoutes() {
       .set({ status: 'trashed', trashedAt: new Date() })
       .where(eq(bookmarks.id, existing.id))
       .run();
+    // Moving to the trash is a change (status "trashed"); deleting for good is bookmark.deleted.
+    if (emitBookmarkEvent(db, user.id, 'bookmark.updated', [existing.id]) > 0) {
+      c.var.deps.services.worker.notify();
+    }
     return c.body(null, 204);
   });
 

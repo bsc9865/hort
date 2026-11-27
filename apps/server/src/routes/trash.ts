@@ -3,6 +3,7 @@ import { emptyTrashResponseSchema } from '@hort/shared';
 import type { AppEnv } from '../app.js';
 import { requireUser } from '../auth/require-user.js';
 import { AppError } from '../errors.js';
+import { emitBookmarkEvent, snapshotForDelete, snapshotTrash } from '../webhooks/service.js';
 import { deleteTrashedBookmark, emptyTrash } from '../trash/service.js';
 import { json, jsonError, security } from './openapi.js';
 
@@ -45,13 +46,21 @@ export function trashRoutes() {
   const router = new OpenAPIHono<AppEnv>();
   router.openapi(emptyTrashRoute, (c) => {
     const user = requireUser(c);
-    return c.json({ deleted: emptyTrash(c.var.deps.db, user.id) }, 200);
+    const { db, services } = c.var.deps;
+    const gone = snapshotTrash(db, user.id);
+    const deleted = emptyTrash(db, user.id);
+    if (emitBookmarkEvent(db, user.id, 'bookmark.deleted', gone) > 0) services.worker.notify();
+    return c.json({ deleted }, 200);
   });
   router.openapi(deleteTrashedRoute, (c) => {
     const user = requireUser(c);
-    if (!deleteTrashedBookmark(c.var.deps.db, user.id, c.req.valid('param').id)) {
+    const { db, services } = c.var.deps;
+    const id = c.req.valid('param').id;
+    const gone = snapshotForDelete(db, user.id, [id]);
+    if (!deleteTrashedBookmark(db, user.id, id)) {
       throw new AppError('NOT_FOUND', 'Bookmark not found in the trash');
     }
+    if (emitBookmarkEvent(db, user.id, 'bookmark.deleted', gone) > 0) services.worker.notify();
     return c.body(null, 204);
   });
   return router;

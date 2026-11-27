@@ -40,7 +40,12 @@ export function emptyTrash(db: DbExecutor, userId: string): number {
  * Deletes trashed bookmarks older than each user's retention setting (0 = keep forever).
  * Returns the number of deleted bookmarks.
  */
-export function purgeExpiredTrash(db: DbExecutor, now = new Date()): number {
+export function purgeExpiredTrash(
+  db: DbExecutor,
+  now = new Date(),
+  /** Called with each user's bookmarks right before they are deleted (webhooks). */
+  beforeDelete?: (userId: string, ids: string[]) => void,
+): number {
   const accounts = db.select({ id: users.id, settings: users.settings }).from(users).all();
   let deleted = 0;
   for (const account of accounts) {
@@ -59,6 +64,7 @@ export function purgeExpiredTrash(db: DbExecutor, now = new Date()): number {
       )
       .all()
       .map((row) => row.id);
+    if (ids.length > 0) beforeDelete?.(account.id, ids);
     deleted += deleteByIds(db, ids);
   }
   return deleted;
