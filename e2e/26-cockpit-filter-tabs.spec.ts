@@ -31,9 +31,10 @@ test('quick filter narrows the cockpit; many tabs get an "All tabs" menu', async
   await expect(page.getByRole('heading', { name: 'Cockpit', level: 1 })).toBeVisible();
   const panel = page.getByRole('tabpanel');
 
-  // F focuses the filter; accents do not matter.
-  await page.keyboard.press('f');
+  // F focuses the filter (it appears once the cockpit has loaded); accents do not matter.
   const filter = page.getByRole('searchbox', { name: 'Filter links' });
+  await expect(filter).toBeVisible();
+  await page.keyboard.press('f');
   await expect(filter).toBeFocused();
   await filter.fill('cafe');
   await expect(page.getByRole('status').filter({ hasText: 'in this tab' })).toHaveText(

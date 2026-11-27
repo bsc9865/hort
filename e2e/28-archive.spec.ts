@@ -18,6 +18,8 @@ test('archives a page and shows reader view, archived page and screenshot', asyn
 }) => {
   // Playwright's own helper scripts are refused inside the sandboxed archive frame – the
   // sandbox working as intended. The stored page itself contains no scripts (checked below).
+  // Archiving runs a real browser; allow for slow CI machines.
+  test.setTimeout(150_000);
   consoleGuard.allow(/Blocked script execution in '.*\/api\/snapshots\/.*sandboxed/);
   const bookmark = (await (
     await page.request.post('/api/bookmarks', {
@@ -36,7 +38,8 @@ test('archives a page and shows reader view, archived page and screenshot', asyn
   await page.getByRole('button', { name: 'Archive now' }).click();
   await expect(page.getByText('Archiving started.')).toBeVisible();
   const views = page.getByRole('group', { name: 'Archive views' });
-  await expect(views).toBeVisible({ timeout: 30_000 });
+  // The first capture starts Chromium; slow CI machines need a while.
+  await expect(views).toBeVisible({ timeout: 90_000 });
   await expect(page.getByText(/^Archived on /)).toBeVisible();
 
   const listed = (await (

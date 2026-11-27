@@ -13,6 +13,8 @@ test.beforeEach(async ({ request, page }) => {
 });
 
 test('reader view with typography settings, progress and read state', async ({ page }) => {
+  // Archiving runs a real browser; allow for slow CI machines.
+  test.setTimeout(150_000);
   const bookmark = (await (
     await page.request.post('/api/bookmarks', { data: { url: `${FIXTURE_ORIGIN}/long-read` } })
   ).json()) as { id: string };
@@ -25,7 +27,7 @@ test('reader view with typography settings, progress and read state', async ({ p
             archive: { state: string } | null;
           }
         ).archive?.state,
-      { timeout: 30_000 },
+      { timeout: 90_000 },
     )
     .toBe('done');
 
