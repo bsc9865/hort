@@ -76,7 +76,7 @@ export function ImportSection() {
             id={fileId}
             name="file"
             type="file"
-            accept=".html,.htm,.json,text/html,application/json"
+            accept=".html,.htm,.json,.csv,.zip,text/html,application/json,text/csv,application/zip"
             aria-invalid={fileError ? true : undefined}
             aria-describedby={fileError ? fileErrorId : undefined}
             className="text-sm file:mr-3 file:rounded-md file:border file:border-border file:bg-bg file:px-3 file:py-1.5 file:text-sm"
@@ -100,6 +100,9 @@ export function ImportSection() {
         {result ? (
           <div className="rounded-lg border border-border p-4">
             <h3 className="mb-2 font-semibold">{t('import.resultTitle')}</h3>
+            <p className="mb-2 text-sm">
+              {t('import.format', { name: t(`import.formats.${result.format}`) })}
+            </p>
             <ul className="list-disc pl-5 text-sm">
               {RESULT_KEYS.filter((key) => key === 'created' || result[key] > 0).map((key) => (
                 <li key={key}>{t(`import.${key}`, { count: result[key] })}</li>

@@ -143,8 +143,8 @@
   },
   "import": {
     "title": "Import",
-    "intro": "Importiere Lesezeichen aus deinem Browser, Bookmark Ninja, Pinboard, Raindrop und anderen Diensten, die eine HTML-Lesezeichendatei exportieren. Ordner werden zu Collections.",
-    "file": "Lesezeichendatei (HTML oder Hort-JSON)",
+    "intro": "Importiere Lesezeichen aus deinem Browser und aus Bookmark Ninja, Raindrop.io, Pocket, Pinboard, Instapaper, Linkwarden, Karakeep oder Omnivore. Das Format wird am Inhalt erkannt. Ordner werden zu Collections, Lesestatus und Favoriten bleiben erhalten.",
+    "file": "Exportdatei (HTML, CSV, JSON oder ZIP)",
     "skipDuplicates": "Bereits gespeicherte Adressen überspringen",
     "submit": "Importieren",
     "importing": "Wird importiert …",
@@ -156,15 +156,27 @@
     "duplicatesSkipped_other": "{{count}} bereits gespeichert – übersprungen",
     "merged_one": "{{count}} Duplikat in der Datei zusammengeführt",
     "merged_other": "{{count}} Duplikate in der Datei zusammengeführt",
-    "invalidSkipped_one": "{{count}} Eintrag übersprungen (keine Webadresse, z. B. Bookmarklet)",
-    "invalidSkipped_other": "{{count}} Einträge übersprungen (keine Webadressen, z. B. Bookmarklets)",
+    "invalidSkipped_one": "{{count}} Eintrag übersprungen (keine Webadresse, z. B. Bookmarklet oder Textnotiz)",
+    "invalidSkipped_other": "{{count}} Einträge übersprungen (keine Webadressen, z. B. Bookmarklets oder Textnotizen)",
     "collectionsCreated_one": "{{count}} Collection angelegt",
     "collectionsCreated_other": "{{count}} Collections angelegt",
     "tagsCreated_one": "{{count}} Tag angelegt",
     "tagsCreated_other": "{{count}} Tags angelegt",
     "backgroundHint": "Favicons und Vorschaubilder werden jetzt im Hintergrund geladen.",
     "tabsCreated_one": "{{count}} Cockpit-Tab wiederhergestellt",
-    "tabsCreated_other": "{{count}} Cockpit-Tabs wiederhergestellt"
+    "tabsCreated_other": "{{count}} Cockpit-Tabs wiederhergestellt",
+    "format": "Erkanntes Format: {{name}}",
+    "formats": {
+      "netscape": "Netscape HTML",
+      "hort": "Hort JSON",
+      "raindrop": "Raindrop.io",
+      "pocket": "Pocket",
+      "pinboard": "Pinboard",
+      "instapaper": "Instapaper",
+      "linkwarden": "Linkwarden",
+      "karakeep": "Karakeep",
+      "omnivore": "Omnivore"
+    }
   },
   "cockpit": {
     "tabsLabel": "Cockpit-Tabs",

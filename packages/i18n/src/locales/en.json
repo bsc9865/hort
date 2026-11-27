@@ -143,8 +143,8 @@
   },
   "import": {
     "title": "Import",
-    "intro": "Import bookmarks from your browser, Bookmark Ninja, Pinboard, Raindrop and other tools that export an HTML bookmarks file. Folders become collections.",
-    "file": "Bookmarks file (HTML or Hort JSON)",
+    "intro": "Import bookmarks from your browser and from Bookmark Ninja, Raindrop.io, Pocket, Pinboard, Instapaper, Linkwarden, Karakeep or Omnivore. The format is recognized by its content. Folders become collections, read state and favorites are kept.",
+    "file": "Export file (HTML, CSV, JSON or ZIP)",
     "skipDuplicates": "Skip addresses that are already saved",
     "submit": "Import",
     "importing": "Importing…",
@@ -156,15 +156,27 @@
     "duplicatesSkipped_other": "{{count}} already saved – skipped",
     "merged_one": "{{count}} duplicate in the file merged",
     "merged_other": "{{count}} duplicates in the file merged",
-    "invalidSkipped_one": "{{count}} entry skipped (not a web address, e.g. a bookmarklet)",
-    "invalidSkipped_other": "{{count}} entries skipped (not a web address, e.g. bookmarklets)",
+    "invalidSkipped_one": "{{count}} entry skipped (no web address, e.g. a bookmarklet or text note)",
+    "invalidSkipped_other": "{{count}} entries skipped (no web addresses, e.g. bookmarklets or text notes)",
     "collectionsCreated_one": "{{count}} collection created",
     "collectionsCreated_other": "{{count}} collections created",
     "tagsCreated_one": "{{count}} tag created",
     "tagsCreated_other": "{{count}} tags created",
     "backgroundHint": "Favicons and preview images are now loaded in the background.",
     "tabsCreated_one": "{{count}} cockpit tab restored",
-    "tabsCreated_other": "{{count}} cockpit tabs restored"
+    "tabsCreated_other": "{{count}} cockpit tabs restored",
+    "format": "Recognized format: {{name}}",
+    "formats": {
+      "netscape": "Netscape HTML",
+      "hort": "Hort JSON",
+      "raindrop": "Raindrop.io",
+      "pocket": "Pocket",
+      "pinboard": "Pinboard",
+      "instapaper": "Instapaper",
+      "linkwarden": "Linkwarden",
+      "karakeep": "Karakeep",
+      "omnivore": "Omnivore"
+    }
   },
   "cockpit": {
     "tabsLabel": "Cockpit tabs",

@@ -15,9 +15,9 @@ describe('ImportSection', () => {
     const fetchMock = mockFetchRoutes({});
     renderWithQuery(<ImportSection />);
     await userEvent.click(screen.getByRole('button', { name: 'Import' }));
-    expect(screen.getByLabelText('Bookmarks file (HTML or Hort JSON)')).toHaveAccessibleDescription(
-      'Please choose a file.',
-    );
+    expect(
+      screen.getByLabelText('Export file (HTML, CSV, JSON or ZIP)'),
+    ).toHaveAccessibleDescription('Please choose a file.');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -29,6 +29,7 @@ describe('ImportSection', () => {
         return {
           status: 200,
           body: {
+            format: 'netscape',
             created: 670,
             duplicatesSkipped: 0,
             merged: 4,
@@ -41,16 +42,17 @@ describe('ImportSection', () => {
       },
     });
     renderWithQuery(<ImportSection />);
-    await userEvent.upload(screen.getByLabelText('Bookmarks file (HTML or Hort JSON)'), file());
+    await userEvent.upload(screen.getByLabelText('Export file (HTML, CSV, JSON or ZIP)'), file());
     await userEvent.click(screen.getByLabelText('Skip addresses that are already saved'));
     await userEvent.click(screen.getByRole('button', { name: 'Import' }));
 
     expect(await screen.findByText('670 bookmarks imported')).toBeInTheDocument();
     expect(screen.getByText('4 duplicates in the file merged')).toBeInTheDocument();
     expect(
-      screen.getByText('1 entry skipped (not a web address, e.g. a bookmarklet)'),
+      screen.getByText('1 entry skipped (no web address, e.g. a bookmarklet or text note)'),
     ).toBeInTheDocument();
     expect(screen.getByText('112 collections created')).toBeInTheDocument();
+    expect(screen.getByText('Recognized format: Netscape HTML')).toBeInTheDocument();
     expect(screen.queryByText(/already saved – skipped/)).not.toBeInTheDocument(); // zero counts hidden
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
@@ -63,7 +65,7 @@ describe('ImportSection', () => {
       }),
     });
     renderWithQuery(<ImportSection />);
-    await userEvent.upload(screen.getByLabelText('Bookmarks file (HTML or Hort JSON)'), file());
+    await userEvent.upload(screen.getByLabelText('Export file (HTML, CSV, JSON or ZIP)'), file());
     await userEvent.click(screen.getByRole('button', { name: 'Import' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'This file is not a bookmarks export.',
@@ -75,7 +77,7 @@ describe('ImportSection', () => {
     renderWithQuery(<ImportSection />);
     const big = file();
     Object.defineProperty(big, 'size', { value: IMPORT_MAX_BYTES + 1 });
-    await userEvent.upload(screen.getByLabelText('Bookmarks file (HTML or Hort JSON)'), big);
+    await userEvent.upload(screen.getByLabelText('Export file (HTML, CSV, JSON or ZIP)'), big);
     await userEvent.click(screen.getByRole('button', { name: 'Import' }));
     expect(screen.getByRole('alert')).toHaveTextContent('The file is too large (maximum 50 MB).');
     expect(fetchMock).not.toHaveBeenCalled();
