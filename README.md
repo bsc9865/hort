@@ -130,6 +130,13 @@ add, remove or replace tags, move them to a collection, send them to the catalog
 in one go. Every bulk change can be undone from the message that follows (for 30 days via the
 API).
 
+## Tags
+
+**Library → Tags** lists all tags as a tree with their counts. Rename a tag everywhere at once,
+give it a color, place it below another tag (`tag:dev` then also finds bookmarks tagged with
+its child tags), or select several and merge them into one. Merging and deleting can be undone
+from the message that follows.
+
 ## Archive
 
 Hort keeps a copy of every page you save: the page itself as one file, a reader view and a

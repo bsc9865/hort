@@ -12,7 +12,7 @@ API: `GET /api/bookmarks?q=…`.
 | `rust cli`                                 | bookmarks containing **all** words; the start of a word is enough (`typ` finds _TypeScript_) |
 | `"ham radio"`                              | this exact phrase                                                                            |
 | `funk -kurzwelle`                          | _funk_ but not _kurzwelle_ (`-"two words"` excludes a phrase)                                |
-| `tag:dev` · `tag:"mail client"`            | bookmarks with this tag (case-insensitive)                                                   |
+| `tag:dev` · `tag:"mail client"`            | bookmarks with this tag or one of its child tags (case-insensitive)                          |
 | `site:github.com`                          | bookmarks from this site, including subdomains (`gist.github.com`)                           |
 | `in:Funk` · `in:"Work / Tools"`            | bookmarks in this collection or its sub-collections (name or path)                           |
 | `is:unread` · `is:reading` · `is:read`     | by read state                                                                                |

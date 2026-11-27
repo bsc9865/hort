@@ -52,6 +52,16 @@ e.g. `{"ids":["…","…"],"action":{"type":"addTags","tags":["docs"]}}`. Action
 restores the previous state (once, within 30 days). See
 [ADR 0027](adr/0027-bulk-actions-and-undo.md).
 
+## Tags
+
+`GET /api/tags?limit=…` lists tags with `parentId`, `color` and usage `count` (`q` suggests by
+name). `POST /api/tags` creates one (`name`, optional `parentId`, `color` from the cockpit
+palette), `PATCH /api/tags/{id}` renames, moves or colors it (an existing name fails with
+`CONFLICT`). `POST /api/tags/merge` (`{"sourceIds":["…"],"targetId":"…"}`) and
+`DELETE /api/tags/{id}` return `{"tags":1,"bookmarks":3,"operationId":"…"}`; undo with
+`POST /api/tags/operations/{operationId}/undo` within 30 days. `tag:name` in searches includes
+child tags. See [ADR 0036](adr/0036-tag-manager.md).
+
 ## Archive
 
 Bookmarks carry `archive` (`state`: `pending`, `done`, `failed`, `skipped`; `reason`,
