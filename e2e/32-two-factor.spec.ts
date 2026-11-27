@@ -19,19 +19,32 @@ function totp(secret: string, offsetSteps = 0): string {
   return String((hmac.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, '0');
 }
 
-let spareCode: string | null = null;
+/** Two unused recovery codes: one to sign in again, one to turn 2FA off after a failure. */
+let spareCodes: string[] = [];
 
 test.beforeEach(async ({ request, page }) => {
   await ensureAdmin(request);
   await login(page);
 });
 
-test.afterEach(async ({ page }) => {
-  if (!spareCode) return;
-  await page.request.post('/api/auth/2fa/disable', {
-    data: { password: ADMIN.password, code: spareCode },
+test.afterEach(async ({ playwright, baseURL }) => {
+  const [signInCode, disableCode] = spareCodes;
+  spareCodes = [];
+  if (!signInCode || !disableCode) return;
+  // A fresh client: the page may be signed out halfway through the second step.
+  const api = await playwright.request.newContext({ baseURL: baseURL ?? '' });
+  const signIn = await api.post('/api/auth/login', {
+    data: { email: ADMIN.email, password: ADMIN.password },
   });
-  spareCode = null;
+  if (signIn.status() === 202) {
+    const { challenge } = (await signIn.json()) as { challenge: string };
+    await api.post('/api/auth/login/2fa', { data: { challenge, code: signInCode } });
+  }
+  const off = await api.post('/api/auth/2fa/disable', {
+    data: { password: ADMIN.password, code: disableCode },
+  });
+  await api.dispose();
+  expect([204, 409]).toContain(off.status());
 });
 
 test('turn on two-factor sign-in, sign in with a recovery code, turn it off', async ({
@@ -63,7 +76,7 @@ test('turn on two-factor sign-in, sign in with a recovery code, turn it off', as
   const codes = section.getByRole('list', { name: 'Your recovery codes' }).getByRole('listitem');
   await expect(codes).toHaveCount(10);
   const recovery = await codes.allTextContents();
-  spareCode = recovery[9] ?? null;
+  spareCodes = [recovery[8] ?? '', recovery[9] ?? ''];
   await expect(section.getByRole('heading', { name: 'Your recovery codes' })).toBeFocused();
   await section.getByRole('button', { name: 'I have stored the codes' }).click();
   await expect(section).toContainText('Two-factor sign-in is on. 10 unused recovery codes left.');
@@ -92,5 +105,5 @@ test('turn on two-factor sign-in, sign in with a recovery code, turn it off', as
   await confirm.getByLabel('Code from the app or a recovery code').fill(recovery[1] ?? '');
   await confirm.getByRole('button', { name: 'Turn off' }).click();
   await expect(section).toContainText('Two-factor sign-in is off.');
-  spareCode = null;
+  spareCodes = [];
 });

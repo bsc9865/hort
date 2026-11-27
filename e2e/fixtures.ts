@@ -63,6 +63,13 @@ export async function login(page: Page, user = ADMIN): Promise<void> {
 }
 
 export async function expectNoA11yViolations(page: Page): Promise<void> {
+  // Colors measured mid-transition (e.g. a button fading back from its disabled state) would
+  // give random contrast failures: wait until running CSS transitions and animations end.
+  await page.waitForFunction(
+    () => document.getAnimations().every((animation) => animation.playState !== 'running'),
+    undefined,
+    { timeout: 5_000 },
+  );
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
