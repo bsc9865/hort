@@ -27,6 +27,10 @@ export const ERROR_CODES = [
   'PASSWORD_REQUIRED',
   /** Link checks are turned off (by the administrator or in your settings). */
   'LINK_CHECK_DISABLED',
+  /** The two-factor code (or recovery code) is wrong. */
+  'INVALID_TWO_FACTOR_CODE',
+  /** The sign-in step for the second factor timed out; sign in again. */
+  'TWO_FACTOR_EXPIRED',
 ] as const;
 
 export const errorCodeSchema = z.enum(ERROR_CODES);
@@ -50,6 +54,8 @@ export const ERROR_HTTP_STATUS = {
   INVALID_IMPORT_FILE: 422,
   PASSWORD_REQUIRED: 401,
   LINK_CHECK_DISABLED: 409,
+  INVALID_TWO_FACTOR_CODE: 401,
+  TWO_FACTOR_EXPIRED: 401,
 } as const satisfies Record<ErrorCode, number>;
 
 export const fieldIssueSchema = z.object({

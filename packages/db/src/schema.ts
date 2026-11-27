@@ -79,7 +79,11 @@ export const users = sqliteTable(
       .$type<Record<string, unknown>>()
       .notNull()
       .default(sql`'{}'`),
+    /** Base32 TOTP secret; set during setup, active once `totpEnabledAt` is set (ADR 0038). */
     totpSecret: text('totp_secret'),
+    totpEnabledAt: timestamp('totp_enabled_at'),
+    /** Last accepted time step, so a code cannot be used twice. */
+    totpLastStep: integer('totp_last_step'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -88,6 +92,21 @@ export const users = sqliteTable(
     check('users_role_check', oneOf(t.role, USER_ROLES)),
     check('users_locale_check', oneOf(t.locale, SUPPORTED_LOCALES)),
   ],
+);
+
+/** One-time recovery codes for 2FA, stored as SHA-256 hashes (ADR 0038). */
+export const recoveryCodes = sqliteTable(
+  'recovery_codes',
+  {
+    id: id(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    codeHash: text('code_hash').notNull(),
+    usedAt: timestamp('used_at'),
+    createdAt: createdAt(),
+  },
+  (t) => [index('recovery_codes_user_idx').on(t.userId)],
 );
 
 export const sessions = sqliteTable(

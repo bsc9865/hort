@@ -8,6 +8,8 @@ import {
   registerRequestSchema,
   sessionResponseSchema,
   SESSION_COOKIE,
+  twoFactorChallengeSchema,
+  twoFactorLoginRequestSchema,
 } from '@hort/shared';
 
 import type { AppEnv } from '../app.js';
@@ -17,6 +19,7 @@ import { hashPassword, verifyAgainstDummy, verifyPassword } from '../auth/passwo
 import { enforceLimit, RateLimiter } from '../auth/rate-limit.js';
 import { clientIp } from '../auth/request-info.js';
 import { createSession, deleteSession } from '../auth/sessions.js';
+import { isTwoFactorEnabled, LoginChallenges, verifySecondFactor } from '../auth/two-factor.js';
 import { toApiUser } from '../auth/users.js';
 import { AppError } from '../errors.js';
 import { json, jsonError, security } from './openapi.js';
@@ -58,13 +61,39 @@ const loginRoute = createRoute({
   path: '/auth/login',
   tags: ['Auth'],
   summary: 'Sign in with email and password',
+  description:
+    'With two-factor sign-in turned on, the answer is 202 with a `challenge`: send it with the code from the authenticator app (or a recovery code) to `POST /auth/login/2fa` within 5 minutes.',
   request: {
     body: { required: true, content: { 'application/json': { schema: loginRequestSchema } } },
   },
   responses: {
     200: json(authResponseSchema, 'Signed in; the session cookie is set.'),
+    202: json(twoFactorChallengeSchema, 'Password correct; the second factor is needed.'),
     400: jsonError('Invalid input (VALIDATION_FAILED).'),
     401: jsonError('Wrong email or password (INVALID_CREDENTIALS).'),
+    429: jsonError('Too many attempts (RATE_LIMITED).'),
+  },
+});
+
+const loginTwoFactorRoute = createRoute({
+  method: 'post',
+  path: '/auth/login/2fa',
+  tags: ['Auth'],
+  summary: 'Finish signing in with the second factor',
+  description:
+    'A 6-digit code from the authenticator app or one of the recovery codes (each works once). After five wrong codes the challenge ends and the password is needed again.',
+  request: {
+    body: {
+      required: true,
+      content: { 'application/json': { schema: twoFactorLoginRequestSchema } },
+    },
+  },
+  responses: {
+    200: json(authResponseSchema, 'Signed in; the session cookie is set.'),
+    400: jsonError('Invalid input (VALIDATION_FAILED).'),
+    401: jsonError(
+      'Wrong code (INVALID_TWO_FACTOR_CODE) or the challenge expired (TWO_FACTOR_EXPIRED).',
+    ),
     429: jsonError('Too many attempts (RATE_LIMITED).'),
   },
 });
@@ -106,6 +135,8 @@ function isUniqueViolation(error: unknown): boolean {
 export function authRoutes() {
   const loginLimiter = new RateLimiter(10, FIFTEEN_MINUTES);
   const registerLimiter = new RateLimiter(10, ONE_HOUR);
+  const twoFactorLimiter = new RateLimiter(10, FIFTEEN_MINUTES);
+  const challenges = new LoginChallenges();
 
   const router = new OpenAPIHono<AppEnv>();
 
@@ -167,6 +198,28 @@ export function authRoutes() {
     if (!user || !valid) throw new AppError('INVALID_CREDENTIALS');
 
     loginLimiter.reset(limitKey);
+    if (isTwoFactorEnabled(user)) {
+      return c.json(
+        { twoFactorRequired: true as const, challenge: challenges.create(user.id) },
+        202,
+      );
+    }
+    const session = createSession(db, user.id, c.req.header('user-agent'));
+    writeSessionCookie(c, session.token, session.expiresAt);
+    return c.json({ user: toApiUser(user) }, 200);
+  });
+
+  router.openapi(loginTwoFactorRoute, (c) => {
+    const { db } = c.var.deps;
+    const { challenge, code } = c.req.valid('json');
+    const userId = challenges.attempt(challenge);
+    const limitKey = `${clientIp(c)}|${userId}`;
+    enforceLimit(c, twoFactorLimiter, limitKey);
+    const user = db.select().from(users).where(eq(users.id, userId)).get();
+    if (!user) throw new AppError('TWO_FACTOR_EXPIRED');
+    if (!verifySecondFactor(db, user, code)) throw new AppError('INVALID_TWO_FACTOR_CODE');
+    challenges.finish(challenge);
+    twoFactorLimiter.reset(limitKey);
     const session = createSession(db, user.id, c.req.header('user-agent'));
     writeSessionCookie(c, session.token, session.expiresAt);
     return c.json({ user: toApiUser(user) }, 200);

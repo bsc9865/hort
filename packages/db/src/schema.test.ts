@@ -55,6 +55,7 @@ describe('migrations', () => {
       'jobs',
       'link_checks',
       'reading_progress',
+      'recovery_codes',
       'sessions',
       'shares',
       'snapshots',

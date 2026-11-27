@@ -20,3 +20,4 @@ export * from './cockpit-view.js';
 export * from './archive.js';
 export * from './reader.js';
 export * from './highlight.js';
+export * from './two-factor.js';
