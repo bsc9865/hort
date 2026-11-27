@@ -860,6 +860,52 @@
       "too_large": "Die Seite ist zu groß zum Archivieren.",
       "not_html": "Bisher lassen sich nur Webseiten archivieren (keine PDFs oder Dateien).",
       "browser": "Der Archiv-Browser ist fehlgeschlagen."
-    }
+    },
+    "openReader": "In der Leseansicht öffnen"
+  },
+  "reader": {
+    "title": "Leseansicht",
+    "back": "Zurück",
+    "original": "Original",
+    "settings": "Darstellung",
+    "settingsLabel": "Darstellung der Leseansicht",
+    "font": "Schrift",
+    "fonts": {
+      "serif": "Serif",
+      "sans": "Serifenlos",
+      "mono": "Monospace"
+    },
+    "size": "Schriftgröße",
+    "smaller": "Kleinere Schrift",
+    "larger": "Größere Schrift",
+    "sizeValue": "{{size}} px",
+    "width": "Zeilenbreite",
+    "widths": {
+      "narrow": "Schmal",
+      "medium": "Mittel",
+      "wide": "Breit"
+    },
+    "theme": "Farben",
+    "themes": {
+      "auto": "Wie die App",
+      "light": "Hell",
+      "sepia": "Sepia",
+      "dark": "Dunkel"
+    },
+    "minutes_one": "{{count}} Min. Lesezeit",
+    "minutes_other": "{{count}} Min. Lesezeit",
+    "archivedOn": "archiviert am {{date}}",
+    "progress": "Lesefortschritt",
+    "markRead": "Als gelesen markieren",
+    "markUnread": "Als ungelesen markieren",
+    "markedRead": "Als gelesen markiert.",
+    "markedUnread": "Als ungelesen markiert.",
+    "finished": "Du bist am Ende angekommen – als gelesen markiert.",
+    "notAvailable": "Für dieses Lesezeichen gibt es noch keine Leseansicht.",
+    "notAvailableHint": "Archiviere die Seite zuerst; Seiten ohne erkennbaren Artikel haben keine Leseansicht.",
+    "toArchive": "Archiv öffnen",
+    "read": "Lesen",
+    "readLabel": "Lesen: {{title}}",
+    "readProgress": "Lesen ({{percent}} %)"
   }
 }

@@ -161,6 +161,15 @@ function ArchivePage() {
               </a>
             ) : null}
           </div>
+          {byKind('readable') ? (
+            <Link
+              to="/read/$bookmarkId"
+              params={{ bookmarkId }}
+              className="self-start rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-fg"
+            >
+              {t('archive.openReader')}
+            </Link>
+          ) : null}
           {!byKind('readable') ? (
             <p className="text-sm text-muted">{t('archive.noReadable')}</p>
           ) : null}

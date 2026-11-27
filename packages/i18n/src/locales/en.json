@@ -860,6 +860,52 @@
       "too_large": "The page is too large to archive.",
       "not_html": "Only web pages can be archived so far (no PDFs or files).",
       "browser": "The archiving browser failed."
-    }
+    },
+    "openReader": "Open in reader view"
+  },
+  "reader": {
+    "title": "Reader",
+    "back": "Back",
+    "original": "Original",
+    "settings": "Display",
+    "settingsLabel": "Reader display",
+    "font": "Font",
+    "fonts": {
+      "serif": "Serif",
+      "sans": "Sans-serif",
+      "mono": "Monospace"
+    },
+    "size": "Text size",
+    "smaller": "Smaller text",
+    "larger": "Larger text",
+    "sizeValue": "{{size}} px",
+    "width": "Line width",
+    "widths": {
+      "narrow": "Narrow",
+      "medium": "Medium",
+      "wide": "Wide"
+    },
+    "theme": "Colors",
+    "themes": {
+      "auto": "Like the app",
+      "light": "Light",
+      "sepia": "Sepia",
+      "dark": "Dark"
+    },
+    "minutes_one": "{{count}} min read",
+    "minutes_other": "{{count}} min read",
+    "archivedOn": "archived on {{date}}",
+    "progress": "Reading progress",
+    "markRead": "Mark as read",
+    "markUnread": "Mark as unread",
+    "markedRead": "Marked as read.",
+    "markedUnread": "Marked as unread.",
+    "finished": "You reached the end – marked as read.",
+    "notAvailable": "There is no reader view for this bookmark yet.",
+    "notAvailableHint": "Archive the page first; pages without a recognizable article have no reader view.",
+    "toArchive": "Open the archive",
+    "read": "Read",
+    "readLabel": "Read: {{title}}",
+    "readProgress": "Read ({{percent}} %)"
   }
 }

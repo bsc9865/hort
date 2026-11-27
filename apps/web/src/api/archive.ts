@@ -1,4 +1,4 @@
-import type { ArchiveSummary, SnapshotListResponse } from '@hort/shared';
+import type { ArchiveSummary, ReaderResponse, SnapshotListResponse } from '@hort/shared';
 import { queryOptions } from '@tanstack/react-query';
 import { api, unwrap } from './client.js';
 
@@ -46,4 +46,31 @@ export function formatBytes(bytes: number, locale: string): string {
   }
   const digits = unit === 0 || value >= 10 ? 0 : 1;
   return `${new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value)} ${units[unit] ?? 'B'}`;
+}
+
+/** The reader view of a bookmark (sanitized article and reading state). */
+export function readerQuery(bookmarkId: string) {
+  return queryOptions({
+    queryKey: [...archiveKeys.all, 'reader', bookmarkId] as const,
+    queryFn: ({ signal }): Promise<ReaderResponse> =>
+      unwrap(api.GET('/bookmarks/{id}/reader', { params: { path: { id: bookmarkId } }, signal })),
+    // The position is restored once; refetching would jump around while reading.
+    staleTime: Infinity,
+    retry: false,
+  });
+}
+
+/** Saves the reading position; `keepalive` lets it finish while the page is closing. */
+export async function saveProgress(
+  bookmarkId: string,
+  progress: number,
+  keepalive = false,
+): Promise<void> {
+  await unwrap(
+    api.PUT('/bookmarks/{id}/progress', {
+      params: { path: { id: bookmarkId } },
+      body: { progress },
+      ...(keepalive ? { keepalive: true } : {}),
+    }),
+  );
 }

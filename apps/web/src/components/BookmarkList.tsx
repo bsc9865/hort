@@ -422,6 +422,18 @@ function BookmarkItem({
               >
                 {t('bookmarks.trashAction')}
               </Button>
+              {bookmark.archive?.state === 'done' ? (
+                <Link
+                  to="/read/$bookmarkId"
+                  params={{ bookmarkId: bookmark.id }}
+                  aria-label={t('reader.readLabel', { title: name })}
+                  className="rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap hover:bg-surface"
+                >
+                  {bookmark.readProgress && bookmark.readState === 'reading'
+                    ? t('reader.readProgress', { percent: Math.round(bookmark.readProgress * 100) })
+                    : t('reader.read')}
+                </Link>
+              ) : null}
               <Link
                 to="/archive/$bookmarkId"
                 params={{ bookmarkId: bookmark.id }}
