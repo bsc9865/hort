@@ -1,4 +1,13 @@
-import type { AuthStatus, LoginRequest, RegisterRequest, User } from '@hort/shared';
+import type {
+  AuthStatus,
+  LoginRequest,
+  RecoveryCodes,
+  RegisterRequest,
+  TwoFactorConfirmRequest,
+  TwoFactorSetup,
+  TwoFactorStatus,
+  User,
+} from '@hort/shared';
 import { queryOptions } from '@tanstack/react-query';
 import { api, omitUndefined, unwrap } from './client.js';
 
@@ -20,8 +29,39 @@ export const authStatusQuery = queryOptions({
   queryFn: (): Promise<AuthStatus> => unwrap(api.GET('/auth/status')),
 });
 
-export async function login(body: LoginRequest): Promise<User> {
-  return (await unwrap(api.POST('/auth/login', { body }))).user;
+/** Signed in, or the password was right and the second factor is needed (ADR 0038). */
+export type LoginResult = { user: User } | { challenge: string };
+
+export async function login(body: LoginRequest): Promise<LoginResult> {
+  const result = await unwrap(api.POST('/auth/login', { body }));
+  return 'challenge' in result ? { challenge: result.challenge } : { user: result.user };
+}
+
+export async function loginWithSecondFactor(challenge: string, code: string): Promise<User> {
+  return (await unwrap(api.POST('/auth/login/2fa', { body: { challenge, code } }))).user;
+}
+
+export const twoFactorKeys = { status: ['auth', '2fa'] as const };
+
+export const twoFactorStatusQuery = queryOptions({
+  queryKey: twoFactorKeys.status,
+  queryFn: (): Promise<TwoFactorStatus> => unwrap(api.GET('/auth/2fa')),
+});
+
+export function startTwoFactorSetup(password: string): Promise<TwoFactorSetup> {
+  return unwrap(api.POST('/auth/2fa/setup', { body: { password } }));
+}
+
+export async function enableTwoFactor(code: string): Promise<string[]> {
+  return (await unwrap(api.POST('/auth/2fa/enable', { body: { code } }))).recoveryCodes;
+}
+
+export async function disableTwoFactor(body: TwoFactorConfirmRequest): Promise<void> {
+  await unwrap(api.POST('/auth/2fa/disable', { body }));
+}
+
+export function newRecoveryCodes(body: TwoFactorConfirmRequest): Promise<RecoveryCodes> {
+  return unwrap(api.POST('/auth/2fa/recovery-codes', { body }));
 }
 
 export async function register(body: RegisterRequest): Promise<User> {

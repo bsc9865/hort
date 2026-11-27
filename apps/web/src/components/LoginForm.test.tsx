@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../i18n.js';
-import { mockFetchJson, renderWithQuery, requestBody } from '../test/render.js';
+import { mockFetchJson, mockFetchRoutes, renderWithQuery, requestBody } from '../test/render.js';
 import { LoginForm } from './LoginForm.js';
 
 const user = {
@@ -39,11 +39,34 @@ describe('LoginForm', () => {
     await userEvent.keyboard('{Enter}');
 
     await waitFor(() => {
-      expect(onSuccess).toHaveBeenCalledWith(user, expect.anything(), undefined, expect.anything());
+      expect(onSuccess).toHaveBeenCalledWith(user);
     });
     expect(await requestBody(fetchMock)).toEqual({
       email: 'ada@example.org',
       password: 'correct horse',
+    });
+  });
+
+  it('asks for the second factor when two-factor sign-in is on', async () => {
+    mockFetchRoutes({
+      'POST /api/auth/login': () => ({
+        status: 202,
+        body: { twoFactorRequired: true, challenge: 'c1' },
+      }),
+      'POST /api/auth/login/2fa': () => ({ status: 200, body: { user } }),
+    });
+    const onSuccess = vi.fn();
+    renderWithQuery(<LoginForm onSuccess={onSuccess} />);
+    await userEvent.type(screen.getByLabelText('Email'), 'ada@example.org');
+    await userEvent.type(screen.getByLabelText('Password'), 'correct horse');
+    await userEvent.keyboard('{Enter}');
+
+    const code = await screen.findByLabelText('Code');
+    expect(code).toHaveFocus();
+    expect(onSuccess).not.toHaveBeenCalled();
+    await userEvent.type(code, '123 456{Enter}');
+    await waitFor(() => {
+      expect(onSuccess).toHaveBeenCalledWith(user);
     });
   });
 

@@ -5,6 +5,7 @@ import { meQuery } from '../../api/auth.js';
 import { Button } from '../../components/Button.js';
 import { useLogout } from '../../lib/use-logout.js';
 import { ApiTokensSection } from '../../components/ApiTokensSection.js';
+import { TwoFactorSection } from '../../components/TwoFactorSection.js';
 import { BookmarkletSection } from '../../components/BookmarkletSection.js';
 import { InstallSection } from '../../components/InstallSection.js';
 import { SharedLinksSection } from '../../components/SharedLinksSection.js';
@@ -43,6 +44,7 @@ function SettingsPage() {
       <ArchiveSettings />
       <BookmarkletSection />
       <SharedLinksSection />
+      <TwoFactorSection />
       <ApiTokensSection />
       <section
         aria-labelledby="account"
