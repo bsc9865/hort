@@ -31,7 +31,7 @@ export const Route = createFileRoute('/_app/library')({
 });
 
 type Editing =
-  | { mode: 'create'; parentId: string | null }
+  | { mode: 'create'; parentId: string | null; smartQuery?: string }
   | { mode: 'edit'; collection: CollectionSummary }
   | null;
 
@@ -45,6 +45,8 @@ function LibraryPage() {
     ?.trashRetentionDays;
   const collections = useQuery(collectionsQuery);
   const current = collections.data?.find((c) => c.id === collectionId);
+  // A smart list shows its saved search (ADR 0044); filters refine that search.
+  const smartQuery = current?.smartQuery ?? null;
   const [editing, setEditing] = useState<Editing>(null);
   // Phones: the collection tree opens as a full-screen panel instead of a sidebar.
   const [pickingCollection, setPickingCollection] = useState(false);
@@ -62,12 +64,14 @@ function LibraryPage() {
   const scope = collectionId ? { collection: collectionId } : {};
   const [layout, setLayout] = useLibraryLayout();
   // Filters are search operators; the first filter keeps the current context.
-  const context = [
-    current ? formatOperator('in', current.path) : '',
-    view === 'catalog' ? 'is:catalog' : view === 'trash' ? 'is:trashed' : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
+  const context =
+    smartQuery ??
+    [
+      current ? formatOperator('in', current.path) : '',
+      view === 'catalog' ? 'is:catalog' : view === 'trash' ? 'is:trashed' : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
   const onFilter = (next: string) => {
     const keep = { ...scope, ...(viewParam ? { view: viewParam } : {}) };
     void navigate({
@@ -132,29 +136,47 @@ function LibraryPage() {
                 setEditing({ mode: 'edit', collection: current });
               }}
             >
-              {t('collections.edit')}
+              {smartQuery === null ? t('collections.edit') : t('smartLists.edit')}
             </Button>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setEditing({ mode: 'create', parentId: current.id });
-              }}
-            >
-              {t('collections.newSub')}
-            </Button>
-            <Button
-              variant="secondary"
-              aria-label={t('shares.shareCollectionLabel', { name: current.path })}
-              onClick={() => {
-                setSharing(true);
-              }}
-            >
-              {t('shares.share')}
-            </Button>
+            {smartQuery === null ? (
+              <>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setEditing({ mode: 'create', parentId: current.id });
+                  }}
+                >
+                  {t('collections.newSub')}
+                </Button>
+                <Button
+                  variant="secondary"
+                  aria-label={t('shares.shareCollectionLabel', { name: current.path })}
+                  onClick={() => {
+                    setSharing(true);
+                  }}
+                >
+                  {t('shares.share')}
+                </Button>
+              </>
+            ) : null}
           </div>
         ) : null}
         {searching ? (
-          <SearchHelp />
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <SearchHelp />
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setEditing({ mode: 'create', parentId: null, smartQuery: q.trim() });
+              }}
+            >
+              {t('smartLists.saveSearch')}
+            </Button>
+          </div>
+        ) : smartQuery !== null ? (
+          <p className="text-sm text-muted">
+            {t('smartLists.shows')} <code className="rounded bg-surface px-1">{smartQuery}</code>
+          </p>
         ) : (
           <nav aria-label={t('catalog.viewsLabel')}>
             <ul className="inline-flex gap-1 rounded-lg border border-border bg-surface p-1">
@@ -239,9 +261,11 @@ function LibraryPage() {
               ? t('catalog.emptyCatalog')
               : view === 'trash'
                 ? t('trash.empty')
-                : current
-                  ? t('collections.empty')
-                  : t('pages.library.empty')
+                : smartQuery !== null
+                  ? t('smartLists.empty')
+                  : current
+                    ? t('collections.empty')
+                    : t('pages.library.empty')
           }
           {...(retentionDays === undefined ? {} : { retentionDays })}
           q={q}
@@ -298,19 +322,33 @@ function LibraryPage() {
       <Dialog
         open={editing !== null}
         onClose={close}
-        title={editing?.mode === 'edit' ? t('collections.editTitle') : t('collections.createTitle')}
+        title={
+          editing?.mode === 'edit'
+            ? editing.collection.smartQuery === null
+              ? t('collections.editTitle')
+              : t('smartLists.editTitle')
+            : editing?.smartQuery === undefined
+              ? t('collections.createTitle')
+              : t('smartLists.createTitle')
+        }
       >
         {editing ? (
           <CollectionForm
             {...(editing.mode === 'edit'
               ? { collection: editing.collection }
-              : { parentId: editing.parentId })}
+              : {
+                  parentId: editing.parentId,
+                  ...(editing.smartQuery === undefined ? {} : { smartQuery: editing.smartQuery }),
+                })}
             onCancel={close}
             onSaved={(saved) => {
               close();
               void navigate({
                 to: '/library',
-                search: { ...(viewParam ? { view: viewParam } : {}), collection: saved.id },
+                search:
+                  saved.smartQuery === null && viewParam
+                    ? { view: viewParam, collection: saved.id }
+                    : { collection: saved.id },
               });
             }}
             onDeleted={() => {

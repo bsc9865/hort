@@ -1297,5 +1297,18 @@
     "save": "Speichern",
     "cancel": "Abbrechen",
     "titleField": "Titel"
+  },
+  "smartLists": {
+    "badge": "Smart List",
+    "edit": "Smart List bearbeiten",
+    "saveSearch": "Als Smart List speichern",
+    "created": "Smart List angelegt.",
+    "query": "Gespeicherte Suche",
+    "queryHint": "Suchsyntax wie im Suchfeld, z. B. tag:rezept is:unread. Die Liste zeigt immer die aktuellen Treffer.",
+    "shows": "Smart List – zeigt alle Treffer der Suche",
+    "empty": "Gerade passt kein Lesezeichen zu dieser Suche.",
+    "createTitle": "Neue Smart List",
+    "editTitle": "Smart List bearbeiten",
+    "deleteQuestion": "Smart List „{{name}}“ löschen? Die Lesezeichen bleiben in deiner Bibliothek."
   }
 }

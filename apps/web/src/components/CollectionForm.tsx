@@ -1,6 +1,7 @@
 import {
   COLLECTION_NAME_MAX,
   DASHBOARD_COLORS,
+  SMART_QUERY_MAX,
   dashboardColorSchema,
   type CollectionSummary,
   type DashboardColor,
@@ -9,7 +10,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { bookmarkKeys } from '../api/bookmarks.js';
-import { collectionApi, collectionKeys, collectionsQuery } from '../api/collections.js';
+import {
+  collectionApi,
+  collectionKeys,
+  collectionsQuery,
+  isSmartList,
+} from '../api/collections.js';
 import { validateRequired } from '../lib/validation.js';
 import { Button } from './Button.js';
 import { ConfirmDelete } from './cockpit/ConfirmDelete.js';
@@ -24,15 +30,21 @@ interface CollectionFormProps {
   collection?: CollectionSummary;
   /** Parent preselected for a new collection. */
   parentId?: string | null;
+  /** Creates a smart list with this saved search (ADR 0044). */
+  smartQuery?: string;
   onSaved: (collection: CollectionSummary) => void;
   onDeleted?: () => void;
   onCancel: () => void;
 }
 
-/** Create or edit a collection: name, place in the tree, color; delete with confirmation. */
+/**
+ * Create or edit a collection or smart list: name, place in the tree, color (and the saved search
+ * of a smart list); delete with confirmation.
+ */
 export function CollectionForm({
   collection,
   parentId: initialParent = null,
+  smartQuery: initialQuery,
   onSaved,
   onDeleted,
   onCancel,
@@ -47,6 +59,10 @@ export function CollectionForm({
   const [parentId, setParentId] = useState<string | null>(collection?.parentId ?? initialParent);
   const [color, setColor] = useState<DashboardColor | null>(collection?.color ?? null);
   const [nameError, setNameError] = useState<string>();
+  const initialSearch = collection ? collection.smartQuery : (initialQuery ?? null);
+  const smart = initialSearch !== null;
+  const [search, setSearch] = useState(initialSearch ?? '');
+  const [searchError, setSearchError] = useState<string>();
 
   // A collection cannot move into itself or below itself.
   const excluded = new Set<string>();
@@ -56,7 +72,8 @@ export function CollectionForm({
       if (item.parentId && excluded.has(item.parentId)) excluded.add(item.id);
     }
   }
-  const parents = all.filter((item) => !excluded.has(item.id));
+  // Smart lists have no sub-collections.
+  const parents = all.filter((item) => !excluded.has(item.id) && !isSmartList(item));
 
   const invalidate = () =>
     Promise.all([
@@ -64,13 +81,26 @@ export function CollectionForm({
       queryClient.invalidateQueries({ queryKey: bookmarkKeys.all }),
     ]);
   const save = useMutation({
-    mutationFn: () =>
-      collection
-        ? collectionApi.update(collection.id, { name: name.trim(), parentId, color })
-        : collectionApi.create({ name: name.trim(), parentId, color }),
+    mutationFn: () => {
+      const fields = {
+        name: name.trim(),
+        parentId,
+        color,
+        ...(smart ? { smartQuery: search.trim() } : {}),
+      };
+      return collection
+        ? collectionApi.update(collection.id, fields)
+        : collectionApi.create(fields);
+    },
     onSuccess: async (saved) => {
       await invalidate();
-      toast(collection ? t('collections.saved') : t('collections.created'));
+      toast(
+        collection
+          ? t('collections.saved')
+          : smart
+            ? t('smartLists.created')
+            : t('collections.created'),
+      );
       onSaved(saved);
     },
   });
@@ -86,8 +116,10 @@ export function CollectionForm({
   function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const error = validateRequired(name.trim(), t);
+    const queryError = smart ? validateRequired(search.trim(), t) : undefined;
     setNameError(error);
-    if (!error) save.mutate();
+    setSearchError(queryError);
+    if (!error && !queryError) save.mutate();
   }
 
   return (
@@ -104,6 +136,20 @@ export function CollectionForm({
         }}
         error={nameError}
       />
+      {smart ? (
+        <TextField
+          label={t('smartLists.query')}
+          hint={t('smartLists.queryHint')}
+          name="smartQuery"
+          required
+          maxLength={SMART_QUERY_MAX}
+          value={search}
+          onChange={(event) => {
+            setSearch(event.target.value);
+          }}
+          error={searchError}
+        />
+      ) : null}
       <div className="flex flex-col gap-1">
         <label htmlFor={parentSelectId} className="text-sm font-medium">
           {t('collections.parent')}
@@ -145,12 +191,14 @@ export function CollectionForm({
           ))}
         </select>
       </div>
-      {collection ? (
+      {collection && !smart ? (
         <CollectionMembers collectionId={collection.id} name={collection.name} />
       ) : null}
       {collection ? (
         <ConfirmDelete
-          question={t('collections.deleteQuestion', { name: collection.name })}
+          question={t(smart ? 'smartLists.deleteQuestion' : 'collections.deleteQuestion', {
+            name: collection.name,
+          })}
           pending={remove.isPending}
           onConfirm={() => {
             remove.mutate();

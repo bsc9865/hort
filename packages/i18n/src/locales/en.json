@@ -1297,5 +1297,18 @@
     "save": "Save",
     "cancel": "Cancel",
     "titleField": "Title"
+  },
+  "smartLists": {
+    "badge": "Smart list",
+    "edit": "Edit smart list",
+    "saveSearch": "Save as smart list",
+    "created": "Smart list created.",
+    "query": "Saved search",
+    "queryHint": "Same syntax as the search box, e.g. tag:recipe is:unread. The list always shows the current matches.",
+    "shows": "Smart list – shows every match of the search",
+    "empty": "No bookmark matches this search right now.",
+    "createTitle": "New smart list",
+    "editTitle": "Edit smart list",
+    "deleteQuestion": "Delete the smart list “{{name}}”? The bookmarks stay in your library."
   }
 }

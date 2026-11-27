@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { collectionsQuery } from '../api/collections.js';
+import { collectionsQuery, isSmartList } from '../api/collections.js';
 import { ChipCombobox } from './ChipCombobox.js';
 
 const MAX_OPTIONS = 50;
@@ -16,7 +16,7 @@ interface CollectionPickerProps {
 export function CollectionPicker({ value, onChange }: CollectionPickerProps) {
   const { t } = useTranslation();
   const [text, setText] = useState('');
-  const collections = useQuery(collectionsQuery).data ?? [];
+  const collections = (useQuery(collectionsQuery).data ?? []).filter((c) => !isSmartList(c));
   const byId = new Map(collections.map((c) => [c.id, c]));
   const query = text.trim().toLowerCase();
   const matches = (

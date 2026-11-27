@@ -15,6 +15,9 @@ export const collectionsQuery = queryOptions({
   queryFn: async (): Promise<CollectionSummary[]> => (await unwrap(api.GET('/collections'))).items,
 });
 
+/** Smart lists (ADR 0044) show search results: no bookmarks or sub-collections go into them. */
+export const isSmartList = (collection: CollectionSummary) => collection.smartQuery !== null;
+
 const path = (id: string) => ({ params: { path: { id } } });
 
 export const collectionApi = {

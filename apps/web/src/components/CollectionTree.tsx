@@ -48,8 +48,9 @@ export function CollectionTree({ collections, selectedId, view }: CollectionTree
     const cached = totals.get(id);
     if (cached !== undefined) return cached;
     seen.add(id);
+    // Matches of a smart list are not inside its parent (ADR 0044).
     const sum = (children.get(id) ?? [])
-      .filter((child) => !seen.has(child.id))
+      .filter((child) => !seen.has(child.id) && child.smartQuery === null)
       .reduce((acc, child) => acc + totalOf(child.id, child.bookmarkCount, seen), count);
     totals.set(id, sum);
     return sum;
@@ -90,7 +91,10 @@ export function CollectionTree({ collections, selectedId, view }: CollectionTree
               )}
               <Link
                 to="/library"
-                search={{ ...viewSearch, collection: c.id }}
+                // A smart list is a search; catalog and trash are part of what it asks for.
+                search={
+                  c.smartQuery === null ? { ...viewSearch, collection: c.id } : { collection: c.id }
+                }
                 aria-current={c.id === selectedId ? 'page' : undefined}
                 className="flex min-w-0 flex-1 items-center gap-2 rounded px-1.5 py-1 text-sm hover:bg-bg aria-[current=page]:bg-accent aria-[current=page]:text-accent-fg"
               >
@@ -100,7 +104,15 @@ export function CollectionTree({ collections, selectedId, view }: CollectionTree
                     className={`h-2.5 w-2.5 shrink-0 rounded-full ${PALETTE_BG[c.color]}`}
                   />
                 ) : null}
+                {c.smartQuery !== null ? (
+                  <span aria-hidden="true" className="shrink-0 text-xs opacity-70">
+                    ⌕
+                  </span>
+                ) : null}
                 <span className="truncate">{c.name}</span>
+                {c.smartQuery !== null ? (
+                  <span className="sr-only">{t('smartLists.badge')}</span>
+                ) : null}
                 <span className="ml-auto text-xs opacity-70">
                   <span aria-hidden="true">{totals.get(c.id) ?? c.bookmarkCount}</span>
                   <span className="sr-only">

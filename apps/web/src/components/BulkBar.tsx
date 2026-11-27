@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useId, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { bookmarkKeys, bulkAction, undoBulk, type LibraryView } from '../api/bookmarks.js';
-import { collectionKeys, collectionsQuery } from '../api/collections.js';
+import { collectionKeys, collectionsQuery, isSmartList } from '../api/collections.js';
 import { dashboardKeys } from '../api/dashboard.js';
 import { tagKeys } from '../api/tags.js';
 import { Button } from './Button.js';
@@ -333,7 +333,7 @@ function TagsForm({ busy, error, onCancel, onSubmit }: FormProps) {
 function MoveForm({ busy, error, onCancel, onSubmit }: FormProps) {
   const { t } = useTranslation();
   const selectId = useId();
-  const collections = useQuery(collectionsQuery).data ?? [];
+  const collections = (useQuery(collectionsQuery).data ?? []).filter((c) => !isSmartList(c));
   const [mode, setMode] = useState<'move' | 'addToCollection'>('move');
   const [collectionId, setCollectionId] = useState('');
   const target = collectionId === '' ? null : collectionId;
