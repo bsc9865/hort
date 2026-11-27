@@ -104,7 +104,12 @@ describe('checker', () => {
     expect(await checker.check(url('/moved'))).toMatchObject({ finalUrl: url('/ok') });
     expect(await checker.check(url('/gone'))).toEqual({ kind: 'http_error', status: 410 });
     expect(await checker.check('http://10.0.0.1/')).toEqual({ kind: 'error', reason: 'blocked' });
-    expect(await checker.check('http://hort-link-check.invalid/')).toEqual({
+  });
+
+  // Real DNS: a negative answer can take seconds on CI runners, so this check gets more time.
+  it('reports unknown hosts', { timeout: 20_000 }, async () => {
+    const patient = createLinkChecker({ isAllowedAddress: onlyLoopbackV4, timeoutMs: 15_000 });
+    expect(await patient.check('http://hort-link-check.invalid/')).toEqual({
       kind: 'error',
       reason: 'dns',
     });
