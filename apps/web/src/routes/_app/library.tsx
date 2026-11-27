@@ -12,6 +12,7 @@ import { useLibraryLayout } from '../../lib/use-layout.js';
 import { BookmarkList } from '../../components/BookmarkList.js';
 import { Button } from '../../components/Button.js';
 import { CollectionForm } from '../../components/CollectionForm.js';
+import { SharedNav } from '../../components/SharedNav.js';
 import { CollectionTree } from '../../components/CollectionTree.js';
 import { Dialog } from '../../components/Dialog.js';
 import { FilterBar } from '../../components/FilterBar.js';
@@ -116,6 +117,7 @@ function LibraryPage() {
         {collections.data ? (
           <CollectionTree collections={collections.data} selectedId={collectionId} view={view} />
         ) : null}
+        <SharedNav />
       </aside>
 
       <div className="flex min-w-0 flex-col gap-4">
@@ -277,6 +279,7 @@ function LibraryPage() {
           {collections.data ? (
             <CollectionTree collections={collections.data} selectedId={collectionId} view={view} />
           ) : null}
+          <SharedNav />
         </div>
         <div className="flex justify-between gap-2">
           <Button

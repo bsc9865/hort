@@ -13,6 +13,7 @@ import { collectionApi, collectionKeys, collectionsQuery } from '../api/collecti
 import { validateRequired } from '../lib/validation.js';
 import { Button } from './Button.js';
 import { ConfirmDelete } from './cockpit/ConfirmDelete.js';
+import { CollectionMembers } from './CollectionMembers.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { TextField } from './TextField.js';
 import { useToast } from './Toast.js';
@@ -144,6 +145,9 @@ export function CollectionForm({
           ))}
         </select>
       </div>
+      {collection ? (
+        <CollectionMembers collectionId={collection.id} name={collection.name} />
+      ) : null}
       {collection ? (
         <ConfirmDelete
           question={t('collections.deleteQuestion', { name: collection.name })}
