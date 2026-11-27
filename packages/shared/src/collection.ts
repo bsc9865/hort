@@ -13,6 +13,8 @@ export const collectionSummarySchema = z
     name: z.string(),
     /** Full path like "Work / Tools". */
     path: z.string(),
+    /** People this collection is shared with (ADR 0043); 0 when not shared. */
+    memberCount: z.number().int().min(0),
     color: dashboardColorSchema.nullable(),
     /** Bookmarks directly in this collection (trash excluded). */
     bookmarkCount: z.number().int().nonnegative(),

@@ -4,7 +4,7 @@ import {
   bookmarkLookupManyResponseSchema,
   bookmarkLookupResponseSchema,
   bookmarkSchema,
-  collectionListResponseSchema,
+  collectionSummarySchema,
   createBookmarksBatchResponseSchema,
   dashboardSchema,
   tagSchema,
@@ -21,6 +21,10 @@ import {
 
 /** Only the names are needed; also works with servers before hierarchical tags (ADR 0036). */
 const tagNamesSchema = z.object({ items: z.array(tagSchema.pick({ name: true })) });
+/** Lenient about fields newer than the extension needs (works with older servers too). */
+const collectionsSchema = z.object({
+  items: z.array(collectionSummarySchema.extend({ memberCount: z.number().optional() })),
+});
 import { z } from 'zod';
 import type { Connection } from './settings.js';
 
@@ -97,7 +101,9 @@ export class HortClient {
   }
 
   collections(): Promise<CollectionSummary[]> {
-    return this.request('GET', '/collections', collectionListResponseSchema).then((r) => r.items);
+    return this.request('GET', '/collections', collectionsSchema).then((r) =>
+      r.items.map((item) => ({ ...item, memberCount: item.memberCount ?? 0 })),
+    );
   }
 
   dashboard(): Promise<Dashboard> {

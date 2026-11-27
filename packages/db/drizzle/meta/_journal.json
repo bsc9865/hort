@@ -134,6 +134,13 @@
       "when": 1795791833140,
       "tag": "0018_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1795792650946,
+      "tag": "0019_collection_members",
+      "breakpoints": true
     }
   ]
 }

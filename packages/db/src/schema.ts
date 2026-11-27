@@ -362,6 +362,29 @@ export const collections = sqliteTable(
   ],
 );
 
+/** People a collection is shared with, and their role (ADR 0043). */
+export const collectionMembers = sqliteTable(
+  'collection_members',
+  {
+    collectionId: text('collection_id')
+      .notNull()
+      .references(() => collections.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    role: text('role', { enum: ['viewer', 'editor', 'admin'] })
+      .notNull()
+      .default('viewer'),
+    addedBy: text('added_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.collectionId, t.userId] }),
+    index('collection_members_user_idx').on(t.userId),
+    check('collection_members_role_check', sql`${t.role} in ('viewer', 'editor', 'admin')`),
+  ],
+);
+
 export const bookmarkCollections = sqliteTable(
   'bookmark_collections',
   {

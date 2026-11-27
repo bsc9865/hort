@@ -29,6 +29,7 @@ import { twoFactorRoutes } from './routes/two-factor.js';
 import { adminBackupRoutes } from './routes/admin-backup.js';
 import { webhookRoutes } from './routes/webhooks.js';
 import { adminUserRoutes } from './routes/admin-users.js';
+import { sharingRoutes } from './routes/sharing.js';
 import { mountWebApp } from './static.js';
 
 export interface AppDeps {
@@ -138,6 +139,7 @@ export function createApp(deps: AppDeps) {
   api.route('/', adminBackupRoutes());
   api.route('/', webhookRoutes());
   api.route('/', adminUserRoutes());
+  api.route('/', sharingRoutes());
   api.route('/', settingsRoutes());
   api.route('/', tokenRoutes());
   api.route('/', shareRoutes());

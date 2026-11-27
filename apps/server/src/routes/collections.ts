@@ -13,6 +13,7 @@ import type { AppEnv } from '../app.js';
 import { requireUser } from '../auth/require-user.js';
 import { loadCollectionTree } from '../bookmarks/collections.js';
 import { AppError } from '../errors.js';
+import { memberCounts } from '../collections/sharing.js';
 import { json, jsonBody, jsonError, security } from './openapi.js';
 
 const tags = ['Collections'];
@@ -98,6 +99,7 @@ function listing(db: Parameters<typeof loadCollectionTree>[0], userId: string) {
     .groupBy(bookmarkCollections.collectionId)
     .all();
   const countById = new Map(counts.map((row) => [row.collectionId, row.count]));
+  const members = memberCounts(db, userId);
   return loadCollectionTree(db, userId)
     .ordered()
     .map((node): CollectionSummary => ({
@@ -107,6 +109,7 @@ function listing(db: Parameters<typeof loadCollectionTree>[0], userId: string) {
       path: node.path,
       color: colorOf(node.color),
       bookmarkCount: countById.get(node.id) ?? 0,
+      memberCount: members.get(node.id) ?? 0,
     }));
 }
 

@@ -46,6 +46,7 @@ describe('migrations', () => {
       'bookmark_tags',
       'bookmarks',
       'bookmarks_fts',
+      'collection_members',
       'collections',
       'dashboard_groups',
       'dashboard_items',
