@@ -10,6 +10,7 @@ import {
   dashboardItems,
   dashboardTabs,
   eq,
+  highlights,
   snapshots,
   tags,
   users,
@@ -216,5 +217,22 @@ export function buildExport(db: DbExecutor, userId: string, appVersion: string):
         })),
       })),
     },
+    highlights: db
+      .select()
+      .from(highlights)
+      .where(eq(highlights.userId, userId))
+      .orderBy(asc(highlights.bookmarkId), asc(highlights.position), asc(highlights.id))
+      .all()
+      .map((h) => ({
+        bookmarkId: h.bookmarkId,
+        text: h.text,
+        prefix: h.prefix,
+        suffix: h.suffix,
+        position: h.position,
+        color: h.color,
+        note: h.note,
+        createdAt: iso(h.createdAt),
+        updatedAt: iso(h.updatedAt),
+      })),
   };
 }

@@ -1,0 +1,223 @@
+import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
+import { and, asc, bookmarks, desc, eq, highlights, lt, sql, type HighlightRow } from '@hort/db';
+import {
+  allHighlightsQuerySchema,
+  allHighlightsResponseSchema,
+  createHighlightRequestSchema,
+  highlightListResponseSchema,
+  highlightSchema,
+  updateHighlightRequestSchema,
+  type Highlight,
+} from '@hort/shared';
+import type { AppEnv } from '../app.js';
+import { requireUser } from '../auth/require-user.js';
+import { AppError } from '../errors.js';
+import { json, jsonBody, jsonError, security } from './openapi.js';
+
+const idParam = z.object({
+  id: z
+    .string()
+    .min(1)
+    .openapi({ param: { name: 'id', in: 'path' } }),
+});
+
+const listRoute = createRoute({
+  method: 'get',
+  path: '/bookmarks/{id}/highlights',
+  tags: ['Highlights'],
+  summary: 'Highlights of a bookmark',
+  description: 'In reading order (by their position in the article).',
+  security,
+  request: { params: idParam },
+  responses: {
+    200: json(highlightListResponseSchema, 'The highlights.'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+    404: jsonError('No such bookmark (NOT_FOUND).'),
+  },
+});
+
+const createRouteDef = createRoute({
+  method: 'post',
+  path: '/bookmarks/{id}/highlights',
+  tags: ['Highlights'],
+  summary: 'Highlight text in the reader view',
+  description:
+    'Anchored by the quoted text with up to 64 characters of context before and after, plus its offset in the article text as a hint (W3C text quote and position selectors).',
+  security,
+  request: { params: idParam, ...jsonBody(createHighlightRequestSchema) },
+  responses: {
+    201: json(highlightSchema, 'The new highlight.'),
+    400: jsonError('Invalid input (VALIDATION_FAILED).'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+    404: jsonError('No such bookmark (NOT_FOUND).'),
+  },
+});
+
+const updateRoute = createRoute({
+  method: 'patch',
+  path: '/highlights/{id}',
+  tags: ['Highlights'],
+  summary: 'Change color or note of a highlight',
+  security,
+  request: { params: idParam, ...jsonBody(updateHighlightRequestSchema) },
+  responses: {
+    200: json(highlightSchema, 'The updated highlight.'),
+    400: jsonError('Invalid input (VALIDATION_FAILED).'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+    404: jsonError('No such highlight (NOT_FOUND).'),
+  },
+});
+
+const deleteRoute = createRoute({
+  method: 'delete',
+  path: '/highlights/{id}',
+  tags: ['Highlights'],
+  summary: 'Delete a highlight',
+  security,
+  request: { params: idParam },
+  responses: {
+    204: { description: 'Deleted.' },
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+    404: jsonError('No such highlight (NOT_FOUND).'),
+  },
+});
+
+const allRoute = createRoute({
+  method: 'get',
+  path: '/highlights',
+  tags: ['Highlights'],
+  summary: 'All your highlights',
+  description:
+    'Newest first, with the bookmark each belongs to (trash excluded). `q` filters by words in the text or note, `color` by color.',
+  security,
+  request: { query: allHighlightsQuerySchema },
+  responses: {
+    200: json(allHighlightsResponseSchema, 'One page of highlights.'),
+    400: jsonError('Invalid query (VALIDATION_FAILED).'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+  },
+});
+
+export function toApiHighlight(row: HighlightRow): Highlight {
+  return {
+    id: row.id,
+    bookmarkId: row.bookmarkId,
+    text: row.text,
+    prefix: row.prefix,
+    suffix: row.suffix,
+    position: row.position,
+    color: row.color,
+    note: row.note,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+/** Escapes LIKE wildcards (used with ESCAPE '\'). */
+const likeEscape = (value: string) => value.replace(/[\\%_]/g, '\\$&');
+
+export function highlightRoutes() {
+  const router = new OpenAPIHono<AppEnv>();
+
+  const ownBookmark = (c: Parameters<typeof requireUser>[0], userId: string, id: string) => {
+    const row = c.var.deps.db
+      .select({ id: bookmarks.id })
+      .from(bookmarks)
+      .where(and(eq(bookmarks.id, id), eq(bookmarks.userId, userId)))
+      .get();
+    if (!row) throw new AppError('NOT_FOUND', 'Bookmark not found');
+    return row;
+  };
+  const ownHighlight = (c: Parameters<typeof requireUser>[0], userId: string, id: string) => {
+    const row = c.var.deps.db
+      .select()
+      .from(highlights)
+      .where(and(eq(highlights.id, id), eq(highlights.userId, userId)))
+      .get();
+    if (!row) throw new AppError('NOT_FOUND', 'Highlight not found');
+    return row;
+  };
+
+  router.openapi(listRoute, (c) => {
+    const user = requireUser(c);
+    const bookmark = ownBookmark(c, user.id, c.req.valid('param').id);
+    const rows = c.var.deps.db
+      .select()
+      .from(highlights)
+      .where(eq(highlights.bookmarkId, bookmark.id))
+      .orderBy(asc(highlights.position), asc(highlights.id))
+      .all();
+    return c.json({ items: rows.map(toApiHighlight) }, 200);
+  });
+
+  router.openapi(createRouteDef, (c) => {
+    const user = requireUser(c);
+    const bookmark = ownBookmark(c, user.id, c.req.valid('param').id);
+    const row = c.var.deps.db
+      .insert(highlights)
+      .values({ ...c.req.valid('json'), userId: user.id, bookmarkId: bookmark.id })
+      .returning()
+      .get();
+    return c.json(toApiHighlight(row), 201);
+  });
+
+  router.openapi(updateRoute, (c) => {
+    const user = requireUser(c);
+    const existing = ownHighlight(c, user.id, c.req.valid('param').id);
+    const row = c.var.deps.db
+      .update(highlights)
+      .set({ ...c.req.valid('json'), updatedAt: new Date() })
+      .where(eq(highlights.id, existing.id))
+      .returning()
+      .get();
+    return c.json(toApiHighlight(row), 200);
+  });
+
+  router.openapi(deleteRoute, (c) => {
+    const user = requireUser(c);
+    const existing = ownHighlight(c, user.id, c.req.valid('param').id);
+    c.var.deps.db.delete(highlights).where(eq(highlights.id, existing.id)).run();
+    return c.body(null, 204);
+  });
+
+  router.openapi(allRoute, (c) => {
+    const user = requireUser(c);
+    const { q, color, cursor, limit } = c.req.valid('query');
+    const words = (q ?? '').toLowerCase().split(/\s+/).filter(Boolean).slice(0, 10);
+    const rows = c.var.deps.db
+      .select({
+        highlight: highlights,
+        bookmark: { id: bookmarks.id, title: bookmarks.title, url: bookmarks.url },
+      })
+      .from(highlights)
+      .innerJoin(bookmarks, eq(bookmarks.id, highlights.bookmarkId))
+      .where(
+        and(
+          eq(highlights.userId, user.id),
+          sql`${bookmarks.status} <> 'trashed'`,
+          color ? eq(highlights.color, color) : undefined,
+          cursor ? lt(highlights.id, cursor) : undefined,
+          ...words.map(
+            (word) =>
+              sql`(lower(${highlights.text}) LIKE ${`%${likeEscape(word)}%`} ESCAPE '\\' OR lower(${highlights.note}) LIKE ${`%${likeEscape(word)}%`} ESCAPE '\\')`,
+          ),
+        ),
+      )
+      .orderBy(desc(highlights.id))
+      .limit(limit + 1)
+      .all();
+    const page = rows.slice(0, limit);
+    return c.json(
+      {
+        items: page.map((row) => ({
+          ...toApiHighlight(row.highlight),
+          bookmark: { ...row.bookmark, title: row.bookmark.title || row.bookmark.url },
+        })),
+        nextCursor: rows.length > limit ? (page.at(-1)?.highlight.id ?? null) : null,
+      },
+      200,
+    );
+  });
+
+  return router;
+}

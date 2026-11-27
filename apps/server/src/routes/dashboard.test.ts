@@ -190,7 +190,9 @@ describe('links', () => {
     expect((await getDashboard()).tabs[0]?.groups[0]?.items).toHaveLength(0);
   });
 
-  it('creates new bookmarks with background metadata', async () => {
+  // The metadata job resolves example.org via DNS before the test policy refuses it; slow DNS
+  // answers made this flaky with the default 5 s.
+  it('creates new bookmarks with background metadata', { timeout: 20_000 }, async () => {
     const { client, createTab, createGroup, services } = await signedIn();
     const tab = await createTab();
     const group = await createGroup(tab.id);

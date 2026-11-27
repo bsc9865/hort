@@ -6,6 +6,7 @@ import {
   dashboardGroups,
   dashboardItems,
   dashboardTabs,
+  highlights,
   tags,
   users,
   uuidv7,
@@ -138,6 +139,23 @@ function seed(db: Db, userId: string) {
       { id: uuidv7(), userId, groupId: right, bookmarkId: full, sortOrder: 0 },
     ])
     .run();
+  db.insert(highlights)
+    .values([
+      {
+        userId,
+        bookmarkId: full,
+        text: 'the important sentence',
+        prefix: 'Read ',
+        suffix: ' carefully.',
+        position: 120,
+        color: 'green',
+        note: 'Remember **this**',
+        createdAt: day(8),
+        updatedAt: day(9),
+      },
+      { userId, bookmarkId: trashed, text: 'kept in the trash', position: 0 },
+    ])
+    .run();
 }
 
 /** Replaces file-local ids by natural keys so two exports can be compared. */
@@ -198,6 +216,10 @@ function normalize(data: ExportV1) {
             .map((item) => ({ ...item, bookmarkId: bookmarkKey.get(item.bookmarkId) })),
         })),
       })),
+    highlights: sortBy(
+      (data.highlights ?? []).map((h) => ({ ...h, bookmarkId: bookmarkKey.get(h.bookmarkId) })),
+      (h) => `${h.bookmarkId ?? ''}-${h.text}`,
+    ),
   };
 }
 
@@ -252,6 +274,9 @@ describe('JSON round trip (export → import → export)', () => {
       (b) => b.url === 'https://full.example/page?q=1' && b.status !== 'trashed',
     )?.id;
     expect(appended?.groups.flatMap((g) => g.items.map((i) => i.bookmarkId))).toContain(fullId);
+    // Highlights on bookmarks that already existed are not repeated; the restored trashed
+    // bookmark brings its own.
+    expect(after.highlights).toHaveLength(3);
   });
 });
 

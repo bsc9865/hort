@@ -7,6 +7,7 @@ import {
   dashboardGroups,
   dashboardItems,
   dashboardTabs,
+  highlights,
   eq,
   ne,
   tags,
@@ -254,6 +255,42 @@ export function applyHortImport(
         for (const rows of chunks(items)) tx.insert(dashboardItems).values(rows).run();
       }
     }
+
+    // ---- highlights (on imported and on already saved bookmarks, without repeats) ----
+    const existingHighlights = new Set(
+      tx
+        .select({
+          bookmarkId: highlights.bookmarkId,
+          text: highlights.text,
+          position: highlights.position,
+        })
+        .from(highlights)
+        .where(eq(highlights.userId, userId))
+        .all()
+        .map((h) => `${h.bookmarkId}|${String(h.position)}|${h.text}`),
+    );
+    const highlightRows = (data.highlights ?? []).flatMap((h) => {
+      const bookmarkId = bookmarkMap.get(h.bookmarkId);
+      const key = `${bookmarkId ?? ''}|${String(h.position)}|${h.text}`;
+      if (!bookmarkId || existingHighlights.has(key)) return [];
+      existingHighlights.add(key);
+      return [
+        {
+          id: uuidv7(new Date(h.createdAt).getTime()),
+          userId,
+          bookmarkId,
+          text: h.text,
+          prefix: h.prefix,
+          suffix: h.suffix,
+          position: h.position,
+          color: h.color,
+          note: h.note,
+          createdAt: new Date(h.createdAt),
+          updatedAt: new Date(h.updatedAt),
+        },
+      ];
+    });
+    for (const rows of chunks(highlightRows)) tx.insert(highlights).values(rows).run();
 
     enqueueJobs(
       tx,

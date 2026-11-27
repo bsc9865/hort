@@ -50,6 +50,7 @@ describe('migrations', () => {
       'dashboard_groups',
       'dashboard_items',
       'dashboard_tabs',
+      'highlights',
       'instance_settings',
       'jobs',
       'link_checks',

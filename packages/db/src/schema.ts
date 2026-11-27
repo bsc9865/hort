@@ -1,4 +1,5 @@
 import {
+  HIGHLIGHT_COLORS,
   ARCHIVE_REASONS,
   ARCHIVE_STATES,
   SNAPSHOT_KINDS,
@@ -522,6 +523,37 @@ export const snapshots = sqliteTable(
   ],
 );
 
+// ---------- highlights ----------
+
+/** Highlights in the reader view, anchored to the article text (ADR 0035). */
+export const highlights = sqliteTable(
+  'highlights',
+  {
+    id: id(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    bookmarkId: text('bookmark_id')
+      .notNull()
+      .references(() => bookmarks.id, { onDelete: 'cascade' }),
+    text: text('text').notNull(),
+    prefix: text('prefix').notNull().default(''),
+    suffix: text('suffix').notNull().default(''),
+    position: integer('position').notNull().default(0),
+    color: text('color', { enum: HIGHLIGHT_COLORS }).notNull().default('yellow'),
+    /** Markdown. */
+    note: text('note').notNull().default(''),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('highlights_bookmark_idx').on(t.bookmarkId, t.position),
+    index('highlights_user_idx').on(t.userId, t.id),
+    check('highlights_color_check', oneOf(t.color, HIGHLIGHT_COLORS)),
+    check('highlights_text_not_empty', sql`length(${t.text}) > 0`),
+  ],
+);
+
 // ---------- reading progress ----------
 
 /** Scroll position in the reader view per bookmark (ADR 0033). */
@@ -598,6 +630,7 @@ export type ShareRow = typeof shares.$inferSelect;
 export type AuditLogRow = typeof auditLog.$inferSelect;
 export type LinkCheckRow = typeof linkChecks.$inferSelect;
 export type ArchiveRow = typeof archives.$inferSelect;
+export type HighlightRow = typeof highlights.$inferSelect;
 export type SnapshotRow = typeof snapshots.$inferSelect;
 export type BookmarkRow = typeof bookmarks.$inferSelect;
 export type NewBookmarkRow = typeof bookmarks.$inferInsert;

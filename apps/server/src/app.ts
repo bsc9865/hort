@@ -24,6 +24,7 @@ import { tokenRoutes } from './routes/tokens.js';
 import { trashRoutes } from './routes/trash.js';
 import { linkCheckRoutes } from './routes/link-checks.js';
 import { SNAPSHOT_CSP, archiveRoutes } from './routes/archive.js';
+import { highlightRoutes } from './routes/highlights.js';
 import { mountWebApp } from './static.js';
 
 export interface AppDeps {
@@ -128,6 +129,7 @@ export function createApp(deps: AppDeps) {
   api.route('/', trashRoutes());
   api.route('/', linkCheckRoutes());
   api.route('/', archiveRoutes());
+  api.route('/', highlightRoutes());
   api.route('/', settingsRoutes());
   api.route('/', tokenRoutes());
   api.route('/', shareRoutes());

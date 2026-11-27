@@ -116,6 +116,36 @@ describe('migration upgrades keep existing data', () => {
     expect(match('"ubersicht"')).toBe(1);
   });
 
+  it('0013 (archive search) indexes the text of existing archives and keeps syncing', () => {
+    const { db, sqlite } = open();
+    runMigrations(db, migrationsUpTo(13));
+    sqlite.exec(`
+      insert into users (id, email, password_hash, created_at, updated_at) values ('u1', 'a@b.de', 'x', 0, 0);
+      insert into bookmarks (id, user_id, url, normalized_url, title, created_at, updated_at)
+        values ('b1', 'u1', 'https://example.org/', 'https://example.org/', 'Plain title', 0, 0);
+      insert into snapshots (id, bookmark_id, kind, file, mime_type, size, content_hash, text, created_at)
+        values ('s1', 'b1', 'html', 'aa/x.html', 'text/html', 1, 'x', 'all about lighthouses', 0);
+    `);
+
+    runMigrations(db);
+
+    const match = (query: string) =>
+      (
+        sqlite
+          .prepare('select count(*) as n from bookmarks_fts where bookmarks_fts match ?')
+          .get(query) as { n: number }
+      ).n;
+    expect(match('content:"lighthouses"')).toBe(1);
+    expect(match('"plain"*')).toBe(1);
+    sqlite.exec(`
+      delete from snapshots where id = 's1';
+      insert into snapshots (id, bookmark_id, kind, file, mime_type, size, content_hash, text, created_at)
+        values ('s2', 'b1', 'html', 'aa/y.html', 'text/html', 1, 'y', 'now about windmills', 0);
+    `);
+    expect(match('"lighthouses"')).toBe(0);
+    expect(match('"windmills"')).toBe(1);
+  });
+
   it('constraints still work after the rebuild', () => {
     const { db, sqlite } = open();
     runMigrations(db);

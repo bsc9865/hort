@@ -83,6 +83,19 @@ export const exportBookmarkSchema = z.object({
     .optional(),
 });
 
+/** Highlights (since Hort 2026-11); optional so older files stay valid. */
+export const exportHighlightSchema = z.object({
+  bookmarkId: id,
+  text: z.string().min(1).max(5000),
+  prefix: z.string().max(64),
+  suffix: z.string().max(64),
+  position: z.number().int().nonnegative(),
+  color: z.enum(['yellow', 'green', 'blue', 'pink', 'purple']),
+  note: z.string().max(10_000),
+  createdAt: timestamp,
+  updatedAt: timestamp,
+});
+
 export const exportDashboardItemSchema = z.object({
   bookmarkId: id,
   color: dashboardColorSchema.nullable(),
@@ -122,12 +135,14 @@ export const exportV1Schema = z
     collections: z.array(exportCollectionSchema),
     bookmarks: z.array(exportBookmarkSchema),
     dashboard: z.object({ tabs: z.array(exportDashboardTabSchema) }),
+    highlights: z.array(exportHighlightSchema).optional(),
   })
   .meta({ id: 'HortExportV1' });
 
 export type ExportV1 = z.infer<typeof exportV1Schema>;
 export type ExportBookmark = z.infer<typeof exportBookmarkSchema>;
 export type ExportTag = z.infer<typeof exportTagSchema>;
+export type ExportHighlight = z.infer<typeof exportHighlightSchema>;
 export type ExportCollection = z.infer<typeof exportCollectionSchema>;
 export type ExportDashboardTab = z.infer<typeof exportDashboardTabSchema>;
 
