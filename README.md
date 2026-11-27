@@ -213,6 +213,10 @@ The first account is the administrator. **Settings → Users** (administrators) 
 (single use, also while registration is closed), changes roles, removes accounts and makes
 password reset links – Hort sends no email, so you pass links on yourself.
 
+Share a collection with other accounts in its edit dialog (**Share with people**): viewers read,
+editors also add, change and remove bookmarks, admins also manage the people. Shared collections
+appear under **Shared with me**; their bookmarks stay with the owner.
+
 ## Two-factor sign-in
 
 **Settings → Two-factor sign-in** adds a second step after the password: a 6-digit code from

@@ -45,6 +45,12 @@ with `"invite": "<token>"`. See [ADR 0042](adr/0042-user-administration-and-invi
 `/api/webhooks` manages outgoing webhooks (`bookmark.created`, `bookmark.updated`,
 `bookmark.deleted`); deliveries are signed with HMAC-SHA256. See [webhooks.md](webhooks.md).
 
+### Shared collections
+
+`/api/collections/{id}/members` shares a collection with other accounts (roles `viewer`,
+`editor`, `admin`); members use `/api/shared` and `/api/shared/{id}/bookmarks`. Bookmarks stay with
+the owner. See [ADR 0043](adr/0043-shared-collections.md).
+
 ## Examples
 
 ```
