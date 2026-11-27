@@ -61,6 +61,13 @@ Bookmarks carry `archive` (`state`: `pending`, `done`, `failed`, `skipped`; `rea
 `POST /api/archive/run` archives everything not yet archived, `GET /api/archive/summary` returns
 counts and bytes. See [ADR 0032](adr/0032-page-archive.md).
 
+## Reader view
+
+`GET /api/bookmarks/{id}/reader` returns the archived article (sanitized HTML), reading time,
+saved position and read state; `PUT /api/bookmarks/{id}/progress` (`{"progress":0.4}`) stores the
+position. Typography lives in the settings (`readerFont`, `readerFontSize`, `readerWidth`,
+`readerTheme`). See [ADR 0033](adr/0033-reader-view.md).
+
 ## Link checks
 
 Every bookmark carries `linkCheck` (`state`: `ok`, `redirect`, `broken`, `failing`, `blocked`;

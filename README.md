@@ -139,6 +139,12 @@ domains are never archived and shows the space used. Pages that ask not to be ar
 (`noarchive`) are skipped. The Docker image includes a headless Chromium for this (about
 1.2 GB in total); `ARCHIVE=false` turns archiving off.
 
+## Reading
+
+**Read** next to an archived bookmark opens a calm reader view with your choice of font, size,
+line width and colors (light, sepia, dark – saved for all your devices). Hort remembers where
+you stopped and marks the bookmark as read when you reach the end.
+
 ## Dead links
 
 Hort checks your links about once a month in the background (headers only, one request per site
