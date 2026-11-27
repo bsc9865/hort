@@ -146,6 +146,33 @@ describe('migration upgrades keep existing data', () => {
     expect(match('"windmills"')).toBe(1);
   });
 
+  it('0015 (audit_log rebuild) keeps undo entries and allows tag operations', () => {
+    const { db, sqlite } = open();
+    runMigrations(db, migrationsUpTo(15));
+    sqlite.exec(`
+      insert into users (id, email, password_hash, created_at, updated_at) values ('u1', 'a@b.de', 'x', 0, 0);
+      insert into audit_log (id, user_id, action, params, snapshot, affected, created_at)
+        values ('a1', 'u1', 'trash', '{}', '[]', 2, 5);
+    `);
+
+    runMigrations(db);
+
+    expect(sqlite.prepare('select action, affected, created_at from audit_log').all()).toEqual([
+      { action: 'trash', affected: 2, created_at: 5 },
+    ]);
+    const insert = (id: string, action: string) =>
+      sqlite
+        .prepare(
+          "insert into audit_log (id, user_id, action, snapshot, created_at) values (?, 'u1', ?, '{}', 0)",
+        )
+        .run(id, action);
+    expect(() => insert('a2', 'mergeTags')).not.toThrow();
+    expect(() => insert('a3', 'deleteTag')).not.toThrow();
+    expect(() => insert('a4', 'renameEverything')).toThrow(/CHECK/);
+    sqlite.exec("delete from users where id = 'u1'");
+    expect(sqlite.prepare('select count(*) as n from audit_log').get()).toEqual({ n: 0 });
+  });
+
   it('constraints still work after the rebuild', () => {
     const { db, sqlite } = open();
     runMigrations(db);

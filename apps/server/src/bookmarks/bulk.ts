@@ -17,6 +17,7 @@ import {
 } from '@hort/db';
 import {
   auditSnapshotSchema,
+  TAG_AUDIT_ACTIONS,
   tagKey,
   UNDO_RETENTION_DAYS,
   type AuditSnapshot,
@@ -358,7 +359,12 @@ export function undoBulkAction(db: Db, userId: string, operationId: string, now 
       .from(auditLog)
       .where(and(eq(auditLog.id, operationId), eq(auditLog.userId, userId)))
       .get();
-    if (!entry || now.getTime() - entry.createdAt.getTime() > UNDO_RETENTION_DAYS * DAY_MS) {
+    if (
+      !entry ||
+      // Tag manager operations have their own undo (POST /tags/operations/{id}/undo).
+      (TAG_AUDIT_ACTIONS as readonly string[]).includes(entry.action) ||
+      now.getTime() - entry.createdAt.getTime() > UNDO_RETENTION_DAYS * DAY_MS
+    ) {
       throw new AppError('NOT_FOUND', 'Operation not found');
     }
     if (entry.undoneAt) throw new AppError('CONFLICT', 'Operation was already undone');

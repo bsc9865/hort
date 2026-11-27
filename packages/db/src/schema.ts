@@ -3,7 +3,7 @@ import {
   ARCHIVE_REASONS,
   ARCHIVE_STATES,
   SNAPSHOT_KINDS,
-  BULK_ACTION_TYPES,
+  AUDIT_ACTIONS,
   LINK_CHECK_STATES,
   BOOKMARK_SOURCES,
   BOOKMARK_STATUSES,
@@ -607,7 +607,7 @@ export const auditLog = sqliteTable(
     userId: text('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    action: text('action', { enum: BULK_ACTION_TYPES }).notNull(),
+    action: text('action', { enum: AUDIT_ACTIONS }).notNull(),
     /** The request's action parameters (JSON). */
     params: text('params').notNull().default('{}'),
     /** State of the affected bookmarks before the operation (JSON, see `auditSnapshotSchema`). */
@@ -618,7 +618,7 @@ export const auditLog = sqliteTable(
   },
   (t) => [
     index('audit_log_user_created_idx').on(t.userId, t.createdAt),
-    check('audit_log_action_check', oneOf(t.action, BULK_ACTION_TYPES)),
+    check('audit_log_action_check', oneOf(t.action, AUDIT_ACTIONS)),
   ],
 );
 

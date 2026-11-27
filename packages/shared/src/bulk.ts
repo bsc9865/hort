@@ -19,6 +19,13 @@ export const BULK_ACTION_TYPES = [
 ] as const;
 export type BulkActionType = (typeof BULK_ACTION_TYPES)[number];
 
+/** Tag manager operations that can be undone (ADR 0036). */
+export const TAG_AUDIT_ACTIONS = ['mergeTags', 'deleteTag'] as const;
+export type TagAuditAction = (typeof TAG_AUDIT_ACTIONS)[number];
+
+/** Everything the audit log records. */
+export const AUDIT_ACTIONS = [...BULK_ACTION_TYPES, ...TAG_AUDIT_ACTIONS] as const;
+
 const nonEmptyTags = tagListSchema.refine((names) => names.length > 0, {
   error: 'At least one tag is required',
 });

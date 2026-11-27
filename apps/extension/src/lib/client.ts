@@ -7,7 +7,7 @@ import {
   collectionListResponseSchema,
   createBookmarksBatchResponseSchema,
   dashboardSchema,
-  tagListResponseSchema,
+  tagSchema,
   type Bookmark,
   type CollectionSummary,
   type CreateBookmarkRequest,
@@ -18,7 +18,10 @@ import {
   type UpdateBookmarkRequest,
   type User,
 } from '@hort/shared';
-import type { z } from 'zod';
+
+/** Only the names are needed; also works with servers before hierarchical tags (ADR 0036). */
+const tagNamesSchema = z.object({ items: z.array(tagSchema.pick({ name: true })) });
+import { z } from 'zod';
 import type { Connection } from './settings.js';
 
 /** A failed API call; `code` is an API error code or NETWORK (server not reachable). */
@@ -89,7 +92,7 @@ export class HortClient {
   }
 
   async tagNames(): Promise<string[]> {
-    const { items } = await this.request('GET', '/tags?limit=500', tagListResponseSchema);
+    const { items } = await this.request('GET', '/tags?limit=500', tagNamesSchema);
     return items.map((tag) => tag.name);
   }
 

@@ -37,16 +37,23 @@ const normalizePath = (value: string) =>
 /** Escapes LIKE wildcards in a user value (used with ESCAPE '\'). */
 const likeEscape = (value: string) => value.replace(/[\\%_]/g, '\\$&');
 
-/** Tag ids whose name matches case-insensitively (Unicode-aware, done in JS). */
+/** Tag ids whose name matches case-insensitively (Unicode-aware, done in JS), with descendants. */
 function tagIds(db: Db, userId: string, name: string): string[] {
   const wanted = fold(name);
-  return db
-    .select({ id: tags.id, name: tags.name })
+  const rows = db
+    .select({ id: tags.id, name: tags.name, parentId: tags.parentId })
     .from(tags)
     .where(eq(tags.userId, userId))
-    .all()
-    .filter((t) => fold(t.name) === wanted)
-    .map((t) => t.id);
+    .all();
+  // A tag includes its child tags (hierarchical tags, ADR 0036).
+  const result = new Set<string>();
+  const add = (id: string) => {
+    if (result.has(id)) return;
+    result.add(id);
+    for (const child of rows.filter((row) => row.parentId === id)) add(child.id);
+  };
+  for (const row of rows) if (fold(row.name) === wanted) add(row.id);
+  return [...result];
 }
 
 /** Collections matching a name or path ("Firma / Tools"), including all descendants. */
