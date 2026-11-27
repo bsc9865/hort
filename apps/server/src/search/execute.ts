@@ -8,15 +8,17 @@ import {
   type BookmarkRow,
   type Db,
 } from '@hort/db';
-import { buildFtsQuery, type Filter, type ParsedQuery } from '@hort/search';
+import { buildFtsQuery, textScope, type Filter, type ParsedQuery } from '@hort/search';
 
-/** BM25 column weights: title, tags, url, description, note. */
-const WEIGHTS = '10.0, 6.0, 4.0, 2.0, 1.0';
+/** BM25 column weights: title, tags, url, description, note, archived text (ADR 0034). */
+const WEIGHTS = '10.0, 6.0, 4.0, 2.0, 1.0, 0.5';
+/** Words of archived text around a match in the result excerpt. */
+const EXCERPT_TOKENS = 24;
 
 export interface SearchHit {
   row: BookmarkRow;
   /** Title/description with \u0002…\u0003 around matches (null without text terms). */
-  highlight: { title: string | null; description: string | null } | null;
+  highlight: { title: string | null; description: string | null; content: string | null } | null;
 }
 
 export interface SearchResult {
@@ -89,7 +91,7 @@ export function searchBookmarks(
   query: ParsedQuery,
   page: { limit: number; offset: number },
 ): SearchResult {
-  const { match, negatedOnly } = buildFtsQuery(query.terms);
+  const { match, negatedOnly } = buildFtsQuery(query.terms, textScope(query));
   const where: string[] = ['b.user_id = ?'];
   const params: unknown[] = [userId];
 
@@ -154,12 +156,19 @@ export function searchBookmarks(
             };
           case 'trashed':
             return null; // handled above
+          case 'archived':
+            return {
+              sql: "EXISTS (SELECT 1 FROM archives a WHERE a.bookmark_id = b.id AND a.state = 'done')",
+              params: [],
+            };
         }
         return null;
       case 'type':
         return { sql: 'b.type = ?', params: [filter.value] };
       case 'after':
         return { sql: 'b.created_at >= ?', params: [filter.value.getTime()] };
+      case 'archive':
+        return null; // applied to the text match (textScope)
       case 'before':
         return { sql: 'b.created_at < ?', params: [filter.value.getTime()] };
     }
@@ -187,12 +196,13 @@ export function searchBookmarks(
   ).n;
 
   const select = match
-    ? `SELECT b.id AS id, highlight(bookmarks_fts, 0, char(2), char(3)) AS title, highlight(bookmarks_fts, 3, char(2), char(3)) AS description ${from} ${whereSql} ORDER BY bm25(bookmarks_fts, ${WEIGHTS}), b.id DESC LIMIT ? OFFSET ?`
-    : `SELECT b.id AS id, NULL AS title, NULL AS description ${from} ${whereSql} ORDER BY b.id DESC LIMIT ? OFFSET ?`;
+    ? `SELECT b.id AS id, highlight(bookmarks_fts, 0, char(2), char(3)) AS title, highlight(bookmarks_fts, 3, char(2), char(3)) AS description, snippet(bookmarks_fts, 5, char(2), char(3), '…', ${String(EXCERPT_TOKENS)}) AS content ${from} ${whereSql} ORDER BY bm25(bookmarks_fts, ${WEIGHTS}), b.id DESC LIMIT ? OFFSET ?`
+    : `SELECT b.id AS id, NULL AS title, NULL AS description, NULL AS content ${from} ${whereSql} ORDER BY b.id DESC LIMIT ? OFFSET ?`;
   const found = sqlite.prepare(select).all(...matchParams, ...params, page.limit, page.offset) as {
     id: string;
     title: string | null;
     description: string | null;
+    content: string | null;
   }[];
 
   const rows =
@@ -212,7 +222,14 @@ export function searchBookmarks(
   const hits = found.flatMap((f): SearchHit[] => {
     const row = byId.get(f.id);
     if (!row) return [];
-    return [{ row, highlight: match ? { title: f.title, description: f.description } : null }];
+    // The excerpt only when the archived text itself matched (it then contains markers).
+    const content = f.content?.includes('\u0002') ? f.content : null;
+    return [
+      {
+        row,
+        highlight: match ? { title: f.title, description: f.description, content } : null,
+      },
+    ];
   });
   return { hits, total };
 }

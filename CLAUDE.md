@@ -94,7 +94,7 @@ hort/
 - **Embedding** – bookmarkId, chunk, vector (sqlite-vec).
 - **ApiToken**, **Job**, **AuditLog** (for undo of bulk operations).
 
-Schema changes always go through a Drizzle migration. Never edit applied migrations. Review generated table rebuilds: they must not select columns that do not exist yet, and rebuilding `bookmarks` drops the full-text search triggers (recreate them and refill `bookmarks_fts`, see migration 0006 and ADR 0016).
+Schema changes always go through a Drizzle migration. Never edit applied migrations. Review generated table rebuilds: they must not select columns that do not exist yet, and rebuilding `bookmarks` drops the full-text search triggers (recreate them and refill `bookmarks_fts`; current definitions in migration 0013, see ADR 0016 and 0034).
 
 ## 6. How to work in this repo
 

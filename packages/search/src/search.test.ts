@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildFtsQuery } from './fts.js';
 import { splitHighlight } from './highlight.js';
-import { normalizeSite, parseQuery } from './parse.js';
+import { normalizeSite, parseQuery, textScope } from './parse.js';
 
 describe('parseQuery', () => {
   it('splits words and phrases', () => {
@@ -116,6 +116,22 @@ describe('normalizeSite', () => {
 
 describe('buildFtsQuery', () => {
   const terms = (input: string) => parseQuery(input).terms;
+
+  it('limits words to the archived text or excludes it (archive:)', () => {
+    const only = parseQuery('rust archive:only');
+    expect(textScope(only)).toBe('archive');
+    expect(buildFtsQuery(only.terms, textScope(only)).match).toBe('content : ("rust"*)');
+    const no = parseQuery('rust -archive:only');
+    expect(textScope(no)).toBe('metadata');
+    expect(buildFtsQuery(no.terms, 'metadata').match).toBe(
+      '{title tags url description note} : ("rust"*)',
+    );
+    expect(textScope(parseQuery('archive:maybe rust'))).toBe('all');
+    expect(parseQuery('archive:maybe rust').terms.map((t) => t.value)).toEqual([
+      'archive:maybe',
+      'rust',
+    ]);
+  });
 
   it('matches words as prefixes and phrases exactly', () => {
     expect(buildFtsQuery(terms('rust "ham radio"')).match).toBe('("rust"* AND "ham radio")');

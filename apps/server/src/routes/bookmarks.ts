@@ -399,7 +399,10 @@ export function bookmarkRoutes() {
         user.id,
         hits.map((hit) => hit.row.id),
       );
-      const highlights: Record<string, { title: string | null; description: string | null }> = {};
+      const highlights: Record<
+        string,
+        { title: string | null; description: string | null; content: string | null }
+      > = {};
       for (const hit of hits) if (hit.highlight) highlights[hit.row.id] = hit.highlight;
       return c.json(
         {

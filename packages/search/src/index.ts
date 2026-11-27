@@ -5,6 +5,7 @@ export {
   isEmptyQuery,
   normalizeSite,
   parseQuery,
+  textScope,
   type Filter,
   type IsValue,
   type ParsedQuery,

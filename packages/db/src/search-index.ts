@@ -7,16 +7,19 @@ const TRIGGERS = [
   'bookmarks_fts_tag_link_insert',
   'bookmarks_fts_tag_link_delete',
   'bookmarks_fts_tag_rename',
+  'bookmarks_fts_snapshot_insert',
+  'bookmarks_fts_snapshot_delete',
 ] as const;
 
 /** Refills the full-text index from the bookmarks table (fast: ~10k rows per 100 ms). */
 export function rebuildSearchIndex(db: Db): void {
   db.$client.exec(`
     DELETE FROM bookmarks_fts;
-    INSERT INTO bookmarks_fts (rowid, title, tags, url, description, note)
+    INSERT INTO bookmarks_fts (rowid, title, tags, url, description, note, content)
     SELECT b.rowid, b.title,
       coalesce((SELECT group_concat(t.name, ' , ') FROM bookmark_tags bt JOIN tags t ON t.id = bt.tag_id WHERE bt.bookmark_id = b.id), ''),
-      b.url, b.description, b.note
+      b.url, b.description, b.note,
+      coalesce((SELECT substr(s.text, 1, 200000) FROM snapshots s WHERE s.bookmark_id = b.id AND s.kind = 'html'), '')
     FROM bookmarks b;
   `);
 }

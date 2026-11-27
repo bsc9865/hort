@@ -157,6 +157,8 @@ export const searchHighlightSchema = z.object({
   /** Title with U+0002 … U+0003 around matches. */
   title: z.string().nullable(),
   description: z.string().nullable(),
+  /** Excerpt of the archived page text around the matches (null if none matched there). */
+  content: z.string().nullable().optional(),
 });
 export type SearchHighlight = z.infer<typeof searchHighlightSchema>;
 

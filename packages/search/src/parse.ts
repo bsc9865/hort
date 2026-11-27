@@ -1,7 +1,7 @@
 /**
  * Search query language (see docs/search.md):
  *   words, "exact phrases", -excluded, tag:x, site:x, in:x, is:x, type:x, before:YYYY-MM-DD,
- *   after:YYYY-MM-DD; every operator can be negated with a leading "-" and take a "quoted"
+ *   after:YYYY-MM-DD, archive:only|no; every operator can be negated with a leading "-" and take a "quoted"
  *   value. The parser never fails: anything it does not understand is searched as text.
  */
 
@@ -16,6 +16,7 @@ export const IS_VALUES = [
   'trashed',
   'broken',
   'redirect',
+  'archived',
 ] as const;
 export type IsValue = (typeof IS_VALUES)[number];
 
@@ -31,7 +32,9 @@ export type Filter =
   | { kind: 'in'; value: string; negated: boolean }
   | { kind: 'is'; value: IsValue; negated: boolean }
   | { kind: 'type'; value: BookmarkType; negated: boolean }
-  | { kind: 'before' | 'after'; value: Date; negated: boolean };
+  | { kind: 'before' | 'after'; value: Date; negated: boolean }
+  /** Where words are searched: only in archived page text, or everywhere but there. */
+  | { kind: 'archive'; value: 'only' | 'no'; negated: boolean };
 
 export interface ParsedQuery {
   terms: TextTerm[];
@@ -132,6 +135,13 @@ function toFilter(token: Token): Filter | null {
       const date = parseDate(value);
       return date ? { kind: operator, value: date, negated } : null;
     }
+    case 'archive': {
+      const scope = value.toLowerCase();
+      if (scope !== 'only' && scope !== 'no') return null;
+      // "-archive:only" means the same as "archive:no" (and the other way round).
+      const effective = negated ? (scope === 'only' ? 'no' : 'only') : scope;
+      return { kind: 'archive', value: effective, negated: false };
+    }
     default:
       return null;
   }
@@ -162,4 +172,13 @@ export function parseQuery(input: string): ParsedQuery {
 
 export function isEmptyQuery(query: ParsedQuery): boolean {
   return query.terms.length === 0 && query.filters.length === 0;
+}
+
+/** Which FTS columns words are matched in (see `archive:`); the last filter wins. */
+export function textScope(query: ParsedQuery): 'all' | 'archive' | 'metadata' {
+  let scope: 'all' | 'archive' | 'metadata' = 'all';
+  for (const filter of query.filters) {
+    if (filter.kind === 'archive') scope = filter.value === 'only' ? 'archive' : 'metadata';
+  }
+  return scope;
 }
