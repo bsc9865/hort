@@ -194,6 +194,17 @@ most other tools, the native exports of Raindrop.io, Pocket, Pinboard, Instapape
 Karakeep and Omnivore (CSV, JSON or ZIP – read state, favorites and nested collections are kept),
 and Hort's own JSON export. How to export from each tool: [docs/import.md](docs/import.md).
 
+## Two-factor sign-in
+
+**Settings → Two-factor sign-in** adds a second step after the password: a 6-digit code from
+any authenticator app (TOTP – Aegis, 2FAS, Google Authenticator, password managers). You get ten
+one-time recovery codes for when the phone is gone. API tokens keep working without a code.
+Locked out completely? The server administrator can turn it off for an account:
+
+```
+docker compose exec hort node dist/scripts/reset-two-factor.js you@example.org
+```
+
 ## API
 
 Hort is API-first: everything the web app does goes through the documented REST API.

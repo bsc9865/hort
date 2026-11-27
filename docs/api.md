@@ -22,6 +22,15 @@ curl -H "Authorization: Bearer hort_…" https://hort.example.org/api/bookmarks
 once, stored only as a hash, can expire, and stop working immediately when revoked. See
 [ADR 0022](adr/0022-api-tokens.md).
 
+### Two-factor sign-in
+
+With two-factor sign-in on, `POST /api/auth/login` answers **202** with
+`{"twoFactorRequired":true,"challenge":"…"}` instead of setting the cookie; finish with
+`POST /api/auth/login/2fa` (`{"challenge":"…","code":"123456"}`, a recovery code works too)
+within 5 minutes. Setting it up (`/api/auth/2fa`, `/setup`, `/enable`, `/disable`,
+`/recovery-codes`) needs a browser session. API tokens are not affected. See
+[ADR 0038](adr/0038-two-factor-sign-in.md).
+
 ## Examples
 
 ```
