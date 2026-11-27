@@ -41,3 +41,15 @@ excerpt around the match.
   plain text – a query never fails.
 - Archived page text is indexed when a page is archived and replaced when it is archived again
   (see [ADR 0034](adr/0034-search-in-archived-content.md)).
+
+## Smart lists
+
+A search you use often can be kept as a **smart list**: search, then choose
+**Save as smart list**. It appears in the collection sidebar (marked with ⌕) and always shows
+the current matches – new bookmarks that match show up by themselves. **Edit smart list**
+changes the name, the place in the tree or the search.
+
+Smart lists hold no bookmarks of their own, so they are not offered when you choose a collection
+for a bookmark, and they cannot be shared. In the API, a smart list is a collection with
+`smartQuery` (`POST /api/collections`), and `GET /api/bookmarks?collectionId=…` returns its
+matches. See [ADR 0044](adr/0044-smart-lists.md).
