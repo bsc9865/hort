@@ -36,7 +36,9 @@ within 5 minutes. Setting it up (`/api/auth/2fa`, `/setup`, `/enable`, `/disable
 
 ### Administration
 
-`/api/admin/*` (backups) needs an administrator with a browser session; API tokens are refused.
+`/api/admin/*` (users, invite and reset links, registration, backups) needs an administrator with
+a browser session; API tokens are refused. Registering with an invite: `POST /api/auth/register`
+with `"invite": "<token>"`. See [ADR 0042](adr/0042-user-administration-and-invites.md).
 
 ### Webhooks
 

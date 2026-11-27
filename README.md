@@ -207,6 +207,12 @@ and Hort's own JSON export. How to export from each tool: [docs/import.md](docs/
 bookmarks are saved, changed or deleted, with a signed JSON request. Test button and delivery log
 included. Payload and signature: [docs/webhooks.md](docs/webhooks.md).
 
+## Several users
+
+The first account is the administrator. **Settings → Users** (administrators) creates invite links
+(single use, also while registration is closed), changes roles, removes accounts and makes
+password reset links – Hort sends no email, so you pass links on yourself.
+
 ## Two-factor sign-in
 
 **Settings → Two-factor sign-in** adds a second step after the password: a 6-digit code from
