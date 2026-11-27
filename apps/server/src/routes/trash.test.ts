@@ -109,6 +109,10 @@ describe('settings and auto-empty', () => {
       archiveRespectNoarchive: true,
       archivePdf: false,
       archiveExcludedDomains: [],
+      readerFont: 'serif',
+      readerFontSize: 19,
+      readerWidth: 'medium',
+      readerTheme: 'auto',
     });
     expect((await client.patch('/api/settings', { trashRetentionDays: -1 })).status).toBe(400);
     expect((await client.patch('/api/settings', { unknown: 1 })).status).toBe(400);

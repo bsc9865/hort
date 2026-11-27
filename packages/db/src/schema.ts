@@ -26,6 +26,7 @@ import {
   index,
   integer,
   primaryKey,
+  real,
   sqliteTable,
   text,
   uniqueIndex,
@@ -519,6 +520,21 @@ export const snapshots = sqliteTable(
     check('snapshots_kind_check', oneOf(t.kind, SNAPSHOT_KINDS)),
     check('snapshots_size_check', sql`${t.size} >= 0`),
   ],
+);
+
+// ---------- reading progress ----------
+
+/** Scroll position in the reader view per bookmark (ADR 0033). */
+export const readingProgress = sqliteTable(
+  'reading_progress',
+  {
+    bookmarkId: text('bookmark_id')
+      .primaryKey()
+      .references(() => bookmarks.id, { onDelete: 'cascade' }),
+    progress: real('progress').notNull(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [check('reading_progress_range', sql`${t.progress} >= 0 and ${t.progress} <= 1`)],
 );
 
 // ---------- link checks ----------

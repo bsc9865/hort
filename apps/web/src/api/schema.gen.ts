@@ -2819,6 +2819,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/bookmarks/{id}/reader": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Reader view of a bookmark
+         * @description The article from the archived page, sanitized against an allowlist (text structure, links, inlined images – no scripts or styles), with the saved reading position.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Article and reading state. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReaderResponse"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No such bookmark, or no reader view archived (NOT_FOUND). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bookmarks/{id}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save the reading position
+         * @description Stores how far the reader view was scrolled (0–1). An unread bookmark becomes `reading`; marking it `read` is up to the client (`PATCH /bookmarks/{id}`).
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReadingProgressRequest"];
+                };
+            };
+            responses: {
+                /** @description Saved. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No such bookmark (NOT_FOUND). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/snapshots/{id}/content": {
         parameters: {
             query?: never;
@@ -3725,6 +3845,7 @@ export interface components {
             }[];
             linkCheck: components["schemas"]["LinkCheck"];
             archive: components["schemas"]["ArchiveInfo"];
+            readProgress: number | null;
             openCount: number;
             /** Format: date-time */
             lastOpenedAt: string | null;
@@ -4168,6 +4289,23 @@ export interface components {
             createdAt: string;
             url: string;
         };
+        ReaderResponse: {
+            title: string;
+            byline: string | null;
+            lang: string | null;
+            html: string;
+            words: number;
+            minutes: number;
+            progress: number;
+            /** @enum {string} */
+            readState: "unread" | "reading" | "read";
+            url: string;
+            /** Format: date-time */
+            archivedAt: string | null;
+        };
+        ReadingProgressRequest: {
+            progress: number;
+        };
         RunArchiveResponse: {
             scheduled: number;
         };
@@ -4195,6 +4333,23 @@ export interface components {
             archivePdf: boolean;
             /** @default [] */
             archiveExcludedDomains: string[];
+            /**
+             * @default serif
+             * @enum {string}
+             */
+            readerFont: "serif" | "sans" | "mono";
+            /** @default 19 */
+            readerFontSize: number;
+            /**
+             * @default medium
+             * @enum {string}
+             */
+            readerWidth: "narrow" | "medium" | "wide";
+            /**
+             * @default auto
+             * @enum {string}
+             */
+            readerTheme: "auto" | "light" | "sepia" | "dark";
         };
         UpdateUserSettingsRequest: {
             trashRetentionDays?: number;
@@ -4203,6 +4358,13 @@ export interface components {
             archiveRespectNoarchive?: boolean;
             archivePdf?: boolean;
             archiveExcludedDomains?: string[];
+            /** @enum {string} */
+            readerFont?: "serif" | "sans" | "mono";
+            readerFontSize?: number;
+            /** @enum {string} */
+            readerWidth?: "narrow" | "medium" | "wide";
+            /** @enum {string} */
+            readerTheme?: "auto" | "light" | "sepia" | "dark";
         };
         ApiTokenListResponse: {
             items: components["schemas"]["ApiToken"][];

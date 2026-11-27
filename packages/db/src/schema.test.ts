@@ -53,6 +53,7 @@ describe('migrations', () => {
       'instance_settings',
       'jobs',
       'link_checks',
+      'reading_progress',
       'sessions',
       'shares',
       'snapshots',

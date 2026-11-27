@@ -10,6 +10,7 @@ import {
   archives,
   inArray,
   linkChecks,
+  readingProgress,
   tags,
   type DbExecutor,
 } from '@hort/db';
@@ -29,6 +30,7 @@ export interface BookmarkRelations {
   cockpitPlacements: CockpitPlacement[];
   linkCheck: LinkCheck | null;
   archive: ArchiveInfo | null;
+  readProgress: number | null;
 }
 
 export const NO_RELATIONS: BookmarkRelations = {
@@ -38,6 +40,7 @@ export const NO_RELATIONS: BookmarkRelations = {
   cockpitPlacements: [],
   linkCheck: null,
   archive: null,
+  readProgress: null,
 };
 
 /** Full path ("Work / Tools") for every collection of a user. */
@@ -81,6 +84,7 @@ export function loadRelations(
         cockpitPlacements: [],
         linkCheck: null,
         archive: null,
+        readProgress: null,
       },
     ]),
   );
@@ -168,6 +172,16 @@ export function loadRelations(
       archivedAt: row.archivedAt?.toISOString() ?? null,
       size: row.size,
     };
+  }
+
+  const progressRows = db
+    .select()
+    .from(readingProgress)
+    .where(inArray(readingProgress.bookmarkId, bookmarkIds))
+    .all();
+  for (const row of progressRows) {
+    const relations = result.get(row.bookmarkId);
+    if (relations) relations.readProgress = row.progress;
   }
   return result;
 }

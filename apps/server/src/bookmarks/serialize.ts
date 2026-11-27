@@ -28,6 +28,7 @@ export function toApiBookmark(
     cockpitPlacements: relations.cockpitPlacements,
     linkCheck: relations.linkCheck,
     archive: relations.archive,
+    readProgress: relations.readProgress,
     openCount: row.openCount,
     lastOpenedAt: row.lastOpenedAt?.toISOString() ?? null,
     trashedAt: row.status === 'trashed' ? (row.trashedAt?.toISOString() ?? null) : null,

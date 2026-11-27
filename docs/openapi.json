@@ -442,6 +442,14 @@
           "archive": {
             "$ref": "#/components/schemas/ArchiveInfo"
           },
+          "readProgress": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
           "openCount": {
             "type": "integer",
             "minimum": 0
@@ -489,6 +497,7 @@
           "cockpitPlacements",
           "linkCheck",
           "archive",
+          "readProgress",
           "openCount",
           "lastOpenedAt",
           "trashedAt",
@@ -2688,6 +2697,85 @@
           "url"
         ]
       },
+      "ReaderResponse": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "byline": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lang": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "html": {
+            "type": "string"
+          },
+          "words": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "progress": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "readState": {
+            "type": "string",
+            "enum": [
+              "unread",
+              "reading",
+              "read"
+            ]
+          },
+          "url": {
+            "type": "string"
+          },
+          "archivedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "title",
+          "byline",
+          "lang",
+          "html",
+          "words",
+          "minutes",
+          "progress",
+          "readState",
+          "url",
+          "archivedAt"
+        ]
+      },
+      "ReadingProgressRequest": {
+        "type": "object",
+        "properties": {
+          "progress": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "progress"
+        ]
+      },
       "RunArchiveResponse": {
         "type": "object",
         "properties": {
@@ -2782,6 +2870,40 @@
             },
             "maxItems": 200,
             "default": []
+          },
+          "readerFont": {
+            "type": "string",
+            "enum": [
+              "serif",
+              "sans",
+              "mono"
+            ],
+            "default": "serif"
+          },
+          "readerFontSize": {
+            "type": "integer",
+            "minimum": 14,
+            "maximum": 28,
+            "default": 19
+          },
+          "readerWidth": {
+            "type": "string",
+            "enum": [
+              "narrow",
+              "medium",
+              "wide"
+            ],
+            "default": "medium"
+          },
+          "readerTheme": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "light",
+              "sepia",
+              "dark"
+            ],
+            "default": "auto"
           }
         }
       },
@@ -2813,6 +2935,36 @@
               "pattern": "^(?:[a-z0-9-]+\\.)*[a-z0-9-]+$"
             },
             "maxItems": 200
+          },
+          "readerFont": {
+            "type": "string",
+            "enum": [
+              "serif",
+              "sans",
+              "mono"
+            ]
+          },
+          "readerFontSize": {
+            "type": "integer",
+            "minimum": 14,
+            "maximum": 28
+          },
+          "readerWidth": {
+            "type": "string",
+            "enum": [
+              "narrow",
+              "medium",
+              "wide"
+            ]
+          },
+          "readerTheme": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "light",
+              "sepia",
+              "dark"
+            ]
           }
         },
         "additionalProperties": false
@@ -6261,6 +6413,129 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such bookmark (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookmarks/{id}/reader": {
+      "get": {
+        "tags": [
+          "Archive"
+        ],
+        "summary": "Reader view of a bookmark",
+        "description": "The article from the archived page, sanitized against an allowlist (text structure, links, inlined images – no scripts or styles), with the saved reading position.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Article and reading state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReaderResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such bookmark, or no reader view archived (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookmarks/{id}/progress": {
+      "put": {
+        "tags": [
+          "Archive"
+        ],
+        "summary": "Save the reading position",
+        "description": "Stores how far the reader view was scrolled (0–1). An unread bookmark becomes `reading`; marking it `read` is up to the client (`PATCH /bookmarks/{id}`).",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadingProgressRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Saved."
           },
           "401": {
             "description": "Not signed in (UNAUTHORIZED).",

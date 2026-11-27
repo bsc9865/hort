@@ -79,6 +79,8 @@ export const bookmarkSchema = z
     linkCheck: linkCheckSchema.nullable(),
     /** Archive state; null until the bookmark was queued for archiving. */
     archive: archiveInfoSchema.nullable(),
+    /** Saved reading position in the reader view (0–1); null if never opened there. */
+    readProgress: z.number().min(0).max(1).nullable(),
     openCount: z.number().int().nonnegative(),
     lastOpenedAt: z.iso.datetime().nullable(),
     /** When the bookmark was moved to the trash; null outside the trash. */

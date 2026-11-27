@@ -18,3 +18,4 @@ export * from './link-check.js';
 export * from './batch.js';
 export * from './cockpit-view.js';
 export * from './archive.js';
+export * from './reader.js';

@@ -8,6 +8,10 @@ const defaults = {
   archiveRespectNoarchive: true,
   archivePdf: false,
   archiveExcludedDomains: [],
+  readerFont: 'serif',
+  readerFontSize: 19,
+  readerWidth: 'medium',
+  readerTheme: 'auto',
 };
 
 describe('parseUserSettings', () => {

@@ -1,4 +1,12 @@
 import { z } from 'zod';
+import {
+  READER_FONT_SIZE_DEFAULT,
+  READER_FONT_SIZE_MAX,
+  READER_FONT_SIZE_MIN,
+  readerFontSchema,
+  readerThemeSchema,
+  readerWidthSchema,
+} from './reader.js';
 
 /** Days after which trashed bookmarks are deleted for good; 0 = never. */
 export const TRASH_RETENTION_DEFAULT_DAYS = 30;
@@ -28,6 +36,16 @@ export const userSettingsSchema = z
     archivePdf: z.boolean().default(false),
     /** Domains never archived (subdomains included), e.g. "bank.example". */
     archiveExcludedDomains: z.array(z.string().max(253)).max(ARCHIVE_EXCLUDED_MAX).default([]),
+    /** Reader view typography (ADR 0033). */
+    readerFont: readerFontSchema.default('serif'),
+    readerFontSize: z
+      .number()
+      .int()
+      .min(READER_FONT_SIZE_MIN)
+      .max(READER_FONT_SIZE_MAX)
+      .default(READER_FONT_SIZE_DEFAULT),
+    readerWidth: readerWidthSchema.default('medium'),
+    readerTheme: readerThemeSchema.default('auto'),
   })
   .meta({ id: 'UserSettings' });
 export type UserSettings = z.infer<typeof userSettingsSchema>;
@@ -51,6 +69,10 @@ export const updateUserSettingsSchema = z
       .max(ARCHIVE_EXCLUDED_MAX)
       .transform((domains) => [...new Set(domains.map((d) => d.replace(/^www\./, '')))])
       .optional(),
+    readerFont: readerFontSchema.optional(),
+    readerFontSize: z.number().int().min(READER_FONT_SIZE_MIN).max(READER_FONT_SIZE_MAX).optional(),
+    readerWidth: readerWidthSchema.optional(),
+    readerTheme: readerThemeSchema.optional(),
   })
   .strict()
   .meta({ id: 'UpdateUserSettingsRequest' });

@@ -1,9 +1,11 @@
-import { createReadStream } from 'node:fs';
+import { createReadStream, readFileSync } from 'node:fs';
 import { Readable } from 'node:stream';
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
-import { and, archives, asc, bookmarks, eq, ne, snapshots } from '@hort/db';
+import { and, archives, asc, bookmarks, eq, ne, readingProgress, snapshots } from '@hort/db';
 import {
   archiveSummarySchema,
+  readerResponseSchema,
+  readingProgressRequestSchema,
   runArchiveResponseSchema,
   snapshotListResponseSchema,
   SNAPSHOT_KINDS,
@@ -16,8 +18,9 @@ import {
   scheduleBacklog,
   summarizeArchive,
 } from '../archive/service.js';
+import { parseReaderDocument, sanitizeArticle } from '../archive/sanitize.js';
 import { AppError } from '../errors.js';
-import { json, jsonError, security } from './openapi.js';
+import { json, jsonBody, jsonError, security } from './openapi.js';
 
 /**
  * Archived pages are shown in a sandbox: no scripts, an opaque origin, nothing loaded from
@@ -108,6 +111,40 @@ const summaryRoute = createRoute({
   },
 });
 
+const readerRoute = createRoute({
+  method: 'get',
+  path: '/bookmarks/{id}/reader',
+  tags: ['Archive'],
+  summary: 'Reader view of a bookmark',
+  description:
+    'The article from the archived page, sanitized against an allowlist (text structure, links, inlined images – no scripts or styles), with the saved reading position.',
+  security,
+  request: { params: idParam('id') },
+  responses: {
+    200: json(readerResponseSchema, 'Article and reading state.'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+    404: jsonError('No such bookmark, or no reader view archived (NOT_FOUND).'),
+  },
+});
+
+const progressRoute = createRoute({
+  method: 'put',
+  path: '/bookmarks/{id}/progress',
+  tags: ['Archive'],
+  summary: 'Save the reading position',
+  description:
+    'Stores how far the reader view was scrolled (0–1). An unread bookmark becomes `reading`; marking it `read` is up to the client (`PATCH /bookmarks/{id}`).',
+  security,
+  request: { params: idParam('id'), ...jsonBody(readingProgressRequestSchema) },
+  responses: {
+    204: { description: 'Saved.' },
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+    404: jsonError('No such bookmark (NOT_FOUND).'),
+  },
+});
+
+const WORDS_PER_MINUTE = 220;
+
 export function archiveRoutes() {
   const router = new OpenAPIHono<AppEnv>();
 
@@ -176,6 +213,80 @@ export function archiveRoutes() {
       },
       200,
     );
+  });
+
+  router.openapi(readerRoute, (c) => {
+    const user = requireUser(c);
+    const { db, services } = c.var.deps;
+    const id = c.req.valid('param').id;
+    const bookmark = db
+      .select()
+      .from(bookmarks)
+      .where(and(eq(bookmarks.id, id), eq(bookmarks.userId, user.id)))
+      .get();
+    const snapshot = bookmark
+      ? db
+          .select({ file: snapshots.file })
+          .from(snapshots)
+          .where(and(eq(snapshots.bookmarkId, id), eq(snapshots.kind, 'readable')))
+          .get()
+      : undefined;
+    if (!bookmark || !snapshot) throw new AppError('NOT_FOUND', 'No reader view');
+    let stored: string;
+    try {
+      stored = readFileSync(services.archive.files.path(snapshot.file), 'utf8');
+    } catch {
+      throw new AppError('NOT_FOUND', 'Reader view file missing');
+    }
+    const parsed = parseReaderDocument(stored);
+    const archive = db.select().from(archives).where(eq(archives.bookmarkId, id)).get();
+    const progress = db
+      .select({ progress: readingProgress.progress })
+      .from(readingProgress)
+      .where(eq(readingProgress.bookmarkId, id))
+      .get();
+    const words = parsed.text.split(/\s+/).filter(Boolean).length;
+    return c.json(
+      {
+        title: archive?.title ?? (bookmark.title || bookmark.url),
+        byline: parsed.byline,
+        lang: parsed.lang,
+        html: sanitizeArticle(parsed.body),
+        words,
+        minutes: Math.max(1, Math.round(words / WORDS_PER_MINUTE)),
+        progress: progress?.progress ?? 0,
+        readState: bookmark.readState,
+        url: bookmark.url,
+        archivedAt: archive?.archivedAt?.toISOString() ?? null,
+      },
+      200,
+    );
+  });
+
+  router.openapi(progressRoute, (c) => {
+    const user = requireUser(c);
+    const { db } = c.var.deps;
+    const id = c.req.valid('param').id;
+    const { progress } = c.req.valid('json');
+    db.transaction((tx) => {
+      const bookmark = tx
+        .select({ readState: bookmarks.readState })
+        .from(bookmarks)
+        .where(and(eq(bookmarks.id, id), eq(bookmarks.userId, user.id)))
+        .get();
+      if (!bookmark) throw new AppError('NOT_FOUND', 'Bookmark not found');
+      tx.insert(readingProgress)
+        .values({ bookmarkId: id, progress })
+        .onConflictDoUpdate({
+          target: readingProgress.bookmarkId,
+          set: { progress, updatedAt: new Date() },
+        })
+        .run();
+      if (bookmark.readState === 'unread') {
+        tx.update(bookmarks).set({ readState: 'reading' }).where(eq(bookmarks.id, id)).run();
+      }
+    });
+    return c.body(null, 204);
   });
 
   router.openapi(contentRoute, (c) => {
