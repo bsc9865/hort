@@ -3894,6 +3894,7 @@ export interface components {
                 [key: string]: {
                     title: string | null;
                     description: string | null;
+                    content?: string | null;
                 };
             };
         };

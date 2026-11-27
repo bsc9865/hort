@@ -700,6 +700,12 @@
                     "string",
                     "null"
                   ]
+                },
+                "content": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
