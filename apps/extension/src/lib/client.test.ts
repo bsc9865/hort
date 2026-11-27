@@ -50,4 +50,30 @@ describe('HortClient', () => {
       undefined,
     );
   });
+
+  it('offers only collections that can hold bookmarks, also from older servers', async () => {
+    const base = { parentId: null, color: null, bookmarkCount: 0 };
+    const { fetchImpl } = fakeFetch({
+      'GET /collections': () => ({
+        status: 200,
+        body: {
+          items: [
+            { ...base, id: 'c1', name: 'Old server', path: 'Old server' },
+            { ...base, id: 'c2', name: 'Normal', path: 'Normal', memberCount: 1, smartQuery: null },
+            {
+              ...base,
+              id: 'c3',
+              name: 'Unread',
+              path: 'Unread',
+              memberCount: 0,
+              smartQuery: 'is:unread',
+            },
+          ],
+        },
+      }),
+    });
+    const items = await new HortClient(connection, fetchImpl).collections();
+    expect(items.map((c) => c.id)).toEqual(['c1', 'c2']);
+    expect(items[0]).toMatchObject({ memberCount: 0, smartQuery: null });
+  });
 });

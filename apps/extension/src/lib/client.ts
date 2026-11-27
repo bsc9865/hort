@@ -23,7 +23,12 @@ import {
 const tagNamesSchema = z.object({ items: z.array(tagSchema.pick({ name: true })) });
 /** Lenient about fields newer than the extension needs (works with older servers too). */
 const collectionsSchema = z.object({
-  items: z.array(collectionSummarySchema.extend({ memberCount: z.number().optional() })),
+  items: z.array(
+    collectionSummarySchema.extend({
+      memberCount: z.number().optional(),
+      smartQuery: z.string().nullable().optional(),
+    }),
+  ),
 });
 import { z } from 'zod';
 import type { Connection } from './settings.js';
@@ -100,9 +105,12 @@ export class HortClient {
     return items.map((tag) => tag.name);
   }
 
+  /** Collections a bookmark can be saved into: smart lists (ADR 0044) hold none. */
   collections(): Promise<CollectionSummary[]> {
     return this.request('GET', '/collections', collectionsSchema).then((r) =>
-      r.items.map((item) => ({ ...item, memberCount: item.memberCount ?? 0 })),
+      r.items
+        .filter((item) => item.smartQuery == null)
+        .map((item) => ({ ...item, memberCount: item.memberCount ?? 0, smartQuery: null })),
     );
   }
 
