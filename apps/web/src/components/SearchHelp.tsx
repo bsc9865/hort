@@ -13,6 +13,7 @@ export function SearchHelp() {
     t('search.helpIs'),
     t('search.helpType'),
     t('search.helpDate'),
+    t('search.helpArchive'),
   ];
   return (
     <details className="rounded-lg border border-border bg-surface px-4 py-2 text-sm">

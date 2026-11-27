@@ -301,9 +301,11 @@
     "helpTag": "tag:dev · tag:\"mail client\"",
     "helpSite": "site:github.com (inklusive Subdomains)",
     "helpIn": "in:Funk · in:\"Firma / Tools\" (inklusive Unter-Collections)",
-    "helpIs": "is:unread · is:read · is:pinned · is:catalog · is:trashed · is:broken · is:redirect",
+    "helpIs": "is:unread · is:read · is:pinned · is:catalog · is:trashed · is:broken · is:redirect · is:archived",
     "helpDate": "after:2024-01-01 · before:2025-01-01 (Speicherdatum)",
-    "helpType": "type:link · type:note · type:pdf (Art des Lesezeichens)"
+    "helpType": "type:link · type:note · type:pdf (Art des Lesezeichens)",
+    "helpArchive": "archive:only (Wörter nur in archivierten Seiten) · archive:no (überall sonst)",
+    "fromArchive": "In der archivierten Seite:"
   },
   "catalog": {
     "viewsLabel": "Ansichten der Bibliothek",

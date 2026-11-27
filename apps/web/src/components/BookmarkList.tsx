@@ -280,6 +280,12 @@ function BookmarkItem({
               )}
             </p>
           ) : null}
+          {highlight?.content ? (
+            <p className="mt-1 line-clamp-3 text-sm text-muted">
+              <span className="font-medium">{t('search.fromArchive')}</span>{' '}
+              <Highlighted text={highlight.content} />
+            </p>
+          ) : null}
           {bookmark.collectionPaths.length > 0 ||
           bookmark.tags.length > 0 ||
           bookmark.cockpitPlacements.length > 0 ? (
