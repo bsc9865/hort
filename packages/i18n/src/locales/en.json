@@ -677,7 +677,9 @@
     "goDuplicates": "Find duplicates",
     "duplicatesKeywords": "duplicate double same merge doppelt",
     "goBroken": "Show broken links",
-    "brokenKeywords": "dead link 404 check"
+    "brokenKeywords": "dead link 404 check",
+    "goHighlights": "Show highlights",
+    "highlightsKeywords": "highlight quote note marker"
   },
   "bulk": {
     "select": "Select",
@@ -909,5 +911,44 @@
     "read": "Read",
     "readLabel": "Read: {{title}}",
     "readProgress": "Read ({{percent}} %)"
+  },
+  "highlights": {
+    "title": "Highlights",
+    "navLink": "Highlights",
+    "panel": "Highlights ({{count}})",
+    "panelLabel": "Highlights in this article",
+    "colors": {
+      "yellow": "Yellow",
+      "green": "Green",
+      "blue": "Blue",
+      "pink": "Pink",
+      "purple": "Purple"
+    },
+    "highlightAs": "Highlight in {{color}}",
+    "toolbarLabel": "Highlight the selected text",
+    "highlightSelection": "Highlight",
+    "selectionHint": "Select text in the article, then choose a color (or press H).",
+    "none": "No highlights yet.",
+    "jump": "Show in text",
+    "jumpLabel": "Show in text: {{text}}",
+    "delete": "Delete",
+    "deleteLabel": "Delete highlight: {{text}}",
+    "note": "Note",
+    "addNote": "Add note",
+    "editNote": "Edit note",
+    "saveNote": "Save note",
+    "cancel": "Cancel",
+    "color": "Color",
+    "orphaned": "This passage is no longer in the archived text.",
+    "created": "Highlighted.",
+    "deleted": "Highlight deleted.",
+    "intro": "Every passage you highlighted in the reader view, newest first.",
+    "search": "Search highlights",
+    "allColors": "All colors",
+    "empty": "You have not highlighted anything yet. Open an archived bookmark with “Read” and select text.",
+    "noMatches": "No highlights match.",
+    "loadMore": "Load more",
+    "openInReader": "Open in reader",
+    "markLabel": "Highlight: {{text}}"
   }
 }

@@ -90,6 +90,12 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
       run: go('/library', { search: { q: 'is:broken' } }),
     },
     {
+      id: 'go-highlights',
+      label: t('palette.goHighlights'),
+      keywords: t('palette.highlightsKeywords'),
+      run: go('/highlights'),
+    },
+    {
       id: 'go-duplicates',
       label: t('palette.goDuplicates'),
       keywords: t('palette.duplicatesKeywords'),

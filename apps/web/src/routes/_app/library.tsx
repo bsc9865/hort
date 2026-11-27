@@ -192,6 +192,11 @@ function LibraryPage() {
                   {t('duplicates.navLink')}
                 </Link>
               </li>
+              <li>
+                <Link to="/highlights" className={tabClass}>
+                  {t('highlights.navLink')}
+                </Link>
+              </li>
             </ul>
           </nav>
         )}

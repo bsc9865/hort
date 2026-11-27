@@ -16,6 +16,8 @@ import { bookmarkKeys, updateBookmark } from '../api/bookmarks.js';
 import { settingsKeys, settingsQuery, updateSettings } from '../api/settings.js';
 import { ApiRequestError } from '../api/client.js';
 import { ErrorAlert } from '../components/ErrorAlert.js';
+import { HighlightedArticle } from '../components/HighlightedArticle.js';
+import { highlightsQuery } from '../api/highlights.js';
 import { useHotkey } from '../lib/hotkeys.js';
 
 /** Distraction-free reader view of an archived article (ADR 0033). */
@@ -90,6 +92,8 @@ function Reader({ bookmarkId, data }: { bookmarkId: string; data: ReaderResponse
   const [typography, setTypography] = useState<Partial<Typography>>({});
   const view: Typography = { ...DEFAULTS, ...settings.data, ...typography };
   const [panel, setPanel] = useState(false);
+  const [highlightsOpen, setHighlightsOpen] = useState(false);
+  const highlightCount = useQuery(highlightsQuery(bookmarkId)).data?.length ?? 0;
   const panelId = useId();
   const [progress, setProgress] = useState(data.progress);
   const [readState, setReadState] = useState(data.readState);
@@ -235,6 +239,16 @@ function Reader({ bookmarkId, data }: { bookmarkId: string; data: ReaderResponse
         >
           {readState === 'read' ? t('reader.markUnread') : t('reader.markRead')}
         </button>
+        <button
+          type="button"
+          aria-expanded={highlightsOpen}
+          onClick={() => {
+            setHighlightsOpen(!highlightsOpen);
+          }}
+          className="rounded-md border px-2.5 py-1"
+        >
+          {t('highlights.panel', { count: highlightCount })}
+        </button>
         <div className="relative">
           <button
             ref={panelButton}
@@ -345,7 +359,13 @@ function Reader({ bookmarkId, data }: { bookmarkId: string; data: ReaderResponse
         </p>
         <ErrorAlert error={setRead.error} />
         {/* Sanitized on the server against an allowlist (ADR 0033); the app's CSP blocks inline scripts as well. */}
-        <div className="reader-content" dangerouslySetInnerHTML={{ __html: data.html }} />
+        <HighlightedArticle
+          bookmarkId={bookmarkId}
+          html={data.html}
+          panelOpen={highlightsOpen}
+          onPanelChange={setHighlightsOpen}
+          onAnnounce={setAnnounce}
+        />
         <p role="status" className="reader-meta mt-12 text-[0.8em]">
           {announce}
         </p>

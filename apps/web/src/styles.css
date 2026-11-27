@@ -244,3 +244,45 @@
   border-top: 1px solid var(--reader-border);
   margin: 2em 0;
 }
+
+/* Highlights (ADR 0035): translucent, so text keeps its contrast in every reader theme. */
+:root {
+  --hl-yellow: rgb(250 204 21 / 0.45);
+  --hl-green: rgb(74 222 128 / 0.4);
+  --hl-blue: rgb(96 165 250 / 0.4);
+  --hl-pink: rgb(244 114 182 / 0.38);
+  --hl-purple: rgb(192 132 252 / 0.4);
+}
+.reader-dark,
+.dark .reader:not(.reader-light, .reader-sepia) {
+  --hl-yellow: rgb(250 204 21 / 0.3);
+  --hl-green: rgb(74 222 128 / 0.25);
+  --hl-blue: rgb(96 165 250 / 0.3);
+  --hl-pink: rgb(244 114 182 / 0.28);
+  --hl-purple: rgb(192 132 252 / 0.3);
+}
+mark[data-color='yellow'],
+.hl-yellow {
+  background: var(--hl-yellow);
+}
+mark[data-color='green'],
+.hl-green {
+  background: var(--hl-green);
+}
+mark[data-color='blue'],
+.hl-blue {
+  background: var(--hl-blue);
+}
+mark[data-color='pink'],
+.hl-pink {
+  background: var(--hl-pink);
+}
+mark[data-color='purple'],
+.hl-purple {
+  background: var(--hl-purple);
+}
+.reader-content mark[data-highlight] {
+  color: inherit;
+  border-radius: 2px;
+  cursor: pointer;
+}

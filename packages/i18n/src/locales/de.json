@@ -677,7 +677,9 @@
     "goDuplicates": "Duplikate finden",
     "duplicatesKeywords": "doppelt gleich zusammenführen duplicate",
     "goBroken": "Kaputte Links anzeigen",
-    "brokenKeywords": "tot defekt 404 prüfen"
+    "brokenKeywords": "tot defekt 404 prüfen",
+    "goHighlights": "Markierungen anzeigen",
+    "highlightsKeywords": "highlight zitat notiz markieren"
   },
   "bulk": {
     "select": "Auswählen",
@@ -909,5 +911,44 @@
     "read": "Lesen",
     "readLabel": "Lesen: {{title}}",
     "readProgress": "Lesen ({{percent}} %)"
+  },
+  "highlights": {
+    "title": "Markierungen",
+    "navLink": "Markierungen",
+    "panel": "Markierungen ({{count}})",
+    "panelLabel": "Markierungen in diesem Artikel",
+    "colors": {
+      "yellow": "Gelb",
+      "green": "Grün",
+      "blue": "Blau",
+      "pink": "Pink",
+      "purple": "Lila"
+    },
+    "highlightAs": "{{color}} markieren",
+    "toolbarLabel": "Ausgewählten Text markieren",
+    "highlightSelection": "Markieren",
+    "selectionHint": "Text im Artikel auswählen, dann eine Farbe wählen (oder H drücken).",
+    "none": "Noch keine Markierungen.",
+    "jump": "Im Text zeigen",
+    "jumpLabel": "Im Text zeigen: {{text}}",
+    "delete": "Löschen",
+    "deleteLabel": "Markierung löschen: {{text}}",
+    "note": "Notiz",
+    "addNote": "Notiz hinzufügen",
+    "editNote": "Notiz bearbeiten",
+    "saveNote": "Notiz speichern",
+    "cancel": "Abbrechen",
+    "color": "Farbe",
+    "orphaned": "Diese Stelle steht nicht mehr im archivierten Text.",
+    "created": "Markiert.",
+    "deleted": "Markierung gelöscht.",
+    "intro": "Alle Stellen, die du in der Leseansicht markiert hast, die neuesten zuerst.",
+    "search": "Markierungen durchsuchen",
+    "allColors": "Alle Farben",
+    "empty": "Du hast noch nichts markiert. Öffne ein archiviertes Lesezeichen mit „Lesen“ und wähle Text aus.",
+    "noMatches": "Keine Markierungen gefunden.",
+    "loadMore": "Mehr laden",
+    "openInReader": "In der Leseansicht öffnen",
+    "markLabel": "Markierung: {{text}}"
   }
 }
