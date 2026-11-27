@@ -66,7 +66,8 @@
     "PASSWORD_REQUIRED": "Dieser Link ist passwortgeschützt.",
     "LINK_CHECK_DISABLED": "Die Linkprüfung ist ausgeschaltet.",
     "INVALID_TWO_FACTOR_CODE": "Dieser Code stimmt nicht. Prüfe den Code in deiner Authenticator-App oder nimm einen Wiederherstellungscode.",
-    "TWO_FACTOR_EXPIRED": "Die Anmeldung hat zu lange gedauert oder es gab zu viele falsche Codes. Bitte melde dich neu an."
+    "TWO_FACTOR_EXPIRED": "Die Anmeldung hat zu lange gedauert oder es gab zu viele falsche Codes. Bitte melde dich neu an.",
+    "LINK_INVALID": "Dieser Link ist ungültig, wurde schon benutzt oder ist abgelaufen. Bitte den Administrator um einen neuen."
   },
   "validation": {
     "required": "Dieses Feld ist erforderlich.",
@@ -747,7 +748,9 @@
     "goTags": "Tags verwalten",
     "tagsKeywords": "tags umbenennen zusammenführen farbe hierarchie",
     "goApiDocs": "API-Referenz öffnen",
-    "apiDocsKeywords": "api rest openapi entwickler doku token"
+    "apiDocsKeywords": "api rest openapi entwickler doku token",
+    "goAdmin": "Nutzer verwalten",
+    "adminKeywords": "nutzer konten einladen admin registrierung"
   },
   "bulk": {
     "select": "Auswählen",
@@ -1182,5 +1185,65 @@
       "ok": "zugestellt",
       "failed": "fehlgeschlagen"
     }
+  },
+  "admin": {
+    "title": "Nutzer",
+    "navLink": "Nutzer",
+    "intro": "Die Konten dieser Instanz. Lade Leute per Link ein, ändere Rollen, entferne Konten oder erstelle einen Link zum Zurücksetzen des Passworts – Hort verschickt keine E-Mails, gib Links also selbst weiter.",
+    "registration": "Registrierung",
+    "registrationOpen": "Jeder, der die Adresse kennt, kann sich registrieren",
+    "registrationHint": "Einladungslinks funktionieren auch bei geschlossener Registrierung.",
+    "registrationSaved": "Einstellung zur Registrierung gespeichert.",
+    "users": "Konten",
+    "email": "E-Mail",
+    "role": "Rolle",
+    "roles": {
+      "admin": "Administrator",
+      "user": "Nutzer"
+    },
+    "bookmarks_one": "{{count}} Lesezeichen",
+    "bookmarks_other": "{{count}} Lesezeichen",
+    "twoFactor": "2FA an",
+    "lastSeen": "zuletzt aktiv {{time}}",
+    "neverSeen": "noch nicht angemeldet",
+    "you": "(du)",
+    "roleLabel": "Rolle von {{email}}",
+    "roleSaved": "Rolle geändert.",
+    "resetLink": "Link zum Zurücksetzen des Passworts",
+    "resetLinkLabel": "Link zum Zurücksetzen des Passworts für {{email}} erstellen",
+    "delete": "Löschen",
+    "deleteLabel": "Konto {{email}} löschen",
+    "deleteQuestion": "Das Konto {{email}} mit allen Lesezeichen, Collections, Cockpit und Einstellungen löschen? Das lässt sich nicht rückgängig machen.",
+    "deleteConfirm": "Endgültig löschen",
+    "cancel": "Abbrechen",
+    "deleted": "Konto {{email}} gelöscht.",
+    "invites": "Einladungslinks",
+    "invitesNone": "Keine offenen Einladungen.",
+    "inviteRole": "Rolle des neuen Kontos",
+    "inviteDays": "Gültig (Tage)",
+    "createInvite": "Einladungslink erstellen",
+    "inviteCreated": "Einladungslink – gültig bis {{time}}, nur einmal nutzbar. Kopiere ihn jetzt, er wird nur einmal angezeigt:",
+    "resetCreated": "Link zum Zurücksetzen für {{email}} – gültig bis {{time}}, nur einmal nutzbar. Kopiere ihn jetzt:",
+    "copy": "Link kopieren",
+    "copied": "Link kopiert.",
+    "close": "Schließen",
+    "inviteItem": "{{role}}, gültig bis {{time}}",
+    "revoke": "Widerrufen",
+    "revokeLabel": "Einladung gültig bis {{time}} widerrufen",
+    "revoked": "Einladung widerrufen."
+  },
+  "invite": {
+    "title": "Du bist eingeladen",
+    "hint": "Lege dein Konto auf dieser Hort-Instanz an.",
+    "invalid": "Dieser Einladungslink ist ungültig, benutzt oder abgelaufen. Bitte die Person, die ihn geschickt hat, um einen neuen."
+  },
+  "reset": {
+    "title": "Neues Passwort setzen",
+    "for": "Für {{email}}",
+    "password": "Neues Passwort",
+    "submit": "Passwort speichern",
+    "done": "Passwort geändert. Melde dich mit dem neuen Passwort an.",
+    "invalid": "Dieser Link ist ungültig, benutzt oder abgelaufen. Bitte den Administrator um einen neuen.",
+    "toLogin": "Zur Anmeldung"
   }
 }

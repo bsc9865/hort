@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { meQuery } from '../../api/auth.js';
 import { Button } from '../../components/Button.js';
@@ -49,6 +49,20 @@ function SettingsPage() {
       <TwoFactorSection />
       <ApiTokensSection />
       <WebhooksSection />
+      {user?.role === 'admin' ? (
+        <section
+          aria-labelledby="administration"
+          className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-6"
+        >
+          <h2 id="administration" className="text-lg font-semibold">
+            {t('admin.title')}
+          </h2>
+          <p className="text-sm text-muted">{t('admin.intro')}</p>
+          <Link to="/admin" className="self-start text-sm underline">
+            {t('admin.navLink')}
+          </Link>
+        </section>
+      ) : null}
       {user?.role === 'admin' ? <BackupSection /> : null}
       <section
         aria-labelledby="account"

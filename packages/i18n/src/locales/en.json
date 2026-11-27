@@ -66,7 +66,8 @@
     "PASSWORD_REQUIRED": "This link is password protected.",
     "LINK_CHECK_DISABLED": "Link checks are turned off.",
     "INVALID_TWO_FACTOR_CODE": "This code is not correct. Check the code in your authenticator app or use a recovery code.",
-    "TWO_FACTOR_EXPIRED": "The sign-in took too long or had too many wrong codes. Please sign in again."
+    "TWO_FACTOR_EXPIRED": "The sign-in took too long or had too many wrong codes. Please sign in again.",
+    "LINK_INVALID": "This link is invalid, was used already or has expired. Ask the administrator for a new one."
   },
   "validation": {
     "required": "This field is required.",
@@ -747,7 +748,9 @@
     "goTags": "Manage tags",
     "tagsKeywords": "tags rename merge color hierarchy",
     "goApiDocs": "Open the API reference",
-    "apiDocsKeywords": "api rest openapi developer docs token"
+    "apiDocsKeywords": "api rest openapi developer docs token",
+    "goAdmin": "Manage users",
+    "adminKeywords": "users accounts invite admin registration"
   },
   "bulk": {
     "select": "Select",
@@ -1182,5 +1185,65 @@
       "ok": "delivered",
       "failed": "failed"
     }
+  },
+  "admin": {
+    "title": "Users",
+    "navLink": "Users",
+    "intro": "Accounts of this instance. Invite people with a link, change roles, remove accounts or create a password reset link – Hort sends no email, so pass links on yourself.",
+    "registration": "Registration",
+    "registrationOpen": "Anyone who knows the address can register",
+    "registrationHint": "Invite links work also while registration is closed.",
+    "registrationSaved": "Registration setting saved.",
+    "users": "Accounts",
+    "email": "Email",
+    "role": "Role",
+    "roles": {
+      "admin": "Administrator",
+      "user": "User"
+    },
+    "bookmarks_one": "{{count}} bookmark",
+    "bookmarks_other": "{{count}} bookmarks",
+    "twoFactor": "2FA on",
+    "lastSeen": "last active {{time}}",
+    "neverSeen": "not signed in yet",
+    "you": "(you)",
+    "roleLabel": "Role of {{email}}",
+    "roleSaved": "Role changed.",
+    "resetLink": "Password reset link",
+    "resetLinkLabel": "Create a password reset link for {{email}}",
+    "delete": "Delete",
+    "deleteLabel": "Delete account {{email}}",
+    "deleteQuestion": "Delete the account {{email}} with all bookmarks, collections, cockpit and settings? This cannot be undone.",
+    "deleteConfirm": "Delete for good",
+    "cancel": "Cancel",
+    "deleted": "Account {{email}} deleted.",
+    "invites": "Invite links",
+    "invitesNone": "No open invites.",
+    "inviteRole": "Role for the new account",
+    "inviteDays": "Valid for (days)",
+    "createInvite": "Create invite link",
+    "inviteCreated": "Invite link – valid until {{time}}, single use. Copy it now, it is shown only once:",
+    "resetCreated": "Reset link for {{email}} – valid until {{time}}, single use. Copy it now:",
+    "copy": "Copy link",
+    "copied": "Link copied.",
+    "close": "Close",
+    "inviteItem": "{{role}}, valid until {{time}}",
+    "revoke": "Revoke",
+    "revokeLabel": "Revoke the invite valid until {{time}}",
+    "revoked": "Invite revoked."
+  },
+  "invite": {
+    "title": "You are invited",
+    "hint": "Create your account on this Hort instance.",
+    "invalid": "This invite link is invalid, used or expired. Ask the person who sent it for a new one."
+  },
+  "reset": {
+    "title": "Set a new password",
+    "for": "For {{email}}",
+    "password": "New password",
+    "submit": "Save password",
+    "done": "Password changed. Sign in with the new password.",
+    "invalid": "This reset link is invalid, used or expired. Ask the administrator for a new one.",
+    "toLogin": "To sign in"
   }
 }

@@ -1,5 +1,6 @@
 import { SUPPORTED_LOCALES, type Bookmark } from '@hort/shared';
 import { useQuery } from '@tanstack/react-query';
+import { meQuery } from '../api/auth.js';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -45,6 +46,7 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
+  const me = useQuery(meQuery).data;
   const collections = useQuery(collectionsQuery).data ?? [];
   const tabs = useQuery(dashboardQuery).data?.tabs ?? [];
   const search = useDebounced(query.trim(), 200);
@@ -107,6 +109,16 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
       keywords: t('palette.apiDocsKeywords'),
       run: go('/api-docs'),
     },
+    ...(me?.role === 'admin'
+      ? [
+          {
+            id: 'go-admin',
+            label: t('palette.goAdmin'),
+            keywords: t('palette.adminKeywords'),
+            run: go('/admin'),
+          },
+        ]
+      : []),
     {
       id: 'go-duplicates',
       label: t('palette.goDuplicates'),

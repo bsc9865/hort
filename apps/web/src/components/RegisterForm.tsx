@@ -14,7 +14,14 @@ interface FieldErrors {
   password?: string | undefined;
 }
 
-export function RegisterForm({ onSuccess }: { onSuccess: (user: User) => void }) {
+export function RegisterForm({
+  onSuccess,
+  invite,
+}: {
+  onSuccess: (user: User) => void;
+  /** Token of an invite link (ADR 0042). */
+  invite?: string | undefined;
+}) {
   const { t, i18n } = useTranslation();
   const [errors, setErrors] = useState<FieldErrors>({});
   const mutation = useMutation({ mutationFn: register, onSuccess });
@@ -28,7 +35,12 @@ export function RegisterForm({ onSuccess }: { onSuccess: (user: User) => void })
     setErrors(next);
     if (next.email || next.password) return;
     const locale = isLocale(i18n.language) ? i18n.language : undefined;
-    mutation.mutate({ email, password, ...(locale ? { locale } : {}) });
+    mutation.mutate({
+      email,
+      password,
+      ...(locale ? { locale } : {}),
+      ...(invite ? { invite } : {}),
+    });
   }
 
   return (

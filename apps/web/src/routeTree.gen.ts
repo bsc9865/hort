@@ -13,8 +13,10 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as ApiDocsRouteImport } from './routes/api-docs'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SaveRouteImport } from './routes/save'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppAdminRouteImport } from './routes/_app/admin'
 import { Route as AppDuplicatesRouteImport } from './routes/_app/duplicates'
 import { Route as AppHighlightsRouteImport } from './routes/_app/highlights'
 import { Route as AppLibraryRouteImport } from './routes/_app/library'
@@ -43,6 +45,11 @@ const RegisterRoute = RegisterRouteImport.update({
   path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SaveRoute = SaveRouteImport.update({
   id: '/save',
   path: '/save',
@@ -51,6 +58,11 @@ const SaveRoute = SaveRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminRoute = AppAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => AppRoute,
 } as any)
 const AppDuplicatesRoute = AppDuplicatesRouteImport.update({
@@ -99,7 +111,9 @@ export interface FileRoutesByFullPath {
   '/api-docs': typeof ApiDocsRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/save': typeof SaveRoute
+  '/admin': typeof AppAdminRoute
   '/duplicates': typeof AppDuplicatesRoute
   '/highlights': typeof AppHighlightsRoute
   '/library': typeof AppLibraryRoute
@@ -113,7 +127,9 @@ export interface FileRoutesByTo {
   '/api-docs': typeof ApiDocsRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/save': typeof SaveRoute
+  '/admin': typeof AppAdminRoute
   '/duplicates': typeof AppDuplicatesRoute
   '/highlights': typeof AppHighlightsRoute
   '/library': typeof AppLibraryRoute
@@ -130,7 +146,9 @@ export interface FileRoutesById {
   '/api-docs': typeof ApiDocsRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/save': typeof SaveRoute
+  '/_app/admin': typeof AppAdminRoute
   '/_app/duplicates': typeof AppDuplicatesRoute
   '/_app/highlights': typeof AppHighlightsRoute
   '/_app/library': typeof AppLibraryRoute
@@ -148,7 +166,9 @@ export interface FileRouteTypes {
     | '/api-docs'
     | '/login'
     | '/register'
+    | '/reset-password'
     | '/save'
+    | '/admin'
     | '/duplicates'
     | '/highlights'
     | '/library'
@@ -162,7 +182,9 @@ export interface FileRouteTypes {
     | '/api-docs'
     | '/login'
     | '/register'
+    | '/reset-password'
     | '/save'
+    | '/admin'
     | '/duplicates'
     | '/highlights'
     | '/library'
@@ -178,7 +200,9 @@ export interface FileRouteTypes {
     | '/api-docs'
     | '/login'
     | '/register'
+    | '/reset-password'
     | '/save'
+    | '/_app/admin'
     | '/_app/duplicates'
     | '/_app/highlights'
     | '/_app/library'
@@ -195,6 +219,7 @@ export interface RootRouteChildren {
   ApiDocsRoute: typeof ApiDocsRoute
   LoginRoute: typeof LoginRoute
   RegisterRoute: typeof RegisterRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SaveRoute: typeof SaveRoute
   ReadBookmarkIdRoute: typeof ReadBookmarkIdRoute
   STokenRoute: typeof STokenRoute
@@ -230,6 +255,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/save': {
       id: '/save'
       path: '/save'
@@ -242,6 +274,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/admin': {
+      id: '/_app/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AppAdminRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/duplicates': {
@@ -304,6 +343,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppAdminRoute: typeof AppAdminRoute
   AppDuplicatesRoute: typeof AppDuplicatesRoute
   AppHighlightsRoute: typeof AppHighlightsRoute
   AppLibraryRoute: typeof AppLibraryRoute
@@ -314,6 +354,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAdminRoute: AppAdminRoute,
   AppDuplicatesRoute: AppDuplicatesRoute,
   AppHighlightsRoute: AppHighlightsRoute,
   AppLibraryRoute: AppLibraryRoute,
@@ -330,6 +371,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiDocsRoute: ApiDocsRoute,
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SaveRoute: SaveRoute,
   ReadBookmarkIdRoute: ReadBookmarkIdRoute,
   STokenRoute: STokenRoute,

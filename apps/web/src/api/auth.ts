@@ -77,3 +77,15 @@ export async function register(body: RegisterRequest): Promise<User> {
 export async function logout(): Promise<void> {
   await unwrap(api.POST('/auth/logout'));
 }
+
+export async function checkInvite(token: string): Promise<boolean> {
+  return (await unwrap(api.GET('/auth/invites/{token}', { params: { path: { token } } }))).valid;
+}
+
+export function checkResetLink(token: string): Promise<{ valid: boolean; email: string | null }> {
+  return unwrap(api.GET('/auth/reset/{token}', { params: { path: { token } } }));
+}
+
+export async function resetPassword(token: string, password: string): Promise<void> {
+  await unwrap(api.POST('/auth/reset-password', { body: { token, password } }));
+}
