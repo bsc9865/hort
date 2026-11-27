@@ -27,6 +27,14 @@ const routes = {
     res
       .writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
       .end(page('Bookmarklet Target', 'Saved with the bookmarklet')),
+  // Long enough for a reader view (Readability needs a real article).
+  '/long-read': (res) =>
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(`<!doctype html>
+<html lang="en"><head><title>The Long Read</title></head><body>
+<nav><a href="/">Home</a> · <a href="/recipe">Recipes</a></nav>
+<article><h1>The Long Read</h1><p class="byline">By Ada Example</p>
+${Array.from({ length: 40 }, (_, i) => `<p>Paragraph ${String(i + 1)}: archived pages stay readable long after the original disappears, and the reader view shows just the text.</p>`).join('\n')}
+</article><footer>Footer links</footer></body></html>`),
   '/cover.png': (res) => res.writeHead(200, { 'content-type': 'image/png' }).end(PNG),
   '/icon.png': (res) => res.writeHead(200, { 'content-type': 'image/png' }).end(PNG),
 };
