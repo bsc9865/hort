@@ -6,7 +6,7 @@ import { backupStatusSchema, updateBackupSettingsSchema } from '@hort/shared';
 import type { Context } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../app.js';
-import { requireUser } from '../auth/require-user.js';
+import { requireAdminSession } from '../auth/require-admin.js';
 import { enqueueBackup, isBackupRunning } from '../backup/job.js';
 import {
   backupStatus,
@@ -75,15 +75,6 @@ const fileRoute = createRoute({
     ...errors,
   },
 });
-
-/** Backups hold every user's data and target credentials: admins with a session only. */
-function requireAdminSession(c: Context<AppEnv>) {
-  const user = requireUser(c);
-  if (user.role !== 'admin' || !c.var.session) {
-    throw new AppError('FORBIDDEN', 'Administrators only, with a browser session');
-  }
-  return user;
-}
 
 export function adminBackupRoutes() {
   const router = new OpenAPIHono<AppEnv>();

@@ -18,6 +18,8 @@ export const registerRequestSchema = z
     email: emailSchema,
     password: passwordSchema,
     locale: localeSchema.optional(),
+    /** Token of an invite link: registers also while registration is closed (ADR 0042). */
+    invite: z.string().min(1).max(200).optional(),
   })
   .meta({ id: 'RegisterRequest' });
 export type RegisterRequest = z.infer<typeof registerRequestSchema>;

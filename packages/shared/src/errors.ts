@@ -31,6 +31,8 @@ export const ERROR_CODES = [
   'INVALID_TWO_FACTOR_CODE',
   /** The sign-in step for the second factor timed out; sign in again. */
   'TWO_FACTOR_EXPIRED',
+  /** The invite or password reset link is unknown, used or expired. */
+  'LINK_INVALID',
 ] as const;
 
 export const errorCodeSchema = z.enum(ERROR_CODES);
@@ -56,6 +58,7 @@ export const ERROR_HTTP_STATUS = {
   LINK_CHECK_DISABLED: 409,
   INVALID_TWO_FACTOR_CODE: 401,
   TWO_FACTOR_EXPIRED: 401,
+  LINK_INVALID: 410,
 } as const satisfies Record<ErrorCode, number>;
 
 export const fieldIssueSchema = z.object({

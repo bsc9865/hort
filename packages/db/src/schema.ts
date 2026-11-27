@@ -94,6 +94,30 @@ export const users = sqliteTable(
   ],
 );
 
+/** Invite links (new accounts) and password reset links made by administrators (ADR 0042). */
+export const invites = sqliteTable(
+  'invites',
+  {
+    id: id(),
+    /** SHA-256 of the token; the token itself is only in the link. */
+    tokenHash: text('token_hash').notNull(),
+    kind: text('kind', { enum: ['invite', 'reset'] }).notNull(),
+    /** Role of the account an invite creates. */
+    role: text('role', { enum: USER_ROLES }).notNull().default('user'),
+    /** The account a reset link is for. */
+    userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }),
+    createdBy: text('created_by').references(() => users.id, { onDelete: 'set null' }),
+    expiresAt: timestamp('expires_at').notNull(),
+    usedAt: timestamp('used_at'),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('invites_token_unique').on(t.tokenHash),
+    check('invites_kind_check', sql`${t.kind} in ('invite', 'reset')`),
+    check('invites_role_check', oneOf(t.role, USER_ROLES)),
+  ],
+);
+
 /** One-time recovery codes for 2FA, stored as SHA-256 hashes (ADR 0038). */
 export const recoveryCodes = sqliteTable(
   'recovery_codes',

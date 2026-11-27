@@ -8,9 +8,13 @@ import {
   registerRequestSchema,
   sessionResponseSchema,
   SESSION_COOKIE,
+  inviteCheckSchema,
+  resetCheckSchema,
+  resetPasswordRequestSchema,
   twoFactorChallengeSchema,
   twoFactorLoginRequestSchema,
 } from '@hort/shared';
+import { z } from 'zod';
 
 import type { AppEnv } from '../app.js';
 import { clearSessionCookie, readSessionCookie, writeSessionCookie } from '../auth/cookies.js';
@@ -21,6 +25,7 @@ import { clientIp } from '../auth/request-info.js';
 import { createSession, deleteSession } from '../auth/sessions.js';
 import { isTwoFactorEnabled, LoginChallenges, verifySecondFactor } from '../auth/two-factor.js';
 import { toApiUser } from '../auth/users.js';
+import { findLink, resetEmail, resetPassword, useLink } from '../admin/users.js';
 import { AppError } from '../errors.js';
 import { json, jsonError, security } from './openapi.js';
 
@@ -52,6 +57,7 @@ const registerRoute = createRoute({
       'Registration is closed (REGISTRATION_CLOSED) or cross-origin request (FORBIDDEN).',
     ),
     409: jsonError('The email is already registered (EMAIL_TAKEN).'),
+    410: jsonError('The invite link is invalid, used or expired (LINK_INVALID).'),
     429: jsonError('Too many attempts (RATE_LIMITED).'),
   },
 });
@@ -94,6 +100,47 @@ const loginTwoFactorRoute = createRoute({
     401: jsonError(
       'Wrong code (INVALID_TWO_FACTOR_CODE) or the challenge expired (TWO_FACTOR_EXPIRED).',
     ),
+    429: jsonError('Too many attempts (RATE_LIMITED).'),
+  },
+});
+
+const tokenParam = z.object({ token: z.string().min(1).max(200) });
+
+const inviteCheckRoute = createRoute({
+  method: 'get',
+  path: '/auth/invites/{token}',
+  tags: ['Auth'],
+  summary: 'Check an invite link',
+  request: { params: tokenParam },
+  responses: { 200: json(inviteCheckSchema, 'Whether the invite can still be used.') },
+});
+
+const resetCheckRoute = createRoute({
+  method: 'get',
+  path: '/auth/reset/{token}',
+  tags: ['Auth'],
+  summary: 'Check a password reset link',
+  request: { params: tokenParam },
+  responses: { 200: json(resetCheckSchema, 'Whether the link is valid, and for which account.') },
+});
+
+const resetPasswordRoute = createRoute({
+  method: 'post',
+  path: '/auth/reset-password',
+  tags: ['Auth'],
+  summary: 'Set a new password with a reset link',
+  description:
+    'Reset links are created by an administrator (Hort sends no email). All sessions of the account end; sign in afterwards (two-factor sign-in stays on).',
+  request: {
+    body: {
+      required: true,
+      content: { 'application/json': { schema: resetPasswordRequestSchema } },
+    },
+  },
+  responses: {
+    204: { description: 'Password changed.' },
+    400: jsonError('Invalid password (VALIDATION_FAILED).'),
+    410: jsonError('The link is invalid, used or expired (LINK_INVALID).'),
     429: jsonError('Too many attempts (RATE_LIMITED).'),
   },
 });
@@ -157,7 +204,12 @@ export function authRoutes() {
     enforceLimit(c, registerLimiter, clientIp(c));
 
     const body = c.req.valid('json');
-    if (!isRegistrationOpen(db)) throw new AppError('REGISTRATION_CLOSED');
+    if (body.invite !== undefined && !findLink(db, 'invite', body.invite)) {
+      throw new AppError('LINK_INVALID', 'The invite link is invalid or expired');
+    }
+    if (body.invite === undefined && !isRegistrationOpen(db)) {
+      throw new AppError('REGISTRATION_CLOSED');
+    }
 
     const passwordHash = await hashPassword(body.password);
     const locale = body.locale ?? resolveLocale(c.req.header('accept-language'));
@@ -168,12 +220,26 @@ export function authRoutes() {
       // two concurrent first registrations cannot both become admin.
       user = db.transaction((tx) => {
         const first = tx.select({ id: users.id }).from(users).limit(1).get() === undefined;
-        if (!first && !isRegistrationOpen(tx)) throw new AppError('REGISTRATION_CLOSED');
-        return tx
+        const invite = body.invite === undefined ? undefined : findLink(tx, 'invite', body.invite);
+        if (body.invite !== undefined && !invite) {
+          throw new AppError('LINK_INVALID', 'The invite link is invalid or expired');
+        }
+        if (!first && !invite && !isRegistrationOpen(tx)) throw new AppError('REGISTRATION_CLOSED');
+        const created = tx
           .insert(users)
-          .values({ email: body.email, passwordHash, locale, role: first ? 'admin' : 'user' })
+          .values({
+            email: body.email,
+            passwordHash,
+            locale,
+            role: first ? 'admin' : (invite?.role ?? 'user'),
+          })
           .returning()
           .get();
+        // Single use: a second registration with the same link loses this race.
+        if (invite && !useLink(tx, invite.id, created.id)) {
+          throw new AppError('LINK_INVALID', 'The invite link was used already');
+        }
+        return created;
       });
     } catch (error) {
       if (isUniqueViolation(error)) throw new AppError('EMAIL_TAKEN');
@@ -223,6 +289,37 @@ export function authRoutes() {
     const session = createSession(db, user.id, c.req.header('user-agent'));
     writeSessionCookie(c, session.token, session.expiresAt);
     return c.json({ user: toApiUser(user) }, 200);
+  });
+
+  router.openapi(inviteCheckRoute, (c) => {
+    enforceLimit(c, registerLimiter, clientIp(c));
+    return c.json(
+      { valid: findLink(c.var.deps.db, 'invite', c.req.valid('param').token) !== undefined },
+      200,
+    );
+  });
+
+  router.openapi(resetCheckRoute, (c) => {
+    enforceLimit(c, registerLimiter, clientIp(c));
+    const email = resetEmail(c.var.deps.db, c.req.valid('param').token);
+    return c.json({ valid: email !== null, email }, 200);
+  });
+
+  router.openapi(resetPasswordRoute, async (c) => {
+    enforceLimit(c, registerLimiter, clientIp(c));
+    const { token, password } = c.req.valid('json');
+    if (!resetEmail(c.var.deps.db, token)) {
+      throw new AppError('LINK_INVALID', 'The link is invalid or expired');
+    }
+    try {
+      resetPassword(c.var.deps.db, token, await hashPassword(password));
+    } catch (error) {
+      if (error instanceof AppError && error.code === 'NOT_FOUND') {
+        throw new AppError('LINK_INVALID', 'The link is invalid or expired');
+      }
+      throw error;
+    }
+    return c.body(null, 204);
   });
 
   router.openapi(logoutRoute, (c) => {
