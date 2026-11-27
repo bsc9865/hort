@@ -3,6 +3,9 @@
 Everything the web app does goes through the REST API. The OpenAPI 3.1 spec is served at
 `/api/openapi.json` and committed as [`openapi.json`](openapi.json).
 
+The complete reference of every endpoint – parameters, bodies, responses, curl examples – is
+at **`/api-docs`** on your instance, generated from `/api/openapi.json` ([ADR 0040](adr/0040-api-reference-page.md)).
+
 ## Authentication
 
 - **Session cookie** – what the web app uses (sign in with `POST /api/auth/login`).

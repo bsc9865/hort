@@ -216,7 +216,8 @@ docker compose exec hort node dist/scripts/reset-two-factor.js you@example.org
 
 Hort is API-first: everything the web app does goes through the documented REST API.
 The OpenAPI 3.1 spec is served at `/api/openapi.json` and committed as
-[`docs/openapi.json`](docs/openapi.json).
+[`docs/openapi.json`](docs/openapi.json); every instance shows it as a readable reference with
+curl examples at **`/api-docs`** (also linked from Settings → API tokens).
 Scripts authenticate with API tokens (**Settings → API tokens**): [docs/api.md](docs/api.md).
 
 ## Development
