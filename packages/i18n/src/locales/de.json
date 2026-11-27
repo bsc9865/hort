@@ -745,7 +745,9 @@
     "goHighlights": "Markierungen anzeigen",
     "highlightsKeywords": "highlight zitat notiz markieren",
     "goTags": "Tags verwalten",
-    "tagsKeywords": "tags umbenennen zusammenführen farbe hierarchie"
+    "tagsKeywords": "tags umbenennen zusammenführen farbe hierarchie",
+    "goApiDocs": "API-Referenz öffnen",
+    "apiDocsKeywords": "api rest openapi entwickler doku token"
   },
   "bulk": {
     "select": "Auswählen",
@@ -1097,5 +1099,29 @@
     "s3PathStyle": "Pfad-Adressen (für die meisten selbst gehosteten S3-Server nötig)",
     "save": "Backup-Einstellungen speichern",
     "saved": "Backup-Einstellungen gespeichert."
+  },
+  "apiDocs": {
+    "title": "API-Referenz",
+    "download": "OpenAPI-Dokument (JSON)",
+    "contents": "API-Bereiche",
+    "filter": "Endpunkte filtern",
+    "loading": "Die API-Beschreibung wird geladen …",
+    "noMatch": "Kein Endpunkt passt zum Filter.",
+    "auth": "Alle Endpunkte liegen unter /api. Skripte melden sich mit einem API-Token aus Einstellungen → API-Tokens an, gesendet als Bearer-Token; die Web-App nutzt ihr Sitzungs-Cookie.",
+    "version": "API-Version {{version}}",
+    "link": "Link zu „{{name}}“",
+    "public": "Ohne Anmeldung nutzbar.",
+    "signedIn": "Braucht eine Sitzung oder ein API-Token.",
+    "parameters": "Parameter",
+    "name": "Name",
+    "in": "Ort",
+    "type": "Typ",
+    "required": "Pflicht",
+    "body": "JSON-Body",
+    "form": "Formularfelder (multipart)",
+    "responses": "Antworten",
+    "fields": "Felder",
+    "example": "Beispiel mit curl",
+    "navLink": "API-Referenz"
   }
 }

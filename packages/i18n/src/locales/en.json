@@ -745,7 +745,9 @@
     "goHighlights": "Show highlights",
     "highlightsKeywords": "highlight quote note marker",
     "goTags": "Manage tags",
-    "tagsKeywords": "tags rename merge color hierarchy"
+    "tagsKeywords": "tags rename merge color hierarchy",
+    "goApiDocs": "Open the API reference",
+    "apiDocsKeywords": "api rest openapi developer docs token"
   },
   "bulk": {
     "select": "Select",
@@ -1097,5 +1099,29 @@
     "s3PathStyle": "Path-style addresses (needed by most self-hosted S3 servers)",
     "save": "Save backup settings",
     "saved": "Backup settings saved."
+  },
+  "apiDocs": {
+    "title": "API reference",
+    "download": "OpenAPI document (JSON)",
+    "contents": "API sections",
+    "filter": "Filter endpoints",
+    "loading": "Loading the API description …",
+    "noMatch": "No endpoint matches the filter.",
+    "auth": "Every endpoint lives under /api. Scripts authenticate with an API token from Settings → API tokens, sent as a bearer token; the web app uses its session cookie.",
+    "version": "API version {{version}}",
+    "link": "Link to “{{name}}”",
+    "public": "No sign-in needed.",
+    "signedIn": "Needs a session or an API token.",
+    "parameters": "Parameters",
+    "name": "Name",
+    "in": "In",
+    "type": "Type",
+    "required": "required",
+    "body": "JSON body",
+    "form": "Form fields (multipart)",
+    "responses": "Responses",
+    "fields": "Fields",
+    "example": "Example with curl",
+    "navLink": "API reference"
   }
 }

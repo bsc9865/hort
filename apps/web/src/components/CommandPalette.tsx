@@ -102,6 +102,12 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
       run: go('/tags'),
     },
     {
+      id: 'go-api-docs',
+      label: t('palette.goApiDocs'),
+      keywords: t('palette.apiDocsKeywords'),
+      run: go('/api-docs'),
+    },
+    {
       id: 'go-duplicates',
       label: t('palette.goDuplicates'),
       keywords: t('palette.duplicatesKeywords'),

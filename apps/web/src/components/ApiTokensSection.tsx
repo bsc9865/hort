@@ -49,6 +49,9 @@ export function ApiTokensSection() {
         {t('tokens.title')}
       </h2>
       <p className="text-sm text-muted">{t('tokens.intro')}</p>
+      <a href="/api-docs" className="self-start text-sm underline">
+        {t('apiDocs.navLink')}
+      </a>
       <ErrorAlert error={tokens.error ?? create.error} />
 
       {created ? (

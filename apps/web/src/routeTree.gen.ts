@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as ApiDocsRouteImport } from './routes/api-docs'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as SaveRouteImport } from './routes/save'
@@ -25,6 +26,11 @@ import { Route as AppArchiveBookmarkIdRouteImport } from './routes/_app/archive.
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDocsRoute = ApiDocsRouteImport.update({
+  id: '/api-docs',
+  path: '/api-docs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -90,6 +96,7 @@ const AppArchiveBookmarkIdRoute = AppArchiveBookmarkIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/api-docs': typeof ApiDocsRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/save': typeof SaveRoute
@@ -103,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/archive/$bookmarkId': typeof AppArchiveBookmarkIdRoute
 }
 export interface FileRoutesByTo {
+  '/api-docs': typeof ApiDocsRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/save': typeof SaveRoute
@@ -119,6 +127,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/api-docs': typeof ApiDocsRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/save': typeof SaveRoute
@@ -136,6 +145,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/api-docs'
     | '/login'
     | '/register'
     | '/save'
@@ -149,6 +159,7 @@ export interface FileRouteTypes {
     | '/archive/$bookmarkId'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/api-docs'
     | '/login'
     | '/register'
     | '/save'
@@ -164,6 +175,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_app'
+    | '/api-docs'
     | '/login'
     | '/register'
     | '/save'
@@ -180,6 +192,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  ApiDocsRoute: typeof ApiDocsRoute
   LoginRoute: typeof LoginRoute
   RegisterRoute: typeof RegisterRoute
   SaveRoute: typeof SaveRoute
@@ -194,6 +207,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api-docs': {
+      id: '/api-docs'
+      path: '/api-docs'
+      fullPath: '/api-docs'
+      preLoaderRoute: typeof ApiDocsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -307,6 +327,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  ApiDocsRoute: ApiDocsRoute,
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
   SaveRoute: SaveRoute,
