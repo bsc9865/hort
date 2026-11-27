@@ -39,8 +39,29 @@ ${Array.from({ length: 40 }, (_, i) => `<p>Paragraph ${String(i + 1)}: archived 
   '/icon.png': (res) => res.writeHead(200, { 'content-type': 'image/png' }).end(PNG),
 };
 
+/** Webhook deliveries received at /webhook, readable at /webhook-log (newest last). */
+const webhookLog = [];
+
 createServer((req, res) => {
-  const handler = routes[new URL(req.url ?? '/', 'http://x').pathname];
+  const path = new URL(req.url ?? '/', 'http://x').pathname;
+  if (path === '/webhook' && req.method === 'POST') {
+    let body = '';
+    req.on('data', (chunk) => (body += chunk));
+    req.on('end', () => {
+      webhookLog.push({
+        event: req.headers['hort-event'],
+        signature: req.headers['hort-signature'],
+        body,
+      });
+      res.writeHead(204).end();
+    });
+    return;
+  }
+  if (path === '/webhook-log') {
+    res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(webhookLog));
+    return;
+  }
+  const handler = routes[path];
   if (handler) handler(res);
   else res.writeHead(404).end('not found');
 }).listen(PORT, '127.0.0.1');
