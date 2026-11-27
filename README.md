@@ -201,6 +201,12 @@ most other tools, the native exports of Raindrop.io, Pocket, Pinboard, Instapape
 Karakeep and Omnivore (CSV, JSON or ZIP – read state, favorites and nested collections are kept),
 and Hort's own JSON export. How to export from each tool: [docs/import.md](docs/import.md).
 
+## Webhooks
+
+**Settings → Webhooks** notifies other services (n8n, Home Assistant, your own script) when
+bookmarks are saved, changed or deleted, with a signed JSON request. Test button and delivery log
+included. Payload and signature: [docs/webhooks.md](docs/webhooks.md).
+
 ## Two-factor sign-in
 
 **Settings → Two-factor sign-in** adds a second step after the password: a 6-digit code from

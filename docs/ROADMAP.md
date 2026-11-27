@@ -108,7 +108,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 **Platform & integration**
 
 - [x] P2 REST API with scoped API tokens; OpenAPI docs page
-- [ ] P2 Webhooks (bookmark created/updated/deleted)
+- [x] P2 Webhooks (bookmark created/updated/deleted)
 - [x] P2 Automatic backups (scheduled JSON export + DB file to local path / WebDAV / S3-compatible)
 - [x] P2 2FA (TOTP)
 

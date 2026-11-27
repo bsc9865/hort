@@ -38,6 +38,11 @@ within 5 minutes. Setting it up (`/api/auth/2fa`, `/setup`, `/enable`, `/disable
 
 `/api/admin/*` (backups) needs an administrator with a browser session; API tokens are refused.
 
+### Webhooks
+
+`/api/webhooks` manages outgoing webhooks (`bookmark.created`, `bookmark.updated`,
+`bookmark.deleted`); deliveries are signed with HMAC-SHA256. See [webhooks.md](webhooks.md).
+
 ## Examples
 
 ```
