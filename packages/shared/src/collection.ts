@@ -6,6 +6,11 @@ export const COLLECTIONS_PER_BOOKMARK_MAX = 100;
 
 const collectionNameSchema = z.string().trim().min(1).max(COLLECTION_NAME_MAX);
 
+/** Longest saved search of a smart list (same as the library's search box). */
+export const SMART_QUERY_MAX = 1000;
+/** A saved search in the search language (docs/search.md); it must contain something. */
+export const smartQuerySchema = z.string().trim().min(1).max(SMART_QUERY_MAX);
+
 export const collectionSummarySchema = z
   .object({
     id: z.string(),
@@ -16,8 +21,13 @@ export const collectionSummarySchema = z
     /** People this collection is shared with (ADR 0043); 0 when not shared. */
     memberCount: z.number().int().min(0),
     color: dashboardColorSchema.nullable(),
-    /** Bookmarks directly in this collection (trash excluded). */
+    /** Bookmarks directly in this collection (trash excluded); for smart lists: the matches. */
     bookmarkCount: z.number().int().nonnegative(),
+    /**
+     * Smart lists (ADR 0044): the saved search whose results the list shows; null for normal
+     * collections. Smart lists hold no bookmarks of their own and have no sub-collections.
+     */
+    smartQuery: z.string().nullable(),
   })
   .meta({ id: 'CollectionSummary' });
 export type CollectionSummary = z.infer<typeof collectionSummarySchema>;
@@ -36,6 +46,8 @@ export const createCollectionRequestSchema = z
     /** Omitted or null: top level. */
     parentId: z.string().nullable().optional(),
     color: dashboardColorSchema.nullable().optional(),
+    /** Makes it a smart list showing the results of this search (cannot be changed later). */
+    smartQuery: smartQuerySchema.optional(),
   })
   .meta({ id: 'CreateCollectionRequest' });
 export type CreateCollectionRequest = z.infer<typeof createCollectionRequestSchema>;
@@ -46,6 +58,8 @@ export const updateCollectionRequestSchema = z
     /** Moves the collection (with its sub-collections); null = top level. */
     parentId: z.string().nullable(),
     color: dashboardColorSchema.nullable(),
+    /** Changes the saved search; only for smart lists. */
+    smartQuery: smartQuerySchema,
   })
   .partial()
   .refine((value) => Object.keys(value).length > 0, { error: 'At least one field is required' })

@@ -391,7 +391,13 @@ export function bookmarkRoutes() {
     const { db } = c.var.deps;
     const { cursor, limit, status, view, collectionId, q } = c.req.valid('query');
 
-    const parsed = parseQuery(q ?? '');
+    // A smart list shows the results of its saved search (ADR 0044); a search typed on top of
+    // it already carries the saved search, as the web app does for `in:` (see FilterBar).
+    const smart =
+      collectionId && !q?.trim()
+        ? loadCollectionTree(db, user.id).byId.get(collectionId)?.smartQuery
+        : undefined;
+    const parsed = parseQuery(smart ?? q ?? '');
     if (!isEmptyQuery(parsed)) {
       // Search results are ranked, so the cursor is an offset into the ranking.
       const offset = Math.max(0, Number.parseInt(cursor ?? '0', 10) || 0);

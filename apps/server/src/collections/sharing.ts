@@ -141,6 +141,13 @@ export function addMember(
   input: { email: string; role: MemberRole },
 ): CollectionMember {
   const { ownerId } = requireAccess(db, actor.id, collectionId, 'admin');
+  const smart = db
+    .select({ isSmart: collections.isSmart })
+    .from(collections)
+    .where(eq(collections.id, collectionId))
+    .get()?.isSmart;
+  // A saved search runs over the owner's whole library (ADR 0044).
+  if (smart) throw new AppError('VALIDATION_FAILED', 'Smart lists cannot be shared');
   const member = db.select().from(users).where(eq(users.email, input.email)).get();
   if (!member) throw new AppError('NOT_FOUND', 'No account with this email on this instance');
   if (member.id === ownerId) throw new AppError('CONFLICT', 'The owner has access already');

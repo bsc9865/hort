@@ -16,6 +16,8 @@ export interface CollectionNode {
   name: string;
   color: string | null;
   sortOrder: number;
+  /** Saved search of a smart list (ADR 0044), null for normal collections. */
+  smartQuery: string | null;
 }
 
 /** All collections of a user with child lists, in display order (sort order, then name). */
@@ -27,6 +29,7 @@ export function loadCollectionTree(db: DbExecutor, userId: string) {
       name: collections.name,
       color: collections.color,
       sortOrder: collections.sortOrder,
+      smartQuery: collections.smartQuery,
     })
     .from(collections)
     .where(eq(collections.userId, userId))
@@ -77,6 +80,10 @@ export function loadCollectionTree(db: DbExecutor, userId: string) {
   return { byId, children, descendants, ordered };
 }
 
+/** Smart lists show search results; bookmarks cannot be put into them (ADR 0044). */
+export const smartListError = () =>
+  new AppError('VALIDATION_FAILED', 'Smart lists show search results and cannot hold bookmarks');
+
 /**
  * Replaces the collections of a bookmark. Every id must be one of the user's collections.
  * Kept links keep their position; new ones go to the end of their collection.
@@ -89,13 +96,14 @@ export function setBookmarkCollections(
 ): void {
   if (collectionIds.length > 0) {
     const owned = db
-      .select({ id: collections.id })
+      .select({ id: collections.id, isSmart: collections.isSmart })
       .from(collections)
       .where(and(eq(collections.userId, userId), inArray(collections.id, collectionIds)))
       .all();
     if (owned.length !== collectionIds.length) {
       throw new AppError('VALIDATION_FAILED', 'Unknown collection');
     }
+    if (owned.some((row) => row.isSmart)) throw smartListError();
   }
   const current = db
     .select({ collectionId: bookmarkCollections.collectionId })

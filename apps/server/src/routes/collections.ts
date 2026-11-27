@@ -1,5 +1,5 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
-import { and, bookmarkCollections, bookmarks, collections, eq, ne, sql } from '@hort/db';
+import { and, bookmarkCollections, bookmarks, collections, eq, ne, sql, type Db } from '@hort/db';
 import {
   collectionListResponseSchema,
   collectionSummarySchema,
@@ -9,9 +9,11 @@ import {
   updateCollectionRequestSchema,
   type CollectionSummary,
 } from '@hort/shared';
+import { isEmptyQuery, parseQuery } from '@hort/search';
 import type { AppEnv } from '../app.js';
 import { requireUser } from '../auth/require-user.js';
 import { loadCollectionTree } from '../bookmarks/collections.js';
+import { searchBookmarks } from '../search/execute.js';
 import { AppError } from '../errors.js';
 import { memberCounts } from '../collections/sharing.js';
 import { json, jsonBody, jsonError, security } from './openapi.js';
@@ -40,13 +42,16 @@ const createCollection = createRoute({
   method: 'post',
   path: '/collections',
   tags,
-  summary: 'Create a collection',
-  description: 'New collections go to the end of their parent.',
+  summary: 'Create a collection or smart list',
+  description:
+    'New collections go to the end of their parent. With `smartQuery` it becomes a smart list: a saved search (docs/search.md) whose results it shows. Smart lists hold no bookmarks of their own and cannot have sub-collections.',
   security,
   request: jsonBody(createCollectionRequestSchema),
   responses: {
     201: json(collectionSummarySchema, 'The new collection.'),
-    400: jsonError('Invalid input or unknown parent (VALIDATION_FAILED).'),
+    400: jsonError(
+      'Invalid input, unknown parent, a smart list as parent or an empty search (VALIDATION_FAILED).',
+    ),
     401: jsonError('Not signed in (UNAUTHORIZED).'),
   },
 });
@@ -57,12 +62,14 @@ const updateCollection = createRoute({
   tags,
   summary: 'Rename, recolor or move a collection',
   description:
-    '`parentId` moves the collection with everything below it; it cannot be moved into itself or one of its sub-collections.',
+    '`parentId` moves the collection with everything below it; it cannot be moved into itself, one of its sub-collections or a smart list. `smartQuery` changes the search of a smart list.',
   security,
   request: { params: idParam, ...jsonBody(updateCollectionRequestSchema) },
   responses: {
     200: json(collectionSummarySchema, 'The updated collection.'),
-    400: jsonError('Invalid input, unknown parent or a cycle (VALIDATION_FAILED).'),
+    400: jsonError(
+      'Invalid input, unknown parent, a cycle, a smart list as parent or `smartQuery` on a normal collection (VALIDATION_FAILED).',
+    ),
     401: jsonError('Not signed in (UNAUTHORIZED).'),
     404: jsonError('No such collection (NOT_FOUND).'),
   },
@@ -89,8 +96,29 @@ const colorOf = (value: string | null) => {
   return parsed.success ? parsed.data : null;
 };
 
-/** The listing with paths and direct bookmark counts (trash excluded). */
-function listing(db: Parameters<typeof loadCollectionTree>[0], userId: string) {
+/** Matches of a saved search (trash excluded unless it asks for is:trashed). */
+function smartCount(db: Db, userId: string, query: string): number {
+  const parsed = parseQuery(query);
+  if (isEmptyQuery(parsed)) return 0;
+  return searchBookmarks(db, userId, parsed, { limit: 1, offset: 0 }).total;
+}
+
+/** A saved search must contain something the search understands (not only spaces or "-"). */
+function assertSearch(query: string) {
+  if (isEmptyQuery(parseQuery(query))) {
+    throw new AppError('VALIDATION_FAILED', 'The search of a smart list is empty', [
+      { path: ['smartQuery'], code: 'too_small' },
+    ]);
+  }
+}
+
+const smartParentError = () =>
+  new AppError('VALIDATION_FAILED', 'Smart lists cannot have sub-collections', [
+    { path: ['parentId'], code: 'invalid_value' },
+  ]);
+
+/** The listing with paths and bookmark counts (trash excluded; smart lists: their matches). */
+function listing(db: Db, userId: string) {
   const counts = db
     .select({ collectionId: bookmarkCollections.collectionId, count: sql<number>`count(*)` })
     .from(bookmarkCollections)
@@ -108,12 +136,16 @@ function listing(db: Parameters<typeof loadCollectionTree>[0], userId: string) {
       name: node.name,
       path: node.path,
       color: colorOf(node.color),
-      bookmarkCount: countById.get(node.id) ?? 0,
+      bookmarkCount:
+        node.smartQuery === null
+          ? (countById.get(node.id) ?? 0)
+          : smartCount(db, userId, node.smartQuery),
       memberCount: members.get(node.id) ?? 0,
+      smartQuery: node.smartQuery,
     }));
 }
 
-function summaryOf(db: Parameters<typeof loadCollectionTree>[0], userId: string, id: string) {
+function summaryOf(db: Db, userId: string, id: string) {
   const summary = listing(db, userId).find((item) => item.id === id);
   if (!summary) throw new AppError('NOT_FOUND', 'Collection not found');
   return summary;
@@ -132,11 +164,14 @@ export function collectionRoutes() {
     const { db } = c.var.deps;
     const body = c.req.valid('json');
     const parentId = body.parentId ?? null;
+    if (body.smartQuery !== undefined) assertSearch(body.smartQuery);
     const id = db.transaction((tx) => {
       const tree = loadCollectionTree(tx, user.id);
-      if (parentId !== null && !tree.byId.has(parentId)) {
+      const parent = parentId === null ? undefined : tree.byId.get(parentId);
+      if (parentId !== null && !parent) {
         throw new AppError('VALIDATION_FAILED', 'Unknown parent collection');
       }
+      if (parent && parent.smartQuery !== null) throw smartParentError();
       const siblings = tree.children.get(parentId) ?? [];
       const sortOrder = siblings.reduce((max, s) => Math.max(max, s.sortOrder), -1) + 1;
       return tx
@@ -147,6 +182,8 @@ export function collectionRoutes() {
           name: body.name,
           color: body.color ?? null,
           sortOrder,
+          isSmart: body.smartQuery !== undefined,
+          smartQuery: body.smartQuery ?? null,
         })
         .returning({ id: collections.id })
         .get().id;
@@ -163,12 +200,22 @@ export function collectionRoutes() {
       const tree = loadCollectionTree(tx, user.id);
       const node = tree.byId.get(id);
       if (!node) throw new AppError('NOT_FOUND', 'Collection not found');
+      if (changes.smartQuery !== undefined) {
+        if (node.smartQuery === null) {
+          throw new AppError('VALIDATION_FAILED', 'Only smart lists have a search', [
+            { path: ['smartQuery'], code: 'invalid_value' },
+          ]);
+        }
+        assertSearch(changes.smartQuery);
+      }
       let sortOrder: number | undefined;
       if (changes.parentId !== undefined && changes.parentId !== node.parentId) {
         if (changes.parentId !== null) {
-          if (!tree.byId.has(changes.parentId)) {
+          const parent = tree.byId.get(changes.parentId);
+          if (!parent) {
             throw new AppError('VALIDATION_FAILED', 'Unknown parent collection');
           }
+          if (parent.smartQuery !== null) throw smartParentError();
           if (tree.descendants(id).includes(changes.parentId)) {
             throw new AppError(
               'VALIDATION_FAILED',

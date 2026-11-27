@@ -100,12 +100,20 @@ export function applyImport(
   return db.transaction((tx) => {
     // ---- collections: reuse existing ones with the same name under the same parent ----
     const existingCollections = tx
-      .select({ id: collections.id, parentId: collections.parentId, name: collections.name })
+      .select({
+        id: collections.id,
+        parentId: collections.parentId,
+        name: collections.name,
+        isSmart: collections.isSmart,
+      })
       .from(collections)
       .where(eq(collections.userId, userId))
       .all();
+    // Smart lists cannot hold bookmarks (ADR 0044): a folder with the same name gets its own.
     const byParentAndName = new Map(
-      existingCollections.map((c) => [`${c.parentId ?? ''}|${c.name}`, c.id]),
+      existingCollections
+        .filter((c) => !c.isSmart)
+        .map((c) => [`${c.parentId ?? ''}|${c.name}`, c.id]),
     );
     const siblingCount = new Map<string, number>();
     for (const c of existingCollections)

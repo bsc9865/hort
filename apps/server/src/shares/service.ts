@@ -108,14 +108,24 @@ export function getOwnShare(db: Db, userId: string, id: string): Share | null {
   return listShares(db, userId).find((share) => share.id === id) ?? null;
 }
 
-/** True when the user owns the collection or tab. */
+/**
+ * True when the user owns the collection or tab. Smart lists do not count: their saved search
+ * runs over the whole library (ADR 0044).
+ */
 export function ownsTarget(db: DbExecutor, userId: string, kind: ShareKind, targetId: string) {
-  const table = kind === 'collection' ? collections : dashboardTabs;
+  if (kind === 'collection') {
+    const row = db
+      .select({ isSmart: collections.isSmart })
+      .from(collections)
+      .where(and(eq(collections.id, targetId), eq(collections.userId, userId)))
+      .get();
+    return row !== undefined && !row.isSmart;
+  }
   return (
     db
-      .select({ id: table.id })
-      .from(table)
-      .where(and(eq(table.id, targetId), eq(table.userId, userId)))
+      .select({ id: dashboardTabs.id })
+      .from(dashboardTabs)
+      .where(and(eq(dashboardTabs.id, targetId), eq(dashboardTabs.userId, userId)))
       .get() !== undefined
   );
 }

@@ -143,7 +143,10 @@ export const bookmarkListQuerySchema = z.object({
    * `status` takes precedence; ignored when `q` is given.
    */
   view: z.enum(['library', 'catalog', 'trash']).optional(),
-  /** Only bookmarks in this collection or one of its sub-collections. Ignored with `q`. */
+  /**
+   * Only bookmarks in this collection or one of its sub-collections; for a smart list, the
+   * results of its saved search. Ignored with `q`.
+   */
   collectionId: z.string().max(64).optional(),
   /**
    * Search query (see docs/search.md): words, "phrases", -exclusions, tag:, site:, in:,

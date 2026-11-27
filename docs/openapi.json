@@ -2587,6 +2587,12 @@
           "bookmarkCount": {
             "type": "integer",
             "minimum": 0
+          },
+          "smartQuery": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -2596,7 +2602,8 @@
           "path",
           "memberCount",
           "color",
-          "bookmarkCount"
+          "bookmarkCount",
+          "smartQuery"
         ]
       },
       "CreateCollectionRequest": {
@@ -2631,6 +2638,11 @@
               "pink",
               null
             ]
+          },
+          "smartQuery": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
           }
         },
         "required": [
@@ -2669,6 +2681,11 @@
               "pink",
               null
             ]
+          },
+          "smartQuery": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
           }
         }
       },
@@ -7726,8 +7743,8 @@
         "tags": [
           "Collections"
         ],
-        "summary": "Create a collection",
-        "description": "New collections go to the end of their parent.",
+        "summary": "Create a collection or smart list",
+        "description": "New collections go to the end of their parent. With `smartQuery` it becomes a smart list: a saved search (docs/search.md) whose results it shows. Smart lists hold no bookmarks of their own and cannot have sub-collections.",
         "security": [
           {
             "session": []
@@ -7758,7 +7775,7 @@
             }
           },
           "400": {
-            "description": "Invalid input or unknown parent (VALIDATION_FAILED).",
+            "description": "Invalid input, unknown parent, a smart list as parent or an empty search (VALIDATION_FAILED).",
             "content": {
               "application/json": {
                 "schema": {
@@ -7786,7 +7803,7 @@
           "Collections"
         ],
         "summary": "Rename, recolor or move a collection",
-        "description": "`parentId` moves the collection with everything below it; it cannot be moved into itself or one of its sub-collections.",
+        "description": "`parentId` moves the collection with everything below it; it cannot be moved into itself, one of its sub-collections or a smart list. `smartQuery` changes the search of a smart list.",
         "security": [
           {
             "session": []
@@ -7828,7 +7845,7 @@
             }
           },
           "400": {
-            "description": "Invalid input, unknown parent or a cycle (VALIDATION_FAILED).",
+            "description": "Invalid input, unknown parent, a cycle, a smart list as parent or `smartQuery` on a normal collection (VALIDATION_FAILED).",
             "content": {
               "application/json": {
                 "schema": {

@@ -25,6 +25,7 @@ import {
   type BulkResponse,
 } from '@hort/shared';
 import { AppError } from '../errors.js';
+import { smartListError } from './collections.js';
 import { resolveTagIds } from './tags.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -138,11 +139,12 @@ function takeSnapshot(db: DbExecutor, rows: Row[], action: BulkAction): AuditSna
 
 function assertOwnCollection(db: DbExecutor, userId: string, collectionId: string) {
   const owned = db
-    .select({ id: collections.id })
+    .select({ id: collections.id, isSmart: collections.isSmart })
     .from(collections)
     .where(and(eq(collections.id, collectionId), eq(collections.userId, userId)))
     .get();
   if (!owned) throw new AppError('VALIDATION_FAILED', 'Unknown collection');
+  if (owned.isSmart) throw smartListError();
 }
 
 /** Adds bookmarks to the end of a collection; ones already in it keep their position. */

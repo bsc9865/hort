@@ -2431,8 +2431,8 @@ export interface paths {
         };
         put?: never;
         /**
-         * Create a collection
-         * @description New collections go to the end of their parent.
+         * Create a collection or smart list
+         * @description New collections go to the end of their parent. With `smartQuery` it becomes a smart list: a saved search (docs/search.md) whose results it shows. Smart lists hold no bookmarks of their own and cannot have sub-collections.
          */
         post: {
             parameters: {
@@ -2456,7 +2456,7 @@ export interface paths {
                         "application/json": components["schemas"]["CollectionSummary"];
                     };
                 };
-                /** @description Invalid input or unknown parent (VALIDATION_FAILED). */
+                /** @description Invalid input, unknown parent, a smart list as parent or an empty search (VALIDATION_FAILED). */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -2540,7 +2540,7 @@ export interface paths {
         head?: never;
         /**
          * Rename, recolor or move a collection
-         * @description `parentId` moves the collection with everything below it; it cannot be moved into itself or one of its sub-collections.
+         * @description `parentId` moves the collection with everything below it; it cannot be moved into itself, one of its sub-collections or a smart list. `smartQuery` changes the search of a smart list.
          */
         patch: {
             parameters: {
@@ -2566,7 +2566,7 @@ export interface paths {
                         "application/json": components["schemas"]["CollectionSummary"];
                     };
                 };
-                /** @description Invalid input, unknown parent or a cycle (VALIDATION_FAILED). */
+                /** @description Invalid input, unknown parent, a cycle, a smart list as parent or `smartQuery` on a normal collection (VALIDATION_FAILED). */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -7255,18 +7255,21 @@ export interface components {
             /** @enum {string|null} */
             color: "slate" | "red" | "orange" | "amber" | "green" | "teal" | "blue" | "indigo" | "purple" | "pink" | null;
             bookmarkCount: number;
+            smartQuery: string | null;
         };
         CreateCollectionRequest: {
             name: string;
             parentId?: string | null;
             /** @enum {string|null} */
             color?: "slate" | "red" | "orange" | "amber" | "green" | "teal" | "blue" | "indigo" | "purple" | "pink" | null;
+            smartQuery?: string;
         };
         UpdateCollectionRequest: {
             name?: string;
             parentId?: string | null;
             /** @enum {string|null} */
             color?: "slate" | "red" | "orange" | "amber" | "green" | "teal" | "blue" | "indigo" | "purple" | "pink" | null;
+            smartQuery?: string;
         };
         DeleteCollectionResponse: {
             collectionsDeleted: number;
