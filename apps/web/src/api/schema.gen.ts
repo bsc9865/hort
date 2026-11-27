@@ -1166,8 +1166,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Import a bookmarks file (Netscape HTML or Hort JSON export)
-         * @description Accepts the HTML bookmarks export of browsers and most bookmark services (folders become nested collections, duplicate URLs within the file are merged) and Hort's own JSON export (complete restore with new ids; cockpit tabs are appended). Runs in one transaction; favicons and preview images follow in the background.
+         * Import a bookmarks file (browsers, bookmark services, Hort JSON export)
+         * @description Recognizes the format by content: the HTML bookmarks export of browsers and most services (Netscape format), Raindrop.io CSV, Pocket (CSV/ZIP or the classic HTML), Pinboard JSON, Instapaper CSV, Linkwarden JSON, Karakeep JSON, Omnivore (ZIP or metadata JSON) and Hort's own JSON export (complete restore with new ids; cockpit tabs are appended). Folders become nested collections, read state and favorites are kept, duplicate URLs within the file are merged. Runs in one transaction; favicons and preview images follow in the background. The response names the recognized `format`.
          */
         post: {
             parameters: {
@@ -4613,6 +4613,8 @@ export interface components {
             restored: number;
         };
         ImportResult: {
+            /** @enum {string} */
+            format: "netscape" | "hort" | "raindrop" | "pocket" | "pinboard" | "instapaper" | "linkwarden" | "karakeep" | "omnivore";
             created: number;
             duplicatesSkipped: number;
             merged: number;

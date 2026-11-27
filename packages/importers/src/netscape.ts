@@ -13,10 +13,14 @@ export interface ImportedBookmark {
   folderPath: string[];
   /** Embedded favicon as data: URL (Firefox/Chrome exports), if present and small. */
   iconDataUrl: string | null;
+  /** Read state from read-later services (null: the default, unread). */
+  readState: 'unread' | 'reading' | 'read' | null;
+  /** Favorite / starred in the source service. */
+  pinned: boolean;
 }
 
 export interface SkippedEntry {
-  reason: 'unsupported_scheme' | 'invalid_url';
+  reason: 'unsupported_scheme' | 'invalid_url' | 'no_url';
   title: string;
 }
 
@@ -34,14 +38,14 @@ export class InvalidImportFileError extends Error {
   }
 }
 
-const TITLE_MAX = 500;
-const DESCRIPTION_MAX = 2000;
-const NOTE_MAX = 100_000;
+export const TITLE_MAX = 500;
+export const DESCRIPTION_MAX = 2000;
+export const NOTE_MAX = 100_000;
 const TAG_MAX = 100;
-const FOLDER_MAX = 200;
+export const FOLDER_MAX = 200;
 const ICON_MAX_CHARS = 90_000; // ≈ 64 KB decoded
 
-function clip(value: string, max: number): string {
+export function clip(value: string, max: number): string {
   const text = value.replace(/\s+/g, ' ').trim();
   return text.length > max ? text.slice(0, max) : text;
 }
@@ -158,6 +162,8 @@ export function parseNetscapeBookmarks(html: string): ParsedImport {
               addedAt: parseTimestamp(attrs.add_date),
               folderPath: path(),
               iconDataUrl: iconDataUrl(attrs.icon),
+              readState: null,
+              pinned: false,
             };
             bookmarks.push(last);
           }

@@ -32,6 +32,8 @@ interface Group {
   note: string;
   iconDataUrl: string | null;
   addedAt: Date | null;
+  readState: ImportedBookmark['readState'];
+  pinned: boolean;
   tags: Map<string, string>; // lower-case → display name
   folderKeys: Set<string>;
 }
@@ -58,6 +60,8 @@ function groupByUrl(items: ImportedBookmark[]): Map<string, Group> {
         note: item.note,
         iconDataUrl: item.iconDataUrl,
         addedAt: item.addedAt,
+        readState: item.readState,
+        pinned: item.pinned,
         tags: new Map(),
         folderKeys: new Set(),
       };
@@ -66,6 +70,8 @@ function groupByUrl(items: ImportedBookmark[]): Map<string, Group> {
       group.description ||= item.description;
       group.note ||= item.note;
       group.iconDataUrl ??= item.iconDataUrl;
+      group.readState ??= item.readState;
+      group.pinned ||= item.pinned;
       if (item.addedAt && (!group.addedAt || item.addedAt < group.addedAt))
         group.addedAt = item.addedAt;
     }
@@ -87,7 +93,7 @@ export function applyImport(
   userId: string,
   parsed: ParsedImport,
   options: ImportOptions,
-): ImportResult {
+): Omit<ImportResult, 'format'> {
   const groups = groupByUrl(parsed.bookmarks);
   const merged = parsed.bookmarks.length - groups.size;
 
@@ -191,6 +197,8 @@ export function applyImport(
         description: group.description,
         note: group.note,
         source: 'import',
+        readState: group.readState ?? 'unread',
+        pinned: group.pinned,
         faviconAssetId,
         metadataState: 'pending',
         createdAt,

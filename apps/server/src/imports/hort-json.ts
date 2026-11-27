@@ -55,7 +55,7 @@ export function applyHortImport(
   userId: string,
   data: ExportV1,
   options: ImportOptions,
-): ImportResult {
+): Omit<ImportResult, 'format'> {
   return db.transaction((tx) => {
     // ---- tags (unique per user by name, case-insensitive) ----
     const tagIdByLower = new Map(

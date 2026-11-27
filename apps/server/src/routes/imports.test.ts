@@ -35,6 +35,7 @@ describe('POST /api/imports', () => {
     const res = await upload(SAMPLE_EXPORT);
     expect(res.status).toBe(200);
     expect(importResultSchema.parse(await res.json())).toMatchObject({
+      format: 'netscape',
       created: 3,
       merged: 1,
       invalidSkipped: 1,
@@ -58,6 +59,40 @@ describe('POST /api/imports', () => {
       tags: ['dev', 'shared'],
       collectionPaths: ['Private', 'Work / Tools'],
     });
+  });
+
+  it('recognizes other services by content and keeps read state and favorites', async () => {
+    const { client, upload } = await signedIn();
+    const csv = [
+      'URL,Title,Selection,Folder,Timestamp,Tags',
+      'https://a.example/,Archived one,,Archive,1700000000,"[""longread""]"',
+      'https://b.example/,Starred one,,Starred,1700000001,[]',
+      'https://c.example/,In a folder,,Recipes,1700000002,[]',
+    ].join('\n');
+    const res = await upload(csv);
+    expect(importResultSchema.parse(await res.json())).toMatchObject({
+      format: 'instapaper',
+      created: 3,
+      collectionsCreated: 1,
+      tagsCreated: 1,
+    });
+    const list = bookmarkListResponseSchema.parse(
+      await (await client.get('/api/bookmarks')).json(),
+    );
+    const byTitle = (title: string) => list.items.find((b) => b.title === title);
+    expect(byTitle('Archived one')).toMatchObject({
+      readState: 'read',
+      pinned: false,
+      tags: ['longread'],
+    });
+    expect(byTitle('Starred one')).toMatchObject({ readState: 'unread', pinned: true });
+    expect(byTitle('In a folder')?.collectionPaths).toEqual(['Recipes']);
+    expect(byTitle('Archived one')?.createdAt).toBe(new Date(1_700_000_000_000).toISOString());
+  });
+
+  it('explains files of an unknown JSON shape', async () => {
+    const { upload } = await signedIn();
+    await expectApiError(await upload('{"hello":"world"}'), 422, 'INVALID_IMPORT_FILE');
   });
 
   it('honors skipDuplicates=false', async () => {

@@ -1,10 +1,5 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
-import {
-  InvalidImportFileError,
-  looksLikeHortExport,
-  parseHortExport,
-  parseNetscapeBookmarks,
-} from '@hort/importers';
+import { InvalidImportFileError, parseImportFile } from '@hort/importers';
 import { IMPORT_MAX_BYTES, importResultSchema } from '@hort/shared';
 import { bodyLimit } from 'hono/body-limit';
 import type { AppEnv } from '../app.js';
@@ -19,9 +14,9 @@ const importRoute = createRoute({
   method: 'post',
   path: '/imports',
   tags: ['Import & export'],
-  summary: 'Import a bookmarks file (Netscape HTML or Hort JSON export)',
+  summary: 'Import a bookmarks file (browsers, bookmark services, Hort JSON export)',
   description:
-    "Accepts the HTML bookmarks export of browsers and most bookmark services (folders become nested collections, duplicate URLs within the file are merged) and Hort's own JSON export (complete restore with new ids; cockpit tabs are appended). Runs in one transaction; favicons and preview images follow in the background.",
+    "Recognizes the format by content: the HTML bookmarks export of browsers and most services (Netscape format), Raindrop.io CSV, Pocket (CSV/ZIP or the classic HTML), Pinboard JSON, Instapaper CSV, Linkwarden JSON, Karakeep JSON, Omnivore (ZIP or metadata JSON) and Hort's own JSON export (complete restore with new ids; cockpit tabs are appended). Folders become nested collections, read state and favorites are kept, duplicate URLs within the file are merged. Runs in one transaction; favicons and preview images follow in the background. The response names the recognized `format`.",
   security,
   request: {
     body: {
@@ -71,19 +66,17 @@ export function importRoutes() {
 
     const buffer = Buffer.from(await form.file.arrayBuffer());
     const options = { skipDuplicates: form.skipDuplicates !== 'false' };
-    const text = buffer.toString('utf8');
     let result;
     try {
-      // Hort's own JSON export (backup/restore) or a Netscape HTML file from anywhere else.
-      result = looksLikeHortExport(text)
-        ? applyHortImport(db, user.id, parseHortExport(text), options)
-        : applyImport(
-            db,
-            services.assets,
-            user.id,
-            parseNetscapeBookmarks(decodeHtml(buffer, form.file.type)),
-            options,
-          );
+      // Recognized by content: Hort's own JSON export (restore) or another tool's export.
+      const detected = parseImportFile(buffer, (data) => decodeHtml(data, form.file.type));
+      result =
+        detected.format === 'hort'
+          ? { format: detected.format, ...applyHortImport(db, user.id, detected.data, options) }
+          : {
+              format: detected.format,
+              ...applyImport(db, services.assets, user.id, detected.parsed, options),
+            };
     } catch (error) {
       if (error instanceof InvalidImportFileError) {
         throw new AppError('INVALID_IMPORT_FILE', error.message);
