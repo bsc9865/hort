@@ -6,6 +6,7 @@ import { Button } from '../../components/Button.js';
 import { useLogout } from '../../lib/use-logout.js';
 import { ApiTokensSection } from '../../components/ApiTokensSection.js';
 import { TwoFactorSection } from '../../components/TwoFactorSection.js';
+import { BackupSection } from '../../components/BackupSection.js';
 import { BookmarkletSection } from '../../components/BookmarkletSection.js';
 import { InstallSection } from '../../components/InstallSection.js';
 import { SharedLinksSection } from '../../components/SharedLinksSection.js';
@@ -46,6 +47,7 @@ function SettingsPage() {
       <SharedLinksSection />
       <TwoFactorSection />
       <ApiTokensSection />
+      {user?.role === 'admin' ? <BackupSection /> : null}
       <section
         aria-labelledby="account"
         className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-6"
