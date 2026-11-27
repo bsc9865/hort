@@ -109,7 +109,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 
 - [ ] P2 REST API with scoped API tokens; OpenAPI docs page – tokens done (read/write scopes), docs page pending
 - [ ] P2 Webhooks (bookmark created/updated/deleted)
-- [ ] P2 Automatic backups (scheduled JSON export + DB file to local path / WebDAV / S3-compatible)
+- [x] P2 Automatic backups (scheduled JSON export + DB file to local path / WebDAV / S3-compatible)
 - [x] P2 2FA (TOTP)
 
 ## Phase 3 – Differentiators (the "ultimate" tool)

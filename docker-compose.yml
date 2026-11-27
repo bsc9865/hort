@@ -13,6 +13,8 @@ services:
       PUBLIC_URL: ${PUBLIC_URL:-}
       # Set to "true" when a trusted reverse proxy sets X-Forwarded-* headers.
       TRUST_PROXY: ${TRUST_PROXY:-false}
+      # Time zone for scheduled backups, e.g. Europe/Berlin.
+      TZ: ${TZ:-UTC}
     volumes:
       - hort-data:/data # database and archived pages – back up this volume
     # Hardening: the app only writes to /data.

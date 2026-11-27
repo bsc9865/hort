@@ -31,6 +31,10 @@ within 5 minutes. Setting it up (`/api/auth/2fa`, `/setup`, `/enable`, `/disable
 `/recovery-codes`) needs a browser session. API tokens are not affected. See
 [ADR 0038](adr/0038-two-factor-sign-in.md).
 
+### Administration
+
+`/api/admin/*` (backups) needs an administrator with a browser session; API tokens are refused.
+
 ## Examples
 
 ```

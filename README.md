@@ -64,6 +64,7 @@ All settings are environment variables (in `docker-compose.yml` or a `.env` file
 | `DATA_DIR`               | `/data` (Docker), `./data` | Database and (later) archived pages.                                                                                    |
 | `WEB_DIR`                | bundled web app            | Directory of the built web app.                                                                                         |
 | `NODE_ENV`               | `production`               | `development`, `production` or `test`.                                                                                  |
+| `TZ`                     | `UTC`                      | Time zone for scheduled backups, e.g. `Europe/Berlin`.                                                                  |
 
 ### Behind a reverse proxy (HTTPS)
 
@@ -84,8 +85,14 @@ hort.example.org {
 
 ### Backup
 
-Everything lives in the `hort-data` volume (`/data/hort.db`). For a consistent copy, stop the
-container briefly (on shutdown the database is checkpointed into a single file):
+**Settings → Automatic backups** (administrators) writes a backup on a schedule – a consistent
+database snapshot plus a JSON export per user, as one ZIP – to a local folder, a WebDAV server
+(Nextcloud, NAS) or S3-compatible storage, and keeps the last N. Details and restoring:
+[docs/backup.md](docs/backup.md).
+
+Everything lives in the `hort-data` volume (`/data/hort.db`, plus archived pages and images).
+For a manual copy of the whole volume, stop the container briefly (on shutdown the database is
+checkpointed into a single file):
 
 ```sh
 docker compose stop hort
