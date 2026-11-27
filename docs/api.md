@@ -68,6 +68,13 @@ saved position and read state; `PUT /api/bookmarks/{id}/progress` (`{"progress":
 position. Typography lives in the settings (`readerFont`, `readerFontSize`, `readerWidth`,
 `readerTheme`). See [ADR 0033](adr/0033-reader-view.md).
 
+## Highlights
+
+`POST /api/bookmarks/{id}/highlights` (`{"text":"…","prefix":"…","suffix":"…","position":120,"color":"green"}`)
+highlights text of the reader view; `GET` on the same path lists them, `PATCH`/`DELETE
+/api/highlights/{id}` change or remove one, `GET /api/highlights?q=…&color=…` lists all. See
+[ADR 0035](adr/0035-highlights.md).
+
 ## Link checks
 
 Every bookmark carries `linkCheck` (`state`: `ok`, `redirect`, `broken`, `failing`, `blocked`;

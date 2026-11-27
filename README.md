@@ -143,7 +143,8 @@ domains are never archived and shows the space used. Pages that ask not to be ar
 
 **Read** next to an archived bookmark opens a calm reader view with your choice of font, size,
 line width and colors (light, sepia, dark – saved for all your devices). Hort remembers where
-you stopped and marks the bookmark as read when you reach the end.
+you stopped and marks the bookmark as read when you reach the end. Select text to highlight it
+in one of five colors and add notes; **Library → Highlights** collects them all.
 
 ## Dead links
 

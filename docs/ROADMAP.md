@@ -80,7 +80,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 
 - [x] P2 Automatic snapshot on save: single-file HTML, readable view (Readability), screenshot, optional PDF
 - [x] P2 Reader view with typography settings, progress, read state
-- [ ] P2 Highlights with colors and notes; highlight list per bookmark and global
+- [x] P2 Highlights with colors and notes; highlight list per bookmark and global
 - [x] P2 Full-text search inside archived content
 - [ ] P3 Optional Wayback Machine snapshot on save (per-collection setting)
 - [ ] P3 Dead link → automatically offer archived copy; redirect detection updates URL (with confirmation)
