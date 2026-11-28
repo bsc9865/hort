@@ -21,6 +21,7 @@ import { Route as AppDuplicatesRouteImport } from './routes/_app/duplicates'
 import { Route as AppHighlightsRouteImport } from './routes/_app/highlights'
 import { Route as AppLibraryRouteImport } from './routes/_app/library'
 import { Route as AppRediscoverRouteImport } from './routes/_app/rediscover'
+import { Route as AppReviewRouteImport } from './routes/_app/review'
 import { Route as AppRulesRouteImport } from './routes/_app/rules'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppTagsRouteImport } from './routes/_app/tags'
@@ -89,6 +90,11 @@ const AppRediscoverRoute = AppRediscoverRouteImport.update({
   path: '/rediscover',
   getParentRoute: () => AppRoute,
 } as any)
+const AppReviewRoute = AppReviewRouteImport.update({
+  id: '/review',
+  path: '/review',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppRulesRoute = AppRulesRouteImport.update({
   id: '/rules',
   path: '/rules',
@@ -142,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/highlights': typeof AppHighlightsRoute
   '/library': typeof AppLibraryRoute
   '/rediscover': typeof AppRediscoverRoute
+  '/review': typeof AppReviewRoute
   '/rules': typeof AppRulesRoute
   '/settings': typeof AppSettingsRoute
   '/tags': typeof AppTagsRoute
@@ -162,6 +169,7 @@ export interface FileRoutesByTo {
   '/highlights': typeof AppHighlightsRoute
   '/library': typeof AppLibraryRoute
   '/rediscover': typeof AppRediscoverRoute
+  '/review': typeof AppReviewRoute
   '/rules': typeof AppRulesRoute
   '/settings': typeof AppSettingsRoute
   '/tags': typeof AppTagsRoute
@@ -185,6 +193,7 @@ export interface FileRoutesById {
   '/_app/highlights': typeof AppHighlightsRoute
   '/_app/library': typeof AppLibraryRoute
   '/_app/rediscover': typeof AppRediscoverRoute
+  '/_app/review': typeof AppReviewRoute
   '/_app/rules': typeof AppRulesRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/tags': typeof AppTagsRoute
@@ -209,6 +218,7 @@ export interface FileRouteTypes {
     | '/highlights'
     | '/library'
     | '/rediscover'
+    | '/review'
     | '/rules'
     | '/settings'
     | '/tags'
@@ -229,6 +239,7 @@ export interface FileRouteTypes {
     | '/highlights'
     | '/library'
     | '/rediscover'
+    | '/review'
     | '/rules'
     | '/settings'
     | '/tags'
@@ -251,6 +262,7 @@ export interface FileRouteTypes {
     | '/_app/highlights'
     | '/_app/library'
     | '/_app/rediscover'
+    | '/_app/review'
     | '/_app/rules'
     | '/_app/settings'
     | '/_app/tags'
@@ -359,6 +371,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRediscoverRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/review': {
+      id: '/_app/review'
+      path: '/review'
+      fullPath: '/review'
+      preLoaderRoute: typeof AppReviewRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/rules': {
       id: '/_app/rules'
       path: '/rules'
@@ -424,6 +443,7 @@ interface AppRouteChildren {
   AppHighlightsRoute: typeof AppHighlightsRoute
   AppLibraryRoute: typeof AppLibraryRoute
   AppRediscoverRoute: typeof AppRediscoverRoute
+  AppReviewRoute: typeof AppReviewRoute
   AppRulesRoute: typeof AppRulesRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppTagsRoute: typeof AppTagsRoute
@@ -439,6 +459,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppHighlightsRoute: AppHighlightsRoute,
   AppLibraryRoute: AppLibraryRoute,
   AppRediscoverRoute: AppRediscoverRoute,
+  AppReviewRoute: AppReviewRoute,
   AppRulesRoute: AppRulesRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppTagsRoute: AppTagsRoute,

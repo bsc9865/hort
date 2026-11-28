@@ -781,7 +781,9 @@
     "goTidy": "Tidy up",
     "tidyKeywords": "suggestions catalog cockpit usage unused",
     "goRediscover": "Rediscover",
-    "rediscoverKeywords": "reminders on this day random digest"
+    "rediscoverKeywords": "reminders on this day random digest",
+    "goReview": "Review highlights",
+    "reviewKeywords": "review learn spaced repetition flashcards"
   },
   "bulk": {
     "select": "Select",
@@ -1605,5 +1607,25 @@
     "disabled": "Feed turned off.",
     "enable": "Turn feed on",
     "enabled": "Feed turned on."
+  },
+  "review": {
+    "title": "Review highlights",
+    "intro": "Your highlights at growing intervals: what you remember well comes back less often, what you don’t, soon. Keys 1–4 grade.",
+    "start_one": "Review ({{count}} due)",
+    "start_other": "Review ({{count}} due)",
+    "progress": "{{done}} of {{total}}",
+    "cardLabel": "Highlight",
+    "showNote": "Show note",
+    "gradeLabel": "How well do you remember it?",
+    "grades": {
+      "again": "Again",
+      "hard": "Hard",
+      "good": "Good",
+      "easy": "Easy"
+    },
+    "finished_one": "Done: reviewed {{count}} highlight.",
+    "finished_other": "Done: reviewed {{count}} highlights.",
+    "nothingDue": "Nothing is due right now.",
+    "toHighlights": "Go to highlights"
   }
 }

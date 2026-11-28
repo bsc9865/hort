@@ -781,7 +781,9 @@
     "goTidy": "Aufräumen",
     "tidyKeywords": "vorschläge katalog cockpit nutzung ungenutzt",
     "goRediscover": "Wiederentdecken",
-    "rediscoverKeywords": "erinnerungen an diesem tag zufall rückblick"
+    "rediscoverKeywords": "erinnerungen an diesem tag zufall rückblick",
+    "goReview": "Markierungen wiederholen",
+    "reviewKeywords": "wiederholen lernen spaced repetition karteikarten"
   },
   "bulk": {
     "select": "Auswählen",
@@ -1605,5 +1607,25 @@
     "disabled": "Feed ausgeschaltet.",
     "enable": "Feed einschalten",
     "enabled": "Feed eingeschaltet."
+  },
+  "review": {
+    "title": "Markierungen wiederholen",
+    "intro": "Deine Markierungen in wachsenden Abständen: Was du gut erinnerst, kommt seltener, was nicht, bald wieder. Tasten 1–4 bewerten.",
+    "start_one": "Wiederholen ({{count}} fällig)",
+    "start_other": "Wiederholen ({{count}} fällig)",
+    "progress": "{{done}} von {{total}}",
+    "cardLabel": "Markierung",
+    "showNote": "Notiz zeigen",
+    "gradeLabel": "Wie gut erinnerst du dich?",
+    "grades": {
+      "again": "Nochmal",
+      "hard": "Schwer",
+      "good": "Gut",
+      "easy": "Leicht"
+    },
+    "finished_one": "Fertig: {{count}} Markierung wiederholt.",
+    "finished_other": "Fertig: {{count}} Markierungen wiederholt.",
+    "nothingDue": "Gerade ist nichts fällig.",
+    "toHighlights": "Zu den Markierungen"
   }
 }

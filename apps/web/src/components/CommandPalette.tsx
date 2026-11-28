@@ -133,6 +133,12 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
       run: go('/rules'),
     },
     {
+      id: 'go-review',
+      label: t('palette.goReview'),
+      keywords: t('palette.reviewKeywords'),
+      run: go('/review'),
+    },
+    {
       id: 'go-rediscover',
       label: t('palette.goRediscover'),
       keywords: t('palette.rediscoverKeywords'),

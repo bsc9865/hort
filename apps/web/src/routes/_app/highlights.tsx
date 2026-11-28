@@ -1,5 +1,5 @@
 import { HIGHLIGHT_COLORS, type HighlightColor } from '@hort/shared';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +7,7 @@ import { allHighlightsQuery } from '../../api/highlights.js';
 import { Button } from '../../components/Button.js';
 import { ErrorAlert } from '../../components/ErrorAlert.js';
 import { Markdown } from '../../lib/markdown.js';
+import { reviewQueueQuery } from '../../api/review.js';
 import { useDebounced } from '../../lib/use-debounced.js';
 
 /** All highlights across the library, newest first (ADR 0035). */
@@ -14,6 +15,7 @@ export const Route = createFileRoute('/_app/highlights')({ component: Highlights
 
 function HighlightsPage() {
   const { t, i18n } = useTranslation();
+  const reviewDue = useQuery(reviewQueueQuery).data?.dueCount ?? 0;
   const searchId = useId();
   const colorId = useId();
   const [text, setText] = useState('');
@@ -27,7 +29,15 @@ function HighlightsPage() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-4">
-      <h1 className="text-2xl font-semibold">{t('highlights.title')}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-semibold">{t('highlights.title')}</h1>
+        <Link
+          to="/review"
+          className="rounded-md border border-border px-3 py-1.5 text-sm font-medium hover:bg-bg"
+        >
+          {t('review.start', { count: reviewDue })}
+        </Link>
+      </div>
       <p className="text-sm text-muted">{t('highlights.intro')}</p>
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1">
