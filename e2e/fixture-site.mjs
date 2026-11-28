@@ -53,6 +53,8 @@ const fakeEmbedding = (text) => {
   return vector;
 };
 
+/** Names of /changing/<name> pages that show their second version. */
+const changed = new Set();
 /** Names of /vanishing/<name> pages that were switched off. */
 const vanished = new Set();
 
@@ -102,6 +104,23 @@ createServer((req, res) => {
   // A page that moved for good.
   if (path === '/moved') {
     res.writeHead(301, { location: '/article?moved=1' }).end();
+    return;
+  }
+  // Pages whose text changes: POST /changing/<name>/next switches to the second version.
+  const changing = /^\/changing\/([\w-]+)(\/next)?$/.exec(path);
+  if (changing) {
+    const name = changing[1] ?? '';
+    if (changing[2] && req.method === 'POST') {
+      changed.add(name);
+      res.writeHead(204).end();
+      return;
+    }
+    const last = changed.has(name) ? 'Version two adds a dark mode.' : 'Version one is out.';
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(`<!doctype html>
+<html lang="en"><head><title>Release Notes</title></head><body>
+<nav>Visited ${String(Date.now())}</nav><article><h1>Release Notes</h1>
+${Array.from({ length: 6 }, (_, i) => `<p>Note ${String(i + 1)}: every release of the fixture app is described here in enough words to count as an article.</p>`).join('\n')}
+<p>${last}</p></article></body></html>`);
     return;
   }
   // Pages that disappear: POST /vanishing/<name>/off and /vanishing/<name> answers 404.
