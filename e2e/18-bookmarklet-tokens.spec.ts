@@ -78,6 +78,16 @@ test('API tokens are created once, work and can be revoked', async ({ page, play
     (await api.post('/api/bookmarks', { data: { url: `${FIXTURE_ORIGIN}/x` } })).status(),
   ).toBe(403);
 
+  // The same token works for AI assistants over MCP (read-only: only the reading tools).
+  await section.getByText('Connect AI assistants (MCP)').click();
+  await expect(section.getByText(/\/api\/mcp$/).first()).toBeVisible();
+  const mcp = await api.post('/api/mcp', {
+    data: { jsonrpc: '2.0', id: 1, method: 'tools/list' },
+  });
+  const tools = ((await mcp.json()) as { result: { tools: { name: string }[] } }).result.tools;
+  expect(tools.map((tool) => tool.name)).toContain('search_bookmarks');
+  expect(tools.map((tool) => tool.name)).not.toContain('add_bookmark');
+
   await section.getByRole('button', { name: 'Revoke: E2E script' }).click();
   await section.getByRole('alert').getByRole('button', { name: 'Revoke' }).click();
   await expect(section.getByText(/E2E script/)).toHaveCount(0);
