@@ -60,6 +60,7 @@ All settings are environment variables (in `docker-compose.yml` or a `.env` file
 | `ARCHIVE`                | `true`                     | Archive saved pages with the bundled headless Chromium (users choose in their settings what is archived).                 |
 | `CHROMIUM_PATH`          | image: headless Chromium   | Browser used for archiving.                                                                                               |
 | `AI_DISABLED`            | `false`                    | Turn all AI features off for good and hide them (AI is optional and off by default anyway; see [docs/ai.md](docs/ai.md)). |
+| `UPLOAD_MAX_MB`          | `25`                       | Largest file upload in MB (notes and files, see [ADR 0060](docs/adr/0060-notes-and-uploads.md)).                          |
 | `PORT`                   | `3000`                     | Port inside the container.                                                                                                |
 | `HOST`                   | `0.0.0.0`                  | Bind address.                                                                                                             |
 | `DATA_DIR`               | `/data` (Docker), `./data` | Database and (later) archived pages.                                                                                      |
@@ -116,6 +117,12 @@ one scrolling row, with **All tabs** to find any of them.
 Rarely used links go to the catalog: drag a cockpit link onto the catalog drop zone or use
 "Move to catalog" in the group dialog. They disappear from the cockpit but stay searchable, and
 "Back to cockpit" (Library → Catalog) puts them back exactly where they were.
+
+## Notes and files
+
+**Add** also saves a **note** (Markdown) or uploads a **file** – images, PDFs and anything else up
+to 25 MB (`UPLOAD_MAX_MB`). They get tags and collections like links; uploads are part of the
+backup.
 
 ## Saving from the browser
 

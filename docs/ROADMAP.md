@@ -89,7 +89,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 **Capture everywhere**
 
 - [ ] P2 PWA Web Share Target (Android/desktop); iOS Shortcut – share target done, iOS Shortcut pending
-- [ ] P2 Save notes, images, PDFs, files (uploads with size limits)
+- [x] P2 Save notes, images, PDFs, files (uploads with size limits)
 - [ ] P3 Save-by-email (IMAP inbox polling or inbound address, self-host config)
 - [x] P2 Importers: Raindrop, Pocket, Pinboard, Instapaper, Linkwarden, Karakeep, Omnivore exports
 

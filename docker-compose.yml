@@ -17,6 +17,7 @@ services:
       TZ: ${TZ:-UTC}
       # "true" removes all (optional, off by default) AI features, see docs/ai.md.
       AI_DISABLED: ${AI_DISABLED:-false}
+      UPLOAD_MAX_MB: ${UPLOAD_MAX_MB:-25}
     volumes:
       - hort-data:/data # database and archived pages – back up this volume
     # Hardening: the app only writes to /data.
