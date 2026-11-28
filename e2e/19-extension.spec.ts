@@ -145,3 +145,52 @@ test('extension saves all tabs of a window into a new collection', async ({ page
   ).json()) as { bookmark: { title: string; tags: string[]; source: string } };
   expect(one.bookmark).toMatchObject({ title: 'Tab One', tags: ['session'], source: 'extension' });
 });
+
+test('extension quick find and address-bar keyword find saved bookmarks', async ({
+  page,
+  request,
+}) => {
+  await ensureAdmin(request);
+  await login(page);
+  await page.request.post('/api/bookmarks', {
+    data: { url: `${FIXTURE_ORIGIN}/article?quickfind=1`, title: 'Quickfind target page' },
+  });
+
+  // The manifest registers the keyword and the hotkey; the background worker is running.
+  const quick = await context.newPage();
+  await quick.goto(`chrome-extension://${extensionId}/quickfind.html`);
+  const manifest = await quick.evaluate(() =>
+    (
+      globalThis as unknown as {
+        chrome: {
+          runtime: {
+            getManifest: () => {
+              omnibox?: { keyword: string };
+              commands?: Record<string, { suggested_key?: unknown }>;
+            };
+          };
+        };
+      }
+    ).chrome.runtime.getManifest(),
+  );
+  expect(manifest.omnibox).toEqual({ keyword: 'hort' });
+  expect(manifest.commands?.['quick-find']?.suggested_key).toEqual({ default: 'Alt+Shift+F' });
+  expect(context.serviceWorkers().some((w) => w.url().includes(extensionId))).toBe(true);
+
+  // Quick find (connection from the first test): type, arrow keys, Enter opens a new tab.
+  const box = quick.getByRole('combobox', { name: 'Search bookmarks' });
+  await expect(box).toBeFocused();
+  await box.fill('quickfind target');
+  await expect(quick.getByRole('option', { name: /Quickfind target page/ })).toBeVisible();
+  await expectNoA11yViolations(quick);
+  const opened = context.waitForEvent('page');
+  const closed = quick.waitForEvent('close');
+  // Enter opens the bookmark and closes the quick-find window (which ends the key press).
+  await quick.keyboard.press('Enter').catch((error: unknown) => {
+    if (!quick.isClosed()) throw error;
+  });
+  const target = await opened;
+  await closed;
+  await expect(target).toHaveURL(`${FIXTURE_ORIGIN}/article?quickfind=1`);
+  await target.close();
+});
