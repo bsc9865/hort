@@ -233,6 +233,7 @@ saved on this day in earlier years and a few random finds.
 Optional: with an SMTP server (Settings → E-mail, admins) Hort mails password reset links
 ("Forgot your password?") and the daily or weekly digests people choose under Settings →
 Notifications. Set `PUBLIC_URL` so the links in mails work.
+With an IMAP mailbox (Settings → Save by e-mail), everyone gets a secret address to mail links to.
 
 ## Rules
 
