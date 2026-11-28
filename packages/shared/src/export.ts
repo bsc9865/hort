@@ -165,7 +165,7 @@ export type ExportRule = z.infer<typeof exportRuleSchema>;
 export type ExportCollection = z.infer<typeof exportCollectionSchema>;
 export type ExportDashboardTab = z.infer<typeof exportDashboardTabSchema>;
 
-export const EXPORT_FORMATS = ['json', 'html', 'csv', 'markdown'] as const;
+export const EXPORT_FORMATS = ['json', 'html', 'csv', 'markdown', 'obsidian'] as const;
 export const exportFormatSchema = z.enum(EXPORT_FORMATS);
 export type ExportFormat = z.infer<typeof exportFormatSchema>;
 

@@ -1545,12 +1545,12 @@ export interface paths {
         };
         /**
          * Download all your bookmarks
-         * @description `json` is the complete, versioned Hort export (backup/restore, see docs/export-format.md). `html` (Netscape bookmark file) imports into browsers and most services; `structure=cockpit` uses tabs and groups as folders instead of collections. `csv` and `markdown` are for spreadsheets and notes. Only `json` contains the trash.
+         * @description `json` is the complete, versioned Hort export (backup/restore, see docs/export-format.md). `html` (Netscape bookmark file) imports into browsers and most services; `structure=cockpit` uses tabs and groups as folders instead of collections. `csv` and `markdown` are for spreadsheets and notes. `obsidian` is a ZIP with one Markdown note per bookmark (front matter, note, highlights), in folders per collection – for Obsidian or any Markdown notes app. Only `json` contains the trash.
          */
         get: {
             parameters: {
                 query?: {
-                    format?: "json" | "html" | "csv" | "markdown";
+                    format?: "json" | "html" | "csv" | "markdown" | "obsidian";
                     structure?: "collections" | "cockpit";
                 };
                 header?: never;
@@ -1569,6 +1569,7 @@ export interface paths {
                         "text/html": string;
                         "text/csv": string;
                         "text/markdown": string;
+                        "application/zip": string;
                     };
                 };
                 /** @description Unknown format (VALIDATION_FAILED). */

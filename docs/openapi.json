@@ -7510,7 +7510,7 @@
           "Import & export"
         ],
         "summary": "Download all your bookmarks",
-        "description": "`json` is the complete, versioned Hort export (backup/restore, see docs/export-format.md). `html` (Netscape bookmark file) imports into browsers and most services; `structure=cockpit` uses tabs and groups as folders instead of collections. `csv` and `markdown` are for spreadsheets and notes. Only `json` contains the trash.",
+        "description": "`json` is the complete, versioned Hort export (backup/restore, see docs/export-format.md). `html` (Netscape bookmark file) imports into browsers and most services; `structure=cockpit` uses tabs and groups as folders instead of collections. `csv` and `markdown` are for spreadsheets and notes. `obsidian` is a ZIP with one Markdown note per bookmark (front matter, note, highlights), in folders per collection – for Obsidian or any Markdown notes app. Only `json` contains the trash.",
         "security": [
           {
             "session": []
@@ -7527,7 +7527,8 @@
                 "json",
                 "html",
                 "csv",
-                "markdown"
+                "markdown",
+                "obsidian"
               ],
               "default": "json"
             },
@@ -7571,6 +7572,12 @@
               "text/markdown": {
                 "schema": {
                   "type": "string"
+                }
+              },
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }

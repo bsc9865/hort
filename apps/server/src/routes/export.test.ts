@@ -1,3 +1,4 @@
+import { readZip } from '@hort/importers';
 import { exportV1Schema, importResultSchema } from '@hort/shared';
 import { describe, expect, it } from 'vitest';
 import { setRegistrationOpen } from '../auth/instance.js';
@@ -74,6 +75,23 @@ describe('GET /api/export', () => {
     await upload(SAMPLE_EXPORT);
     const md = await (await client.get('/api/export?format=markdown')).text();
     expect(md.startsWith('# Hort-Export')).toBe(true);
+  });
+
+  it('downloads an Obsidian vault as ZIP with one note per bookmark', async () => {
+    const { client, upload } = await signedIn('de@example.org', 'de');
+    await upload(SAMPLE_EXPORT);
+    const data = exportV1Schema.parse(await (await client.get('/api/export')).json());
+    const res = await client.get('/api/export?format=obsidian');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('application/zip');
+    expect(res.headers.get('content-disposition')).toMatch(/hort-export-.*\.zip/);
+    const entries = readZip(Buffer.from(await res.arrayBuffer()));
+    const visible = data.bookmarks.filter((b) => b.status !== 'trashed');
+    expect(entries).toHaveLength(visible.length);
+    expect(entries.every((e) => /^hort-\d{4}-\d{2}-\d{2}\/.+\.md$/.test(e.name))).toBe(true);
+    const first = entries[0]?.data.toString('utf8') ?? '';
+    expect(first.startsWith('---\ntitle: ')).toBe(true);
+    expect(first).toContain('hort-id: ');
   });
 
   it('only exports the own data', async () => {
