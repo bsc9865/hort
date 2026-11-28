@@ -10,14 +10,23 @@ import {
   highlights,
   eq,
   ne,
+  rules,
   tags,
   uuidv7,
   type Db,
 } from '@hort/db';
 import { enqueueJobs } from '@hort/jobs';
-import { httpUrlSchema, normalizeUrl, type ExportV1, type ImportResult } from '@hort/shared';
+import {
+  httpUrlSchema,
+  normalizeUrl,
+  RULES_MAX,
+  type ExportV1,
+  type ImportResult,
+  type RuleAction,
+} from '@hort/shared';
 import { FETCH_METADATA } from '../bookmarks/fetch-metadata-job.js';
 import { nextSortOrder } from '../dashboard/service.js';
+import { listRules } from '../rules/engine.js';
 import { IMPORT_JOB_PRIORITY, type ImportOptions } from './service.js';
 
 const CHUNK = 400;
@@ -90,14 +99,21 @@ export function applyHortImport(
       tagsCreated += 1;
     }
 
-    // ---- collections (reused by name under the same parent) ----
+    // ---- collections (reused by name under the same parent, smart lists only as such) ----
+    const kindKey = (parentId: string | null, name: string, smart: boolean) =>
+      `${parentId ?? ''}|${name}|${smart ? 'smart' : 'plain'}`;
     const existingCollections = new Map(
       tx
-        .select({ id: collections.id, parentId: collections.parentId, name: collections.name })
+        .select({
+          id: collections.id,
+          parentId: collections.parentId,
+          name: collections.name,
+          isSmart: collections.isSmart,
+        })
         .from(collections)
         .where(eq(collections.userId, userId))
         .all()
-        .map((c) => [`${c.parentId ?? ''}|${c.name}`, c.id]),
+        .map((c) => [kindKey(c.parentId, c.name, c.isSmart), c.id]),
     );
     const collectionMap = new Map<string, string>();
     let collectionsCreated = 0;
@@ -105,7 +121,11 @@ export function applyHortImport(
       const parentId = collection.parentId
         ? (collectionMap.get(collection.parentId) ?? null)
         : null;
-      const key = `${parentId ?? ''}|${collection.name}`;
+      const key = kindKey(
+        parentId,
+        collection.name,
+        collection.isSmart && collection.smartQuery !== null,
+      );
       const existing = existingCollections.get(key);
       if (existing) {
         collectionMap.set(collection.id, existing);
@@ -208,6 +228,7 @@ export function applyHortImport(
     for (const rows of chunks(collectionLinks)) tx.insert(bookmarkCollections).values(rows).run();
 
     // ---- cockpit (appended after existing tabs) ----
+    const groupMap = new Map<string, string>();
     let tabOrder = nextSortOrder(tx, dashboardTabs, eq(dashboardTabs.userId, userId));
     const tabs = [...data.dashboard.tabs].sort((a, b) => a.sortOrder - b.sortOrder);
     for (const tab of tabs) {
@@ -224,6 +245,7 @@ export function applyHortImport(
         .run();
       for (const group of tab.groups) {
         const groupId = uuidv7();
+        groupMap.set(group.id, groupId);
         tx.insert(dashboardGroups)
           .values({
             id: groupId,
@@ -291,6 +313,43 @@ export function applyHortImport(
       ];
     });
     for (const rows of chunks(highlightRows)) tx.insert(highlights).values(rows).run();
+
+    // ---- rules (ADR 0045): targets mapped to the imported ids, repeats skipped ----
+    const existingRules = listRules(tx, userId);
+    const ruleKeys = new Set(existingRules.map((rule) => `${rule.name}|${rule.query}`));
+    let ruleCount = existingRules.length;
+    const now = new Date();
+    for (const rule of data.rules ?? []) {
+      const key = `${rule.name}|${rule.query}`;
+      if (ruleKeys.has(key) || ruleCount >= RULES_MAX) continue;
+      const actions = rule.actions.flatMap((action): RuleAction[] => {
+        if (action.type === 'addToCollection' || action.type === 'moveToCollection') {
+          const collectionId = collectionMap.get(action.collectionId);
+          return collectionId ? [{ ...action, collectionId }] : [];
+        }
+        if (action.type === 'addToGroup') {
+          const groupId = groupMap.get(action.groupId);
+          return groupId ? [{ ...action, groupId }] : [];
+        }
+        return [action];
+      });
+      if (actions.length === 0) continue;
+      ruleKeys.add(key);
+      ruleCount += 1;
+      tx.insert(rules)
+        .values({
+          userId,
+          name: rule.name,
+          query: rule.query,
+          onSave: rule.onSave,
+          onSchedule: rule.onSchedule,
+          enabled: rule.enabled,
+          actions,
+          lastScheduledAt: now,
+          createdAt: new Date(rule.createdAt),
+        })
+        .run();
+    }
 
     enqueueJobs(
       tx,

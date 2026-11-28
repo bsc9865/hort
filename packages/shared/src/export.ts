@@ -8,6 +8,7 @@ import {
 } from './bookmark.js';
 import { dashboardColorSchema, groupSortModeSchema } from './dashboard.js';
 import { localeSchema } from './locale.js';
+import { ruleActionSchema } from './rule.js';
 
 /**
  * Hort's complete, versioned export format ("hort-export", version 1).
@@ -96,6 +97,20 @@ export const exportHighlightSchema = z.object({
   updatedAt: timestamp,
 });
 
+/**
+ * Rules (ADR 0045, since Hort 2026-11); optional so older files stay valid. Collection and
+ * group ids in actions refer to this file.
+ */
+export const exportRuleSchema = z.object({
+  name: z.string().min(1).max(200),
+  query: z.string().min(1).max(1000),
+  onSave: z.boolean(),
+  onSchedule: z.boolean(),
+  enabled: z.boolean(),
+  actions: z.array(ruleActionSchema).max(10),
+  createdAt: timestamp,
+});
+
 export const exportDashboardItemSchema = z.object({
   bookmarkId: id,
   color: dashboardColorSchema.nullable(),
@@ -136,6 +151,7 @@ export const exportV1Schema = z
     bookmarks: z.array(exportBookmarkSchema),
     dashboard: z.object({ tabs: z.array(exportDashboardTabSchema) }),
     highlights: z.array(exportHighlightSchema).optional(),
+    rules: z.array(exportRuleSchema).optional(),
   })
   .meta({ id: 'HortExportV1' });
 
@@ -143,6 +159,7 @@ export type ExportV1 = z.infer<typeof exportV1Schema>;
 export type ExportBookmark = z.infer<typeof exportBookmarkSchema>;
 export type ExportTag = z.infer<typeof exportTagSchema>;
 export type ExportHighlight = z.infer<typeof exportHighlightSchema>;
+export type ExportRule = z.infer<typeof exportRuleSchema>;
 export type ExportCollection = z.infer<typeof exportCollectionSchema>;
 export type ExportDashboardTab = z.infer<typeof exportDashboardTabSchema>;
 

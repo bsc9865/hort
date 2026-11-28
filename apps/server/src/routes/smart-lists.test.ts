@@ -3,8 +3,11 @@ import {
   bookmarkSchema,
   collectionListResponseSchema,
   collectionSummarySchema,
+  exportV1Schema,
 } from '@hort/shared';
+import { users } from '@hort/db';
 import { describe, expect, it } from 'vitest';
+import { applyHortImport } from '../imports/hort-json.js';
 import { createClient, createTestApp, expectApiError, ORIGIN } from '../test/harness.js';
 
 async function setup() {
@@ -172,6 +175,44 @@ describe('smart lists', () => {
       body: form,
     });
     expect(response.status).toBe(200);
+    const items = collectionListResponseSchema.parse(
+      await (await client.get('/api/collections')).json(),
+    ).items;
+    expect(items.filter((c) => c.name === 'Reading').map((c) => c.smartQuery)).toEqual([
+      'is:unread',
+      null,
+    ]);
+  });
+
+  it('does not map a folder of a JSON backup onto a smart list of the same name', async () => {
+    const { collection, client, db } = await setup();
+    await collection({ name: 'Reading', smartQuery: 'is:unread' });
+    const user = db.select().from(users).get();
+    const file = {
+      format: 'hort-export',
+      version: 1,
+      exportedAt: '2026-01-01T00:00:00.000Z',
+      app: { name: 'Hort', version: '1' },
+      account: { locale: 'en', settings: {} },
+      tags: [],
+      collections: [
+        {
+          id: 'c1',
+          parentId: null,
+          name: 'Reading',
+          icon: null,
+          color: null,
+          sortOrder: 0,
+          isSmart: false,
+          smartQuery: null,
+          createdAt: '2026-01-01T00:00:00.000Z',
+          updatedAt: '2026-01-01T00:00:00.000Z',
+        },
+      ],
+      bookmarks: [],
+      dashboard: { tabs: [] },
+    };
+    applyHortImport(db, user?.id ?? '', exportV1Schema.parse(file), { skipDuplicates: true });
     const items = collectionListResponseSchema.parse(
       await (await client.get('/api/collections')).json(),
     ).items;

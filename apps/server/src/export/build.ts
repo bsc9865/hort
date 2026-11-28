@@ -17,6 +17,7 @@ import {
   type DbExecutor,
 } from '@hort/db';
 import { EXPORT_FORMAT, EXPORT_VERSION, type ExportBookmark, type ExportV1 } from '@hort/shared';
+import { listRules, ruleActions } from '../rules/engine.js';
 
 const iso = (date: Date) => date.toISOString();
 const isoOrNull = (date: Date | null) => (date ? date.toISOString() : null);
@@ -217,6 +218,15 @@ export function buildExport(db: DbExecutor, userId: string, appVersion: string):
         })),
       })),
     },
+    rules: listRules(db, userId).map((rule) => ({
+      name: rule.name,
+      query: rule.query,
+      onSave: rule.onSave,
+      onSchedule: rule.onSchedule,
+      enabled: rule.enabled,
+      actions: ruleActions(rule),
+      createdAt: iso(rule.createdAt),
+    })),
     highlights: db
       .select()
       .from(highlights)

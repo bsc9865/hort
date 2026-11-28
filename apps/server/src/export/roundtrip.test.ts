@@ -7,6 +7,7 @@ import {
   dashboardItems,
   dashboardTabs,
   highlights,
+  rules,
   tags,
   users,
   uuidv7,
@@ -139,6 +140,26 @@ function seed(db: Db, userId: string) {
       { id: uuidv7(), userId, groupId: right, bookmarkId: full, sortOrder: 0 },
     ])
     .run();
+  db.insert(rules)
+    .values([
+      {
+        userId,
+        name: 'Tools pages',
+        query: 'site:tools.example -tag:done',
+        onSave: true,
+        onSchedule: true,
+        enabled: false,
+        actions: [
+          { type: 'addTags', tags: ['tool'] },
+          { type: 'moveToCollection', collectionId: tools },
+          { type: 'addToGroup', groupId: right },
+          { type: 'markRead' },
+        ],
+        createdAt: day(4),
+      },
+      { userId, name: 'Pin', query: 'is:unread', actions: [{ type: 'pin' }], createdAt: day(5) },
+    ])
+    .run();
   db.insert(highlights)
     .values([
       {
@@ -173,6 +194,9 @@ function normalize(data: ExportV1) {
     return c.parentId ? `${collectionPath(c.parentId)}/${c.name}` : c.name;
   };
   const bookmarkKey = new Map(data.bookmarks.map((b) => [b.id, `${b.url}@${b.createdAt}`]));
+  const groupName = new Map(
+    data.dashboard.tabs.flatMap((tab) => tab.groups.map((g) => [g.id, `${tab.name}/${g.name}`])),
+  );
   const sortBy = <T>(items: T[], key: (item: T) => string) =>
     [...items].sort((a, b) => key(a).localeCompare(key(b)));
 
@@ -220,6 +244,16 @@ function normalize(data: ExportV1) {
       (data.highlights ?? []).map((h) => ({ ...h, bookmarkId: bookmarkKey.get(h.bookmarkId) })),
       (h) => `${h.bookmarkId ?? ''}-${h.text}`,
     ),
+    rules: (data.rules ?? []).map((rule) => ({
+      ...rule,
+      actions: rule.actions.map((action) =>
+        action.type === 'moveToCollection' || action.type === 'addToCollection'
+          ? { ...action, collectionId: collectionPath(action.collectionId) }
+          : action.type === 'addToGroup'
+            ? { ...action, groupId: groupName.get(action.groupId) }
+            : action,
+      ),
+    })),
   };
 }
 
@@ -246,6 +280,7 @@ describe('JSON round trip (export → import → export)', () => {
     });
 
     const restored = buildExport(db, bob, '1.0.0');
+    expect(original.rules).toHaveLength(2);
     expect(normalize(restored)).toEqual(normalize(original));
     // New ids everywhere: nothing of Alice's is shared.
     const originalIds = new Set(original.bookmarks.map((b) => b.id));
@@ -277,6 +312,8 @@ describe('JSON round trip (export → import → export)', () => {
     // Highlights on bookmarks that already existed are not repeated; the restored trashed
     // bookmark brings its own.
     expect(after.highlights).toHaveLength(3);
+    // Rules are not repeated either.
+    expect(after.rules).toHaveLength(2);
   });
 });
 
