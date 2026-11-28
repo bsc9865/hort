@@ -5640,6 +5640,112 @@
           "email"
         ]
       },
+      "InboxSettings": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "host": {
+            "type": "string",
+            "maxLength": 253
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          "tls": {
+            "type": "boolean"
+          },
+          "username": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "mailbox": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 320
+          },
+          "hasPassword": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled",
+          "host",
+          "port",
+          "tls",
+          "username",
+          "mailbox",
+          "address",
+          "hasPassword"
+        ]
+      },
+      "UpdateInboxSettings": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "host": {
+            "type": "string",
+            "maxLength": 253
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          "tls": {
+            "type": "boolean"
+          },
+          "username": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "mailbox": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 320
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "enabled",
+          "host",
+          "port",
+          "tls",
+          "username",
+          "mailbox",
+          "address"
+        ]
+      },
+      "InboxAddress": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "address"
+        ]
+      },
       "CreateNoteRequest": {
         "type": "object",
         "properties": {
@@ -13839,6 +13945,200 @@
           },
           "429": {
             "description": "Too many requests (RATE_LIMITED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/mail/inbox": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Saving by e-mail: the IMAP mailbox",
+        "description": "The password is never returned (ADR 0066).",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The settings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only administrators, only with a browser session (FORBIDDEN).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Change the mailbox for saving by e-mail",
+        "description": "Hort checks the mailbox every five minutes for unseen mails to `local+token@domain` variants of `address`, saves their links for the person with that token and marks them seen. The mail server must deliver plus addresses to this mailbox.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateInboxSettings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The new settings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, or server/address missing to switch on (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only administrators, only with a browser session (FORBIDDEN).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/settings/inbox": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Your address for saving by e-mail",
+        "description": "Mail links to this address to save them (source `email`). Null while the admin has not set it up.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Your address.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxAddress"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/settings/inbox/rotate": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Get a new address for saving by e-mail",
+        "description": "The old address stops working (e.g. when it got spam).",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Your new address.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxAddress"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
             "content": {
               "application/json": {
                 "schema": {

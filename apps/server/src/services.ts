@@ -24,6 +24,7 @@ import type { PageFetcher } from './watch/service.js';
 import { UploadStore } from './uploads/store.js';
 import { waybackLookupJob } from './wayback/service.js';
 import { mailDigestJob } from './mail/digest.js';
+import { imapInbox, inboxJob, type MailInbox } from './mail/inbox.js';
 import { smtpSender, type MailSender } from './mail/mailer.js';
 import { defaultIsAllowedAddress } from './fetch/safe-fetch.js';
 
@@ -44,8 +45,8 @@ export interface Services {
   watch: { fetchPage: PageFetcher };
   /** Uploaded files (ADR 0060). */
   uploads: UploadStore;
-  /** E-mail (ADR 0065). */
-  mail: { send: MailSender };
+  /** E-mail (ADR 0065) and saving by e-mail (ADR 0066). */
+  mail: { send: MailSender; inbox: MailInbox };
 }
 
 export interface ServiceOverrides {
@@ -55,6 +56,8 @@ export interface ServiceOverrides {
   linkCheckSpacingMs?: number;
   /** How mails are sent (tests: a fake that records them). */
   mailSender?: MailSender;
+  /** Where saved-by-e-mail mails come from (tests: a fake mailbox). */
+  mailInbox?: MailInbox;
   /** Browser for archiving (tests: a local Chromium or none). */
   chromiumPath?: string | null;
 }
@@ -88,6 +91,7 @@ export function createServices(
   }
   const vectorCache = new VectorCache();
   const sendMail = overrides.mailSender ?? smtpSender;
+  const inbox = overrides.mailInbox ?? imapInbox;
   const fetchPage: PageFetcher = (url, signal) =>
     safeFetch(url, {
       maxBytes: 5 * 1024 * 1024,
@@ -113,6 +117,7 @@ export function createServices(
       suggestTagsJob({ db, config, logger }),
       watchPagesJob({ db, fetchPage, logger }),
       mailDigestJob({ db, send: sendMail, origin: config.publicOrigin, logger }),
+      inboxJob({ db, inbox, archiveAvailable: browser !== null, logger }),
       waybackLookupJob({
         db,
         apiUrl: config.waybackApiUrl,
@@ -149,6 +154,6 @@ export function createServices(
     ai: { cache: vectorCache },
     watch: { fetchPage },
     uploads: new UploadStore(join(config.dataDir, 'uploads')),
-    mail: { send: sendMail },
+    mail: { send: sendMail, inbox },
   };
 }

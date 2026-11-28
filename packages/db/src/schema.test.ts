@@ -54,6 +54,7 @@ describe('migrations', () => {
       'embeddings',
       'feeds',
       'highlights',
+      'inbox_tokens',
       'instance_settings',
       'invites',
       'jobs',

@@ -822,6 +822,19 @@ export const summaries = sqliteTable('summaries', {
   createdAt: createdAt(),
 });
 
+/** Secret part of a person's "save by e-mail" address (ADR 0066), e.g. hort+<token>@… */
+export const inboxTokens = sqliteTable(
+  'inbox_tokens',
+  {
+    userId: text('user_id')
+      .primaryKey()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    token: text('token').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex('inbox_tokens_token_unique').on(t.token)],
+);
+
 /** Usage suggestions (ADR 0050) the person declined: not suggested again for this bookmark. */
 export const usageDismissals = sqliteTable(
   'usage_dismissals',

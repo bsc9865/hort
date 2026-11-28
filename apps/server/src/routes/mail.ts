@@ -2,6 +2,9 @@ import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
 import { eq, users } from '@hort/db';
 import {
   forgotPasswordRequestSchema,
+  inboxAddressSchema,
+  inboxSettingsSchema,
+  updateInboxSettingsSchema,
   mailSettingsSchema,
   mailTestResultSchema,
   updateMailSettingsSchema,
@@ -11,6 +14,14 @@ import { createResetLink } from '../admin/users.js';
 import { enforceLimit, RateLimiter } from '../auth/rate-limit.js';
 import { clientIp, expectedOrigin } from '../auth/request-info.js';
 import { requireAdminSession } from '../auth/require-admin.js';
+import { requireUser } from '../auth/require-user.js';
+import {
+  enqueueInbox,
+  inboxAddress,
+  loadInboxSettings,
+  saveInboxSettings,
+  toApiInboxSettings,
+} from '../mail/inbox.js';
 import { MailError } from '../mail/mailer.js';
 import { resetMail, testMail } from '../mail/messages.js';
 import {
@@ -78,6 +89,59 @@ const forgotRoute = createRoute({
   },
 });
 
+const getInboxRoute = createRoute({
+  method: 'get',
+  path: '/admin/mail/inbox',
+  tags: ['Administration'],
+  summary: 'Saving by e-mail: the IMAP mailbox',
+  description: 'The password is never returned (ADR 0066).',
+  security,
+  responses: { 200: json(inboxSettingsSchema, 'The settings.'), ...adminErrors },
+});
+
+const putInboxRoute = createRoute({
+  method: 'put',
+  path: '/admin/mail/inbox',
+  tags: ['Administration'],
+  summary: 'Change the mailbox for saving by e-mail',
+  description:
+    'Hort checks the mailbox every five minutes for unseen mails to `local+token@domain` variants of `address`, saves their links for the person with that token and marks them seen. The mail server must deliver plus addresses to this mailbox.',
+  security,
+  request: jsonBody(updateInboxSettingsSchema),
+  responses: {
+    200: json(inboxSettingsSchema, 'The new settings.'),
+    400: jsonError('Invalid input, or server/address missing to switch on (VALIDATION_FAILED).'),
+    ...adminErrors,
+  },
+});
+
+const myAddressRoute = createRoute({
+  method: 'get',
+  path: '/settings/inbox',
+  tags: ['Account'],
+  summary: 'Your address for saving by e-mail',
+  description:
+    'Mail links to this address to save them (source `email`). Null while the admin has not set it up.',
+  security,
+  responses: {
+    200: json(inboxAddressSchema, 'Your address.'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+  },
+});
+
+const rotateRoute = createRoute({
+  method: 'post',
+  path: '/settings/inbox/rotate',
+  tags: ['Account'],
+  summary: 'Get a new address for saving by e-mail',
+  description: 'The old address stops working (e.g. when it got spam).',
+  security,
+  responses: {
+    200: json(inboxAddressSchema, 'Your new address.'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+  },
+});
+
 export function mailRoutes() {
   const router = new OpenAPIHono<AppEnv>();
   const forgotByIp = new RateLimiter(10, 15 * MINUTE);
@@ -130,6 +194,29 @@ export function mailRoutes() {
       }
     }
     return c.body(null, 202);
+  });
+
+  router.openapi(getInboxRoute, (c) => {
+    requireAdminSession(c);
+    return c.json(toApiInboxSettings(loadInboxSettings(c.var.deps.db)), 200);
+  });
+
+  router.openapi(putInboxRoute, (c) => {
+    requireAdminSession(c);
+    const { db, services } = c.var.deps;
+    const saved = saveInboxSettings(db, c.req.valid('json'));
+    if (enqueueInbox(db)) services.worker.notify();
+    return c.json(toApiInboxSettings(saved), 200);
+  });
+
+  router.openapi(myAddressRoute, (c) => {
+    const user = requireUser(c);
+    return c.json({ address: inboxAddress(c.var.deps.db, user.id) }, 200);
+  });
+
+  router.openapi(rotateRoute, (c) => {
+    const user = requireUser(c);
+    return c.json({ address: inboxAddress(c.var.deps.db, user.id, true) }, 200);
   });
 
   return router;

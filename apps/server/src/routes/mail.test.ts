@@ -115,3 +115,110 @@ describe('e-mail', () => {
     expect(stored?.mailDigest).toBe('daily');
   });
 });
+
+describe('saving by e-mail', () => {
+  const imap = (overrides: Record<string, unknown> = {}) => ({
+    enabled: true,
+    host: 'imap.example.org',
+    port: 993,
+    tls: true,
+    username: 'hort',
+    password: 'imap-secret',
+    mailbox: 'INBOX',
+    address: 'hort@example.org',
+    ...overrides,
+  });
+
+  it('gives everyone a secret address and saves the links mailed to it', async () => {
+    const { admin, inbox, services, app, db } = await setup();
+    const address = async (client = admin) =>
+      ((await (await client.get('/api/settings/inbox')).json()) as { address: string | null })
+        .address;
+    expect(await address()).toBeNull();
+    await expectApiError(
+      await admin.put('/api/admin/mail/inbox', imap({ address: 'hort+x@example.org' })),
+      400,
+      'VALIDATION_FAILED',
+    );
+    const saved = (await (await admin.put('/api/admin/mail/inbox', imap())).json()) as Record<
+      string,
+      unknown
+    >;
+    expect(saved).toMatchObject({ enabled: true, hasPassword: true });
+    expect(JSON.stringify(saved)).not.toContain('imap-secret');
+    const mine = await address();
+    expect(mine).toMatch(/^hort\+[a-z0-9]+@example\.org$/);
+    expect(await address()).toBe(mine);
+
+    setRegistrationOpen(db, true);
+    const bob = createClient(app);
+    await bob.post('/api/auth/register', { email: 'bob@example.org', password: 'correct horse' });
+    const bobs = await address(bob);
+    expect(bobs).not.toBe(mine);
+
+    inbox.push(
+      {
+        uid: 1,
+        recipients: [mine?.toUpperCase() ?? ''],
+        subject: 'Fwd: Great article',
+        text: 'Look at this: https://great.example/article?x=1. Cheers',
+        html: '',
+      },
+      {
+        uid: 2,
+        recipients: ['someone@else.example'],
+        subject: 'Spam',
+        text: 'https://spam.example/',
+        html: '',
+      },
+      {
+        uid: 3,
+        recipients: [bobs ?? ''],
+        subject: 'Two links',
+        text: '',
+        html: '<p><a href="https://one.example/">one</a> and https://two.example/page</p>',
+      },
+    );
+    // The job saving by e-mail runs with the other background jobs.
+    await services.worker.runDue();
+    while ((await services.worker.runDue()) > 0);
+    const { processInbox } = await import('../mail/inbox.js');
+    const logger = { info: () => undefined, error: () => undefined };
+    const list = async (client: typeof admin) =>
+      (
+        (await (await client.get('/api/bookmarks')).json()) as {
+          items: { url: string; title: string; source: string }[];
+        }
+      ).items;
+    expect(await list(admin)).toEqual([
+      expect.objectContaining({
+        url: 'https://great.example/article?x=1',
+        title: 'Great article',
+        source: 'email',
+      }),
+    ]);
+    expect((await list(bob)).map((b) => b.url).sort()).toEqual([
+      'https://one.example/',
+      'https://two.example/page',
+    ]);
+
+    // A new address: the old one no longer saves anything.
+    const rotated = (
+      (await (await admin.post('/api/settings/inbox/rotate')).json()) as { address: string }
+    ).address;
+    expect(rotated).not.toBe(mine);
+    inbox.push({
+      uid: 4,
+      recipients: [mine ?? ''],
+      subject: '',
+      text: 'https://late.example/',
+      html: '',
+    });
+    expect(
+      await processInbox(db, services.mail.inbox, { archiveAvailable: false, logger }),
+    ).toEqual({
+      mails: 1,
+      saved: 0,
+    });
+  });
+});

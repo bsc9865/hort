@@ -8,6 +8,7 @@ import { createApp, type App } from '../app.js';
 import { loadConfig } from '../config.js';
 import type { Logger } from '../logger.js';
 import { createServices, type Services } from '../services.js';
+import type { InboxMail } from '../mail/inbox.js';
 import type { OutgoingMail } from '../mail/mailer.js';
 import { onlyLoopbackV4 } from './http-fixture.js';
 
@@ -31,6 +32,8 @@ export interface TestContext {
   dataDir: string;
   /** Mails the app sent (ADR 0065). */
   mails: OutgoingMail[];
+  /** Unseen mails of the fake "save by e-mail" mailbox (ADR 0066). */
+  inbox: InboxMail[];
 }
 
 export function createTestApp(
@@ -52,12 +55,20 @@ export function createTestApp(
     ...env,
   });
   const mails: OutgoingMail[] = [];
+  const inbox: InboxMail[] = [];
   // Outgoing fetches may only reach local fixture servers (127.0.0.1).
   const services = createServices(config, database.db, logger, {
     isAllowedAddress: onlyLoopbackV4,
     linkCheckSpacingMs: 0,
     // No browser unless a test asks for one (archiving launches Chromium).
     chromiumPath: options.chromiumPath ?? null,
+    // A mailbox tests fill with `inbox.push(…)`; read mails count as seen.
+    mailInbox: {
+      read: () => {
+        const mails = inbox.splice(0, inbox.length);
+        return Promise.resolve({ mails, done: () => Promise.resolve() });
+      },
+    },
     // Mails are recorded, never sent.
     mailSender: (_settings, mail) => {
       mails.push(mail);
@@ -65,7 +76,7 @@ export function createTestApp(
     },
   });
   const app = createApp({ config, db: database.db, version: '1.2.3', logger, services });
-  return { app, db: database.db, logError, services, dataDir, mails };
+  return { app, db: database.db, logError, services, dataDir, mails, inbox };
 }
 
 /** Minimal browser-like client: keeps cookies and sends a same-origin Origin header. */

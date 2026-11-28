@@ -17,6 +17,7 @@ import { enqueueAiIndex } from './ai/job.js';
 import { enqueueDueRules } from './rules/job.js';
 import { enqueueWatchPages } from './watch/job.js';
 import { enqueueMailDigest } from './mail/digest.js';
+import { enqueueInbox } from './mail/inbox.js';
 import { emitBookmarkEvent, snapshotForDelete } from './webhooks/service.js';
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
@@ -84,9 +85,11 @@ function main() {
   const checkBackup = () => {
     const backup = enqueueDueBackup(database.db);
     const rulesDue = enqueueDueRules(database.db);
+    // Saving by e-mail (ADR 0066): new mails every five minutes.
+    const inbox = enqueueInbox(database.db);
     // Semantic index (ADR 0047): picks up new and changed bookmarks.
     const index = enqueueAiIndex(database.db, config);
-    if (backup || rulesDue || index) services.worker.notify();
+    if (backup || rulesDue || index || inbox) services.worker.notify();
   };
   checkBackup();
   const backupTimer = setInterval(checkBackup, 5 * 60 * 1000);
