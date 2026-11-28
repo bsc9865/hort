@@ -50,3 +50,30 @@ test('tidy up: often used links are suggested for the cockpit', async ({ page })
   await expect(catalog.getByText('Catalog suggestions are turned off.')).toBeVisible();
   await page.request.patch('/api/settings', { data: { catalogSuggestMonths: 6 } });
 });
+
+test('cleanup assistant: merge look-alike tags, with undo', async ({ page }) => {
+  // Unique per attempt, so a retry does not see the tags of the first one.
+  const stamp = String(Date.now());
+  const target = `Cleanup ${stamp}`;
+  const source = `cleanup-${stamp}`;
+  for (const [n, tags] of [
+    [1, [target]],
+    [2, [target]],
+    [3, [source]],
+  ] as const) {
+    await page.request.post('/api/bookmarks', {
+      data: { url: `${FIXTURE_ORIGIN}/article?cleanup=${stamp}-${String(n)}`, tags },
+    });
+  }
+  await page.goto('/tidy');
+  const section = page.getByRole('region', { name: 'Tidy up tags and collections' });
+  await expect(section.getByText(`#${source} (1) → #${target} (2)`)).toBeVisible();
+  await expectNoA11yViolations(page);
+  await section.getByRole('button', { name: `Merge into #${target}` }).click();
+  await expect(page.getByText(`Merged into #${target}.`)).toBeVisible();
+  await expect(section.getByText(`#${source} (1) → #${target} (2)`)).toBeHidden();
+
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByText('Undone.')).toBeVisible();
+  await expect(section.getByText(`#${source} (1) → #${target} (2)`)).toBeVisible();
+});

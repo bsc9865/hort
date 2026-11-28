@@ -7,6 +7,7 @@ import { bookmarkKeys, bulkAction, undoBulk } from '../../api/bookmarks.js';
 import { dismissUsageSuggestion, usageKeys, usageSuggestionsQuery } from '../../api/usage.js';
 import { AddToCockpitForm } from '../../components/AddToCockpitForm.js';
 import { Button } from '../../components/Button.js';
+import { CleanupSection } from '../../components/CleanupSection.js';
 import { Dialog } from '../../components/Dialog.js';
 import { ErrorAlert } from '../../components/ErrorAlert.js';
 import { useToast } from '../../components/Toast.js';
@@ -228,6 +229,7 @@ function TidyPage() {
           </section>
         </>
       ) : null}
+      <CleanupSection />
       <Dialog open={placing !== null} onClose={closePlace} title={t('catalog.addToCockpitTitle')}>
         {placing ? (
           <AddToCockpitForm

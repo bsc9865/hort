@@ -1564,5 +1564,29 @@
     "close": "Close",
     "markSeen": "Seen",
     "rediscoverTitle": "Changed pages"
+  },
+  "cleanup": {
+    "title": "Tidy up tags and collections",
+    "intro": "Proposals to review: tags that look the same, unused tags and empty collections. Merging and deleting tags can be undone.",
+    "nothing": "All tidy.",
+    "similarTags": "Similar tags",
+    "mergeInto": "{{sources}} → {{target}}",
+    "merge": "Merge",
+    "mergeLabel": "Merge into #{{target}}",
+    "merged": "Merged into #{{target}}.",
+    "undone": "Undone.",
+    "unusedTags_one": "{{count}} unused tag",
+    "unusedTags_other": "{{count}} unused tags",
+    "deleteUnused_one": "Delete the unused tag",
+    "deleteUnused_other": "Delete all {{count}} unused tags",
+    "tagsDeleted_one": "Deleted {{count}} tag.",
+    "tagsDeleted_other": "Deleted {{count}} tags.",
+    "emptyCollections": "Empty collections",
+    "deleteCollection": "Delete",
+    "deleteCollectionLabel": "Delete the empty collection “{{name}}”",
+    "collectionDeleted": "Collection “{{name}}” deleted.",
+    "duplicates_one": "{{count}} address is saved more than once.",
+    "duplicates_other": "{{count}} addresses are saved more than once.",
+    "showDuplicates": "Show duplicates"
   }
 }

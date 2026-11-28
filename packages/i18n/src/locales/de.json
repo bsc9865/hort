@@ -1564,5 +1564,29 @@
     "close": "Schließen",
     "markSeen": "Gesehen",
     "rediscoverTitle": "Geänderte Seiten"
+  },
+  "cleanup": {
+    "title": "Tags und Sammlungen aufräumen",
+    "intro": "Vorschläge zum Prüfen: Tags, die gleich aussehen, ungenutzte Tags und leere Sammlungen. Zusammenführen und Löschen von Tags lässt sich rückgängig machen.",
+    "nothing": "Alles aufgeräumt.",
+    "similarTags": "Ähnliche Tags",
+    "mergeInto": "{{sources}} → {{target}}",
+    "merge": "Zusammenführen",
+    "mergeLabel": "Zusammenführen in #{{target}}",
+    "merged": "In #{{target}} zusammengeführt.",
+    "undone": "Rückgängig gemacht.",
+    "unusedTags_one": "{{count}} ungenutzter Tag",
+    "unusedTags_other": "{{count}} ungenutzte Tags",
+    "deleteUnused_one": "Ungenutzten Tag löschen",
+    "deleteUnused_other": "Alle {{count}} ungenutzten Tags löschen",
+    "tagsDeleted_one": "{{count}} Tag gelöscht.",
+    "tagsDeleted_other": "{{count}} Tags gelöscht.",
+    "emptyCollections": "Leere Sammlungen",
+    "deleteCollection": "Löschen",
+    "deleteCollectionLabel": "Leere Sammlung „{{name}}“ löschen",
+    "collectionDeleted": "Sammlung „{{name}}“ gelöscht.",
+    "duplicates_one": "{{count}} Adresse ist mehrfach gespeichert.",
+    "duplicates_other": "{{count}} Adressen sind mehrfach gespeichert.",
+    "showDuplicates": "Duplikate ansehen"
   }
 }
