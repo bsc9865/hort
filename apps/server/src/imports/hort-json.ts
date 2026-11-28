@@ -3,6 +3,7 @@ import {
   bookmarkCollections,
   bookmarks,
   bookmarkTags,
+  pageWatches,
   collections,
   dashboardGroups,
   dashboardItems,
@@ -166,6 +167,7 @@ export function applyHortImport(
     const bookmarkMap = new Map<string, string>();
     const bookmarkRows: (typeof bookmarks.$inferInsert)[] = [];
     const tagLinks: (typeof bookmarkTags.$inferInsert)[] = [];
+    const watched: string[] = [];
     const collectionLinks: (typeof bookmarkCollections.$inferInsert)[] = [];
     let duplicatesSkipped = 0;
     let invalidSkipped = 0;
@@ -207,6 +209,7 @@ export function applyHortImport(
         createdAt,
         updatedAt: new Date(bookmark.updatedAt),
       });
+      if (bookmark.watched) watched.push(id);
       const seenTags = new Set<string>();
       for (const link of bookmark.tags) {
         const tagId = tagMap.get(link.tagId);
@@ -227,6 +230,11 @@ export function applyHortImport(
     for (const rows of chunks(bookmarkRows)) tx.insert(bookmarks).values(rows).run();
     for (const rows of chunks(tagLinks)) tx.insert(bookmarkTags).values(rows).run();
     for (const rows of chunks(collectionLinks)) tx.insert(bookmarkCollections).values(rows).run();
+    // Watched pages (ADR 0055) start over with a new baseline.
+    const dueAt = new Date();
+    for (const rows of chunks(watched.map((bookmarkId) => ({ bookmarkId, userId, dueAt })))) {
+      tx.insert(pageWatches).values(rows).run();
+    }
 
     // ---- cockpit (appended after existing tabs) ----
     const groupMap = new Map<string, string>();

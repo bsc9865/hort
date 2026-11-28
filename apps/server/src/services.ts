@@ -18,6 +18,9 @@ import { ArchiveBrowser, findChromium } from './archive/browser.js';
 import { ArchiveFiles } from './archive/files.js';
 import { archiveJob } from './archive/job.js';
 import { SsrfProxy } from './archive/proxy.js';
+import { safeFetch } from './fetch/safe-fetch.js';
+import { watchPagesJob } from './watch/job.js';
+import type { PageFetcher } from './watch/service.js';
 import { defaultIsAllowedAddress } from './fetch/safe-fetch.js';
 
 export interface Services {
@@ -33,6 +36,8 @@ export interface Services {
   };
   /** Semantic search (ADR 0047): vectors in memory. */
   ai: { cache: VectorCache };
+  /** Change detection (ADR 0055): how watched pages are fetched. */
+  watch: { fetchPage: PageFetcher };
 }
 
 export interface ServiceOverrides {
@@ -72,6 +77,14 @@ export function createServices(
     logger.info('Archiving unavailable: no Chromium found (set CHROMIUM_PATH)');
   }
   const vectorCache = new VectorCache();
+  const fetchPage: PageFetcher = (url, signal) =>
+    safeFetch(url, {
+      maxBytes: 5 * 1024 * 1024,
+      timeoutMs: 20_000,
+      accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5',
+      ...(signal ? { signal } : {}),
+      ...(isAllowedAddress ? { isAllowedAddress } : {}),
+    });
   const ruleDeps = {
     db,
     archiveAvailable: browser !== null,
@@ -87,6 +100,7 @@ export function createServices(
       applyRulesJob(ruleDeps),
       aiIndexJob({ db, config, cache: vectorCache, logger }),
       suggestTagsJob({ db, config, logger }),
+      watchPagesJob({ db, fetchPage, logger }),
       scheduledRulesJob(ruleDeps),
       fetchMetadataJob({ db, config, metadata, logger }),
       linkCheckJob({
@@ -115,5 +129,6 @@ export function createServices(
     worker,
     archive: { available: browser !== null, files: archiveFiles, browser },
     ai: { cache: vectorCache },
+    watch: { fetchPage },
   };
 }

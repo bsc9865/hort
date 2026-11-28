@@ -2,6 +2,7 @@ import {
   bookmarkCollections,
   bookmarks,
   bookmarkTags,
+  pageWatches,
   collections,
   dashboardGroups,
   dashboardItems,
@@ -91,6 +92,9 @@ function seed(db: Db, userId: string) {
   });
   const plain = bookmark('https://plain.example/', { title: '' });
   const trashed = bookmark('https://trashed.example/', { status: 'trashed', trashedAt: day(8) });
+  db.insert(pageWatches)
+    .values({ bookmarkId: full, userId, dueAt: day(10) })
+    .run();
 
   db.insert(bookmarkTags)
     .values([

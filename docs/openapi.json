@@ -577,6 +577,17 @@
             "format": "date-time",
             "default": null
           },
+          "watch": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageWatch"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -713,6 +724,40 @@
           "size"
         ]
       },
+      "PageWatch": {
+        "type": "object",
+        "properties": {
+          "checkedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "changedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "unseen": {
+            "type": "boolean"
+          },
+          "lastError": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "checkedAt",
+          "changedAt",
+          "unseen",
+          "lastError"
+        ]
+      },
       "CreateBookmarkRequest": {
         "type": "object",
         "properties": {
@@ -769,6 +814,9 @@
           "remindAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "watchChanges": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -1006,6 +1054,9 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "watchChanges": {
+            "type": "boolean"
           }
         }
       },
@@ -1685,6 +1736,9 @@
                     "null"
                   ],
                   "format": "date-time"
+                },
+                "watched": {
+                  "type": "boolean"
                 },
                 "createdAt": {
                   "type": "string",
@@ -4156,7 +4210,8 @@
               "enum": [
                 "bookmark.created",
                 "bookmark.updated",
-                "bookmark.deleted"
+                "bookmark.deleted",
+                "bookmark.changed"
               ]
             }
           },
@@ -4232,7 +4287,8 @@
               "enum": [
                 "bookmark.created",
                 "bookmark.updated",
-                "bookmark.deleted"
+                "bookmark.deleted",
+                "bookmark.changed"
               ]
             }
           },
@@ -4312,7 +4368,8 @@
               "enum": [
                 "bookmark.created",
                 "bookmark.updated",
-                "bookmark.deleted"
+                "bookmark.deleted",
+                "bookmark.changed"
               ]
             },
             "minItems": 1
@@ -4343,7 +4400,8 @@
               "enum": [
                 "bookmark.created",
                 "bookmark.updated",
-                "bookmark.deleted"
+                "bookmark.deleted",
+                "bookmark.changed"
               ]
             },
             "minItems": 1
@@ -4366,7 +4424,8 @@
                 "enum": [
                   "bookmark.created",
                   "bookmark.updated",
-                  "bookmark.deleted"
+                  "bookmark.deleted",
+                  "bookmark.changed"
                 ]
               },
               {
@@ -4880,6 +4939,13 @@
               "$ref": "#/components/schemas/Bookmark"
             }
           },
+          "changed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Bookmark"
+            },
+            "default": []
+          },
           "random": {
             "type": "array",
             "items": {
@@ -4910,6 +4976,51 @@
           "onThisDay",
           "random",
           "week"
+        ]
+      },
+      "PageChanges": {
+        "type": "object",
+        "properties": {
+          "watch": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageWatch"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "diff": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "same",
+                    "added",
+                    "removed"
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "text"
+              ]
+            }
+          }
+        },
+        "required": [
+          "watch",
+          "diff"
         ]
       },
       "AdminUserList": {
@@ -12036,6 +12147,188 @@
           },
           "401": {
             "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookmarks/{id}/changes": {
+      "get": {
+        "tags": [
+          "Archive"
+        ],
+        "summary": "What changed on a watched page",
+        "description": "Watch state and a paragraph diff of the last change (ADR 0055). Start watching with `watchChanges: true` on the bookmark; pages are fetched weekly.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "State and diff; `watch` is null when not watched.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageChanges"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such bookmark (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookmarks/{id}/changes/check": {
+      "post": {
+        "tags": [
+          "Archive"
+        ],
+        "summary": "Check a watched page now",
+        "description": "Fetches the page (SSRF-protected, up to 20 seconds) and compares its main text.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "State and diff after the check.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageChanges"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such bookmark (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The page is not watched (CONFLICT).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookmarks/{id}/changes/seen": {
+      "post": {
+        "tags": [
+          "Archive"
+        ],
+        "summary": "Mark the last change as seen",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Marked as seen."
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such bookmark (NOT_FOUND).",
             "content": {
               "application/json": {
                 "schema": {

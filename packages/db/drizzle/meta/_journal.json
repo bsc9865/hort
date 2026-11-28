@@ -176,6 +176,13 @@
       "when": 1795869746539,
       "tag": "0024_reminders",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1795873803473,
+      "tag": "0025_page_watches",
+      "breakpoints": true
     }
   ]
 }

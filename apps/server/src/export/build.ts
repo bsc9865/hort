@@ -11,6 +11,7 @@ import {
   dashboardTabs,
   eq,
   highlights,
+  pageWatches,
   snapshots,
   tags,
   users,
@@ -131,6 +132,14 @@ export function buildExport(db: DbExecutor, userId: string, appVersion: string):
     (row) => row.bookmarkId,
   );
 
+  const watchedIds = new Set(
+    db
+      .select({ id: pageWatches.bookmarkId })
+      .from(pageWatches)
+      .where(eq(pageWatches.userId, userId))
+      .all()
+      .map((row) => row.id),
+  );
   const exportBookmarks: ExportBookmark[] = bookmarkRows.map((b) => ({
     id: b.id,
     url: b.url,
@@ -145,6 +154,7 @@ export function buildExport(db: DbExecutor, userId: string, appVersion: string):
     openCount: b.openCount,
     lastOpenedAt: isoOrNull(b.lastOpenedAt),
     remindAt: isoOrNull(b.remindAt),
+    ...(watchedIds.has(b.id) ? { watched: true } : {}),
     trashedAt: isoOrNull(b.trashedAt),
     createdAt: iso(b.createdAt),
     updatedAt: iso(b.updatedAt),

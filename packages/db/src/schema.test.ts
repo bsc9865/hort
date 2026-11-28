@@ -57,6 +57,7 @@ describe('migrations', () => {
       'invites',
       'jobs',
       'link_checks',
+      'page_watches',
       'reading_progress',
       'recovery_codes',
       'rules',

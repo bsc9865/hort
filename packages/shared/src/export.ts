@@ -60,6 +60,8 @@ export const exportBookmarkSchema = z.object({
   trashedAt: timestamp.nullable(),
   /** Reminder date (since Hort 2026-11); older files have none. */
   remindAt: timestamp.nullable().optional(),
+  /** The page is watched for changes (since Hort 2026-11; ADR 0055). */
+  watched: z.boolean().optional(),
   createdAt: timestamp,
   updatedAt: timestamp,
   tags: z.array(z.object({ tagId: id, origin: tagOriginSchema, confirmed: z.boolean() })),

@@ -748,6 +748,33 @@ export const embeddings = sqliteTable(
   ],
 );
 
+/**
+ * Change detection of a bookmark's page (ADR 0055): the main text as paragraphs (JSON array) of
+ * the last two versions. A row means "watched".
+ */
+export const pageWatches = sqliteTable(
+  'page_watches',
+  {
+    bookmarkId: text('bookmark_id')
+      .primaryKey()
+      .references(() => bookmarks.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    textHash: text('text_hash'),
+    paragraphs: text('paragraphs', { mode: 'json' }).$type<string[]>(),
+    previousParagraphs: text('previous_paragraphs', { mode: 'json' }).$type<string[]>(),
+    checkedAt: timestamp('checked_at'),
+    changedAt: timestamp('changed_at'),
+    seenAt: timestamp('seen_at'),
+    lastError: text('last_error'),
+    /** When the next check is due. */
+    dueAt: timestamp('due_at').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('page_watches_due_idx').on(t.dueAt), index('page_watches_user_idx').on(t.userId)],
+);
+
 /** Usage suggestions (ADR 0050) the person declined: not suggested again for this bookmark. */
 export const usageDismissals = sqliteTable(
   'usage_dismissals',
@@ -864,4 +891,5 @@ export type WebhookRow = typeof webhooks.$inferSelect;
 export type RuleRow = typeof rules.$inferSelect;
 export type EmbeddingRow = typeof embeddings.$inferSelect;
 export type TagSuggestionRow = typeof tagSuggestions.$inferSelect;
+export type PageWatchRow = typeof pageWatches.$inferSelect;
 export type WebhookDeliveryRow = typeof webhookDeliveries.$inferSelect;

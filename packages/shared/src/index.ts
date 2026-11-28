@@ -28,3 +28,4 @@ export * from './collection-share.js';
 export * from './rule.js';
 export * from './ai.js';
 export * from './usage.js';
+export * from './watch.js';

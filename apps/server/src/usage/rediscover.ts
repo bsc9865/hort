@@ -41,6 +41,12 @@ export function rediscover(
      ORDER BY b.created_at DESC LIMIT 20`,
     [userId, monthDay, year],
   );
+  const changed = ids(
+    `SELECT b.id AS id FROM bookmarks b JOIN page_watches w ON w.bookmark_id = b.id
+     WHERE ${live} AND w.changed_at IS NOT NULL AND (w.seen_at IS NULL OR w.seen_at < w.changed_at)
+     ORDER BY w.changed_at DESC LIMIT 20`,
+    [userId],
+  );
   const random = ids(`SELECT id FROM bookmarks b WHERE ${live} ORDER BY random() LIMIT ?`, [
     userId,
     REDISCOVER_RANDOM_COUNT,
@@ -53,7 +59,7 @@ export function rediscover(
     ).n;
   const weekAgo = now - 7 * DAY_MS;
 
-  const all = [...new Set([...due, ...upcoming, ...onThisDay, ...random])];
+  const all = [...new Set([...due, ...upcoming, ...onThisDay, ...changed, ...random])];
   const rows = new Map(
     (all.length > 0 ? db.select().from(bookmarks).where(inArray(bookmarks.id, all)).all() : []).map(
       (row) => [row.id, row],
@@ -69,6 +75,7 @@ export function rediscover(
     due: api(due),
     upcoming: api(upcoming),
     onThisDay: api(onThisDay),
+    changed: api(changed),
     random: api(random),
     week: {
       saved: count('b.created_at >= ?', [weekAgo]),

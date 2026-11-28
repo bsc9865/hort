@@ -49,6 +49,8 @@ export const rediscoverSchema = z
     upcoming: z.array(bookmarkSchema),
     /** Saved on this calendar day in earlier years, most recent year first (at most 20). */
     onThisDay: z.array(bookmarkSchema),
+    /** Watched pages that changed and were not looked at yet, latest change first (ADR 0055). */
+    changed: z.array(bookmarkSchema).default([]),
     /** A few random bookmarks from library and catalog; ask again for others. */
     random: z.array(bookmarkSchema),
     /** The last 7 days. */

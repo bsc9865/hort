@@ -59,6 +59,8 @@ import { hybridSearch, similarBookmarks } from '../ai/search.js';
 import { userFeatures } from '../ai/settings.js';
 import { enqueueAiIndex } from '../ai/job.js';
 import { FetchFailedError, UrlNotAllowedError } from '../fetch/safe-fetch.js';
+import { enqueueWatchPages } from '../watch/job.js';
+import { setWatch } from '../watch/service.js';
 import { json, jsonBody, jsonError, security } from './openapi.js';
 
 const VIEW_STATUS = { library: 'active', catalog: 'catalog', trash: 'trashed' } as const;
@@ -394,6 +396,7 @@ export function bookmarkRoutes() {
         .returning()
         .get();
       if (body.tags) setBookmarkTags(tx, user.id, created.id, body.tags);
+      if (body.watchChanges) setWatch(tx, user.id, created.id, true);
       if (body.collectionIds) {
         setBookmarkCollections(tx, user.id, created.id, body.collectionIds);
       }
@@ -404,6 +407,7 @@ export function bookmarkRoutes() {
       return created;
     });
     emitBookmarkEvent(db, user.id, 'bookmark.created', [row.id]);
+    if (body.watchChanges) enqueueWatchPages(db);
     enqueueAiIndex(db, c.var.deps.config);
     services.worker.notify();
     return c.json(toApiBookmark(row, loadRelations(db, user.id, [row.id]).get(row.id)), 201);
@@ -616,7 +620,13 @@ export function bookmarkRoutes() {
     const user = requireUser(c);
     const { db, services } = c.var.deps;
     const existing = findOwnBookmark(db, user.id, c.req.valid('param').id);
-    const { tags: tagNames, collectionIds, remindAt, ...changes } = c.req.valid('json');
+    const {
+      tags: tagNames,
+      collectionIds,
+      remindAt,
+      watchChanges,
+      ...changes
+    } = c.req.valid('json');
     const urlChanged = changes.url !== undefined && changes.url !== existing.url;
 
     const row = db.transaction((tx) => {
@@ -638,12 +648,15 @@ export function bookmarkRoutes() {
         .get();
       if (tagNames) setBookmarkTags(tx, user.id, existing.id, tagNames);
       if (collectionIds) setBookmarkCollections(tx, user.id, existing.id, collectionIds);
+      if (watchChanges !== undefined) setWatch(tx, user.id, existing.id, watchChanges);
       if (urlChanged) enqueueMetadata(tx, existing.id);
       // The old check result belongs to the old address.
       if (urlChanged) tx.delete(linkChecks).where(eq(linkChecks.bookmarkId, existing.id)).run();
       return updated;
     });
     const queued = emitBookmarkEvent(db, user.id, 'bookmark.updated', [row.id]);
+    // A newly watched page gets its baseline soon (ADR 0055).
+    if (watchChanges) enqueueWatchPages(db);
     // Semantic index (ADR 0047) follows edits right away.
     const indexing = enqueueAiIndex(db, c.var.deps.config);
     if (urlChanged || queued > 0 || indexing) services.worker.notify();

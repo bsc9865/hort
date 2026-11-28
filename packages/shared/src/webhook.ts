@@ -2,7 +2,13 @@ import { z } from 'zod';
 import { httpUrlSchema } from './url.js';
 
 /** Events a webhook can subscribe to (ADR 0041). */
-export const WEBHOOK_EVENTS = ['bookmark.created', 'bookmark.updated', 'bookmark.deleted'] as const;
+export const WEBHOOK_EVENTS = [
+  'bookmark.created',
+  'bookmark.updated',
+  'bookmark.deleted',
+  /** A watched page changed (ADR 0055). */
+  'bookmark.changed',
+] as const;
 export const webhookEventSchema = z.enum(WEBHOOK_EVENTS);
 export type WebhookEvent = z.infer<typeof webhookEventSchema>;
 

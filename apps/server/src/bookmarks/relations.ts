@@ -14,8 +14,9 @@ import {
   tags,
   type DbExecutor,
 } from '@hort/db';
-import type { ArchiveInfo, LinkCheck } from '@hort/shared';
+import type { ArchiveInfo, LinkCheck, PageWatch } from '@hort/shared';
 import { openSuggestions } from '../ai/tags.js';
+import { loadWatches } from '../watch/service.js';
 
 export interface CockpitPlacement {
   tabId: string;
@@ -33,6 +34,7 @@ export interface BookmarkRelations {
   linkCheck: LinkCheck | null;
   archive: ArchiveInfo | null;
   readProgress: number | null;
+  watch: PageWatch | null;
 }
 
 export const NO_RELATIONS: BookmarkRelations = {
@@ -44,6 +46,7 @@ export const NO_RELATIONS: BookmarkRelations = {
   linkCheck: null,
   archive: null,
   readProgress: null,
+  watch: null,
 };
 
 /** Full path ("Work / Tools") for every collection of a user. */
@@ -89,6 +92,7 @@ export function loadRelations(
         linkCheck: null,
         archive: null,
         readProgress: null,
+        watch: null,
       },
     ]),
   );
@@ -190,6 +194,10 @@ export function loadRelations(
   for (const row of progressRows) {
     const relations = result.get(row.bookmarkId);
     if (relations) relations.readProgress = row.progress;
+  }
+  for (const [bookmarkId, watch] of loadWatches(db, bookmarkIds)) {
+    const relations = result.get(bookmarkId);
+    if (relations) relations.watch = watch;
   }
   return result;
 }

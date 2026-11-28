@@ -15,6 +15,7 @@ import { readVersion } from './version.js';
 import { enqueueDueBackup } from './backup/job.js';
 import { enqueueAiIndex } from './ai/job.js';
 import { enqueueDueRules } from './rules/job.js';
+import { enqueueWatchPages } from './watch/job.js';
 import { emitBookmarkEvent, snapshotForDelete } from './webhooks/service.js';
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
@@ -53,6 +54,8 @@ function main() {
     if (expiredUndo > 0) logger.info('Removed expired undo entries', { removed: expiredUndo });
     const swept = sweepArchiveFiles(database.db, services.archive.files);
     if (swept > 0) logger.info('Removed unused archive files', { removed: swept });
+    // Change detection (ADR 0055): due watched pages, hourly.
+    if (enqueueWatchPages(database.db)) services.worker.notify();
     if (config.linkCheck) {
       // At most one batch at a time; low priority, so metadata of new bookmarks comes first.
       enqueueJob(

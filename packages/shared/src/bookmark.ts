@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { collectionIdListSchema } from './collection.js';
 import { archiveInfoSchema } from './archive.js';
 import { linkCheckSchema } from './link-check.js';
+import { pageWatchSchema } from './watch.js';
 import { tagListSchema } from './tag.js';
 
 export const BOOKMARK_TYPES = ['link', 'note', 'image', 'file', 'pdf'] as const;
@@ -92,6 +93,8 @@ export const bookmarkSchema = z
     trashedAt: z.iso.datetime().nullable(),
     /** Reminder: the bookmark resurfaces on this date (ADR 0051); null = none. */
     remindAt: z.iso.datetime().nullable().default(null),
+    /** Change detection (ADR 0055); null when the page is not watched. */
+    watch: z.union([pageWatchSchema, z.null()]).default(null),
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
   })
@@ -116,6 +119,8 @@ export const createBookmarkRequestSchema = z
     collectionIds: collectionIdListSchema.optional(),
     /** Reminder date (ISO date-time). */
     remindAt: remindAtSchema.optional(),
+    /** Watch the page for changes (checked weekly, ADR 0055). */
+    watchChanges: z.boolean().optional(),
   })
   .meta({ id: 'CreateBookmarkRequest' });
 export type CreateBookmarkRequest = z.infer<typeof createBookmarkRequestSchema>;
@@ -135,6 +140,8 @@ export const updateBookmarkRequestSchema = z
     collectionIds: collectionIdListSchema,
     /** Sets the reminder; null removes it. */
     remindAt: remindAtSchema.nullable(),
+    /** Starts or stops watching the page for changes. */
+    watchChanges: z.boolean(),
   })
   .partial()
   .refine((value) => Object.keys(value).length > 0, { error: 'At least one field is required' })

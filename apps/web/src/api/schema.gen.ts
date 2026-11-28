@@ -5827,6 +5827,187 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/bookmarks/{id}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What changed on a watched page
+         * @description Watch state and a paragraph diff of the last change (ADR 0055). Start watching with `watchChanges: true` on the bookmark; pages are fetched weekly.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description State and diff; `watch` is null when not watched. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PageChanges"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No such bookmark (NOT_FOUND). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bookmarks/{id}/changes/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check a watched page now
+         * @description Fetches the page (SSRF-protected, up to 20 seconds) and compares its main text.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description State and diff after the check. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PageChanges"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No such bookmark (NOT_FOUND). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description The page is not watched (CONFLICT). */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bookmarks/{id}/changes/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark the last change as seen */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Marked as seen. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No such bookmark (NOT_FOUND). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/users": {
         parameters: {
             query?: never;
@@ -7761,6 +7942,8 @@ export interface components {
              * @default null
              */
             remindAt: string | null;
+            /** @default null */
+            watch: components["schemas"]["PageWatch"] | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -7784,6 +7967,14 @@ export interface components {
             archivedAt: string | null;
             size: number;
         } | null;
+        PageWatch: {
+            /** Format: date-time */
+            checkedAt: string | null;
+            /** Format: date-time */
+            changedAt: string | null;
+            unseen: boolean;
+            lastError: string | null;
+        };
         CreateBookmarkRequest: {
             url: string;
             title?: string;
@@ -7797,6 +7988,7 @@ export interface components {
             collectionIds?: string[];
             /** Format: date-time */
             remindAt?: string;
+            watchChanges?: boolean;
         };
         BookmarkList: {
             items: components["schemas"]["Bookmark"][];
@@ -7846,6 +8038,7 @@ export interface components {
             collectionIds?: string[];
             /** Format: date-time */
             remindAt?: string | null;
+            watchChanges?: boolean;
         };
         CreateBookmarksBatchResponse: {
             createdIds: string[];
@@ -7992,6 +8185,7 @@ export interface components {
                 trashedAt: string | null;
                 /** Format: date-time */
                 remindAt?: string | null;
+                watched?: boolean;
                 /** Format: date-time */
                 createdAt: string;
                 /** Format: date-time */
@@ -8504,7 +8698,7 @@ export interface components {
             id: string;
             name: string;
             url: string;
-            events: ("bookmark.created" | "bookmark.updated" | "bookmark.deleted")[];
+            events: ("bookmark.created" | "bookmark.updated" | "bookmark.deleted" | "bookmark.changed")[];
             enabled: boolean;
             consecutiveFailures: number;
             /** @enum {string|null} */
@@ -8520,7 +8714,7 @@ export interface components {
             id: string;
             name: string;
             url: string;
-            events: ("bookmark.created" | "bookmark.updated" | "bookmark.deleted")[];
+            events: ("bookmark.created" | "bookmark.updated" | "bookmark.deleted" | "bookmark.changed")[];
             enabled: boolean;
             consecutiveFailures: number;
             /** @enum {string|null} */
@@ -8536,17 +8730,17 @@ export interface components {
         CreateWebhookRequest: {
             name: string;
             url: string;
-            events: ("bookmark.created" | "bookmark.updated" | "bookmark.deleted")[];
+            events: ("bookmark.created" | "bookmark.updated" | "bookmark.deleted" | "bookmark.changed")[];
         };
         UpdateWebhookRequest: {
             name?: string;
             url?: string;
-            events?: ("bookmark.created" | "bookmark.updated" | "bookmark.deleted")[];
+            events?: ("bookmark.created" | "bookmark.updated" | "bookmark.deleted" | "bookmark.changed")[];
             enabled?: boolean;
         };
         WebhookDelivery: {
             id: string;
-            event: ("bookmark.created" | "bookmark.updated" | "bookmark.deleted") | "ping";
+            event: ("bookmark.created" | "bookmark.updated" | "bookmark.deleted" | "bookmark.changed") | "ping";
             /** @enum {string} */
             status: "pending" | "ok" | "failed";
             httpStatus: number | null;
@@ -8664,11 +8858,21 @@ export interface components {
             due: components["schemas"]["Bookmark"][];
             upcoming: components["schemas"]["Bookmark"][];
             onThisDay: components["schemas"]["Bookmark"][];
+            /** @default [] */
+            changed: components["schemas"]["Bookmark"][];
             random: components["schemas"]["Bookmark"][];
             week: {
                 saved: number;
                 opened: number;
             };
+        };
+        PageChanges: {
+            watch: components["schemas"]["PageWatch"] & (Record<string, never> | null);
+            diff: {
+                /** @enum {string} */
+                kind: "same" | "added" | "removed";
+                text: string;
+            }[];
         };
         AdminUserList: {
             items: components["schemas"]["AdminUser"][];

@@ -34,6 +34,7 @@ export function toApiBookmark(
     lastOpenedAt: row.lastOpenedAt?.toISOString() ?? null,
     trashedAt: row.status === 'trashed' ? (row.trashedAt?.toISOString() ?? null) : null,
     remindAt: row.remindAt?.toISOString() ?? null,
+    watch: relations.watch,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
