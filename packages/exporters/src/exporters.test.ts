@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { csvField, toCsv } from './csv.js';
 import { escapeMarkdown, toMarkdown } from './markdown.js';
 import { escapeHtml, toNetscapeHtml } from './netscape.js';
+import { obsidianTag, safeFileName, toObsidianFiles } from './obsidian.js';
 
 const ts = '2026-01-02T03:04:05.000Z';
 
@@ -244,5 +245,63 @@ describe('toMarkdown', () => {
 describe('escapeHtml', () => {
   it('escapes markup and newlines', () => {
     expect(escapeHtml('<a href="x">&\n')).toBe('&lt;a href=&quot;x&quot;&gt;&amp;&#10;');
+  });
+});
+
+describe('Obsidian export', () => {
+  it('writes one note per bookmark with front matter, folders per collection, highlights', () => {
+    const data: ExportV1 = {
+      ...sample,
+      highlights: [
+        {
+          bookmarkId: 'one',
+          text: 'Second\nline',
+          prefix: '',
+          suffix: '',
+          position: 20,
+          color: 'yellow',
+          note: 'Why it matters',
+          createdAt: ts,
+          updatedAt: ts,
+        },
+        {
+          bookmarkId: 'one',
+          text: 'First',
+          prefix: '',
+          suffix: '',
+          position: 1,
+          color: 'green',
+          note: '',
+          createdAt: ts,
+          updatedAt: ts,
+        },
+      ],
+    };
+    const files = toObsidianFiles(data);
+    // Trash left out; the folder is the first collection (by sort order, then given order).
+    expect(files.map((f) => f.path)).toEqual([
+      'Work/Tools & Stuff/Fish & Chips b.md',
+      'Title loose.md',
+      'Work/Tools & Stuff/=HYPERLINK( http evil ).md',
+    ]);
+    const one = files[0]?.content ?? '';
+    expect(one).toContain('title: "Fish & \\"Chips\\" <b>"');
+    expect(one).toContain('tags:\n  - "dev"\n  - "a-b"');
+    expect(one).toContain('collections:\n  - "Work / Tools & <Stuff>"\n  - "Work"');
+    expect(one).toContain('## Note\n\nLine 1\nLine 2');
+    expect(one.indexOf('> First')).toBeLessThan(one.indexOf('> Second\n> line'));
+    expect(one).toContain('> Second\n> line\n\nWhy it matters');
+  });
+
+  it('makes names safe and unique', () => {
+    expect(safeFileName('a/b:c*?.')).toBe('a b c');
+    expect(safeFileName('...')).toBe('Untitled');
+    expect(safeFileName('x'.repeat(200))).toHaveLength(120);
+    expect(obsidianTag('web dev #1')).toBe('web-dev-1');
+    const files = toObsidianFiles({
+      ...sample,
+      bookmarks: [bookmark('a', { title: 'Same' }), bookmark('b', { title: 'same' })],
+    });
+    expect(files.map((f) => f.path)).toEqual(['Same.md', 'same (2).md']);
   });
 });
