@@ -1588,5 +1588,22 @@
     "duplicates_one": "{{count}} Adresse ist mehrfach gespeichert.",
     "duplicates_other": "{{count}} Adressen sind mehrfach gespeichert.",
     "showDuplicates": "Duplikate ansehen"
+  },
+  "feeds": {
+    "button": "RSS-Feed",
+    "buttonLabel": "RSS-Feed von „{{name}}“",
+    "dialogTitle": "RSS-Feed: {{name}}",
+    "intro": "Ein privater Feed mit den 50 neuesten Lesezeichen (Titel, Link, Beschreibung und Tags; keine Notizen) für deinen Feed-Reader. Wer die Adresse kennt, kann ihn lesen – gib sie nur in Programme ein, denen du vertraust.",
+    "address": "Feed-Adresse",
+    "lastFetched": "Zuletzt abgerufen: {{date}}",
+    "neverFetched": "Noch nicht abgerufen.",
+    "copy": "Adresse kopieren",
+    "copied": "Adresse kopiert.",
+    "rotate": "Neue Adresse",
+    "rotated": "Neue Adresse erstellt; die alte funktioniert nicht mehr.",
+    "disable": "Feed ausschalten",
+    "disabled": "Feed ausgeschaltet.",
+    "enable": "Feed einschalten",
+    "enabled": "Feed eingeschaltet."
   }
 }

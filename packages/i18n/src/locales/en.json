@@ -1588,5 +1588,22 @@
     "duplicates_one": "{{count}} address is saved more than once.",
     "duplicates_other": "{{count}} addresses are saved more than once.",
     "showDuplicates": "Show duplicates"
+  },
+  "feeds": {
+    "button": "RSS feed",
+    "buttonLabel": "RSS feed of “{{name}}”",
+    "dialogTitle": "RSS feed: {{name}}",
+    "intro": "A private feed of the 50 newest bookmarks (title, link, description and tags; no notes) for your feed reader. Anyone with the address can read it – only enter it in apps you trust.",
+    "address": "Feed address",
+    "lastFetched": "Last fetched: {{date}}",
+    "neverFetched": "Not fetched yet.",
+    "copy": "Copy address",
+    "copied": "Address copied.",
+    "rotate": "New address",
+    "rotated": "New address created; the old one no longer works.",
+    "disable": "Turn feed off",
+    "disabled": "Feed turned off.",
+    "enable": "Turn feed on",
+    "enabled": "Feed turned on."
   }
 }

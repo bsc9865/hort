@@ -16,6 +16,7 @@ import { CollectionForm } from '../../components/CollectionForm.js';
 import { SharedNav } from '../../components/SharedNav.js';
 import { CollectionTree } from '../../components/CollectionTree.js';
 import { Dialog } from '../../components/Dialog.js';
+import { FeedManager } from '../../components/FeedManager.js';
 import { FilterBar } from '../../components/FilterBar.js';
 import { SearchHelp } from '../../components/SearchHelp.js';
 import { ShareManager } from '../../components/ShareManager.js';
@@ -55,6 +56,10 @@ function LibraryPage() {
   // Phones: the collection tree opens as a full-screen panel instead of a sidebar.
   const [pickingCollection, setPickingCollection] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [feedOpen, setFeedOpen] = useState(false);
+  const closeFeed = useCallback(() => {
+    setFeedOpen(false);
+  }, []);
   const closeShare = useCallback(() => {
     setSharing(false);
   }, [setSharing]);
@@ -152,6 +157,15 @@ function LibraryPage() {
                 }}
               >
                 {smartQuery === null ? t('collections.edit') : t('smartLists.edit')}
+              </Button>
+              <Button
+                variant="secondary"
+                aria-label={t('feeds.buttonLabel', { name: current.path })}
+                onClick={() => {
+                  setFeedOpen(true);
+                }}
+              >
+                {t('feeds.button')}
               </Button>
               {smartQuery === null ? (
                 <>
@@ -319,6 +333,23 @@ function LibraryPage() {
             <ShareManager kind="collection" targetId={current.id} targetName={current.path} />
             <div className="flex justify-end">
               <Button variant="secondary" onClick={closeShare}>
+                {t('shares.close')}
+              </Button>
+            </div>
+          </>
+        ) : null}
+      </Dialog>
+
+      <Dialog
+        open={feedOpen && current !== undefined}
+        onClose={closeFeed}
+        title={t('feeds.dialogTitle', { name: current?.path ?? '' })}
+      >
+        {current ? (
+          <>
+            <FeedManager collectionId={current.id} />
+            <div className="flex justify-end">
+              <Button variant="secondary" onClick={closeFeed}>
                 {t('shares.close')}
               </Button>
             </div>
