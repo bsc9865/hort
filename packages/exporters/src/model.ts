@@ -5,6 +5,11 @@ export function visibleBookmarks(data: ExportV1): ExportBookmark[] {
   return data.bookmarks.filter((b) => b.status !== 'trashed');
 }
 
+/** Has a web address (notes and uploads use internal `hort:` addresses, ADR 0060). */
+export function isWebLink(bookmark: ExportBookmark): boolean {
+  return /^https?:\/\//i.test(bookmark.url);
+}
+
 export interface CollectionNode {
   collection: ExportCollection;
   path: string[];

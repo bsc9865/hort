@@ -3,6 +3,7 @@ import {
   bookmarksByCollection,
   collectionTree,
   tagNames,
+  isWebLink,
   visibleBookmarks,
   type CollectionNode,
 } from './model.js';
@@ -62,7 +63,8 @@ export function toNetscapeHtml(
   structure: HtmlExportStructure = 'collections',
 ): string {
   const tags = tagNames(data);
-  const visible = visibleBookmarks(data);
+  // Browsers can only open web addresses: notes and uploads are left out here.
+  const visible = visibleBookmarks(data).filter(isWebLink);
   const body: string[] = [];
 
   if (structure === 'collections') {

@@ -3,6 +3,7 @@ import {
   bookmarksByCollection,
   collectionTree,
   tagNames,
+  isWebLink,
   visibleBookmarks,
   type CollectionNode,
 } from './model.js';
@@ -25,8 +26,9 @@ function bookmarkItem(
 ): string {
   // Angle brackets keep URLs with spaces or parentheses intact.
   const url = bookmark.url.replaceAll('>', '%3E');
+  const label = escapeMarkdown(bookmark.title || bookmark.url);
   const lines = [
-    `- [${escapeMarkdown(bookmark.title || bookmark.url)}](<${url}>)${
+    `- ${isWebLink(bookmark) ? `[${label}](<${url}>)` : `**${label}**`}${
       bookmark.description ? ` – ${escapeMarkdown(bookmark.description)}` : ''
     }`,
   ];

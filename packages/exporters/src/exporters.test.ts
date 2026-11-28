@@ -338,3 +338,36 @@ describe('RSS', () => {
     expect(xml).toContain('rel="self"');
   });
 });
+
+describe('notes and uploads in exports', () => {
+  const data: ExportV1 = {
+    ...sample,
+    bookmarks: [
+      bookmark('note', { url: 'hort:note/note', type: 'note', title: 'My note', note: 'Text' }),
+      bookmark('pdf', {
+        url: 'hort:file/pdf',
+        type: 'pdf',
+        title: 'Paper',
+        file: {
+          name: 'paper.pdf',
+          mimeType: 'application/pdf',
+          size: 3,
+          contentHash: 'a'.repeat(64),
+        },
+      }),
+      bookmark('web'),
+    ],
+  };
+  it('keeps them out of the browser HTML, shows them without links in Markdown', () => {
+    const html = toNetscapeHtml(data);
+    expect(html).not.toContain('hort:');
+    expect(html).toContain('https://web.example/');
+    const md = toMarkdown(data);
+    expect(md).toContain('- **My note**');
+    expect(md).not.toContain('](<hort:');
+    const [note, pdf] = toObsidianFiles(data);
+    expect(note?.content).toContain('type: note');
+    expect(note?.content).not.toContain('url:');
+    expect(pdf?.content).toContain('File: paper.pdf');
+  });
+});

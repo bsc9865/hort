@@ -1,7 +1,7 @@
 export { CSV_COLUMNS, csvField, toCsv } from './csv.js';
 export { escapeMarkdown, toMarkdown, type MarkdownLabels } from './markdown.js';
 export { escapeHtml, toNetscapeHtml } from './netscape.js';
-export { collectionPaths, collectionTree, visibleBookmarks } from './model.js';
+export { collectionPaths, collectionTree, isWebLink, visibleBookmarks } from './model.js';
 export {
   obsidianTag,
   safeFileName,

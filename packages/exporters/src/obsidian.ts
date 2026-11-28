@@ -1,5 +1,5 @@
 import type { ExportBookmark, ExportV1 } from '@hort/shared';
-import { collectionPaths, tagNames, visibleBookmarks } from './model.js';
+import { collectionPaths, isWebLink, tagNames, visibleBookmarks } from './model.js';
 
 export interface ExportFile {
   /** Relative path inside the archive, with `/` separators. */
@@ -71,7 +71,7 @@ function noteFile(
   const front = [
     '---',
     `title: ${yaml(title)}`,
-    `url: ${yaml(bookmark.url)}`,
+    ...(isWebLink(bookmark) ? [`url: ${yaml(bookmark.url)}`] : [`type: ${bookmark.type}`]),
     ...(tags.length > 0 ? ['tags:', ...tags.map((tag) => `  - ${yaml(tag)}`)] : []),
     ...(collections.length > 0
       ? ['collections:', ...collections.map((path) => `  - ${yaml(path)}`)]
@@ -83,7 +83,9 @@ function noteFile(
     `hort-id: ${yaml(bookmark.id)}`,
     '---',
   ];
-  const body = [`# ${title}`, '', `<${bookmark.url.replaceAll('>', '%3E')}>`];
+  const body = [`# ${title}`];
+  if (isWebLink(bookmark)) body.push('', `<${bookmark.url.replaceAll('>', '%3E')}>`);
+  if (bookmark.file) body.push('', `File: ${bookmark.file.name}`);
   if (bookmark.description) body.push('', bookmark.description);
   if (bookmark.note.trim()) body.push('', `## ${context.labels.note}`, '', bookmark.note.trim());
   const marks = context.highlights
