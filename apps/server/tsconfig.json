@@ -28,6 +28,9 @@
     },
     {
       "path": "../../packages/search"
+    },
+    {
+      "path": "../../packages/ai"
     }
   ]
 }

@@ -153,6 +153,11 @@ export const bookmarkListQuerySchema = z.object({
    * is:, before:, after:. With text, results are ranked by relevance.
    */
   q: z.string().max(SEARCH_QUERY_MAX).optional(),
+  /**
+   * Bookmarks similar in meaning to this one, most similar first (needs semantic search, ADR
+   * 0047; empty while the bookmark is not indexed yet). Takes precedence over everything else.
+   */
+  similarTo: z.string().max(64).optional(),
 });
 export type BookmarkListQuery = z.infer<typeof bookmarkListQuerySchema>;
 
@@ -173,6 +178,12 @@ export const bookmarkListResponseSchema = z
     total: z.number().int().nonnegative().nullable(),
     /** Highlighted matches per bookmark id (searches with text only). */
     highlights: z.record(z.string(), searchHighlightSchema),
+    /**
+     * Searches with text when semantic search is on (ADR 0047): true when meaning was part of
+     * the ranking; `semanticIds` lists the results found by meaning only.
+     */
+    semantic: z.boolean().optional(),
+    semanticIds: z.array(z.string()).optional(),
   })
   .meta({ id: 'BookmarkList' });
 export type BookmarkListResponse = z.infer<typeof bookmarkListResponseSchema>;

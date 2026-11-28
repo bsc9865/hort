@@ -805,6 +805,15 @@
                 "description"
               ]
             }
+          },
+          "semantic": {
+            "type": "boolean"
+          },
+          "semanticIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -4555,6 +4564,191 @@
           "operationId"
         ]
       },
+      "AiStatus": {
+        "type": "object",
+        "properties": {
+          "disabledByServer": {
+            "type": "boolean"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "features": {
+            "type": "object",
+            "properties": {
+              "semanticSearch": {
+                "type": "boolean"
+              },
+              "tagSuggestions": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "semanticSearch",
+              "tagSuggestions"
+            ]
+          },
+          "offered": {
+            "type": "object",
+            "properties": {
+              "semanticSearch": {
+                "type": "boolean"
+              },
+              "tagSuggestions": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "semanticSearch",
+              "tagSuggestions"
+            ]
+          },
+          "index": {
+            "type": "object",
+            "properties": {
+              "embedded": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "embedded",
+              "total"
+            ]
+          }
+        },
+        "required": [
+          "disabledByServer",
+          "available",
+          "features",
+          "offered",
+          "index"
+        ]
+      },
+      "AiSettings": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "ollama",
+              "openai"
+            ]
+          },
+          "baseUrl": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "embeddingModel": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "chatModel": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "semanticSearch": {
+            "type": "boolean"
+          },
+          "tagSuggestions": {
+            "type": "boolean"
+          },
+          "hasApiKey": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled",
+          "provider",
+          "baseUrl",
+          "embeddingModel",
+          "chatModel",
+          "semanticSearch",
+          "tagSuggestions",
+          "hasApiKey"
+        ]
+      },
+      "UpdateAiSettings": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "ollama",
+              "openai"
+            ]
+          },
+          "baseUrl": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "embeddingModel": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "chatModel": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "semanticSearch": {
+            "type": "boolean"
+          },
+          "tagSuggestions": {
+            "type": "boolean"
+          },
+          "apiKey": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "enabled",
+          "provider",
+          "baseUrl",
+          "embeddingModel",
+          "chatModel",
+          "semanticSearch",
+          "tagSuggestions"
+        ]
+      },
+      "AiTestResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "dimensions": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "durationMs": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "ok",
+          "dimensions",
+          "error",
+          "durationMs"
+        ]
+      },
       "AdminUserList": {
         "type": "object",
         "properties": {
@@ -5016,6 +5210,14 @@
               "dark"
             ],
             "default": "auto"
+          },
+          "aiSemanticSearch": {
+            "type": "boolean",
+            "default": true
+          },
+          "aiTagSuggestions": {
+            "type": "boolean",
+            "default": true
           }
         }
       },
@@ -5077,6 +5279,12 @@
               "sepia",
               "dark"
             ]
+          },
+          "aiSemanticSearch": {
+            "type": "boolean"
+          },
+          "aiTagSuggestions": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -6258,6 +6466,15 @@
             },
             "required": false,
             "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "similarTo",
             "in": "query"
           }
         ],
@@ -11018,6 +11235,240 @@
           },
           "404": {
             "description": "Rule not found (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/status": {
+      "get": {
+        "tags": [
+          "AI"
+        ],
+        "summary": "Which AI features you can use",
+        "description": "All features are off unless the admin set up a model server; `disabledByServer` means AI is switched off for good on this server and no AI interface should be shown.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Availability, your features, index progress.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/ai": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "AI settings of the instance",
+        "description": "The API key is never returned, only whether it is set.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The settings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only administrators, only with a browser session (FORBIDDEN).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "AI is turned off on this server (AI_DISABLED) (CONFLICT).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Change the AI settings",
+        "description": "Omitted `apiKey` keeps the stored key, an empty string removes it. Private network addresses are allowed for the model server (it is often Ollama on the local network). Switching semantic search on starts indexing in the background.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAiSettings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The new settings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, or address/models missing to switch on (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only administrators, only with a browser session (FORBIDDEN).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "AI is turned off on this server (AI_DISABLED) (CONFLICT).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/ai/test": {
+      "post": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Test the model server",
+        "description": "Asks the saved embedding model for one embedding (also when AI is switched off).",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Whether it worked, and why not.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiTestResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only administrators, only with a browser session (FORBIDDEN).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "AI is turned off on this server (AI_DISABLED) (CONFLICT).",
             "content": {
               "application/json": {
                 "schema": {

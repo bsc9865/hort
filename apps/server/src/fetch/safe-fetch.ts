@@ -24,6 +24,8 @@ export interface SafeFetchOptions {
   headers?: Record<string, string>;
   /** Stop after the status line and headers of the final response (empty body). */
   headersOnly?: boolean;
+  /** Return non-2xx responses with their body instead of failing (APIs explain errors there). */
+  allowErrorStatus?: boolean;
   /** Decides whether an IP may be contacted; defaults to blocking private/reserved ranges. */
   isAllowedAddress?: (address: string) => boolean;
 }
@@ -98,7 +100,7 @@ export async function safeFetch(input: string, options: SafeFetchOptions): Promi
     }
 
     const status = response.statusCode ?? 0;
-    if (status < 200 || status >= 300) {
+    if ((status < 200 || status >= 300) && !options.allowErrorStatus) {
       response.resume();
       throw new FetchFailedError('http_status', `HTTP ${String(status)}`, status);
     }

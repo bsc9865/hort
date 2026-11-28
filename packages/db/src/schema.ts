@@ -23,6 +23,7 @@ import {
 } from '@hort/shared';
 import { sql, type SQL } from 'drizzle-orm';
 import {
+  blob,
   check,
   index,
   integer,
@@ -716,6 +717,33 @@ export const webhookDeliveries = sqliteTable(
   (t) => [index('webhook_deliveries_webhook_idx').on(t.webhookId, t.createdAt)],
 );
 
+// ---------- embeddings ----------
+
+/**
+ * Embedding of a bookmark for semantic search (ADR 0047): L2-normalized float32 vector of the
+ * model in `model`; `textHash` detects changed input.
+ */
+export const embeddings = sqliteTable(
+  'embeddings',
+  {
+    bookmarkId: text('bookmark_id')
+      .primaryKey()
+      .references(() => bookmarks.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    model: text('model').notNull(),
+    dimensions: integer('dimensions').notNull(),
+    vector: blob('vector', { mode: 'buffer' }).notNull(),
+    textHash: text('text_hash').notNull(),
+    updatedAt: timestamp('updated_at').notNull(),
+  },
+  (t) => [
+    index('embeddings_user_idx').on(t.userId, t.model),
+    check('embeddings_dimensions_check', sql`${t.dimensions} > 0`),
+  ],
+);
+
 // ---------- rules ----------
 
 /** Automation rules of a user (ADR 0045): a saved search plus actions. */
@@ -788,4 +816,5 @@ export type AssetRow = typeof assets.$inferSelect;
 export type JobRow = typeof jobs.$inferSelect;
 export type WebhookRow = typeof webhooks.$inferSelect;
 export type RuleRow = typeof rules.$inferSelect;
+export type EmbeddingRow = typeof embeddings.$inferSelect;
 export type WebhookDeliveryRow = typeof webhookDeliveries.$inferSelect;

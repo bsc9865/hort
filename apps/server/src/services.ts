@@ -7,6 +7,8 @@ import type { Config } from './config.js';
 import { createLinkChecker, type LinkChecker } from './link-check/checker.js';
 import { linkCheckJob } from './link-check/job.js';
 import { backupJob } from './backup/job.js';
+import { aiIndexJob } from './ai/job.js';
+import { VectorCache } from './ai/semantic.js';
 import { applyRulesJob, scheduledRulesJob } from './rules/job.js';
 import { webhookDeliveryJob } from './webhooks/job.js';
 import { readVersion } from './version.js';
@@ -29,6 +31,8 @@ export interface Services {
     files: ArchiveFiles;
     browser: ArchiveBrowser | null;
   };
+  /** Semantic search (ADR 0047): vectors in memory. */
+  ai: { cache: VectorCache };
 }
 
 export interface ServiceOverrides {
@@ -67,6 +71,7 @@ export function createServices(
   if (config.archive && !chromiumPath) {
     logger.info('Archiving unavailable: no Chromium found (set CHROMIUM_PATH)');
   }
+  const vectorCache = new VectorCache();
   const ruleDeps = {
     db,
     archiveAvailable: browser !== null,
@@ -80,6 +85,7 @@ export function createServices(
     logger,
     definitions: [
       applyRulesJob(ruleDeps),
+      aiIndexJob({ db, config, cache: vectorCache, logger }),
       scheduledRulesJob(ruleDeps),
       fetchMetadataJob({ db, metadata, logger }),
       linkCheckJob({
@@ -107,5 +113,6 @@ export function createServices(
     linkChecker,
     worker,
     archive: { available: browser !== null, files: archiveFiles, browser },
+    ai: { cache: vectorCache },
   };
 }

@@ -27,6 +27,7 @@ import { SNAPSHOT_CSP, archiveRoutes } from './routes/archive.js';
 import { highlightRoutes } from './routes/highlights.js';
 import { twoFactorRoutes } from './routes/two-factor.js';
 import { adminBackupRoutes } from './routes/admin-backup.js';
+import { aiRoutes } from './routes/ai.js';
 import { ruleRoutes } from './routes/rules.js';
 import { webhookRoutes } from './routes/webhooks.js';
 import { adminUserRoutes } from './routes/admin-users.js';
@@ -140,6 +141,7 @@ export function createApp(deps: AppDeps) {
   api.route('/', adminBackupRoutes());
   api.route('/', webhookRoutes());
   api.route('/', ruleRoutes());
+  api.route('/', aiRoutes());
   api.route('/', adminUserRoutes());
   api.route('/', sharingRoutes());
   api.route('/', settingsRoutes());

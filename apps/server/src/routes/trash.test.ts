@@ -113,6 +113,8 @@ describe('settings and auto-empty', () => {
       readerFontSize: 19,
       readerWidth: 'medium',
       readerTheme: 'auto',
+      aiSemanticSearch: true,
+      aiTagSuggestions: true,
     });
     expect((await client.patch('/api/settings', { trashRetentionDays: -1 })).status).toBe(400);
     expect((await client.patch('/api/settings', { unknown: 1 })).status).toBe(400);

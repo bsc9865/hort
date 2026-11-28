@@ -53,7 +53,10 @@ import { loadCollectionTree, setBookmarkCollections } from '../bookmarks/collect
 import { setBookmarkTags } from '../bookmarks/tags.js';
 import { toApiBookmark } from '../bookmarks/serialize.js';
 import { AppError } from '../errors.js';
-import { searchBookmarks } from '../search/execute.js';
+import { searchBookmarks, type SearchHit } from '../search/execute.js';
+import { hybridSearch, similarBookmarks } from '../ai/search.js';
+import { userFeatures } from '../ai/settings.js';
+import { enqueueAiIndex } from '../ai/job.js';
 import { FetchFailedError, UrlNotAllowedError } from '../fetch/safe-fetch.js';
 import { json, jsonBody, jsonError, security } from './openapi.js';
 
@@ -383,14 +386,53 @@ export function bookmarkRoutes() {
       return created;
     });
     emitBookmarkEvent(db, user.id, 'bookmark.created', [row.id]);
+    enqueueAiIndex(db, c.var.deps.config);
     services.worker.notify();
     return c.json(toApiBookmark(row, loadRelations(db, user.id, [row.id]).get(row.id)), 201);
   });
 
-  router.openapi(listBookmarksRoute, (c) => {
+  router.openapi(listBookmarksRoute, async (c) => {
     const user = requireUser(c);
-    const { db } = c.var.deps;
-    const { cursor, limit, status, view, collectionId, q } = c.req.valid('query');
+    const { db, config, services } = c.var.deps;
+    const { cursor, limit, status, view, collectionId, q, similarTo } = c.req.valid('query');
+    const ai = { db, config, cache: services.ai.cache };
+    const semantic = userFeatures(db, config, user).semanticSearch;
+    // Ranked results page by offset.
+    const offset = Math.max(0, Number.parseInt(cursor ?? '0', 10) || 0);
+    const rowsInOrder = (ids: string[]) => {
+      const rows =
+        ids.length === 0 ? [] : db.select().from(bookmarks).where(inArray(bookmarks.id, ids)).all();
+      const byId = new Map(rows.map((row) => [row.id, row]));
+      return ids.flatMap((id) => {
+        const row = byId.get(id);
+        return row ? [row] : [];
+      });
+    };
+
+    // "Find similar" (ADR 0047): closest in meaning, empty without semantic search.
+    if (similarTo !== undefined) {
+      const found = semantic
+        ? similarBookmarks(ai, user.id, similarTo, { limit, offset })
+        : { ids: [], total: 0 };
+      const rows = rowsInOrder(found.ids);
+      const relations = loadRelations(
+        db,
+        user.id,
+        rows.map((row) => row.id),
+      );
+      return c.json(
+        {
+          items: rows.map((row) => toApiBookmark(row, relations.get(row.id))),
+          nextCursor:
+            offset + found.ids.length < found.total ? String(offset + found.ids.length) : null,
+          total: found.total,
+          highlights: {},
+          semantic: true,
+          semanticIds: rows.map((row) => row.id),
+        },
+        200,
+      );
+    }
 
     // A smart list shows the results of its saved search (ADR 0044); a search typed on top of
     // it already carries the saved search, as the web app does for `in:` (see FilterBar).
@@ -400,8 +442,32 @@ export function bookmarkRoutes() {
         : undefined;
     const parsed = parseQuery(smart ?? q ?? '');
     if (!isEmptyQuery(parsed)) {
+      const hybrid = semantic ? await hybridSearch(ai, user.id, parsed, { limit, offset }) : null;
+      if (hybrid) {
+        const rows = rowsInOrder(hybrid.hits.map((hit) => hit.id));
+        const relations = loadRelations(
+          db,
+          user.id,
+          rows.map((row) => row.id),
+        );
+        const highlights: Record<string, NonNullable<SearchHit['highlight']>> = {};
+        for (const hit of hybrid.hits) if (hit.highlight) highlights[hit.id] = hit.highlight;
+        return c.json(
+          {
+            items: rows.map((row) => toApiBookmark(row, relations.get(row.id))),
+            nextCursor:
+              offset + hybrid.hits.length < hybrid.total
+                ? String(offset + hybrid.hits.length)
+                : null,
+            total: hybrid.total,
+            highlights,
+            semantic: true,
+            semanticIds: hybrid.semanticIds,
+          },
+          200,
+        );
+      }
       // Search results are ranked, so the cursor is an offset into the ranking.
-      const offset = Math.max(0, Number.parseInt(cursor ?? '0', 10) || 0);
       const { hits, total } = searchBookmarks(db, user.id, parsed, { limit, offset });
       const relations = loadRelations(
         db,
@@ -559,7 +625,9 @@ export function bookmarkRoutes() {
       return updated;
     });
     const queued = emitBookmarkEvent(db, user.id, 'bookmark.updated', [row.id]);
-    if (urlChanged || queued > 0) services.worker.notify();
+    // Semantic index (ADR 0047) follows edits right away.
+    const indexing = enqueueAiIndex(db, c.var.deps.config);
+    if (urlChanged || queued > 0 || indexing) services.worker.notify();
     return c.json(toApiBookmark(row, loadRelations(db, user.id, [row.id]).get(row.id)), 200);
   });
 

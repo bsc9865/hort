@@ -46,6 +46,9 @@ export const userSettingsSchema = z
       .default(READER_FONT_SIZE_DEFAULT),
     readerWidth: readerWidthSchema.default('medium'),
     readerTheme: readerThemeSchema.default('auto'),
+    /** Use the AI features the instance offers (ADR 0047); each can be turned off. */
+    aiSemanticSearch: z.boolean().default(true),
+    aiTagSuggestions: z.boolean().default(true),
   })
   .meta({ id: 'UserSettings' });
 export type UserSettings = z.infer<typeof userSettingsSchema>;
@@ -73,6 +76,8 @@ export const updateUserSettingsSchema = z
     readerFontSize: z.number().int().min(READER_FONT_SIZE_MIN).max(READER_FONT_SIZE_MAX).optional(),
     readerWidth: readerWidthSchema.optional(),
     readerTheme: readerThemeSchema.optional(),
+    aiSemanticSearch: z.boolean().optional(),
+    aiTagSuggestions: z.boolean().optional(),
   })
   .strict()
   .meta({ id: 'UpdateUserSettingsRequest' });

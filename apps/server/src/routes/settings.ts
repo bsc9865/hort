@@ -2,6 +2,7 @@ import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
 import { eq, users } from '@hort/db';
 import { parseUserSettings, updateUserSettingsSchema, userSettingsSchema } from '@hort/shared';
 import type { AppEnv } from '../app.js';
+import { enqueueAiIndex } from '../ai/job.js';
 import { requireUser } from '../auth/require-user.js';
 import { json, jsonBody, jsonError, security } from './openapi.js';
 
@@ -62,6 +63,10 @@ export function settingsRoutes() {
       tx.update(users).set({ settings: merged }).where(eq(users.id, user.id)).run();
       return merged;
     });
+    // Turning semantic search on indexes this person's bookmarks (ADR 0047).
+    if (changes.aiSemanticSearch === true && enqueueAiIndex(db, c.var.deps.config)) {
+      c.var.deps.services.worker.notify();
+    }
     return c.json(parseUserSettings(result), 200);
   });
   return router;

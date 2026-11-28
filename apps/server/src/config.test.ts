@@ -15,6 +15,7 @@ describe('loadConfig', () => {
       linkCheck: true,
       archive: true,
       chromiumPath: undefined,
+      aiDisabled: false,
     });
   });
 

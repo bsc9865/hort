@@ -22,6 +22,8 @@ const envSchema = z.object({
   ARCHIVE: z.stringbool().default(true),
   /** Chromium executable for archiving; default: the system Chromium (Docker image). */
   CHROMIUM_PATH: z.string().min(1).optional(),
+  /** Turns all AI features off and hides them, whatever the admin set (ADR 0047). */
+  AI_DISABLED: z.stringbool().default(false),
   /** Directory with the built web app (index.html + assets). */
   WEB_DIR: z.string().min(1).default(DEFAULT_WEB_DIR),
 });
@@ -39,6 +41,7 @@ export interface Config {
   linkCheck: boolean;
   archive: boolean;
   chromiumPath: string | undefined;
+  aiDisabled: boolean;
 }
 
 export class ConfigError extends Error {
@@ -70,6 +73,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     LINK_CHECK,
     ARCHIVE,
     CHROMIUM_PATH,
+    AI_DISABLED,
   } = result.data;
   return {
     env: NODE_ENV,
@@ -83,5 +87,6 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     linkCheck: LINK_CHECK,
     archive: ARCHIVE,
     chromiumPath: CHROMIUM_PATH,
+    aiDisabled: AI_DISABLED,
   };
 }

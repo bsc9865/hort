@@ -12,6 +12,8 @@ const defaults = {
   readerFontSize: 19,
   readerWidth: 'medium',
   readerTheme: 'auto',
+  aiSemanticSearch: true,
+  aiTagSuggestions: true,
 };
 
 describe('parseUserSettings', () => {

@@ -24,6 +24,7 @@
     "@hort/i18n": "workspace:*",
     "@hort/importers": "workspace:*",
     "@hort/jobs": "workspace:*",
+    "@hort/ai": "workspace:*",
     "@hort/search": "workspace:*",
     "@hort/shared": "workspace:*",
     "@mozilla/readability": "0.6.0",

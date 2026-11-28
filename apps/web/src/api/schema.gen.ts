@@ -683,6 +683,7 @@ export interface paths {
                     view?: "library" | "catalog" | "trash";
                     collectionId?: string;
                     q?: string;
+                    similarTo?: string;
                 };
                 header?: never;
                 path?: never;
@@ -5201,6 +5202,249 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ai/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Which AI features you can use
+         * @description All features are off unless the admin set up a model server; `disabledByServer` means AI is switched off for good on this server and no AI interface should be shown.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Availability, your features, index progress. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AiStatus"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/ai": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * AI settings of the instance
+         * @description The API key is never returned, only whether it is set.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The settings. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AiSettings"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Only administrators, only with a browser session (FORBIDDEN). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description AI is turned off on this server (AI_DISABLED) (CONFLICT). */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        /**
+         * Change the AI settings
+         * @description Omitted `apiKey` keeps the stored key, an empty string removes it. Private network addresses are allowed for the model server (it is often Ollama on the local network). Switching semantic search on starts indexing in the background.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateAiSettings"];
+                };
+            };
+            responses: {
+                /** @description The new settings. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AiSettings"];
+                    };
+                };
+                /** @description Invalid input, or address/models missing to switch on (VALIDATION_FAILED). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Only administrators, only with a browser session (FORBIDDEN). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description AI is turned off on this server (AI_DISABLED) (CONFLICT). */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/ai/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Test the model server
+         * @description Asks the saved embedding model for one embedding (also when AI is switched off).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Whether it worked, and why not. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AiTestResult"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Only administrators, only with a browser session (FORBIDDEN). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description AI is turned off on this server (AI_DISABLED) (CONFLICT). */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/users": {
         parameters: {
             query?: never;
@@ -7174,6 +7418,8 @@ export interface components {
                     content?: string | null;
                 };
             };
+            semantic?: boolean;
+            semanticIds?: string[];
         };
         DuplicateListResponse: {
             groups: components["schemas"]["DuplicateGroup"][];
@@ -7958,6 +8204,50 @@ export interface components {
             affected: number;
             operationId: string | null;
         };
+        AiStatus: {
+            disabledByServer: boolean;
+            available: boolean;
+            features: {
+                semanticSearch: boolean;
+                tagSuggestions: boolean;
+            };
+            offered: {
+                semanticSearch: boolean;
+                tagSuggestions: boolean;
+            };
+            index: {
+                embedded: number;
+                total: number;
+            };
+        };
+        AiSettings: {
+            enabled: boolean;
+            /** @enum {string} */
+            provider: "ollama" | "openai";
+            baseUrl: string;
+            embeddingModel: string;
+            chatModel: string;
+            semanticSearch: boolean;
+            tagSuggestions: boolean;
+            hasApiKey: boolean;
+        };
+        UpdateAiSettings: {
+            enabled: boolean;
+            /** @enum {string} */
+            provider: "ollama" | "openai";
+            baseUrl: string;
+            embeddingModel: string;
+            chatModel: string;
+            semanticSearch: boolean;
+            tagSuggestions: boolean;
+            apiKey?: string;
+        };
+        AiTestResult: {
+            ok: boolean;
+            dimensions: number | null;
+            error: string | null;
+            durationMs: number;
+        };
         AdminUserList: {
             items: components["schemas"]["AdminUser"][];
         };
@@ -8091,6 +8381,10 @@ export interface components {
              * @enum {string}
              */
             readerTheme: "auto" | "light" | "sepia" | "dark";
+            /** @default true */
+            aiSemanticSearch: boolean;
+            /** @default true */
+            aiTagSuggestions: boolean;
         };
         UpdateUserSettingsRequest: {
             trashRetentionDays?: number;
@@ -8106,6 +8400,8 @@ export interface components {
             readerWidth?: "narrow" | "medium" | "wide";
             /** @enum {string} */
             readerTheme?: "auto" | "light" | "sepia" | "dark";
+            aiSemanticSearch?: boolean;
+            aiTagSuggestions?: boolean;
         };
         ApiTokenListResponse: {
             items: components["schemas"]["ApiToken"][];
