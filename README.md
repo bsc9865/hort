@@ -228,6 +228,12 @@ Hort counts when you open a bookmark from Hort (only on your server; can be turn
 catalog, and proposes merging look-alike tags and removing unused tags and empty collections. **Library → Rediscover** shows due reminders (set a date on any bookmark), what you
 saved on this day in earlier years and a few random finds.
 
+## E-mail
+
+Optional: with an SMTP server (Settings → E-mail, admins) Hort mails password reset links
+("Forgot your password?") and the daily or weekly digests people choose under Settings →
+Notifications. Set `PUBLIC_URL` so the links in mails work.
+
 ## Rules
 
 **Library → Rules**: _when_ a bookmark matches a search, _then_ tag it, move it, pin it, put it in the

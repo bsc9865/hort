@@ -133,7 +133,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 
 - [x] P3 Usage tracking per link (open count, last opened) – local only
 - [x] P3 Auto-suggestions: frequently used → dashboard; unused for N months → catalog (always as suggestion)
-- [x] P3 Reminders / resurface date per bookmark; weekly digest (in-app, optional email) – in-app done; email pending (needs SMTP, to be decided)
+- [x] P3 Reminders / resurface date per bookmark; weekly digest (in-app, optional email) – in-app (ADR 0051) and as an e-mail digest (ADR 0065)
 - [x] P3 "On this day" and random rediscovery widget
 - [x] P4 Spaced-repetition review for highlights
 
