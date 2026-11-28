@@ -52,6 +52,17 @@ function setup({
       },
     }),
     'GET /dashboard': () => ({ status: 200, body: dashboard }),
+    'GET /bookmarks': () => ({
+      status: 200,
+      body: {
+        items: [
+          { id: 'b1', url: 'https://one.example/', title: 'One' },
+          { id: 'b2', url: 'hort:note/b2', title: 'A note' },
+          { id: 'b3', url: 'https://two.example/', title: 'Two' },
+        ],
+        total: 3,
+      },
+    }),
     'POST /bookmarks': (call: Call) => ({
       status: 201,
       body: sampleBookmark({ id: 'new', ...(call.body as object) }),
@@ -80,6 +91,7 @@ function setup({
     close: vi.fn(),
     windowTabs: () => Promise.resolve(windowTabs),
     requestTabsPermission: vi.fn(() => Promise.resolve(tabsGranted)),
+    openWindow: vi.fn(),
   };
   render(<Popup deps={deps} />);
   return { deps, calls };
@@ -210,5 +222,20 @@ describe('Popup', () => {
     );
     expect(await screen.findByText(/Without access to your tabs/)).toBeInTheDocument();
     expect(screen.queryByRole('list', { name: 'Tabs to save' })).not.toBeInTheDocument();
+  });
+
+  it('opens a collection as tabs of a new window (web links only)', async () => {
+    const { deps, calls } = setup();
+    await userEvent.click(await screen.findByRole('button', { name: 'Open a collection as tabs' }));
+    expect(await screen.findByLabelText('Collection')).toHaveValue('c1');
+    await userEvent.click(screen.getByRole('button', { name: 'Open in a new window' }));
+    await waitFor(() => {
+      expect(deps.openWindow).toHaveBeenCalledWith([
+        'https://one.example/',
+        'https://two.example/',
+      ]);
+    });
+    expect(calls.some((call) => call.path.startsWith('/bookmarks?collectionId=c1'))).toBe(true);
+    expect(deps.close).toHaveBeenCalled();
   });
 });

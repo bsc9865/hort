@@ -653,7 +653,13 @@
       "results": "Treffer",
       "searchLibrary": "In der Bibliothek nach „{{query}}“ suchen",
       "help": "↑ ↓ auswählen · Enter öffnen · Esc schließen. Tipp: In der Adressleiste „hort“ und Leertaste tippen."
-    }
+    },
+    "openSession": "Sammlung als Tabs öffnen",
+    "openSessionTitle": "Sitzung wiederherstellen",
+    "openSessionCollection": "Sammlung",
+    "openSessionSubmit": "In neuem Fenster öffnen",
+    "openSessionNone": "Noch keine Sammlungen. Mit „Alle Tabs speichern“ wird aus einem Fenster eine Sammlung.",
+    "openSessionEmpty": "Diese Sammlung enthält keine Web-Links."
   },
   "pwa": {
     "offline": "Du bist offline. Hort zeigt, was geladen ist; Speichern und Suchen brauchen die Verbindung.",

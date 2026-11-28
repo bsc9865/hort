@@ -41,6 +41,9 @@ export const popupDeps: PopupDeps = {
     return tabs.flatMap((tab) => (tab.url ? [{ url: tab.url, title: tab.title ?? '' }] : []));
   },
   requestTabsPermission: () => browser.permissions.request({ permissions: ['tabs'] }),
+  openWindow: (urls) => {
+    void browser.windows.create({ url: urls, focused: true });
+  },
 };
 
 /** Wiring of the quick-find window (ADR 0046). */

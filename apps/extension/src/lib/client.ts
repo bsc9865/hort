@@ -116,6 +116,13 @@ export class HortClient {
     return (await this.request('GET', `/bookmarks?${params.toString()}`, searchSchema)).items;
   }
 
+  /** Web addresses in a collection or smart list, newest first (at most 100, ADR 0062). */
+  async collectionUrls(collectionId: string): Promise<string[]> {
+    const params = new URLSearchParams({ collectionId, limit: '100' });
+    const { items } = await this.request('GET', `/bookmarks?${params.toString()}`, searchSchema);
+    return items.map((item) => item.url).filter((url) => /^https?:\/\//i.test(url));
+  }
+
   async tagNames(): Promise<string[]> {
     const { items } = await this.request('GET', '/tags?limit=500', tagNamesSchema);
     return items.map((tag) => tag.name);

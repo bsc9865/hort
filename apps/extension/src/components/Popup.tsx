@@ -5,6 +5,7 @@ import type { HortClient } from '../lib/client.js';
 import type { Connection } from '../lib/settings.js';
 import { CollectionChecklist } from './CollectionChecklist.js';
 import { ErrorMessage } from './ErrorMessage.js';
+import { OpenSession } from './OpenSession.js';
 import { SaveTabs } from './SaveTabs.js';
 import { TagField } from './TagField.js';
 
@@ -25,6 +26,8 @@ export interface PopupDeps {
   windowTabs: () => Promise<Tab[]>;
   /** Asks for the optional "tabs" permission (must run in a click handler). */
   requestTabsPermission: () => Promise<boolean>;
+  /** Opens the addresses as tabs of a new window (no extra permission needed). */
+  openWindow: (urls: string[]) => void;
 }
 
 interface Loaded {
@@ -53,6 +56,8 @@ export function Popup({ deps }: { deps: PopupDeps }) {
   // "Save all tabs" view: its client is created once, when the view opens.
   const [tabsClient, setTabsClient] = useState<HortClient | null>(null);
   const [tabsDenied, setTabsDenied] = useState(false);
+  // "Open as tabs" view (ADR 0062).
+  const [sessionClient, setSessionClient] = useState<HortClient | null>(null);
   const connection =
     state.kind === 'ready'
       ? state.data.connection
@@ -122,7 +127,16 @@ export function Popup({ deps }: { deps: PopupDeps }) {
           <OptionsButton onClick={deps.openOptions} />
         </>
       ) : null}
-      {tabsClient ? (
+      {sessionClient ? (
+        <OpenSession
+          client={sessionClient}
+          openWindow={deps.openWindow}
+          onBack={() => {
+            setSessionClient(null);
+          }}
+          onDone={deps.close}
+        />
+      ) : tabsClient ? (
         <SaveTabs
           client={tabsClient}
           windowTabs={deps.windowTabs}
@@ -148,6 +162,15 @@ export function Popup({ deps }: { deps: PopupDeps }) {
               <p className="text-xs text-muted">
                 {tabsDenied ? t('extension.tabsPermissionDenied') : t('extension.tabsPermission')}
               </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSessionClient(deps.createClient(connection));
+                }}
+                className="mt-2 self-start rounded-md border border-border px-3 py-1.5 text-sm font-medium hover:bg-surface"
+              >
+                {t('extension.openSession')}
+              </button>
             </div>
           ) : null}
         </>

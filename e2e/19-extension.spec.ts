@@ -146,6 +146,33 @@ test('extension saves all tabs of a window into a new collection', async ({ page
   expect(one.bookmark).toMatchObject({ title: 'Tab One', tags: ['session'], source: 'extension' });
 });
 
+test('extension opens a saved collection as tabs of a new window', async ({ page, request }) => {
+  await ensureAdmin(request);
+  await login(page);
+  const name = `Session ${String(Date.now())}`;
+  await page.request.post('/api/bookmarks/batch', {
+    data: {
+      items: [
+        { url: `${FIXTURE_ORIGIN}/article?session=a`, title: 'Session A' },
+        { url: `${FIXTURE_ORIGIN}/recipe?session=b`, title: 'Session B' },
+      ],
+      newCollectionName: name,
+      skipDuplicates: false,
+    },
+  });
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.getByRole('button', { name: 'Open a collection as tabs' }).click();
+  await popup.getByLabel('Collection').selectOption({ label: `${name} (2)` });
+  await expectNoA11yViolations(popup);
+  const opened = context.waitForEvent('page', (candidate) => candidate.url().includes('session='));
+  await popup.getByRole('button', { name: 'Open in a new window' }).click();
+  await opened;
+  await expect
+    .poll(() => context.pages().filter((p) => p.url().includes('session=')).length)
+    .toBe(2);
+});
+
 test('extension quick find and address-bar keyword find saved bookmarks', async ({
   page,
   request,

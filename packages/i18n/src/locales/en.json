@@ -653,7 +653,13 @@
       "results": "Results",
       "searchLibrary": "Search the library for “{{query}}”",
       "help": "↑ ↓ choose · Enter opens · Esc closes. Tip: type “hort” and a space in the address bar."
-    }
+    },
+    "openSession": "Open a collection as tabs",
+    "openSessionTitle": "Restore a session",
+    "openSessionCollection": "Collection",
+    "openSessionSubmit": "Open in a new window",
+    "openSessionNone": "No collections yet. “Save all tabs” turns a window into a collection.",
+    "openSessionEmpty": "This collection has no web links."
   },
   "pwa": {
     "offline": "You are offline. Hort shows what is loaded; saving and searching need the connection.",
