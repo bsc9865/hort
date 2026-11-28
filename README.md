@@ -212,6 +212,7 @@ Your bookmarks belong to you. **Settings → Export** downloads everything at an
 - **HTML** – Netscape bookmark file for browsers and other services (folders by collections or
   by cockpit tabs and groups).
 - **CSV** and **Markdown** – for spreadsheets and notes.
+- **Obsidian / Markdown folder** – a ZIP with one note per bookmark (front matter, note, highlights).
 
 Import recognizes the format by content: HTML bookmark files from browsers, Bookmark Ninja and
 most other tools, the native exports of Raindrop.io, Pocket, Pinboard, Instapaper, Linkwarden,

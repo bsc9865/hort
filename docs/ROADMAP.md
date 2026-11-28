@@ -142,7 +142,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 - [ ] P3 Two-way sync with native browser bookmarks (selected folders, via extension)
 - [ ] P3 Social saves import: X/Twitter, Reddit, YouTube "Watch later", Hacker News favorites (via exports/APIs where possible)
 - [ ] P3 MCP server so AI assistants can search and add bookmarks (token-scoped)
-- [ ] P3 Obsidian/Markdown export per bookmark with highlights
+- [x] P3 Obsidian/Markdown export per bookmark with highlights
 - [ ] P4 Floccus-compatible endpoint (so Floccus users can sync to Hort)
 
 **Sessions & tabs**
