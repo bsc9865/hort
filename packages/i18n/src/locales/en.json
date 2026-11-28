@@ -1642,5 +1642,27 @@
     "customCssHint": "Loaded after Hort’s styles, for your account on every device. Images and fonts from other servers stay blocked. If something breaks: add ?nocss to the address.",
     "saveCss": "Save CSS",
     "cssSaved": "CSS saved."
+  },
+  "add": {
+    "kindLabel": "What do you want to save?",
+    "kinds": {
+      "link": "Link",
+      "note": "Note",
+      "file": "File"
+    },
+    "noteText": "Text",
+    "saveNote": "Save note",
+    "file": "File",
+    "fileHint": "Images, PDFs and other files (up to 25 MB by default). PDFs and images open in the browser, other files download.",
+    "fileRequired": "Please choose a file.",
+    "fileTitle": "Title (optional)",
+    "upload": "Upload",
+    "uploading": "Uploading …",
+    "typeBadge": {
+      "note": "Note",
+      "image": "Image",
+      "pdf": "PDF",
+      "file": "File"
+    }
   }
 }

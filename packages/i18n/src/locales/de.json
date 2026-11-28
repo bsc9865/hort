@@ -1642,5 +1642,27 @@
     "customCssHint": "Wird nach Horts Styles geladen und gilt für dein Konto auf allen Geräten. Bilder und Schriften von anderen Servern bleiben blockiert. Falls etwas kaputtgeht: ?nocss an die Adresse hängen.",
     "saveCss": "CSS speichern",
     "cssSaved": "CSS gespeichert."
+  },
+  "add": {
+    "kindLabel": "Was möchtest du speichern?",
+    "kinds": {
+      "link": "Link",
+      "note": "Notiz",
+      "file": "Datei"
+    },
+    "noteText": "Text",
+    "saveNote": "Notiz speichern",
+    "file": "Datei",
+    "fileHint": "Bilder, PDFs und andere Dateien (standardmäßig bis 25 MB). PDFs und Bilder öffnen sich im Browser, andere Dateien werden heruntergeladen.",
+    "fileRequired": "Bitte wähle eine Datei.",
+    "fileTitle": "Titel (optional)",
+    "upload": "Hochladen",
+    "uploading": "Lädt hoch …",
+    "typeBadge": {
+      "note": "Notiz",
+      "image": "Bild",
+      "pdf": "PDF",
+      "file": "Datei"
+    }
   }
 }

@@ -3,7 +3,7 @@ import { Link, Outlet, createFileRoute, redirect } from '@tanstack/react-router'
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { meQuery } from '../api/auth.js';
-import { BookmarkForm } from '../components/BookmarkForm.js';
+import { AddItem } from '../components/AddItem.js';
 import { Button } from '../components/Button.js';
 import { Dialog } from '../components/Dialog.js';
 import { SearchBox } from '../components/SearchBox.js';
@@ -160,13 +160,15 @@ function AppLayout() {
         ) : null}
       </Dialog>
       <Dialog open={adding} onClose={closeAdd} title={t('bookmarks.addTitle')}>
-        <BookmarkForm
-          onCancel={closeAdd}
-          onSaved={() => {
-            closeAdd();
-            toast(t('bookmarks.saved'));
-          }}
-        />
+        {adding ? (
+          <AddItem
+            onCancel={closeAdd}
+            onSaved={() => {
+              closeAdd();
+              toast(t('bookmarks.saved'));
+            }}
+          />
+        ) : null}
       </Dialog>
     </div>
   );

@@ -98,6 +98,7 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
     bookmark?.status === 'catalog' ? 'catalog' : 'active',
   );
   const [urlError, setUrlError] = useState<string>();
+  const isLink = !bookmark || bookmark.type === 'link';
   const [groupId, setGroupId] = useState('');
   // Placing a new link in the cockpit is offered when creating only.
   const dashboard = useQuery({ ...dashboardQuery, enabled: !editing });
@@ -151,7 +152,8 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
 
   function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const valid = toHttpUrl(url);
+    // Notes and uploads keep their internal address (ADR 0060).
+    const valid = isLink ? toHttpUrl(url) : url;
     setUrlError(valid ? undefined : t('validation.urlInvalid'));
     if (!valid) return;
     save.mutate({
@@ -186,24 +188,27 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
       <ErrorAlert error={save.error} />
-      <TextField
-        label={t('bookmarks.url')}
-        name="url"
-        type="url"
-        inputMode="url"
-        autoComplete="url"
-        required
-        value={url}
-        onChange={(event) => {
-          setUrl(event.target.value);
-        }}
-        hint={editing ? undefined : t('bookmarks.urlHint')}
-        error={urlError}
-      />
-
-      <div role="status" className="min-h-5 text-sm text-muted">
-        {statusText}
-      </div>
+      {isLink ? (
+        <>
+          <TextField
+            label={t('bookmarks.url')}
+            name="url"
+            type="url"
+            inputMode="url"
+            autoComplete="url"
+            required
+            value={url}
+            onChange={(event) => {
+              setUrl(event.target.value);
+            }}
+            hint={editing ? undefined : t('bookmarks.urlHint')}
+            error={urlError}
+          />
+          <div role="status" className="min-h-5 text-sm text-muted">
+            {statusText}
+          </div>
+        </>
+      ) : null}
 
       {preview.data && (preview.data.faviconUrl ?? preview.data.previewImageUrl) ? (
         <div className="flex items-center gap-3 rounded-lg border border-border p-3">
@@ -250,20 +255,22 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
         />
       ) : null}
       <CollectionPicker value={collectionIds} onChange={setCollectionIds} />
-      <label className="flex items-start gap-2 text-sm">
-        <input
-          type="checkbox"
-          className="mt-1"
-          checked={watch}
-          onChange={(event) => {
-            setWatch(event.target.checked);
-          }}
-        />
-        <span>
-          {t('watch.watchLabel')}
-          <span className="block text-xs text-muted">{t('watch.watchHint')}</span>
-        </span>
-      </label>
+      {isLink ? (
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={watch}
+            onChange={(event) => {
+              setWatch(event.target.checked);
+            }}
+          />
+          <span>
+            {t('watch.watchLabel')}
+            <span className="block text-xs text-muted">{t('watch.watchHint')}</span>
+          </span>
+        </label>
+      ) : null}
       <div className="flex flex-col gap-1">
         <label htmlFor={remindId} className="text-sm font-medium">
           {t('rediscover.remindOn')}

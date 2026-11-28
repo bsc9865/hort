@@ -240,6 +240,18 @@ function LinkCheckBadge({
   );
 }
 
+/** "1.2 MB" in the UI language. */
+function formatSize(bytes: number, locale: string): string {
+  const units = ['B', 'KB', 'MB', 'GB'];
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: unit === 0 ? 0 : 1 }).format(value)} ${units[unit] ?? 'B'}`;
+}
+
 export type Layout = 'list' | 'cards';
 
 interface BookmarkItemProps {
@@ -319,16 +331,29 @@ function BookmarkItem({
         ) : null}
         <Favicon bookmark={bookmark} />
         <div className="min-w-0 flex-1">
-          <a
-            href={bookmark.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium hover:underline"
-            {...openTracking(bookmark.id)}
-          >
-            {highlight?.title ? <Highlighted text={highlight.title} /> : name}
-            <span className="sr-only"> {t('bookmarks.opensInNewTab')}</span>
-          </a>
+          {bookmark.type === 'note' ? (
+            // Notes have no address: the text is shown below.
+            <span className="font-medium">
+              {highlight?.title ? <Highlighted text={highlight.title} /> : name}
+            </span>
+          ) : (
+            <a
+              href={bookmark.file?.url ?? bookmark.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium hover:underline"
+              {...openTracking(bookmark.id)}
+            >
+              {highlight?.title ? <Highlighted text={highlight.title} /> : name}
+              <span className="sr-only"> {t('bookmarks.opensInNewTab')}</span>
+            </a>
+          )}
+          {bookmark.type !== 'link' ? (
+            <span className="ml-2 rounded border border-border px-1.5 py-0.5 align-middle text-xs text-muted">
+              {t(`add.typeBadge.${bookmark.type}`)}
+              {bookmark.file ? ` · ${formatSize(bookmark.file.size, i18n.language)}` : ''}
+            </span>
+          ) : null}
           {bookmark.status === 'catalog' ? (
             <span className="ml-2 rounded border border-border px-1.5 py-0.5 align-middle text-xs text-muted">
               {t('catalog.badge')}
@@ -353,7 +378,7 @@ function BookmarkItem({
             </span>
           ) : null}
           <p className="truncate text-sm text-muted">
-            {hostname(bookmark.url)} ·{' '}
+            {bookmark.type === 'link' ? `${hostname(bookmark.url)} · ` : ''}
             <time dateTime={bookmark.createdAt}>
               {t('bookmarks.savedOn', { date: formatDate(date) })}
             </time>
@@ -450,7 +475,7 @@ function BookmarkItem({
           ) : null}
           {bookmark.status !== 'trashed' ? <SuggestedTags bookmark={bookmark} /> : null}
           {bookmark.note.trim() !== '' ? (
-            <details className="mt-2 text-sm">
+            <details className="mt-2 text-sm" open={bookmark.type === 'note'}>
               <summary className="cursor-pointer text-muted">{t('bookmarks.showNote')}</summary>
               <Markdown text={bookmark.note} className="mt-2 rounded-md border border-border p-3" />
             </details>
@@ -520,7 +545,7 @@ function BookmarkItem({
                   {t('catalog.activate')}
                 </Button>
               )}
-              {bookmark.cockpitPlacements.length === 0 ? (
+              {bookmark.cockpitPlacements.length === 0 && bookmark.type === 'link' ? (
                 <Button
                   variant="ghost"
                   className="px-2 py-1 text-xs"
