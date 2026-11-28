@@ -1,0 +1,189 @@
+import { describe, expect, it } from 'vitest';
+import {
+  AiProviderError,
+  chat,
+  embed,
+  embeddingText,
+  fromBlob,
+  normalize,
+  reciprocalRankFusion,
+  textHash,
+  toBlob,
+  VectorMatrix,
+  type PostJson,
+  type ProviderConfig,
+} from './index.js';
+
+const ollama: ProviderConfig = {
+  provider: 'ollama',
+  baseUrl: 'http://ollama:11434/',
+  apiKey: '',
+  embeddingModel: 'nomic-embed-text',
+  chatModel: 'llama3.2',
+};
+const openai: ProviderConfig = {
+  ...ollama,
+  provider: 'openai',
+  baseUrl: 'https://api.example/v1',
+  apiKey: 'sk-test',
+};
+
+function fakePost(answer: (url: string, body: unknown) => { status: number; json: unknown }) {
+  const calls: { url: string; body: unknown; headers: Record<string, string> }[] = [];
+  const post: PostJson = (url, body, headers) => {
+    calls.push({ url, body, headers });
+    return Promise.resolve(answer(url, body));
+  };
+  return { post, calls };
+}
+
+describe('providers', () => {
+  it('embeds with Ollama and OpenAI-compatible APIs', async () => {
+    const o = fakePost(() => ({
+      status: 200,
+      json: {
+        embeddings: [
+          [1, 0],
+          [0, 1],
+        ],
+      },
+    }));
+    expect(await embed(ollama, o.post, ['a', 'b'])).toEqual([
+      [1, 0],
+      [0, 1],
+    ]);
+    expect(o.calls[0]).toMatchObject({
+      url: 'http://ollama:11434/api/embed',
+      body: { model: 'nomic-embed-text', input: ['a', 'b'], truncate: true },
+    });
+    expect(o.calls[0]?.headers.authorization).toBeUndefined();
+
+    const a = fakePost(() => ({
+      status: 200,
+      json: {
+        data: [
+          { index: 1, embedding: [0, 1] },
+          { index: 0, embedding: [1, 0] },
+        ],
+      },
+    }));
+    expect(await embed(openai, a.post, ['a', 'b'])).toEqual([
+      [1, 0],
+      [0, 1],
+    ]);
+    expect(a.calls[0]?.url).toBe('https://api.example/v1/embeddings');
+    expect(a.calls[0]?.headers.authorization).toBe('Bearer sk-test');
+    expect(await embed(openai, a.post, [])).toEqual([]);
+  });
+
+  it('reports provider errors and malformed answers', async () => {
+    const denied = fakePost(() => ({ status: 401, json: { error: { message: 'Bad key' } } }));
+    await expect(embed(openai, denied.post, ['a'])).rejects.toEqual(
+      new AiProviderError('Bad key', 401),
+    );
+    const missing = fakePost(() => ({ status: 404, json: { error: 'model "x" not found' } }));
+    await expect(embed(ollama, missing.post, ['a'])).rejects.toThrow('model "x" not found');
+    const odd = fakePost(() => ({ status: 200, json: { embeddings: [[1], [1, 2]] } }));
+    await expect(embed(ollama, odd.post, ['a', 'b'])).rejects.toThrow('different sizes');
+    const short = fakePost(() => ({ status: 200, json: { embeddings: [[1]] } }));
+    await expect(embed(ollama, short.post, ['a', 'b'])).rejects.toThrow('no embedding');
+  });
+
+  it('chats with both providers', async () => {
+    const o = fakePost(() => ({ status: 200, json: { message: { content: '{"tags":[]}' } } }));
+    expect(await chat(ollama, o.post, [{ role: 'user', content: 'hi' }], { json: true })).toBe(
+      '{"tags":[]}',
+    );
+    expect(o.calls[0]?.body).toMatchObject({ model: 'llama3.2', stream: false, format: 'json' });
+    const a = fakePost(() => ({
+      status: 200,
+      json: { choices: [{ message: { content: 'Hello' } }] },
+    }));
+    expect(await chat(openai, a.post, [{ role: 'user', content: 'hi' }])).toBe('Hello');
+    expect(a.calls[0]?.url).toBe('https://api.example/v1/chat/completions');
+  });
+});
+
+describe('vectors', () => {
+  it('normalizes and round-trips through blobs', () => {
+    const v = normalize([3, 4]);
+    expect([...v].map((x) => Math.round(x * 100) / 100)).toEqual([0.6, 0.8]);
+    expect([...fromBlob(toBlob(v))]).toEqual([...v]);
+    expect([...normalize([0, 0])]).toEqual([0, 0]);
+  });
+
+  it('finds the nearest rows, with filters, exclusions and a minimum score', () => {
+    const matrix = new VectorMatrix(
+      [
+        { id: 'a', vector: normalize([1, 0]) },
+        { id: 'b', vector: normalize([0.9, 0.1]) },
+        { id: 'c', vector: normalize([0, 1]) },
+        { id: 'd', vector: normalize([1, 1]) },
+        { id: 'wrong-size', vector: normalize([1, 2, 3]) },
+      ],
+      2,
+    );
+    expect(matrix.size).toBe(4);
+    const q = normalize([1, 0]);
+    expect(matrix.nearest(q, 2).map((h) => h.id)).toEqual(['a', 'b']);
+    expect(matrix.nearest(q, 10).map((h) => h.id)).toEqual(['a', 'b', 'd', 'c']);
+    expect(matrix.nearest(q, 2, { exclude: 'a' }).map((h) => h.id)).toEqual(['b', 'd']);
+    expect(matrix.nearest(q, 5, { allowed: new Set(['c', 'd']) }).map((h) => h.id)).toEqual([
+      'd',
+      'c',
+    ]);
+    expect(matrix.nearest(q, 5, { minScore: 0.5 }).map((h) => h.id)).toEqual(['a', 'b', 'd']);
+    expect(matrix.vectorOf('c')).toEqual(normalize([0, 1]));
+    expect(matrix.vectorOf('x')).toBeNull();
+  });
+
+  it('scans 10,000 vectors of 768 dimensions quickly', () => {
+    const rows = Array.from({ length: 10_000 }, (_, i) => ({
+      id: String(i),
+      vector: normalize(Array.from({ length: 768 }, (_, j) => Math.sin(i * 7 + j))),
+    }));
+    const matrix = new VectorMatrix(rows, 768);
+    const query = normalize(Array.from({ length: 768 }, (_, j) => Math.cos(j)));
+    matrix.nearest(query, 50); // warm up
+    const started = performance.now();
+    const hits = matrix.nearest(query, 50);
+    expect(performance.now() - started).toBeLessThan(100);
+    expect(hits).toHaveLength(50);
+  });
+
+  it('fuses rankings', () => {
+    expect(
+      reciprocalRankFusion([
+        ['a', 'b', 'c'],
+        ['c', 'a', 'd'],
+      ]),
+    ).toEqual(['a', 'c', 'b', 'd']);
+  });
+});
+
+describe('embedding text', () => {
+  it('puts the telling parts first and caps the length', () => {
+    const text = embeddingText({
+      title: ' Rust book ',
+      description: 'Learn Rust',
+      url: 'https://www.doc.rust-lang.org/book/',
+      tags: ['rust', 'lang'],
+      note: '',
+      content: 'Chapter   one\n\nis here',
+    });
+    expect(text).toBe(
+      'Rust book\nLearn Rust\nTags: rust, lang\nSite: doc.rust-lang.org\nChapter one is here',
+    );
+    expect(
+      embeddingText({
+        title: 'x',
+        description: '',
+        url: 'n',
+        tags: [],
+        note: '',
+        content: 'y'.repeat(9000),
+      }),
+    ).toHaveLength(4000);
+    expect(textHash('m', 'a')).not.toBe(textHash('m2', 'a'));
+  });
+});

@@ -47,6 +47,12 @@
       "path": "./packages/search/tsconfig.test.json"
     },
     {
+      "path": "./packages/ai"
+    },
+    {
+      "path": "./packages/ai/tsconfig.test.json"
+    },
+    {
       "path": "./apps/server"
     },
     {
