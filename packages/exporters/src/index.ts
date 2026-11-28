@@ -9,3 +9,4 @@ export {
   type ExportFile,
   type ObsidianLabels,
 } from './obsidian.js';
+export { escapeXml, toRss, type RssChannel, type RssItem } from './rss.js';

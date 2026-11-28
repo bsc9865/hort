@@ -4,6 +4,7 @@ import { csvField, toCsv } from './csv.js';
 import { escapeMarkdown, toMarkdown } from './markdown.js';
 import { escapeHtml, toNetscapeHtml } from './netscape.js';
 import { obsidianTag, safeFileName, toObsidianFiles } from './obsidian.js';
+import { toRss } from './rss.js';
 
 const ts = '2026-01-02T03:04:05.000Z';
 
@@ -303,5 +304,37 @@ describe('Obsidian export', () => {
       bookmarks: [bookmark('a', { title: 'Same' }), bookmark('b', { title: 'same' })],
     });
     expect(files.map((f) => f.path)).toEqual(['Same.md', 'same (2).md']);
+  });
+});
+
+describe('RSS', () => {
+  it('writes a valid RSS 2.0 channel with escaped text', () => {
+    const xml = toRss({
+      title: 'Work & <Tools>',
+      link: 'https://hort.example/library',
+      description: 'Bookmarks',
+      language: 'en',
+      self: 'https://hort.example/api/public/feeds/abc',
+      items: [
+        {
+          title: 'A "quoted" title',
+          link: 'https://a.example/?x=1&y=2',
+          guid: 'b1',
+          pubDate: new Date('2026-01-02T03:04:05Z'),
+          description: 'Bad \u0001 char',
+          categories: ['dev'],
+        },
+        { title: '', link: 'https://b.example/', guid: 'b2', pubDate: new Date(0) },
+      ],
+    });
+    expect(xml).toContain('<title>Work &amp; &lt;Tools&gt;</title>');
+    expect(xml).toContain('<link>https://a.example/?x=1&amp;y=2</link>');
+    expect(xml).toContain('<title>A &quot;quoted&quot; title</title>');
+    expect(xml).toContain('<pubDate>Fri, 02 Jan 2026 03:04:05 GMT</pubDate>');
+    expect(xml).toContain('<description>Bad  char</description>');
+    expect(xml).toContain('<category>dev</category>');
+    // Untitled items fall back to the link.
+    expect(xml).toContain('<title>https://b.example/</title>');
+    expect(xml).toContain('rel="self"');
   });
 });
