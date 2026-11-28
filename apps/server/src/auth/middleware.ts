@@ -22,6 +22,8 @@ function bearerToken(header: string | undefined): string | null {
 export function tokenAllows(scope: 'read' | 'write', method: string, path: string): boolean {
   const route = path.replace(/^\/api(?=\/)/, '');
   if (route.startsWith('/tokens')) return false;
+  // MCP (ADR 0053): read tokens may POST; each tool call is checked again as an API request.
+  if (route === '/mcp') return true;
   if (route.startsWith('/auth/') && !(method === 'GET' && route === '/auth/me')) return false;
   return scope === 'write' || SAFE_METHODS.has(method);
 }

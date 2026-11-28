@@ -29,6 +29,7 @@ import { twoFactorRoutes } from './routes/two-factor.js';
 import { adminBackupRoutes } from './routes/admin-backup.js';
 import { aiRoutes } from './routes/ai.js';
 import { usageRoutes } from './routes/usage.js';
+import { mcpRoutes } from './routes/mcp.js';
 import { ruleRoutes } from './routes/rules.js';
 import { webhookRoutes } from './routes/webhooks.js';
 import { adminUserRoutes } from './routes/admin-users.js';
@@ -144,6 +145,11 @@ export function createApp(deps: AppDeps) {
   api.route('/', ruleRoutes());
   api.route('/', aiRoutes());
   api.route('/', usageRoutes());
+  // Tool calls re-enter the whole app, so every API middleware applies to them as well.
+  api.route(
+    '/',
+    mcpRoutes((path, init) => Promise.resolve(app.request(`/api${path}`, init))),
+  );
   api.route('/', adminUserRoutes());
   api.route('/', sharingRoutes());
   api.route('/', settingsRoutes());
