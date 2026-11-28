@@ -116,6 +116,8 @@ describe('settings and auto-empty', () => {
       readerTheme: 'auto',
       aiSemanticSearch: true,
       aiTagSuggestions: true,
+      aiSummaries: true,
+      aiChat: true,
       trackOpens: true,
       catalogSuggestMonths: 6,
       customCss: '',

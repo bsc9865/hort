@@ -26,6 +26,9 @@ const shared = {
   /** Features the instance offers (each person can still turn them off for themselves). */
   semanticSearch: z.boolean(),
   tagSuggestions: z.boolean(),
+  /** Summaries of archived pages and "Ask your library" (ADR 0063); off until switched on. */
+  summaries: z.boolean().default(false),
+  chat: z.boolean().default(false),
 };
 
 /** AI settings as the admin sees them: the API key is never returned. */
@@ -51,6 +54,13 @@ export const aiTestResultSchema = z
   .meta({ id: 'AiTestResult' });
 export type AiTestResult = z.infer<typeof aiTestResultSchema>;
 
+const aiFeaturesSchema = z.object({
+  semanticSearch: z.boolean(),
+  tagSuggestions: z.boolean(),
+  summaries: z.boolean().default(false),
+  chat: z.boolean().default(false),
+});
+
 /** What the signed-in person can use (all false when AI is off or disabled on the server). */
 export const aiStatusSchema = z
   .object({
@@ -59,9 +69,9 @@ export const aiStatusSchema = z
     /** The admin set up and switched on a provider. */
     available: z.boolean(),
     /** Offered by the instance and not turned off by this person. */
-    features: z.object({ semanticSearch: z.boolean(), tagSuggestions: z.boolean() }),
+    features: aiFeaturesSchema,
     /** Offered by the instance (for this person's settings page). */
-    offered: z.object({ semanticSearch: z.boolean(), tagSuggestions: z.boolean() }),
+    offered: aiFeaturesSchema,
     /** Bookmarks of this person indexed for semantic search. */
     index: z.object({ embedded: z.number().int(), total: z.number().int() }),
   })
@@ -79,3 +89,40 @@ export const tagSuggestionDecisionSchema = z
   .strict()
   .meta({ id: 'TagSuggestionDecision' });
 export type TagSuggestionDecision = z.infer<typeof tagSuggestionDecisionSchema>;
+
+/** A stored AI summary of a bookmark's archived page (ADR 0063). */
+export const bookmarkSummarySchema = z
+  .object({ text: z.string(), model: z.string(), createdAt: z.iso.datetime() })
+  .meta({ id: 'BookmarkSummary' });
+export type BookmarkSummary = z.infer<typeof bookmarkSummarySchema>;
+
+export const ASK_QUESTION_MAX = 2000;
+export const ASK_HISTORY_MAX = 6;
+
+export const askRequestSchema = z
+  .object({
+    question: z.string().trim().min(1).max(ASK_QUESTION_MAX),
+    /** Earlier turns of this conversation, oldest first (the client keeps them). */
+    history: z
+      .array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().max(8000) }))
+      .max(ASK_HISTORY_MAX)
+      .default([]),
+  })
+  .meta({ id: 'AskRequest' });
+export type AskRequest = z.input<typeof askRequestSchema>;
+
+export const askResponseSchema = z
+  .object({
+    /** Markdown; [1], [2] … refer to `sources`. */
+    answer: z.string(),
+    sources: z.array(
+      z.object({
+        n: z.number().int().positive(),
+        id: z.string(),
+        title: z.string(),
+        url: z.string(),
+      }),
+    ),
+  })
+  .meta({ id: 'AskResponse' });
+export type AskResponse = z.infer<typeof askResponseSchema>;

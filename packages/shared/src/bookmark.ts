@@ -4,6 +4,7 @@ import { collectionIdListSchema } from './collection.js';
 import { archiveInfoSchema } from './archive.js';
 import { linkCheckSchema } from './link-check.js';
 import { pageWatchSchema } from './watch.js';
+import { bookmarkSummarySchema } from './ai.js';
 import { tagListSchema } from './tag.js';
 
 export const BOOKMARK_TYPES = ['link', 'note', 'image', 'file', 'pdf'] as const;
@@ -109,6 +110,8 @@ export const bookmarkSchema = z
     remindAt: z.iso.datetime().nullable().default(null),
     /** The uploaded file of `image`, `pdf` and `file` bookmarks (ADR 0060); null for others. */
     file: z.union([bookmarkFileSchema, z.null()]).default(null),
+    /** AI summary of the archived page (ADR 0063); null until one was made. */
+    summary: z.union([bookmarkSummarySchema, z.null()]).default(null),
     /** Change detection (ADR 0055); null when the page is not watched. */
     watch: z.union([pageWatchSchema, z.null()]).default(null),
     createdAt: z.iso.datetime(),

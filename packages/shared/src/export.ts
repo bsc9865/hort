@@ -60,6 +60,10 @@ export const exportBookmarkSchema = z.object({
   trashedAt: timestamp.nullable(),
   /** Reminder date (since Hort 2026-11); older files have none. */
   remindAt: timestamp.nullable().optional(),
+  /** AI summary of the archived page (since Hort 2026-11; ADR 0063). */
+  summary: z
+    .object({ text: z.string().max(20_000), model: z.string().max(200), createdAt: timestamp })
+    .optional(),
   /** The page is watched for changes (since Hort 2026-11; ADR 0055). */
   watched: z.boolean().optional(),
   /**

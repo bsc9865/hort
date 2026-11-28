@@ -588,6 +588,17 @@
             ],
             "default": null
           },
+          "summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BookmarkSummary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "watch": {
             "anyOf": [
               {
@@ -764,6 +775,26 @@
           "mimeType",
           "size",
           "url"
+        ]
+      },
+      "BookmarkSummary": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "text",
+          "model",
+          "createdAt"
         ]
       },
       "PageWatch": {
@@ -1778,6 +1809,28 @@
                     "null"
                   ],
                   "format": "date-time"
+                },
+                "summary": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "maxLength": 20000
+                    },
+                    "model": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "text",
+                    "model",
+                    "createdAt"
+                  ]
                 },
                 "watched": {
                   "type": "boolean"
@@ -4827,6 +4880,14 @@
               },
               "tagSuggestions": {
                 "type": "boolean"
+              },
+              "summaries": {
+                "type": "boolean",
+                "default": false
+              },
+              "chat": {
+                "type": "boolean",
+                "default": false
               }
             },
             "required": [
@@ -4842,6 +4903,14 @@
               },
               "tagSuggestions": {
                 "type": "boolean"
+              },
+              "summaries": {
+                "type": "boolean",
+                "default": false
+              },
+              "chat": {
+                "type": "boolean",
+                "default": false
               }
             },
             "required": [
@@ -4904,6 +4973,14 @@
           "tagSuggestions": {
             "type": "boolean"
           },
+          "summaries": {
+            "type": "boolean",
+            "default": false
+          },
+          "chat": {
+            "type": "boolean",
+            "default": false
+          },
           "hasApiKey": {
             "type": "boolean"
           }
@@ -4950,6 +5027,14 @@
           "tagSuggestions": {
             "type": "boolean"
           },
+          "summaries": {
+            "type": "boolean",
+            "default": false
+          },
+          "chat": {
+            "type": "boolean",
+            "default": false
+          },
           "apiKey": {
             "type": "string",
             "maxLength": 500
@@ -4993,6 +5078,83 @@
           "dimensions",
           "error",
           "durationMs"
+        ]
+      },
+      "AskResponse": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "n": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "n",
+                "id",
+                "title",
+                "url"
+              ]
+            }
+          }
+        },
+        "required": [
+          "answer",
+          "sources"
+        ]
+      },
+      "AskRequest": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "user",
+                    "assistant"
+                  ]
+                },
+                "content": {
+                  "type": "string",
+                  "maxLength": 8000
+                }
+              },
+              "required": [
+                "role",
+                "content"
+              ]
+            },
+            "maxItems": 6,
+            "default": []
+          }
+        },
+        "required": [
+          "question"
         ]
       },
       "TagSuggestionDecision": {
@@ -5753,6 +5915,14 @@
             "type": "boolean",
             "default": true
           },
+          "aiSummaries": {
+            "type": "boolean",
+            "default": true
+          },
+          "aiChat": {
+            "type": "boolean",
+            "default": true
+          },
           "trackOpens": {
             "type": "boolean",
             "default": true
@@ -5836,6 +6006,12 @@
             "type": "boolean"
           },
           "aiTagSuggestions": {
+            "type": "boolean"
+          },
+          "aiSummaries": {
+            "type": "boolean"
+          },
+          "aiChat": {
             "type": "boolean"
           },
           "trackOpens": {
@@ -12282,6 +12458,165 @@
           },
           "409": {
             "description": "Tag suggestions are not available or turned off (AI_UNAVAILABLE).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The model server failed (AI_PROVIDER_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookmarks/{id}/summary": {
+      "post": {
+        "tags": [
+          "AI"
+        ],
+        "summary": "Summarize the archived page",
+        "description": "Asks the chat model for 3–5 sentences about the archived reader text of this bookmark, in your language, and stores them as `summary` (asking again replaces it). Waits for the model (up to two minutes). ADR 0063.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The new summary.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookmarkSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such bookmark (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not available (AI_UNAVAILABLE) or no archived text yet (CONFLICT).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The model server failed (AI_PROVIDER_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/ask": {
+      "post": {
+        "tags": [
+          "AI"
+        ],
+        "summary": "Ask your library",
+        "description": "Answers a question from your own bookmarks only: the best matching bookmarks (by meaning when semantic search is on, and by words) are given to the chat model, which cites them as [1], [2] … `sources` lists the cited ones. Pass earlier turns in `history`. ADR 0063.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer and its sources.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AskResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not available or turned off (AI_UNAVAILABLE).",
             "content": {
               "application/json": {
                 "schema": {

@@ -812,6 +812,16 @@ export const feeds = sqliteTable(
   ],
 );
 
+/** AI summary of a bookmark's archived page (ADR 0063), made on request. */
+export const summaries = sqliteTable('summaries', {
+  bookmarkId: text('bookmark_id')
+    .primaryKey()
+    .references(() => bookmarks.id, { onDelete: 'cascade' }),
+  text: text('text').notNull(),
+  model: text('model').notNull(),
+  createdAt: createdAt(),
+});
+
 /** Usage suggestions (ADR 0050) the person declined: not suggested again for this bookmark. */
 export const usageDismissals = sqliteTable(
   'usage_dismissals',

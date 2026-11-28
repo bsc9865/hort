@@ -65,6 +65,7 @@ describe('migrations', () => {
       'sessions',
       'shares',
       'snapshots',
+      'summaries',
       'tag_suggestions',
       'tags',
       'usage_dismissals',

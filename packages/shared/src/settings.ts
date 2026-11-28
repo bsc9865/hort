@@ -54,6 +54,8 @@ export const userSettingsSchema = z
     /** Use the AI features the instance offers (ADR 0047); each can be turned off. */
     aiSemanticSearch: z.boolean().default(true),
     aiTagSuggestions: z.boolean().default(true),
+    aiSummaries: z.boolean().default(true),
+    aiChat: z.boolean().default(true),
     /** Count how often and when bookmarks are opened from Hort (ADR 0049); stays on the server. */
     trackOpens: z.boolean().default(true),
     /** Suggest moving bookmarks not opened for this many months to the catalog; 0 = off. */
@@ -95,6 +97,8 @@ export const updateUserSettingsSchema = z
     readerTheme: readerThemeSchema.optional(),
     aiSemanticSearch: z.boolean().optional(),
     aiTagSuggestions: z.boolean().optional(),
+    aiSummaries: z.boolean().optional(),
+    aiChat: z.boolean().optional(),
     trackOpens: z.boolean().optional(),
     catalogSuggestMonths: z.number().int().min(0).max(CATALOG_SUGGEST_MONTHS_MAX).optional(),
     customCss: z.string().max(CUSTOM_CSS_MAX).optional(),

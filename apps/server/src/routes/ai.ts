@@ -5,13 +5,17 @@ import {
   aiSettingsSchema,
   aiStatusSchema,
   aiTestResultSchema,
+  askRequestSchema,
+  askResponseSchema,
   bookmarkSchema,
+  bookmarkSummarySchema,
   tagSuggestionDecisionSchema,
   updateAiSettingsSchema,
 } from '@hort/shared';
 import type { AppEnv } from '../app.js';
 import { CHAT_TIMEOUT_MS, enqueueAiIndex } from '../ai/job.js';
 import { indexCounts } from '../ai/semantic.js';
+import { askLibrary, summarizeBookmark } from '../ai/answers.js';
 import { decideTagSuggestions, generateTagSuggestions } from '../ai/tags.js';
 import {
   activeProvider,
@@ -128,6 +132,42 @@ const decideRoute = createRoute({
   },
 });
 
+const summaryRoute = createRoute({
+  method: 'post',
+  path: '/bookmarks/{id}/summary',
+  tags: ['AI'],
+  summary: 'Summarize the archived page',
+  description:
+    'Asks the chat model for 3–5 sentences about the archived reader text of this bookmark, in your language, and stores them as `summary` (asking again replaces it). Waits for the model (up to two minutes). ADR 0063.',
+  security,
+  request: { params: idParam },
+  responses: {
+    200: json(bookmarkSummarySchema, 'The new summary.'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+    404: jsonError('No such bookmark (NOT_FOUND).'),
+    409: jsonError('Not available (AI_UNAVAILABLE) or no archived text yet (CONFLICT).'),
+    502: jsonError('The model server failed (AI_PROVIDER_FAILED).'),
+  },
+});
+
+const askRoute = createRoute({
+  method: 'post',
+  path: '/ai/ask',
+  tags: ['AI'],
+  summary: 'Ask your library',
+  description:
+    'Answers a question from your own bookmarks only: the best matching bookmarks (by meaning when semantic search is on, and by words) are given to the chat model, which cites them as [1], [2] … `sources` lists the cited ones. Pass earlier turns in `history`. ADR 0063.',
+  security,
+  request: jsonBody(askRequestSchema),
+  responses: {
+    200: json(askResponseSchema, 'The answer and its sources.'),
+    400: jsonError('Invalid input (VALIDATION_FAILED).'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+    409: jsonError('Not available or turned off (AI_UNAVAILABLE).'),
+    502: jsonError('The model server failed (AI_PROVIDER_FAILED).'),
+  },
+});
+
 function ownBookmark(db: Db, userId: string, id: string) {
   const row = db
     .select()
@@ -220,6 +260,52 @@ export function aiRoutes() {
       throw error;
     }
     return c.json(toApiBookmark(row, loadRelations(db, user.id, [row.id]).get(row.id)), 200);
+  });
+
+  router.openapi(summaryRoute, async (c) => {
+    const user = requireUser(c);
+    const { db, config } = c.var.deps;
+    const row = ownBookmark(db, user.id, c.req.valid('param').id);
+    const provider = activeProvider(db, config);
+    if (!provider || !userFeatures(db, config, user).summaries) {
+      throw new AppError('AI_UNAVAILABLE', 'Summaries are not available');
+    }
+    try {
+      return c.json(
+        await summarizeBookmark(db, user, row.id, provider, providerPost(CHAT_TIMEOUT_MS)),
+        200,
+      );
+    } catch (error) {
+      if (error instanceof AiProviderError) throw new AppError('AI_PROVIDER_FAILED', error.message);
+      throw error;
+    }
+  });
+
+  router.openapi(askRoute, async (c) => {
+    const user = requireUser(c);
+    const { db, config, services } = c.var.deps;
+    const provider = activeProvider(db, config);
+    const features = userFeatures(db, config, user);
+    if (!provider || !features.chat)
+      throw new AppError('AI_UNAVAILABLE', 'Asking is not available');
+    const { question, history } = c.req.valid('json');
+    try {
+      return c.json(
+        await askLibrary(
+          { db, cache: services.ai.cache },
+          user,
+          question,
+          history,
+          provider,
+          providerPost(CHAT_TIMEOUT_MS),
+          features.semanticSearch,
+        ),
+        200,
+      );
+    } catch (error) {
+      if (error instanceof AiProviderError) throw new AppError('AI_PROVIDER_FAILED', error.message);
+      throw error;
+    }
   });
 
   router.openapi(decideRoute, (c) => {

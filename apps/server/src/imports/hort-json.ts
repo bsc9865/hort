@@ -4,6 +4,7 @@ import {
   bookmarks,
   bookmarkTags,
   pageWatches,
+  summaries,
   collections,
   dashboardGroups,
   dashboardItems,
@@ -168,6 +169,7 @@ export function applyHortImport(
     const bookmarkRows: (typeof bookmarks.$inferInsert)[] = [];
     const tagLinks: (typeof bookmarkTags.$inferInsert)[] = [];
     const watched: string[] = [];
+    const summaryRows: (typeof summaries.$inferInsert)[] = [];
     const collectionLinks: (typeof bookmarkCollections.$inferInsert)[] = [];
     let duplicatesSkipped = 0;
     let invalidSkipped = 0;
@@ -220,6 +222,14 @@ export function applyHortImport(
         updatedAt: new Date(bookmark.updatedAt),
       });
       if (bookmark.watched) watched.push(id);
+      if (bookmark.summary) {
+        summaryRows.push({
+          bookmarkId: id,
+          text: bookmark.summary.text,
+          model: bookmark.summary.model,
+          createdAt: new Date(bookmark.summary.createdAt),
+        });
+      }
       const seenTags = new Set<string>();
       for (const link of bookmark.tags) {
         const tagId = tagMap.get(link.tagId);
@@ -240,6 +250,7 @@ export function applyHortImport(
     for (const rows of chunks(bookmarkRows)) tx.insert(bookmarks).values(rows).run();
     for (const rows of chunks(tagLinks)) tx.insert(bookmarkTags).values(rows).run();
     for (const rows of chunks(collectionLinks)) tx.insert(bookmarkCollections).values(rows).run();
+    for (const rows of chunks(summaryRows)) tx.insert(summaries).values(rows).run();
     // Watched pages (ADR 0055) start over with a new baseline.
     const dueAt = new Date();
     for (const rows of chunks(watched.map((bookmarkId) => ({ bookmarkId, userId, dueAt })))) {

@@ -5700,6 +5700,162 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/bookmarks/{id}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Summarize the archived page
+         * @description Asks the chat model for 3–5 sentences about the archived reader text of this bookmark, in your language, and stores them as `summary` (asking again replaces it). Waits for the model (up to two minutes). ADR 0063.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The new summary. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BookmarkSummary"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No such bookmark (NOT_FOUND). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not available (AI_UNAVAILABLE) or no archived text yet (CONFLICT). */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description The model server failed (AI_PROVIDER_FAILED). */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask your library
+         * @description Answers a question from your own bookmarks only: the best matching bookmarks (by meaning when semantic search is on, and by words) are given to the chat model, which cites them as [1], [2] … `sources` lists the cited ones. Pass earlier turns in `history`. ADR 0063.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AskRequest"];
+                };
+            };
+            responses: {
+                /** @description The answer and its sources. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AskResponse"];
+                    };
+                };
+                /** @description Invalid input (VALIDATION_FAILED). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not available or turned off (AI_UNAVAILABLE). */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description The model server failed (AI_PROVIDER_FAILED). */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/bookmarks/{id}/tag-suggestions/decision": {
         parameters: {
             query?: never;
@@ -8557,6 +8713,8 @@ export interface components {
             /** @default null */
             file: components["schemas"]["BookmarkFile"] | null;
             /** @default null */
+            summary: components["schemas"]["BookmarkSummary"] | null;
+            /** @default null */
             watch: components["schemas"]["PageWatch"] | null;
             /** Format: date-time */
             createdAt: string;
@@ -8588,6 +8746,12 @@ export interface components {
             mimeType: string;
             size: number;
             url: string;
+        };
+        BookmarkSummary: {
+            text: string;
+            model: string;
+            /** Format: date-time */
+            createdAt: string;
         };
         PageWatch: {
             /** Format: date-time */
@@ -8807,6 +8971,12 @@ export interface components {
                 trashedAt: string | null;
                 /** Format: date-time */
                 remindAt?: string | null;
+                summary?: {
+                    text: string;
+                    model: string;
+                    /** Format: date-time */
+                    createdAt: string;
+                };
                 watched?: boolean;
                 file?: {
                     name: string;
@@ -9447,10 +9617,18 @@ export interface components {
             features: {
                 semanticSearch: boolean;
                 tagSuggestions: boolean;
+                /** @default false */
+                summaries: boolean;
+                /** @default false */
+                chat: boolean;
             };
             offered: {
                 semanticSearch: boolean;
                 tagSuggestions: boolean;
+                /** @default false */
+                summaries: boolean;
+                /** @default false */
+                chat: boolean;
             };
             index: {
                 embedded: number;
@@ -9466,6 +9644,10 @@ export interface components {
             chatModel: string;
             semanticSearch: boolean;
             tagSuggestions: boolean;
+            /** @default false */
+            summaries: boolean;
+            /** @default false */
+            chat: boolean;
             hasApiKey: boolean;
         };
         UpdateAiSettings: {
@@ -9477,6 +9659,10 @@ export interface components {
             chatModel: string;
             semanticSearch: boolean;
             tagSuggestions: boolean;
+            /** @default false */
+            summaries: boolean;
+            /** @default false */
+            chat: boolean;
             apiKey?: string;
         };
         AiTestResult: {
@@ -9484,6 +9670,24 @@ export interface components {
             dimensions: number | null;
             error: string | null;
             durationMs: number;
+        };
+        AskResponse: {
+            answer: string;
+            sources: {
+                n: number;
+                id: string;
+                title: string;
+                url: string;
+            }[];
+        };
+        AskRequest: {
+            question: string;
+            /** @default [] */
+            history: {
+                /** @enum {string} */
+                role: "user" | "assistant";
+                content: string;
+            }[];
         };
         TagSuggestionDecision: {
             /** @default [] */
@@ -9683,6 +9887,10 @@ export interface components {
             /** @default true */
             aiTagSuggestions: boolean;
             /** @default true */
+            aiSummaries: boolean;
+            /** @default true */
+            aiChat: boolean;
+            /** @default true */
             trackOpens: boolean;
             /** @default 6 */
             catalogSuggestMonths: number;
@@ -9706,6 +9914,8 @@ export interface components {
             readerTheme?: "auto" | "light" | "sepia" | "dark";
             aiSemanticSearch?: boolean;
             aiTagSuggestions?: boolean;
+            aiSummaries?: boolean;
+            aiChat?: boolean;
             trackOpens?: boolean;
             catalogSuggestMonths?: number;
             customCss?: string;

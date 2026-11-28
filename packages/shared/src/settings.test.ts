@@ -15,6 +15,8 @@ const defaults = {
   readerTheme: 'auto',
   aiSemanticSearch: true,
   aiTagSuggestions: true,
+  aiSummaries: true,
+  aiChat: true,
   trackOpens: true,
   catalogSuggestMonths: 6,
   customCss: '',

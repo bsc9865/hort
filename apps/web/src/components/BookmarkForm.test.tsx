@@ -200,6 +200,7 @@ describe('BookmarkForm (edit)', () => {
     remindAt: null,
     watch: null,
     file: null,
+    summary: null,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   };

@@ -35,6 +35,7 @@ export function toApiBookmark(
     trashedAt: row.status === 'trashed' ? (row.trashedAt?.toISOString() ?? null) : null,
     remindAt: row.remindAt?.toISOString() ?? null,
     watch: relations.watch,
+    summary: relations.summary,
     file:
       row.fileId && row.fileName
         ? {

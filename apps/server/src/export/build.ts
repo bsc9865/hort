@@ -12,6 +12,7 @@ import {
   eq,
   highlights,
   pageWatches,
+  summaries,
   snapshots,
   tags,
   users,
@@ -30,6 +31,13 @@ function groupBy<T, K>(rows: T[], key: (row: T) => K): Map<K, T[]> {
 }
 
 /** Everything a user owns, in the versioned export format (ids are the database ids). */
+/** The optional `summary` field of an exported bookmark (ADR 0063). */
+function summaryEntry(row: { text: string; model: string; createdAt: Date } | undefined) {
+  return row
+    ? { summary: { text: row.text, model: row.model, createdAt: row.createdAt.toISOString() } }
+    : {};
+}
+
 export function buildExport(db: DbExecutor, userId: string, appVersion: string): ExportV1 {
   const user = db.select().from(users).where(eq(users.id, userId)).get();
   if (!user) throw new Error(`User ${userId} not found`);
@@ -140,6 +148,15 @@ export function buildExport(db: DbExecutor, userId: string, appVersion: string):
       .all()
       .map((row) => row.id),
   );
+  const summaryRows = new Map(
+    db
+      .select()
+      .from(summaries)
+      .innerJoin(bookmarks, eq(bookmarks.id, summaries.bookmarkId))
+      .where(eq(bookmarks.userId, userId))
+      .all()
+      .map((row) => [row.summaries.bookmarkId, row.summaries]),
+  );
   const exportBookmarks: ExportBookmark[] = bookmarkRows.map((b) => ({
     id: b.id,
     url: b.url,
@@ -155,6 +172,7 @@ export function buildExport(db: DbExecutor, userId: string, appVersion: string):
     lastOpenedAt: isoOrNull(b.lastOpenedAt),
     remindAt: isoOrNull(b.remindAt),
     ...(watchedIds.has(b.id) ? { watched: true } : {}),
+    ...summaryEntry(summaryRows.get(b.id)),
     ...(b.fileId && b.fileName
       ? {
           file: {

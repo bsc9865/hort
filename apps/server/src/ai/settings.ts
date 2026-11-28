@@ -22,6 +22,9 @@ const storedSchema = z.object({
   chatModel: z.string(),
   semanticSearch: z.boolean(),
   tagSuggestions: z.boolean(),
+  // Added later (ADR 0063): stored settings from before have none.
+  summaries: z.boolean().default(false),
+  chat: z.boolean().default(false),
 });
 export type StoredAiSettings = z.infer<typeof storedSchema>;
 
@@ -35,6 +38,8 @@ export const DEFAULT_AI_SETTINGS: StoredAiSettings = {
   semanticSearch: true,
   // Asks the chat model for every new bookmark: an explicit choice of the admin.
   tagSuggestions: false,
+  summaries: false,
+  chat: false,
 };
 
 export function loadAiSettings(db: DbExecutor): StoredAiSettings {
@@ -60,7 +65,9 @@ export function saveAiSettings(db: DbExecutor, update: UpdateAiSettings): Stored
     const missing = [
       ...(next.baseUrl === '' ? [['baseUrl']] : []),
       ...(next.embeddingModel === '' ? [['embeddingModel']] : []),
-      ...(next.tagSuggestions && next.chatModel === '' ? [['chatModel']] : []),
+      ...((next.tagSuggestions || next.summaries || next.chat) && next.chatModel === ''
+        ? [['chatModel']]
+        : []),
     ];
     if (missing.length > 0) {
       throw new AppError(
@@ -91,6 +98,8 @@ export function activeProvider(db: DbExecutor, config: Config): ProviderConfig |
 export interface AiFeatures {
   semanticSearch: boolean;
   tagSuggestions: boolean;
+  summaries: boolean;
+  chat: boolean;
 }
 
 /** What the instance offers (provider set up and feature switched on by the admin). */
@@ -100,6 +109,8 @@ export function offeredFeatures(db: DbExecutor, config: Config): AiFeatures {
   return {
     semanticSearch: provider !== null && settings.semanticSearch && settings.embeddingModel !== '',
     tagSuggestions: provider !== null && settings.tagSuggestions && settings.chatModel !== '',
+    summaries: provider !== null && settings.summaries && settings.chatModel !== '',
+    chat: provider !== null && settings.chat && settings.chatModel !== '',
   };
 }
 
@@ -110,6 +121,8 @@ export function userFeatures(db: DbExecutor, config: Config, user: UserRow): AiF
   return {
     semanticSearch: offered.semanticSearch && settings.aiSemanticSearch,
     tagSuggestions: offered.tagSuggestions && settings.aiTagSuggestions,
+    summaries: offered.summaries && settings.aiSummaries,
+    chat: offered.chat && settings.aiChat,
   };
 }
 

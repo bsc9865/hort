@@ -2,12 +2,14 @@ import {
   aiSettingsSchema,
   aiStatusSchema,
   aiTestResultSchema,
+  askResponseSchema,
+  bookmarkSummarySchema,
   bookmarkListResponseSchema,
   bookmarkSchema,
 } from '@hort/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { setRegistrationOpen } from '../auth/instance.js';
-import { bookmarkTags, eq } from '@hort/db';
+import { bookmarkTags, eq, snapshots } from '@hort/db';
 import { createClient, createTestApp, expectApiError } from '../test/harness.js';
 import { startFakeOllama } from '../test/fake-ollama.js';
 
@@ -68,8 +70,8 @@ describe('AI settings', () => {
     expect(await status()).toEqual({
       disabledByServer: false,
       available: false,
-      features: { semanticSearch: false, tagSuggestions: false },
-      offered: { semanticSearch: false, tagSuggestions: false },
+      features: { semanticSearch: false, tagSuggestions: false, summaries: false, chat: false },
+      offered: { semanticSearch: false, tagSuggestions: false, summaries: false, chat: false },
       index: { embedded: 0, total: 0 },
     });
     expect(aiSettingsSchema.parse(await (await admin.get('/api/admin/ai')).json())).toMatchObject({
@@ -282,5 +284,83 @@ describe('tag suggestions', () => {
       accept: ['x'],
     });
     expect(bookmarkSchema.parse(await decided.json()).tags).toEqual(['x']);
+  });
+});
+
+describe('summaries and asking the library', () => {
+  const answerFor = (prompt: string) =>
+    prompt.includes('summarize web pages')
+      ? 'Summary: "Pancakes are thin cakes made in a pan."'
+      : prompt.includes('Pancake guide')
+        ? 'You saved a pancake guide [1]; it says to rest the batter [1].'
+        : 'The sources do not say.';
+
+  it('summarizes archived pages on request and stores the summary', async () => {
+    const { admin, save, db } = await setup();
+    chatAnswer = answerFor;
+    const bookmark = await save('Pancake guide');
+    const summarize = () => admin.post(`/api/bookmarks/${bookmark.id}/summary`);
+    await expectApiError(await summarize(), 409, 'AI_UNAVAILABLE');
+    await admin.put('/api/admin/ai', settings({ semanticSearch: false, summaries: true }));
+    // Nothing archived yet.
+    await expectApiError(await summarize(), 409, 'CONFLICT');
+    db.insert(snapshots)
+      .values({
+        bookmarkId: bookmark.id,
+        kind: 'readable',
+        file: 'x/readable.html',
+        mimeType: 'text/html',
+        size: 10,
+        contentHash: 'h',
+        text: 'Mix flour, milk and eggs. Let the batter rest. Fry thin cakes.',
+      })
+      .run();
+    const summary = bookmarkSummarySchema.parse(await (await summarize()).json());
+    expect(summary.text).toBe('Pancakes are thin cakes made in a pan.');
+    expect(prompts.at(-1)).toContain('Let the batter rest.');
+    const again = bookmarkSchema.parse(
+      await (await admin.get(`/api/bookmarks/${bookmark.id}`)).json(),
+    );
+    expect(again.summary?.text).toBe('Pancakes are thin cakes made in a pan.');
+    // Each person can turn it off.
+    await admin.patch('/api/settings', { aiSummaries: false });
+    await expectApiError(await summarize(), 409, 'AI_UNAVAILABLE');
+  });
+
+  it('answers questions from the bookmarks and lists the cited sources', async () => {
+    const { admin, save } = await setup();
+    chatAnswer = answerFor;
+    const guide = await save('Pancake guide', { description: 'Rest the batter for 20 minutes' });
+    await save('Rust book');
+    const ask = (body: unknown) => admin.post('/api/ai/ask', body);
+    await expectApiError(await ask({ question: 'pancakes?' }), 409, 'AI_UNAVAILABLE');
+    await admin.put('/api/admin/ai', settings({ semanticSearch: false, chat: true }));
+    const result = askResponseSchema.parse(
+      await (await ask({ question: 'How long should pancake batter rest?' })).json(),
+    );
+    expect(result.answer).toContain('[1]');
+    expect(result.sources).toEqual([
+      { n: 1, id: guide.id, title: 'Pancake guide', url: 'https://pancake-guide.example/' },
+    ]);
+    // Only matching bookmarks are shown to the model, with their text.
+    expect(prompts.at(-1)).toContain('[1] Pancake guide');
+    expect(prompts.at(-1)).toContain('Rest the batter for 20 minutes');
+    expect(prompts.at(-1)).not.toContain('Rust book');
+
+    // The conversation continues with the earlier turns.
+    const follow = askResponseSchema.parse(
+      await (
+        await ask({
+          question: 'And quantum physics?',
+          history: [
+            { role: 'user', content: 'How long should pancake batter rest?' },
+            { role: 'assistant', content: result.answer },
+          ],
+        })
+      ).json(),
+    );
+    expect(follow.sources).toEqual([]);
+    expect(prompts.at(-1)).toContain(result.answer);
+    await expectApiError(await ask({ question: '' }), 400, 'VALIDATION_FAILED');
   });
 });
