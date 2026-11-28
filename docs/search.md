@@ -14,6 +14,7 @@ API: `GET /api/bookmarks?q=…`.
 | `funk -kurzwelle`                          | _funk_ but not _kurzwelle_ (`-"two words"` excludes a phrase)                                |
 | `tag:dev` · `tag:"mail client"`            | bookmarks with this tag or one of its child tags (case-insensitive)                          |
 | `site:github.com`                          | bookmarks from this site, including subdomains (`gist.github.com`)                           |
+| `url:github.com/*/issues`                  | addresses containing this text; `*` stands for anything (case-insensitive)                   |
 | `in:Funk` · `in:"Work / Tools"`            | bookmarks in this collection or its sub-collections (name or path)                           |
 | `is:unread` · `is:reading` · `is:read`     | by read state                                                                                |
 | `is:pinned` · `is:catalog`                 | pinned bookmarks / bookmarks in the catalog                                                  |
@@ -23,6 +24,8 @@ API: `GET /api/bookmarks?q=…`.
 | `archive:only` · `archive:no`              | search words only in archived page text / everywhere except there                            |
 | `type:note` (link, note, image, file, pdf) | by bookmark type                                                                             |
 | `after:2024-01-01` · `before:2025-01-01`   | by the date the bookmark was saved (UTC)                                                     |
+| `after:7d` · `before:30d` (d, w, m, y)     | saved within / before the last 7 days, 30 days (also weeks, months, years)                   |
+| `source:extension` (web, import, email …)  | by how the bookmark was saved (web, extension, import, email, api, share)                    |
 
 Every operator can be negated (`-tag:contest`, `-site:youtube.com`, `-in:Archive`) and all
 parts combine freely: `site:youtube.com tag:funk -contest after:2025-06-01`.

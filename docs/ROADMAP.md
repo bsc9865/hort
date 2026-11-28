@@ -96,7 +96,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 **Organisation**
 
 - [x] P3 Smart lists (saved queries as dynamic collections)
-- [ ] P3 Rule engine: on save / on schedule; conditions (domain, URL pattern, title keywords, source, type); actions (tag, move, add to dashboard group, archive, mark read)
+- [x] P3 Rule engine: on save / on schedule; conditions (domain, URL pattern, title keywords, source, type); actions (tag, move, add to dashboard group, archive, mark read)
 - [x] P2 Hierarchical tags; tag manager (rename, merge, color)
 
 **Sharing & teams**

@@ -183,8 +183,15 @@ notes and tags only if you enable them. Revoke links any time (Settings → Shar
 <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd> opens the command palette: actions, collections, cockpit tabs and
 bookmarks in one box. Press <kbd>/</kbd> and type. Words match as prefixes, `"phrases"` exactly, `-word` excludes.
 Pages you archived are searched too (`archive:only` / `archive:no` to limit that).
-Operators: `tag:`, `site:`, `in:` (collection), `is:unread|read|pinned|catalog|trashed|archived`,
-`after:`/`before:` (dates). Full syntax: [docs/search.md](docs/search.md).
+Operators: `tag:`, `site:`, `url:`, `in:` (collection), `is:unread|read|pinned|catalog|trashed|archived`,
+`source:`, `after:`/`before:` (dates or `30d`). Full syntax: [docs/search.md](docs/search.md).
+**Save as smart list** keeps a search in the sidebar with always-current matches.
+
+## Rules
+
+**Library → Rules**: _when_ a bookmark matches a search, _then_ tag it, move it, pin it, put it in the
+cockpit, archive it, mark it read or move it to the catalog – on save, daily, or with "Run now" (undoable).
+Examples and details: [docs/rules.md](docs/rules.md).
 
 ## Your data
 
