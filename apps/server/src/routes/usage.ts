@@ -67,7 +67,7 @@ const cleanupRoute = createRoute({
   tags: ['Bookmarks'],
   summary: 'Cleanup assistant: tags, collections, duplicates',
   description:
-    'Proposals to review (ADR 0056): tags that look alike (case, accents, separators, plural "s") with the most used one as merge target, tags on no bookmark, empty collections, and how many duplicate groups exist. Apply them with POST /tags/merge, DELETE /tags/{id} (both undoable), DELETE /collections/{id} and the duplicates page.',
+    'Proposals to review (ADR 0056): tags that look alike (case, accents, separators, plural "s") with the most used one as merge target, tags on no bookmark, empty collections, and how many duplicate groups exist. Apply them with the tag merge and tag delete endpoints (both undoable), collection delete and the duplicates page.',
   security,
   responses: {
     200: json(cleanupSuggestionsSchema, 'The proposals.'),
