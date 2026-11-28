@@ -24,6 +24,18 @@ test.beforeEach(async ({ request, page }) => {
 
 test.afterEach(async ({ page }) => {
   await page.request.put('/api/admin/mail', { data: OFF });
+  await page.request.put('/api/admin/mail/inbox', {
+    data: {
+      enabled: false,
+      host: '',
+      port: 993,
+      tls: true,
+      username: '',
+      mailbox: 'INBOX',
+      address: '',
+      password: '',
+    },
+  });
 });
 
 const mails = async (page: import('@playwright/test').Page) =>
@@ -80,4 +92,31 @@ test('e-mail: the admin sets up SMTP, people choose a digest, "forgot password" 
   await anonymous.goto(link?.[1] ?? '');
   await expect(anonymous.getByLabel('New password', { exact: true })).toBeVisible();
   await anonymousContext.close();
+});
+
+test('save by e-mail: the admin connects a mailbox, everyone gets a secret address', async ({
+  page,
+}) => {
+  await page.goto('/settings');
+  const admin = page.getByRole('form', { name: 'Save by e-mail (mailbox)' });
+  await admin.getByLabel('Switch saving by e-mail on').check();
+  // A closed port: nothing is fetched here, only the addresses are shown.
+  await admin.getByLabel('IMAP server').fill('127.0.0.1');
+  await admin.getByLabel('Port', { exact: true }).fill('1');
+  await admin.getByLabel('Mailbox address').fill('hort@example.org');
+  await admin.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Mailbox settings saved.')).toBeVisible();
+  await expect(
+    page
+      .getByRole('form', { name: 'Save by e-mail (mailbox)' })
+      .getByRole('button', { name: 'Save' }),
+  ).toBeEnabled();
+
+  const mine = page.getByRole('region', { name: 'Save by e-mail' });
+  const address = mine.getByLabel('Your address');
+  await expect(address).toHaveValue(/^hort\+[a-z0-9]+@example\.org$/);
+  const first = await address.inputValue();
+  await expectNoA11yViolations(page);
+  await mine.getByRole('button', { name: 'New address' }).click();
+  await expect(address).not.toHaveValue(first);
 });

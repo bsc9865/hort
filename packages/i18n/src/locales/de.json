@@ -1773,5 +1773,23 @@
     "intro": "Gib die E-Mail-Adresse deines Kontos ein. Wir schicken dir einen Link, mit dem du ein neues Passwort setzt.",
     "submit": "Link schicken",
     "sent": "Wenn es ein Konto mit dieser Adresse gibt, ist eine Mail unterwegs. Schau auch im Spam-Ordner nach."
+  },
+  "inbox": {
+    "title": "Speichern per E-Mail",
+    "intro": "Schick oder leite Mails mit Links an diese Adresse – Hort speichert die Links (alle fünf Minuten). Bei genau einem Link wird der Betreff zum Titel. Behalte die Adresse für dich.",
+    "address": "Deine Adresse",
+    "copy": "Adresse kopieren",
+    "copied": "Adresse kopiert.",
+    "rotate": "Neue Adresse",
+    "rotated": "Neue Adresse erstellt; die alte speichert nichts mehr.",
+    "adminTitle": "Speichern per E-Mail (Postfach)",
+    "adminIntro": "Optional. Hort liest ein IMAP-Postfach alle fünf Minuten: Ungelesene Mails an Varianten wie hort+abc123@example.org werden der Person mit diesem Zusatz zugeordnet, ihre Links gespeichert und die Mails als gelesen markiert. Der Mailserver muss Plus-Adressen in dieses Postfach zustellen.",
+    "enabled": "Speichern per E-Mail einschalten",
+    "host": "IMAP-Server",
+    "tls": "TLS (Port 993)",
+    "mailbox": "Ordner",
+    "addressLabel": "Adresse des Postfachs",
+    "addressHint": "Ohne „+“, z. B. hort@example.org",
+    "adminSaved": "Postfach-Einstellungen gespeichert."
   }
 }

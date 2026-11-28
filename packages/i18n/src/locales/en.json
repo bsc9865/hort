@@ -1773,5 +1773,23 @@
     "intro": "Enter the e-mail address of your account. We will send you a link to set a new password.",
     "submit": "Send link",
     "sent": "If there is an account with this address, a mail is on its way. Check your spam folder too."
+  },
+  "inbox": {
+    "title": "Save by e-mail",
+    "intro": "Send or forward mails with links to this address – Hort saves the links (every five minutes). With exactly one link, the subject becomes the title. Keep the address to yourself.",
+    "address": "Your address",
+    "copy": "Copy address",
+    "copied": "Address copied.",
+    "rotate": "New address",
+    "rotated": "New address created; the old one saves nothing any more.",
+    "adminTitle": "Save by e-mail (mailbox)",
+    "adminIntro": "Optional. Hort reads an IMAP mailbox every five minutes: unseen mails to variants like hort+abc123@example.org go to the person with that suffix, their links are saved and the mails marked as read. The mail server must deliver plus addresses to this mailbox.",
+    "enabled": "Switch saving by e-mail on",
+    "host": "IMAP server",
+    "tls": "TLS (port 993)",
+    "mailbox": "Folder",
+    "addressLabel": "Mailbox address",
+    "addressHint": "Without “+”, e.g. hort@example.org",
+    "adminSaved": "Mailbox settings saved."
   }
 }
