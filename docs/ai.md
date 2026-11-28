@@ -1,0 +1,59 @@
+# Optional AI
+
+AI in Hort is **optional, off by default and local-first** (ADR 0047). Nothing is sent to any
+service until an administrator connects a model server, and then only to that server.
+
+## Set up
+
+1. Run a model server. Recommended: [Ollama](https://ollama.com) next to Hort, e.g. in the same
+   `docker-compose.yml`:
+
+   ```yaml
+   services:
+     ollama:
+       image: ollama/ollama
+       volumes:
+         - ollama:/root/.ollama
+       restart: unless-stopped
+   volumes:
+     ollama:
+   ```
+
+   and pull an embedding model once: `docker compose exec ollama ollama pull nomic-embed-text`.
+
+   Any **OpenAI-compatible** API works too (OpenAI, LocalAI, LM Studio, vLLM, …) with your own
+   key.
+
+2. In Hort, as administrator: **Settings → AI (for everyone on this instance)**.
+   - **Provider**: Ollama or OpenAI-compatible.
+   - **Address**: `http://ollama:11434` for the compose example above; for OpenAI-compatible
+     APIs the base URL including the version path, e.g. `https://api.openai.com/v1`. Addresses
+     in the local network are allowed here (only here – everything else Hort fetches stays
+     protected against server-side request forgery).
+   - **API key**: if the server needs one. It is stored in the database and never shown again.
+   - **Embedding model**: e.g. `nomic-embed-text` (Ollama) or `text-embedding-3-small`.
+   - **Test connection**, then **Switch AI on** and save.
+
+Each person can turn the features off for themselves under **Settings → AI features**.
+`AI_DISABLED=true` in the environment switches AI off for good and removes all AI interface.
+
+## Semantic search and "Similar"
+
+Once switched on, Hort indexes every bookmark in the background (title, description, tags,
+note, site and the start of the archived page text); the settings page shows the progress. New
+and changed bookmarks follow within minutes.
+
+- **Search** combines keyword matches with matches by meaning (reciprocal rank fusion). Results
+  found by meaning only are marked "by meaning". Filters such as `tag:` or `-site:` apply to
+  both. If the model server is unreachable, the search simply works by keywords.
+- **Similar** on any bookmark lists the bookmarks closest in meaning.
+- Changing the embedding model re-indexes everything.
+
+Vectors are stored in the Hort database and compared in memory – no extra service; 10,000
+bookmarks take a few milliseconds.
+
+## Privacy
+
+What goes to the model server: the texts listed above for indexing, and the words you search
+for. Nothing else, and nothing to Hort's developers or third parties. With Ollama on your own
+machine, nothing leaves it.

@@ -56,3 +56,9 @@ Smart lists hold no bookmarks of their own, so they are not offered when you cho
 for a bookmark, and they cannot be shared. In the API, a smart list is a collection with
 `smartQuery` (`POST /api/collections`), and `GET /api/bookmarks?collectionId=…` returns its
 matches. See [ADR 0044](adr/0044-smart-lists.md).
+
+## Search by meaning
+
+When an administrator has set up AI (optional, see [ai.md](ai.md)), searches with words also find
+bookmarks by meaning – marked "by meaning" – and every bookmark offers **Similar**. Filters apply
+as usual.

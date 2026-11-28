@@ -50,21 +50,22 @@ Database migrations run automatically on start.
 
 All settings are environment variables (in `docker-compose.yml` or a `.env` file next to it).
 
-| Variable                 | Default                    | Description                                                                                                             |
-| ------------------------ | -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `HORT_PORT`              | `3000`                     | Host port published by `docker-compose.yml`.                                                                            |
-| `PUBLIC_URL`             | –                          | Public base URL, e.g. `https://hort.example.org`. Enables secure cookies and a correct origin check.                    |
-| `TRUST_PROXY`            | `false`                    | Trust `X-Forwarded-For/-Proto/-Host` from a reverse proxy (client IPs for rate limiting, HTTPS detection).              |
-| `ALLOW_PRIVATE_NETWORKS` | `false`                    | Allow fetching pages in private networks (e.g. a home-lab wiki). Off by default to prevent server-side request forgery. |
-| `LINK_CHECK`             | `true`                     | Check saved links for dead pages in the background (users can also turn it off in their settings).                      |
-| `ARCHIVE`                | `true`                     | Archive saved pages with the bundled headless Chromium (users choose in their settings what is archived).               |
-| `CHROMIUM_PATH`          | image: headless Chromium   | Browser used for archiving.                                                                                             |
-| `PORT`                   | `3000`                     | Port inside the container.                                                                                              |
-| `HOST`                   | `0.0.0.0`                  | Bind address.                                                                                                           |
-| `DATA_DIR`               | `/data` (Docker), `./data` | Database and (later) archived pages.                                                                                    |
-| `WEB_DIR`                | bundled web app            | Directory of the built web app.                                                                                         |
-| `NODE_ENV`               | `production`               | `development`, `production` or `test`.                                                                                  |
-| `TZ`                     | `UTC`                      | Time zone for scheduled backups, e.g. `Europe/Berlin`.                                                                  |
+| Variable                 | Default                    | Description                                                                                                               |
+| ------------------------ | -------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `HORT_PORT`              | `3000`                     | Host port published by `docker-compose.yml`.                                                                              |
+| `PUBLIC_URL`             | –                          | Public base URL, e.g. `https://hort.example.org`. Enables secure cookies and a correct origin check.                      |
+| `TRUST_PROXY`            | `false`                    | Trust `X-Forwarded-For/-Proto/-Host` from a reverse proxy (client IPs for rate limiting, HTTPS detection).                |
+| `ALLOW_PRIVATE_NETWORKS` | `false`                    | Allow fetching pages in private networks (e.g. a home-lab wiki). Off by default to prevent server-side request forgery.   |
+| `LINK_CHECK`             | `true`                     | Check saved links for dead pages in the background (users can also turn it off in their settings).                        |
+| `ARCHIVE`                | `true`                     | Archive saved pages with the bundled headless Chromium (users choose in their settings what is archived).                 |
+| `CHROMIUM_PATH`          | image: headless Chromium   | Browser used for archiving.                                                                                               |
+| `AI_DISABLED`            | `false`                    | Turn all AI features off for good and hide them (AI is optional and off by default anyway; see [docs/ai.md](docs/ai.md)). |
+| `PORT`                   | `3000`                     | Port inside the container.                                                                                                |
+| `HOST`                   | `0.0.0.0`                  | Bind address.                                                                                                             |
+| `DATA_DIR`               | `/data` (Docker), `./data` | Database and (later) archived pages.                                                                                      |
+| `WEB_DIR`                | bundled web app            | Directory of the built web app.                                                                                           |
+| `NODE_ENV`               | `production`               | `development`, `production` or `test`.                                                                                    |
+| `TZ`                     | `UTC`                      | Time zone for scheduled backups, e.g. `Europe/Berlin`.                                                                    |
 
 ### Behind a reverse proxy (HTTPS)
 
@@ -187,6 +188,14 @@ Pages you archived are searched too (`archive:only` / `archive:no` to limit that
 Operators: `tag:`, `site:`, `url:`, `in:` (collection), `is:unread|read|pinned|catalog|trashed|archived`,
 `source:`, `after:`/`before:` (dates or `30d`). Full syntax: [docs/search.md](docs/search.md).
 **Save as smart list** keeps a search in the sidebar with always-current matches.
+
+## Optional AI
+
+Off by default. An administrator can connect a model server – **Ollama** on your own machine
+(recommended) or any **OpenAI-compatible** API with your own key – under **Settings → AI**.
+Then the search also finds bookmarks by meaning ("automobile" finds your car articles), and every
+bookmark offers **Similar**. Nothing is sent anywhere else; `AI_DISABLED=true` removes AI
+completely. Setup and privacy: [docs/ai.md](docs/ai.md).
 
 ## Rules
 

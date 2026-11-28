@@ -116,14 +116,14 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 
 **Finder**
 
-- [ ] P3 Semantic search with local embeddings (sqlite-vec); hybrid ranking (keyword + FTS5 + vector, reciprocal rank fusion)
-- [ ] P3 "Find similar" – use any bookmark as query
+- [x] P3 Semantic search with local embeddings (in SQLite, ADR 0047); hybrid ranking (keyword + FTS5 + vector, reciprocal rank fusion)
+- [x] P3 "Find similar" – use any bookmark as query
 - [ ] P3 Search inside PDFs and images (OCR, e.g. Tesseract, optional)
 - [x] P3 Browser address-bar keyword (omnibox) and global hotkey quick-find in the extension
 
 **Optional AI (off by default, local-first)**
 
-- [ ] P3 Provider settings: Ollama, OpenAI-compatible endpoint, user's own key; per-feature toggles; full kill switch
+- [x] P3 Provider settings: Ollama, OpenAI-compatible endpoint, user's own key; per-feature toggles; full kill switch
 - [ ] P3 Tag suggestions (confirm/reject, learns from confirmations)
 - [ ] P3 Summaries of archived pages
 - [ ] P3 Chat with your library ("what did I save about …"), answers cite bookmarks

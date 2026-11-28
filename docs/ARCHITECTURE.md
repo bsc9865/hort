@@ -17,20 +17,21 @@ The web app is just one API client; everything it does goes through the document
 
 ## Repository layout
 
-| Path                 | Package           | Purpose                                                                                         |
-| -------------------- | ----------------- | ----------------------------------------------------------------------------------------------- |
-| `apps/server`        | `@hort/server`    | Hono app: routes, auth, middleware, static serving, startup                                     |
-| `apps/web`           | `@hort/web`       | React SPA (Vite, TanStack Router + Query, Tailwind CSS)                                         |
-| `apps/extension`     | `@hort/extension` | Browser extension, WXT, Manifest V3 ([ADR 0023](adr/0023-browser-extension-and-bookmarklet.md)) |
-| `packages/shared`    | `@hort/shared`    | Zod schemas, types and constants shared by server and clients                                   |
-| `packages/i18n`      | `@hort/i18n`      | `en`/`de` message catalogs, locale resolution                                                   |
-| `packages/db`        | `@hort/db`        | Drizzle schema, migrations (`drizzle/`), connection, UUIDv7                                     |
-| `packages/importers` | `@hort/importers` | Bookmark file parsers (Netscape HTML, Hort JSON; [ADR 0012](adr/0012-bookmark-import.md))       |
-| `packages/exporters` | `@hort/exporters` | Netscape HTML, CSV and Markdown from the export model ([ADR 0015](adr/0015-export.md))          |
-| `packages/search`    | `@hort/search`    | Search query parser and FTS5 query builder ([ADR 0016](adr/0016-search.md))                     |
-| `packages/jobs`      | `@hort/jobs`      | Durable SQLite job queue and worker ([ADR 0008](adr/0008-sqlite-job-queue.md))                  |
-| `e2e`                | –                 | Playwright end-to-end tests                                                                     |
-| `docs`               | –                 | Roadmap, ADRs, generated `openapi.json`                                                         |
+| Path                 | Package           | Purpose                                                                                                                          |
+| -------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/server`        | `@hort/server`    | Hono app: routes, auth, middleware, static serving, startup                                                                      |
+| `apps/web`           | `@hort/web`       | React SPA (Vite, TanStack Router + Query, Tailwind CSS)                                                                          |
+| `apps/extension`     | `@hort/extension` | Browser extension, WXT, Manifest V3 ([ADR 0023](adr/0023-browser-extension-and-bookmarklet.md))                                  |
+| `packages/shared`    | `@hort/shared`    | Zod schemas, types and constants shared by server and clients                                                                    |
+| `packages/i18n`      | `@hort/i18n`      | `en`/`de` message catalogs, locale resolution                                                                                    |
+| `packages/db`        | `@hort/db`        | Drizzle schema, migrations (`drizzle/`), connection, UUIDv7                                                                      |
+| `packages/importers` | `@hort/importers` | Bookmark file parsers (Netscape HTML, Hort JSON; [ADR 0012](adr/0012-bookmark-import.md))                                        |
+| `packages/exporters` | `@hort/exporters` | Netscape HTML, CSV and Markdown from the export model ([ADR 0015](adr/0015-export.md))                                           |
+| `packages/search`    | `@hort/search`    | Search query parser and FTS5 query builder ([ADR 0016](adr/0016-search.md))                                                      |
+| `packages/ai`        | `@hort/ai`        | Model server clients (Ollama, OpenAI-compatible), vectors, rank fusion ([ADR 0047](adr/0047-optional-ai-and-semantic-search.md)) |
+| `packages/jobs`      | `@hort/jobs`      | Durable SQLite job queue and worker ([ADR 0008](adr/0008-sqlite-job-queue.md))                                                   |
+| `e2e`                | –                 | Playwright end-to-end tests                                                                                                      |
+| `docs`               | –                 | Roadmap, ADRs, generated `openapi.json`                                                                                          |
 
 Packages are TypeScript project references (`tsc -b`). During development and tests, the
 `source` export condition resolves workspace packages to their `src/*.ts`; production uses
@@ -102,6 +103,7 @@ hashed, revocable; [ADR 0022](adr/0022-api-tokens.md), [docs/api.md](api.md)).
 | `/api/admin/users`, `/api/admin/invites`, `/api/admin/registration`, `/api/auth/invites/{token}`, `/api/auth/reset/{token}`, `POST /api/auth/reset-password` | User administration, invite and reset links ([ADR 0042](adr/0042-user-administration-and-invites.md))                                                                    |
 | `/api/collections/{id}/members`, `/api/shared`, `/api/shared/{id}/bookmarks`, `/api/shared/{id}/membership`                                                  | Shared collections with roles ([ADR 0043](adr/0043-shared-collections.md))                                                                                               |
 | `/api/rules`, `/api/rules/{id}`, `/api/rules/{id}/run`                                                                                                       | Automation rules ([ADR 0045](adr/0045-rule-engine.md))                                                                                                                   |
+| `GET /api/ai/status`, `/api/admin/ai`, `/api/admin/ai/test`, `GET /api/bookmarks?similarTo=`                                                                 | Optional AI: status, provider settings, semantic search ([ADR 0047](adr/0047-optional-ai-and-semantic-search.md))                                                        |
 | `GET /api/bookmarks/{id}/reader`, `PUT /api/bookmarks/{id}/progress`                                                                                         | Reader view and reading position ([ADR 0033](adr/0033-reader-view.md))                                                                                                   |
 | `POST /api/bookmarks/{id}/archive`, `…/snapshots`, `/api/snapshots/{id}/content`, `/api/archive/{run,summary}`                                               | Page archive ([ADR 0032](adr/0032-page-archive.md))                                                                                                                      |
 | `POST /api/bookmarks/batch`, `POST /api/bookmarks/lookup`                                                                                                    | Save many / look up many URLs ([ADR 0031](adr/0031-save-all-tabs-and-new-tab-page.md))                                                                                   |
