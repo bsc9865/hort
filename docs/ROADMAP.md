@@ -118,7 +118,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 
 - [x] P3 Semantic search with local embeddings (in SQLite, ADR 0047); hybrid ranking (keyword + FTS5 + vector, reciprocal rank fusion)
 - [x] P3 "Find similar" – use any bookmark as query
-- [ ] P3 Search inside PDFs and images (OCR, e.g. Tesseract, optional)
+- [x] P3 Search inside PDFs and images (OCR, e.g. Tesseract, optional) – text of uploaded PDFs (ADR 0067); OCR for scans and images left out
 - [x] P3 Browser address-bar keyword (omnibox) and global hotkey quick-find in the extension
 
 **Optional AI (off by default, local-first)**

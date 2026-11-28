@@ -121,7 +121,7 @@ Rarely used links go to the catalog: drag a cockpit link onto the catalog drop z
 ## Notes and files
 
 **Add** also saves a **note** (Markdown) or uploads a **file** – images, PDFs and anything else up
-to 25 MB (`UPLOAD_MAX_MB`). They get tags and collections like links; uploads are part of the
+to 25 MB (`UPLOAD_MAX_MB`). The text of PDFs is searchable. They get tags and collections like links; uploads are part of the
 backup.
 
 ## Saving from the browser
