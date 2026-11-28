@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { FetchFailedError, UrlNotAllowedError } from '../fetch/safe-fetch.js';
 import type { Logger } from '../logger.js';
 import type { MetadataService } from '../metadata/service.js';
+import { enqueueApplyRules } from '../rules/job.js';
 
 export const FETCH_METADATA = 'fetch-metadata';
 
@@ -23,23 +24,31 @@ function isPermanent(error: unknown): boolean {
 
 /**
  * Fetches favicon, preview image and – if the user left them empty – title and description
- * for a bookmark. User-entered values are never overwritten.
+ * for a bookmark. User-entered values are never overwritten. With `applyRules` (new bookmarks,
+ * not imports), the on-save rules run afterwards – also when the page could not be loaded – so
+ * conditions on the title work (ADR 0045).
  */
 export function fetchMetadataJob(deps: { db: Db; metadata: MetadataService; logger: Logger }) {
   return defineJob({
     type: FETCH_METADATA,
-    payload: z.object({ bookmarkId: z.string() }),
+    payload: z.object({ bookmarkId: z.string(), applyRules: z.boolean().optional() }),
     timeoutMs: 30_000,
-    async handler({ bookmarkId }, { signal, isLastAttempt }) {
+    async handler({ bookmarkId, applyRules }, { signal, isLastAttempt }) {
       const { db } = deps;
       const bookmark = db.select().from(bookmarks).where(eq(bookmarks.id, bookmarkId)).get();
       if (!bookmark || bookmark.status === 'trashed') return;
+      const done = () => {
+        if (applyRules) enqueueApplyRules(db, bookmarkId);
+      };
 
       try {
         const meta = await deps.metadata.fetch(bookmark.url, signal);
         // Re-read: the user may have edited the bookmark while the page was loading.
         const current = db.select().from(bookmarks).where(eq(bookmarks.id, bookmarkId)).get();
-        if (current?.url !== bookmark.url) return;
+        if (current?.url !== bookmark.url) {
+          done();
+          return;
+        }
         db.update(bookmarks)
           .set({
             // Only fill fields the user left empty.
@@ -53,6 +62,7 @@ export function fetchMetadataJob(deps: { db: Db; metadata: MetadataService; logg
           })
           .where(eq(bookmarks.id, bookmarkId))
           .run();
+        done();
       } catch (error) {
         const permanent = isPermanent(error);
         if (permanent || isLastAttempt) {
@@ -60,6 +70,7 @@ export function fetchMetadataJob(deps: { db: Db; metadata: MetadataService; logg
             .set({ metadataState: 'failed' })
             .where(eq(bookmarks.id, bookmarkId))
             .run();
+          done();
         }
         if (permanent) {
           throw new PermanentJobError(error instanceof Error ? error.message : String(error), {

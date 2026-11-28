@@ -7,6 +7,7 @@ import type { Config } from './config.js';
 import { createLinkChecker, type LinkChecker } from './link-check/checker.js';
 import { linkCheckJob } from './link-check/job.js';
 import { backupJob } from './backup/job.js';
+import { applyRulesJob, scheduledRulesJob } from './rules/job.js';
 import { webhookDeliveryJob } from './webhooks/job.js';
 import { readVersion } from './version.js';
 import type { Logger } from './logger.js';
@@ -66,10 +67,20 @@ export function createServices(
   if (config.archive && !chromiumPath) {
     logger.info('Archiving unavailable: no Chromium found (set CHROMIUM_PATH)');
   }
+  const ruleDeps = {
+    db,
+    archiveAvailable: browser !== null,
+    logger,
+    notify: () => {
+      worker.notify();
+    },
+  };
   const worker = new JobWorker({
     db,
     logger,
     definitions: [
+      applyRulesJob(ruleDeps),
+      scheduledRulesJob(ruleDeps),
       fetchMetadataJob({ db, metadata, logger }),
       linkCheckJob({
         db,

@@ -25,3 +25,4 @@ export * from './backup.js';
 export * from './webhook.js';
 export * from './admin.js';
 export * from './collection-share.js';
+export * from './rule.js';

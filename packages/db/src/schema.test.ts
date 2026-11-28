@@ -58,6 +58,7 @@ describe('migrations', () => {
       'link_checks',
       'reading_progress',
       'recovery_codes',
+      'rules',
       'sessions',
       'shares',
       'snapshots',

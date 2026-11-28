@@ -293,11 +293,12 @@ function collectionScope(db: Db, userId: string, collectionId: string): string[]
   return tree.byId.has(collectionId) ? tree.descendants(collectionId) : [];
 }
 
-function enqueueMetadata(db: DbExecutor, bookmarkId: string): void {
+/** `applyRules`: a new bookmark, on-save rules run once the metadata is loaded (ADR 0045). */
+function enqueueMetadata(db: DbExecutor, bookmarkId: string, applyRules = false): void {
   enqueueJob(
     db,
     FETCH_METADATA,
-    { bookmarkId },
+    { bookmarkId, ...(applyRules ? { applyRules } : {}) },
     { dedupeKey: `${FETCH_METADATA}:${bookmarkId}`, maxAttempts: 3 },
   );
 }
@@ -375,7 +376,7 @@ export function bookmarkRoutes() {
       if (body.collectionIds) {
         setBookmarkCollections(tx, user.id, created.id, body.collectionIds);
       }
-      enqueueMetadata(tx, created.id);
+      enqueueMetadata(tx, created.id, true);
       if (services.archive.available && archivesOnSave(user.settings)) {
         enqueueArchive(tx, created.id);
       }

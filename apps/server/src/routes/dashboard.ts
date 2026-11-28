@@ -418,7 +418,7 @@ export function dashboardRoutes() {
           enqueueJob(
             tx,
             FETCH_METADATA,
-            { bookmarkId },
+            { bookmarkId, applyRules: true },
             { dedupeKey: `${FETCH_METADATA}:${bookmarkId}`, maxAttempts: 3 },
           );
           created = true;

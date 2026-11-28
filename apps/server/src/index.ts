@@ -13,6 +13,7 @@ import { sweepArchiveFiles } from './archive/service.js';
 import { purgeExpiredTrash } from './trash/service.js';
 import { readVersion } from './version.js';
 import { enqueueDueBackup } from './backup/job.js';
+import { enqueueDueRules } from './rules/job.js';
 import { emitBookmarkEvent, snapshotForDelete } from './webhooks/service.js';
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
@@ -70,8 +71,11 @@ function main() {
   const cleanupTimer = setInterval(cleanup, 60 * 60 * 1000);
   cleanupTimer.unref();
   // Scheduled backups (ADR 0039): checked every five minutes, so they start close to their hour.
+  // Daily rules (ADR 0045) are checked on the same timer.
   const checkBackup = () => {
-    if (enqueueDueBackup(database.db)) services.worker.notify();
+    const backup = enqueueDueBackup(database.db);
+    const rulesDue = enqueueDueRules(database.db);
+    if (backup || rulesDue) services.worker.notify();
   };
   checkBackup();
   const backupTimer = setInterval(checkBackup, 5 * 60 * 1000);

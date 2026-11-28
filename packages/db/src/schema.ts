@@ -716,6 +716,38 @@ export const webhookDeliveries = sqliteTable(
   (t) => [index('webhook_deliveries_webhook_idx').on(t.webhookId, t.createdAt)],
 );
 
+// ---------- rules ----------
+
+/** Automation rules of a user (ADR 0045): a saved search plus actions. */
+export const rules = sqliteTable(
+  'rules',
+  {
+    id: id(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    /** Condition in the search language. */
+    query: text('query').notNull(),
+    onSave: bool('on_save').notNull().default(true),
+    onSchedule: bool('on_schedule').notNull().default(false),
+    enabled: bool('enabled').notNull().default(true),
+    /** JSON array of `RuleAction`. */
+    actions: text('actions', { mode: 'json' }).$type<unknown[]>().notNull(),
+    lastRunAt: timestamp('last_run_at'),
+    lastAffected: integer('last_affected').notNull().default(0),
+    /** Last daily run, so the schedule runs once a day. */
+    lastScheduledAt: timestamp('last_scheduled_at'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('rules_user_idx').on(t.userId),
+    check('rules_name_not_empty', sql`length(trim(${t.name})) > 0`),
+    check('rules_last_affected_check', sql`${t.lastAffected} >= 0`),
+  ],
+);
+
 export const auditLog = sqliteTable(
   'audit_log',
   {
@@ -755,4 +787,5 @@ export type CollectionRow = typeof collections.$inferSelect;
 export type AssetRow = typeof assets.$inferSelect;
 export type JobRow = typeof jobs.$inferSelect;
 export type WebhookRow = typeof webhooks.$inferSelect;
+export type RuleRow = typeof rules.$inferSelect;
 export type WebhookDeliveryRow = typeof webhookDeliveries.$inferSelect;

@@ -115,7 +115,7 @@ export function createBookmarksBatch(
       enqueueJob(
         tx,
         FETCH_METADATA,
-        { bookmarkId: created.id },
+        { bookmarkId: created.id, applyRules: true },
         { dedupeKey: `${FETCH_METADATA}:${created.id}`, maxAttempts: 3 },
       );
       return created.id;

@@ -141,6 +141,13 @@
       "when": 1795792650946,
       "tag": "0019_collection_members",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1795843489391,
+      "tag": "0020_rules",
+      "breakpoints": true
     }
   ]
 }

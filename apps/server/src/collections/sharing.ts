@@ -373,7 +373,7 @@ export function createSharedBookmark(
     enqueueJob(
       tx,
       FETCH_METADATA,
-      { bookmarkId: created.id },
+      { bookmarkId: created.id, applyRules: true },
       { dedupeKey: `${FETCH_METADATA}:${created.id}`, maxAttempts: 3 },
     );
     if (options.archive && owner && archivesOnSave(owner.settings)) enqueueArchive(tx, created.id);

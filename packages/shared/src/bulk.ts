@@ -23,8 +23,15 @@ export type BulkActionType = (typeof BULK_ACTION_TYPES)[number];
 export const TAG_AUDIT_ACTIONS = ['mergeTags', 'deleteTag'] as const;
 export type TagAuditAction = (typeof TAG_AUDIT_ACTIONS)[number];
 
+/** A rule run (ADR 0045); undone like a bulk operation. */
+export const RULE_AUDIT_ACTION = 'runRule';
+
 /** Everything the audit log records. */
-export const AUDIT_ACTIONS = [...BULK_ACTION_TYPES, ...TAG_AUDIT_ACTIONS] as const;
+export const AUDIT_ACTIONS = [
+  ...BULK_ACTION_TYPES,
+  ...TAG_AUDIT_ACTIONS,
+  RULE_AUDIT_ACTION,
+] as const;
 
 const nonEmptyTags = tagListSchema.refine((names) => names.length > 0, {
   error: 'At least one tag is required',
@@ -112,6 +119,10 @@ export const auditSnapshotSchema = z.array(
     collections: z
       .array(z.object({ collectionId: z.string(), sortOrder: z.number(), createdAt: z.number() }))
       .optional(),
+    /** Rule runs (ADR 0045) also record read state and pin, and the cockpit links they added. */
+    readState: z.enum(['unread', 'reading', 'read']).optional(),
+    pinned: z.boolean().optional(),
+    addedDashboardItems: z.array(z.string()).optional(),
   }),
 );
 export type AuditSnapshot = z.infer<typeof auditSnapshotSchema>;

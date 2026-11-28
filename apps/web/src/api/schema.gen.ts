@@ -4933,6 +4933,274 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List rules */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Your rules in creation order. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuleList"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Create a rule
+         * @description A rule applies its actions to bookmarks matching `query` (search language, docs/search.md; the trash is never matched). `onSave`: new bookmarks, once their title and description are loaded (imports excluded). `onSchedule`: once a day over the whole library, first 24 hours after it is switched on. Only what is not already so is changed. To test the condition, search with `GET /bookmarks?q=`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateRuleRequest"];
+                };
+            };
+            responses: {
+                /** @description The new rule. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Rule"];
+                    };
+                };
+                /** @description Invalid input or unknown collection/group (VALIDATION_FAILED). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description More than 100 rules (CONFLICT). */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a rule
+         * @description Changes the rule already made stay.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Rule not found (NOT_FOUND). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Change a rule */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateRuleRequest"];
+                };
+            };
+            responses: {
+                /** @description The changed rule. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Rule"];
+                    };
+                };
+                /** @description Invalid input or unknown collection/group (VALIDATION_FAILED). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Rule not found (NOT_FOUND). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/rules/{id}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apply a rule to the whole library now
+         * @description Also for disabled rules and bookmarks from imports. The run can be undone for 30 days with `POST /bookmarks/bulk/{operationId}/undo` (queued page archives stay).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Number of changed bookmarks and the undo handle. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuleRunResult"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Rule not found (NOT_FOUND). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/users": {
         parameters: {
             query?: never;
@@ -7150,6 +7418,49 @@ export interface components {
                 /** Format: date-time */
                 updatedAt: string;
             }[];
+            rules?: {
+                name: string;
+                query: string;
+                onSave: boolean;
+                onSchedule: boolean;
+                enabled: boolean;
+                actions: components["schemas"]["RuleAction"][];
+                /** Format: date-time */
+                createdAt: string;
+            }[];
+        };
+        RuleAction: {
+            /** @enum {string} */
+            type: "addTags";
+            tags: string[];
+        } | {
+            /** @enum {string} */
+            type: "removeTags";
+            tags: string[];
+        } | {
+            /** @enum {string} */
+            type: "addToCollection";
+            collectionId: string;
+        } | {
+            /** @enum {string} */
+            type: "moveToCollection";
+            collectionId: string;
+        } | {
+            /** @enum {string} */
+            type: "addToGroup";
+            groupId: string;
+        } | {
+            /** @enum {string} */
+            type: "archive";
+        } | {
+            /** @enum {string} */
+            type: "moveToCatalog";
+        } | {
+            /** @enum {string} */
+            type: "markRead";
+        } | {
+            /** @enum {string} */
+            type: "pin";
         };
         Dashboard: {
             tabs: components["schemas"]["DashboardTab"][];
@@ -7606,6 +7917,46 @@ export interface components {
         };
         WebhookDeliveryList: {
             items: components["schemas"]["WebhookDelivery"][];
+        };
+        RuleList: {
+            items: components["schemas"]["Rule"][];
+        };
+        Rule: {
+            id: string;
+            name: string;
+            query: string;
+            onSave: boolean;
+            onSchedule: boolean;
+            enabled: boolean;
+            actions: components["schemas"]["RuleAction"][];
+            /** Format: date-time */
+            lastRunAt: string | null;
+            lastAffected: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CreateRuleRequest: {
+            name: string;
+            query: string;
+            /** @default true */
+            onSave: boolean;
+            /** @default false */
+            onSchedule: boolean;
+            /** @default true */
+            enabled: boolean;
+            actions: components["schemas"]["RuleAction"][];
+        };
+        UpdateRuleRequest: {
+            name?: string;
+            query?: string;
+            onSave?: boolean;
+            onSchedule?: boolean;
+            enabled?: boolean;
+            actions?: components["schemas"]["RuleAction"][];
+        };
+        RuleRunResult: {
+            affected: number;
+            operationId: string | null;
         };
         AdminUserList: {
             items: components["schemas"]["AdminUser"][];

@@ -5,6 +5,7 @@ import {
   bookmarks,
   bookmarkTags,
   collections,
+  dashboardItems,
   eq,
   inArray,
   isNull,
@@ -32,7 +33,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** Stays well below SQLite's bound-parameter limit. */
 const CHUNK = 500;
 
-function chunks<T>(items: T[]): T[][] {
+export function chunks<T>(items: T[]): T[][] {
   const out: T[][] = [];
   for (let i = 0; i < items.length; i += CHUNK) out.push(items.slice(i, i + CHUNK));
   return out;
@@ -69,7 +70,7 @@ function targets(rows: Row[], action: BulkAction): Row[] {
   }
 }
 
-function snapshotTags(db: DbExecutor, ids: string[]) {
+export function snapshotTags(db: DbExecutor, ids: string[]) {
   const byBookmark = new Map<string, NonNullable<AuditSnapshot[number]['tags']>>();
   for (const part of chunks(ids)) {
     for (const row of db
@@ -90,7 +91,7 @@ function snapshotTags(db: DbExecutor, ids: string[]) {
   return byBookmark;
 }
 
-function snapshotCollections(db: DbExecutor, ids: string[]) {
+export function snapshotCollections(db: DbExecutor, ids: string[]) {
   const byBookmark = new Map<string, NonNullable<AuditSnapshot[number]['collections']>>();
   for (const part of chunks(ids)) {
     for (const row of db
@@ -148,7 +149,7 @@ function assertOwnCollection(db: DbExecutor, userId: string, collectionId: strin
 }
 
 /** Adds bookmarks to the end of a collection; ones already in it keep their position. */
-function appendToCollection(db: DbExecutor, ids: string[], collectionId: string) {
+export function appendToCollection(db: DbExecutor, ids: string[], collectionId: string) {
   const present = new Set(
     chunks(ids).flatMap((part) =>
       db
@@ -436,6 +437,26 @@ export function undoBulkAction(db: Db, userId: string, operationId: string, now 
             )
             .run();
         }
+      }
+      // Rule runs (ADR 0045) also restore read state and pin and remove the cockpit links added.
+      if (item.readState !== undefined || item.pinned !== undefined) {
+        tx.update(bookmarks)
+          .set({
+            ...(item.readState === undefined ? {} : { readState: item.readState }),
+            ...(item.pinned === undefined ? {} : { pinned: item.pinned }),
+          })
+          .where(eq(bookmarks.id, item.id))
+          .run();
+      }
+      if (item.addedDashboardItems && item.addedDashboardItems.length > 0) {
+        tx.delete(dashboardItems)
+          .where(
+            and(
+              eq(dashboardItems.userId, userId),
+              inArray(dashboardItems.id, item.addedDashboardItems),
+            ),
+          )
+          .run();
       }
       if (!item.status) {
         tx.update(bookmarks).set({ updatedAt: now }).where(eq(bookmarks.id, item.id)).run();
