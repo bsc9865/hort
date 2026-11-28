@@ -905,7 +905,12 @@
     "recheckedRedirect": "Der Link leitet weiter.",
     "recheckedBroken": "Der Link ist weiterhin kaputt.",
     "recheckedOther": "Geprüft.",
-    "filter": "Nur kaputte Links"
+    "filter": "Nur kaputte Links",
+    "openArchive": "Archivierte Kopie öffnen",
+    "openArchiveLabel": "Archivierte Kopie von „{{title}}“ öffnen",
+    "applyRedirect": "Neue Adresse übernehmen",
+    "applyRedirectLabel": "Neue Adresse übernehmen für „{{title}}“",
+    "redirectApplied": "Adresse aktualisiert."
   },
   "archive": {
     "title": "Archiv",

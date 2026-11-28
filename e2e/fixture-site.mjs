@@ -53,6 +53,9 @@ const fakeEmbedding = (text) => {
   return vector;
 };
 
+/** Names of /vanishing/<name> pages that were switched off. */
+const vanished = new Set();
+
 /** Webhook deliveries received at /webhook, readable at /webhook-log (newest last). */
 const webhookLog = [];
 
@@ -94,6 +97,22 @@ createServer((req, res) => {
         .writeHead(200, { 'content-type': 'application/json' })
         .end(JSON.stringify({ message: { role: 'assistant', content: JSON.stringify({ tags }) } }));
     });
+    return;
+  }
+  // A page that moved for good.
+  if (path === '/moved') {
+    res.writeHead(301, { location: '/article?moved=1' }).end();
+    return;
+  }
+  // Pages that disappear: POST /vanishing/<name>/off and /vanishing/<name> answers 404.
+  const vanishing = /^\/vanishing\/([\w-]+)(\/off)?$/.exec(path);
+  if (vanishing) {
+    const name = vanishing[1] ?? '';
+    if (vanishing[2] && req.method === 'POST') {
+      vanished.add(name);
+      res.writeHead(204).end();
+    } else if (vanished.has(name)) res.writeHead(404).end('gone');
+    else routes['/long-read']?.(res);
     return;
   }
   if (path === '/webhook-log') {

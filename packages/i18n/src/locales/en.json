@@ -905,7 +905,12 @@
     "recheckedRedirect": "The link redirects.",
     "recheckedBroken": "The link is still broken.",
     "recheckedOther": "Checked.",
-    "filter": "Broken links only"
+    "filter": "Broken links only",
+    "openArchive": "Open archived copy",
+    "openArchiveLabel": "Open archived copy of “{{title}}”",
+    "applyRedirect": "Use new address",
+    "applyRedirectLabel": "Use new address for “{{title}}”",
+    "redirectApplied": "Address updated."
   },
   "archive": {
     "title": "Archive",

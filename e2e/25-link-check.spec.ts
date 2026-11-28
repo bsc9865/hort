@@ -55,3 +55,56 @@ test('dead link checker marks broken links, filters them and has settings', asyn
   await expect(page).toHaveURL(/q=is%3Abroken/);
   await expect(page.locator(`[data-bookmark-id="${dead.id}"]`)).toBeVisible();
 });
+
+test('a redirect can update the address; a dead link offers the archived copy', async ({
+  page,
+}) => {
+  // Archiving runs a real browser; allow for slow CI machines.
+  test.setTimeout(150_000);
+  const moved = (await (
+    await page.request.post('/api/bookmarks', {
+      data: { url: `${FIXTURE_ORIGIN}/moved`, title: 'Moved Page' },
+    })
+  ).json()) as { id: string };
+  await page.request.post(`/api/bookmarks/${moved.id}/check`);
+
+  await page.goto('/library');
+  const item = page.locator(`[data-bookmark-id="${moved.id}"]`);
+  await expect(item.getByText(/article\?moved=1/)).toBeVisible();
+  await item.getByRole('button', { name: 'Use new address for “Moved Page”' }).click();
+  await expect(page.getByText('Address updated.')).toBeVisible();
+  await expect(item.getByRole('link', { name: /^Moved Page/ })).toHaveAttribute(
+    'href',
+    `${FIXTURE_ORIGIN}/article?moved=1`,
+  );
+  await expect(item.getByText('Redirects')).toBeHidden();
+
+  // Archived first, then the page disappears: the badge points to the copy.
+  // A fresh page per attempt, so a retry starts with a live page again.
+  const pagePath = `/vanishing/p${String(Date.now())}`;
+  const vanishing = (await (
+    await page.request.post('/api/bookmarks', {
+      data: { url: `${FIXTURE_ORIGIN}${pagePath}`, title: 'Vanishing Page' },
+    })
+  ).json()) as { id: string };
+  await page.request.post(`/api/bookmarks/${vanishing.id}/archive`);
+  await expect
+    .poll(
+      async () =>
+        (
+          (await (await page.request.get(`/api/bookmarks/${vanishing.id}/snapshots`)).json()) as {
+            archive: { state: string } | null;
+          }
+        ).archive?.state,
+      { timeout: 90_000 },
+    )
+    .toBe('done');
+  await page.request.post(`${FIXTURE_ORIGIN}${pagePath}/off`);
+  await page.request.post(`/api/bookmarks/${vanishing.id}/check`);
+  await page.goto('/library');
+  const dead = page.locator(`[data-bookmark-id="${vanishing.id}"]`);
+  await expect(dead.getByText('Link broken (HTTP 404)')).toBeVisible();
+  await expectNoA11yViolations(page);
+  await dead.getByRole('link', { name: 'Open archived copy of “Vanishing Page”' }).click();
+  await expect(page).toHaveURL(new RegExp(`/archive/${vanishing.id}`));
+});

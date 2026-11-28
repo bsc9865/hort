@@ -145,14 +145,38 @@ function LinkCheckBadge({
   onRecheck: (bookmark: Bookmark) => void;
 }) {
   const { t, i18n } = useTranslation();
+  const queryClient = useQueryClient();
+  const toast = useToast();
+  const [applying, setApplying] = useState(false);
+  const [error, setError] = useState<unknown>(null);
   const check = bookmark.linkCheck;
   if (!check || (check.state !== 'broken' && check.state !== 'redirect')) return null;
+  const archived = bookmark.archive?.state === 'done';
+  // The click is the confirmation: the new address replaces the old one (ADR 0054).
+  const applyRedirect = (finalUrl: string) => {
+    setApplying(true);
+    setError(null);
+    updateBookmark(bookmark.id, { url: finalUrl })
+      .then(async () => {
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: bookmarkKeys.all }),
+          queryClient.invalidateQueries({ queryKey: linkCheckKeys.all }),
+        ]);
+        toast(t('linkCheck.redirectApplied'));
+      })
+      .catch((caught: unknown) => {
+        setError(caught);
+      })
+      .finally(() => {
+        setApplying(false);
+      });
+  };
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(
     new Date(check.checkedAt),
   );
   const broken = check.state === 'broken';
   return (
-    <p
+    <div
       className={`mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md px-2 py-1 text-sm ${
         broken ? 'bg-danger-bg text-danger' : 'bg-accent/10'
       }`}
@@ -172,6 +196,29 @@ function LinkCheckBadge({
       <span className="text-xs text-muted">
         <time dateTime={check.checkedAt}>{t('linkCheck.checkedOn', { date })}</time>
       </span>
+      {broken && archived ? (
+        <Link
+          to="/archive/$bookmarkId"
+          params={{ bookmarkId: bookmark.id }}
+          className="text-xs font-medium text-fg underline"
+          aria-label={t('linkCheck.openArchiveLabel', { title: name })}
+        >
+          {t('linkCheck.openArchive')}
+        </Link>
+      ) : null}
+      {!broken && check.finalUrl ? (
+        <Button
+          variant="ghost"
+          className="px-2 py-0.5 text-xs text-fg"
+          disabled={applying}
+          aria-label={t('linkCheck.applyRedirectLabel', { title: name })}
+          onClick={() => {
+            if (check.finalUrl) applyRedirect(check.finalUrl);
+          }}
+        >
+          {t('linkCheck.applyRedirect')}
+        </Button>
+      ) : null}
       <Button
         variant="ghost"
         className="px-2 py-0.5 text-xs text-fg"
@@ -183,7 +230,12 @@ function LinkCheckBadge({
       >
         {checking ? t('linkCheck.checking') : t('linkCheck.recheck')}
       </Button>
-    </p>
+      {error ? (
+        <span className="w-full">
+          <ErrorAlert error={error} />
+        </span>
+      ) : null}
+    </div>
   );
 }
 
