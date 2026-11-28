@@ -20,6 +20,7 @@ import { LinkCheckSettings } from '../../components/LinkCheckSettings.js';
 import { ArchiveSettings } from '../../components/ArchiveSettings.js';
 import { AiAdminSection, AiPersonalSection } from '../../components/AiSection.js';
 import { UsageSettings } from '../../components/UsageSettings.js';
+import { AppearanceOptions, CustomCssEditor } from '../../components/AppearanceOptions.js';
 
 export const Route = createFileRoute('/_app/settings')({ component: SettingsPage });
 
@@ -38,7 +39,9 @@ function SettingsPage() {
           {t('pages.settings.appearance')}
         </h2>
         <ThemeSwitcher />
+        <AppearanceOptions />
         <LanguageSwitcher />
+        <CustomCssEditor />
       </section>
       <InstallSection />
       <ImportSection />

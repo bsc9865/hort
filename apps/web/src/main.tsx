@@ -6,6 +6,7 @@ import { initI18n } from './i18n.js';
 import { registerServiceWorker } from './lib/pwa.js';
 import { applyTheme, watchSystemTheme } from './lib/theme.js';
 import { routeTree } from './routeTree.gen.js';
+import { applyAppearance } from './lib/appearance.js';
 import './styles.css';
 
 const queryClient = new QueryClient({
@@ -26,6 +27,7 @@ declare module '@tanstack/react-router' {
 }
 
 applyTheme();
+applyAppearance();
 watchSystemTheme();
 // Production only: the dev server has no service worker (and must never cache dev modules).
 if (import.meta.env.PROD) registerServiceWorker();

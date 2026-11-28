@@ -11,6 +11,7 @@ import { ToastProvider, useToast } from '../components/Toast.js';
 import { AddIcon, CockpitIcon, LibraryIcon, SettingsIcon } from '../components/icons.js';
 import { isApple, useHotkey, useModHotkey } from '../lib/hotkeys.js';
 import { CommandPalette } from '../components/CommandPalette.js';
+import { CustomCssLoader } from '../components/AppearanceOptions.js';
 import { useLogout } from '../lib/use-logout.js';
 
 /** Layout for all signed-in pages; redirects to the login page when there is no session. */
@@ -25,6 +26,7 @@ export const Route = createFileRoute('/_app')({
 function AppLayoutWithToasts() {
   return (
     <ToastProvider>
+      <CustomCssLoader />
       <AppLayout />
     </ToastProvider>
   );

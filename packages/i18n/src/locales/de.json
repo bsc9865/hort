@@ -1627,5 +1627,20 @@
     "finished_other": "Fertig: {{count}} Markierungen wiederholt.",
     "nothingDue": "Gerade ist nichts fällig.",
     "toHighlights": "Zu den Markierungen"
+  },
+  "appearance": {
+    "accent": "Akzentfarbe",
+    "accents": {
+      "amber": "Bernstein",
+      "blue": "Blau",
+      "green": "Grün",
+      "purple": "Lila",
+      "rose": "Rosé"
+    },
+    "moreContrast": "Mehr Kontrast",
+    "customCss": "Eigenes CSS",
+    "customCssHint": "Wird nach Horts Styles geladen und gilt für dein Konto auf allen Geräten. Bilder und Schriften von anderen Servern bleiben blockiert. Falls etwas kaputtgeht: ?nocss an die Adresse hängen.",
+    "saveCss": "CSS speichern",
+    "cssSaved": "CSS gespeichert."
   }
 }

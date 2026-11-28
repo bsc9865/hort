@@ -1627,5 +1627,20 @@
     "finished_other": "Done: reviewed {{count}} highlights.",
     "nothingDue": "Nothing is due right now.",
     "toHighlights": "Go to highlights"
+  },
+  "appearance": {
+    "accent": "Accent color",
+    "accents": {
+      "amber": "Amber",
+      "blue": "Blue",
+      "green": "Green",
+      "purple": "Purple",
+      "rose": "Rose"
+    },
+    "moreContrast": "More contrast",
+    "customCss": "Custom CSS",
+    "customCssHint": "Loaded after Hort’s styles, for your account on every device. Images and fonts from other servers stay blocked. If something breaks: add ?nocss to the address.",
+    "saveCss": "Save CSS",
+    "cssSaved": "CSS saved."
   }
 }

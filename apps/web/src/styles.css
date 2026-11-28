@@ -50,6 +50,49 @@
   --palette-pink: #f472b6;
 }
 
+/* Accent colors (ADR 0059): accent text on accent-fg and the other way round meet AA. */
+html[data-accent='blue'] {
+  --accent: #1d4ed8;
+  --accent-fg: #ffffff;
+}
+html.dark[data-accent='blue'] {
+  --accent: #60a5fa;
+  --accent-fg: #0c0a09;
+}
+html[data-accent='green'] {
+  --accent: #15803d;
+  --accent-fg: #ffffff;
+}
+html.dark[data-accent='green'] {
+  --accent: #4ade80;
+  --accent-fg: #0c0a09;
+}
+html[data-accent='purple'] {
+  --accent: #7e22ce;
+  --accent-fg: #ffffff;
+}
+html.dark[data-accent='purple'] {
+  --accent: #c084fc;
+  --accent-fg: #0c0a09;
+}
+html[data-accent='rose'] {
+  --accent: #be123c;
+  --accent-fg: #ffffff;
+}
+html.dark[data-accent='rose'] {
+  --accent: #fb7185;
+  --accent-fg: #0c0a09;
+}
+/* More contrast: darker secondary text and borders (lighter in dark mode). */
+html[data-contrast='more'] {
+  --muted: #292524;
+  --border: #57534e;
+}
+html.dark[data-contrast='more'] {
+  --muted: #e7e5e4;
+  --border: #a8a29e;
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
