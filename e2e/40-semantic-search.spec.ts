@@ -149,3 +149,65 @@ test('tag suggestions: accept, reject and ask again', async ({ page }) => {
   await expect(dialog.getByText('No new suggestions.')).toBeVisible();
   await expectNoA11yViolations(page);
 });
+
+test('summaries and "ask your library" answer from the own bookmarks', async ({ page }) => {
+  // Archiving runs a real browser; allow for slow CI machines.
+  test.setTimeout(150_000);
+  const title = `Long Read Source ${String(Date.now())}`;
+  const { id } = (await (
+    await page.request.post('/api/bookmarks', {
+      data: { url: `${FIXTURE_ORIGIN}/long-read?summary=${String(Date.now())}`, title },
+    })
+  ).json()) as { id: string };
+  await page.request.post(`/api/bookmarks/${id}/archive`);
+  await expect
+    .poll(
+      async () =>
+        (
+          (await (await page.request.get(`/api/bookmarks/${id}/snapshots`)).json()) as {
+            archive: { state: string } | null;
+          }
+        ).archive?.state,
+      { timeout: 90_000 },
+    )
+    .toBe('done');
+  await page.request.put('/api/admin/ai', {
+    data: {
+      ...OFF,
+      enabled: true,
+      baseUrl: `${FIXTURE_ORIGIN}/ollama`,
+      embeddingModel: 'fake-embed',
+      chatModel: 'fake-chat',
+      semanticSearch: false,
+      summaries: true,
+      chat: true,
+    },
+  });
+
+  await page.goto(`/library?q=${encodeURIComponent(`"${title}"`)}`);
+  const item = page
+    .getByRole('list', { name: 'Search results' })
+    .getByRole('listitem')
+    .filter({ hasText: title });
+  await item.getByRole('button', { name: `Summarize: “${title}”` }).click();
+  await item.locator('summary', { hasText: 'Summary' }).click();
+  await expect(
+    item.getByText('Archived pages stay readable after the original disappears.'),
+  ).toBeVisible();
+  await expectNoA11yViolations(page);
+
+  // The library views (with "Ask") show when not searching.
+  await page.goto('/library');
+  await page.getByRole('link', { name: 'Ask', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Ask your library', level: 1 })).toBeVisible();
+  await page
+    .getByLabel('Your question')
+    .fill('What happens to archived pages after the original disappears?');
+  await page.getByRole('button', { name: 'Ask', exact: true }).click();
+  const conversation = page.getByRole('list', { name: 'Conversation' });
+  await expect(conversation.getByText('Your archive keeps pages readable [1].')).toBeVisible();
+  await expect(
+    conversation.getByRole('list', { name: 'Sources' }).getByRole('link'),
+  ).not.toHaveCount(0);
+  await expectNoA11yViolations(page);
+});

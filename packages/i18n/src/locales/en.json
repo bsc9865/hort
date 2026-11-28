@@ -789,7 +789,9 @@
     "goRediscover": "Rediscover",
     "rediscoverKeywords": "reminders on this day random digest",
     "goReview": "Review highlights",
-    "reviewKeywords": "review learn spaced repetition flashcards"
+    "reviewKeywords": "review learn spaced repetition flashcards",
+    "goAsk": "Ask your library",
+    "askKeywords": "ask chat ai answer question"
   },
   "bulk": {
     "select": "Select",
@@ -1482,7 +1484,17 @@
     "addSuggestedTag": "Add suggested tag #{{tag}}",
     "suggestTags": "Suggest tags",
     "suggesting": "Asking the model …",
-    "noSuggestions": "No new suggestions."
+    "noSuggestions": "No new suggestions.",
+    "summaries": "Summaries",
+    "summariesHint": "Summarize archived pages in 3–5 sentences at the push of a button.",
+    "chat": "Ask your library",
+    "chatHint": "Ask questions and get answers from your bookmarks, with sources.",
+    "summaryLabel": "Summary",
+    "aiBadge": "AI",
+    "summarize": "Summarize",
+    "summarizeAgain": "Summarize again",
+    "summarizing": "Summarizing …",
+    "actionFor": "{{action}}: “{{title}}”"
   },
   "usage": {
     "title": "Usage",
@@ -1674,5 +1686,18 @@
       "pdf": "PDF",
       "file": "File"
     }
+  },
+  "ask": {
+    "navLink": "Ask",
+    "title": "Ask your library",
+    "intro": "Answers come only from your bookmarks – titles, descriptions, notes, summaries and archived pages – and point to their sources. Check what matters in the source.",
+    "unavailable": "This feature is not switched on. The admin can enable it under Settings → AI.",
+    "conversation": "Conversation",
+    "sources": "Sources",
+    "question": "Your question",
+    "placeholder": "What did I save about …?",
+    "submit": "Ask",
+    "thinking": "Thinking …",
+    "newConversation": "New conversation"
   }
 }

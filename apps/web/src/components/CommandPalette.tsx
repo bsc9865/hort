@@ -12,6 +12,7 @@ import { fuzzyScore } from '../lib/fuzzy.js';
 import { THEMES, setTheme } from '../lib/theme.js';
 import { useDebounced } from '../lib/use-debounced.js';
 import { recordOpen } from '../lib/opens.js';
+import { aiStatusQuery } from '../api/ai.js';
 import { hostname } from '../lib/url.js';
 
 type GroupKey = 'actions' | 'collections' | 'tabs' | 'bookmarks';
@@ -49,6 +50,7 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
   const listRef = useRef<HTMLDivElement>(null);
   const me = useQuery(meQuery).data;
   const collections = useQuery(collectionsQuery).data ?? [];
+  const aiChat = useQuery(aiStatusQuery).data?.features.chat ?? false;
   const tabs = useQuery(dashboardQuery).data?.tabs ?? [];
   const search = useDebounced(query.trim(), 200);
   const bookmarks = useQuery({
@@ -132,6 +134,16 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
       keywords: t('palette.rulesKeywords'),
       run: go('/rules'),
     },
+    ...(aiChat
+      ? [
+          {
+            id: 'go-ask',
+            label: t('palette.goAsk'),
+            keywords: t('palette.askKeywords'),
+            run: go('/ask'),
+          },
+        ]
+      : []),
     {
       id: 'go-review',
       label: t('palette.goReview'),

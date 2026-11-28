@@ -94,10 +94,21 @@ createServer((req, res) => {
     req.on('end', () => {
       const { messages } = JSON.parse(body || '{}');
       const prompt = messages.map((m) => m.content).join('\n');
-      const tags = prompt.includes('Sunday pancake stack') ? ['recipes', 'breakfast'] : [];
+      // Summaries and questions (ADR 0063), recognized by their system prompts.
+      let content;
+      if (prompt.includes('You summarize web pages')) {
+        content = 'Archived pages stay readable after the original disappears.';
+      } else if (prompt.includes("questions about the user's saved bookmarks")) {
+        content = prompt.includes('[1] ')
+          ? 'Your archive keeps pages readable [1].'
+          : 'Your bookmarks do not say.';
+      } else {
+        const tags = prompt.includes('Sunday pancake stack') ? ['recipes', 'breakfast'] : [];
+        content = JSON.stringify({ tags });
+      }
       res
         .writeHead(200, { 'content-type': 'application/json' })
-        .end(JSON.stringify({ message: { role: 'assistant', content: JSON.stringify({ tags }) } }));
+        .end(JSON.stringify({ message: { role: 'assistant', content } }));
     });
     return;
   }

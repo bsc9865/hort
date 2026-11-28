@@ -17,6 +17,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SaveRouteImport } from './routes/save'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAdminRouteImport } from './routes/_app/admin'
+import { Route as AppAskRouteImport } from './routes/_app/ask'
 import { Route as AppDuplicatesRouteImport } from './routes/_app/duplicates'
 import { Route as AppHighlightsRouteImport } from './routes/_app/highlights'
 import { Route as AppLibraryRouteImport } from './routes/_app/library'
@@ -68,6 +69,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
 const AppAdminRoute = AppAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAskRoute = AppAskRouteImport.update({
+  id: '/ask',
+  path: '/ask',
   getParentRoute: () => AppRoute,
 } as any)
 const AppDuplicatesRoute = AppDuplicatesRouteImport.update({
@@ -144,6 +150,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/save': typeof SaveRoute
   '/admin': typeof AppAdminRoute
+  '/ask': typeof AppAskRoute
   '/duplicates': typeof AppDuplicatesRoute
   '/highlights': typeof AppHighlightsRoute
   '/library': typeof AppLibraryRoute
@@ -165,6 +172,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/save': typeof SaveRoute
   '/admin': typeof AppAdminRoute
+  '/ask': typeof AppAskRoute
   '/duplicates': typeof AppDuplicatesRoute
   '/highlights': typeof AppHighlightsRoute
   '/library': typeof AppLibraryRoute
@@ -189,6 +197,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/save': typeof SaveRoute
   '/_app/admin': typeof AppAdminRoute
+  '/_app/ask': typeof AppAskRoute
   '/_app/duplicates': typeof AppDuplicatesRoute
   '/_app/highlights': typeof AppHighlightsRoute
   '/_app/library': typeof AppLibraryRoute
@@ -214,6 +223,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/save'
     | '/admin'
+    | '/ask'
     | '/duplicates'
     | '/highlights'
     | '/library'
@@ -235,6 +245,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/save'
     | '/admin'
+    | '/ask'
     | '/duplicates'
     | '/highlights'
     | '/library'
@@ -258,6 +269,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/save'
     | '/_app/admin'
+    | '/_app/ask'
     | '/_app/duplicates'
     | '/_app/highlights'
     | '/_app/library'
@@ -341,6 +353,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AppAdminRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/ask': {
+      id: '/_app/ask'
+      path: '/ask'
+      fullPath: '/ask'
+      preLoaderRoute: typeof AppAskRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/duplicates': {
@@ -439,6 +458,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppAdminRoute: typeof AppAdminRoute
+  AppAskRoute: typeof AppAskRoute
   AppDuplicatesRoute: typeof AppDuplicatesRoute
   AppHighlightsRoute: typeof AppHighlightsRoute
   AppLibraryRoute: typeof AppLibraryRoute
@@ -455,6 +475,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAdminRoute: AppAdminRoute,
+  AppAskRoute: AppAskRoute,
   AppDuplicatesRoute: AppDuplicatesRoute,
   AppHighlightsRoute: AppHighlightsRoute,
   AppLibraryRoute: AppLibraryRoute,

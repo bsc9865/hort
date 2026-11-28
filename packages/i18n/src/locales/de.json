@@ -789,7 +789,9 @@
     "goRediscover": "Wiederentdecken",
     "rediscoverKeywords": "erinnerungen an diesem tag zufall rückblick",
     "goReview": "Markierungen wiederholen",
-    "reviewKeywords": "wiederholen lernen spaced repetition karteikarten"
+    "reviewKeywords": "wiederholen lernen spaced repetition karteikarten",
+    "goAsk": "Frag deine Bibliothek",
+    "askKeywords": "fragen chat ki antwort suchen"
   },
   "bulk": {
     "select": "Auswählen",
@@ -1482,7 +1484,17 @@
     "addSuggestedTag": "Vorgeschlagenen Tag #{{tag}} hinzufügen",
     "suggestTags": "Tags vorschlagen",
     "suggesting": "Frage das Modell …",
-    "noSuggestions": "Keine neuen Vorschläge."
+    "noSuggestions": "Keine neuen Vorschläge.",
+    "summaries": "Zusammenfassungen",
+    "summariesHint": "Archivierte Seiten auf Knopfdruck in 3–5 Sätzen zusammenfassen lassen.",
+    "chat": "Frag deine Bibliothek",
+    "chatHint": "Fragen stellen und Antworten aus deinen Lesezeichen bekommen, mit Quellen.",
+    "summaryLabel": "Zusammenfassung",
+    "aiBadge": "KI",
+    "summarize": "Zusammenfassen",
+    "summarizeAgain": "Neu zusammenfassen",
+    "summarizing": "Fasse zusammen …",
+    "actionFor": "{{action}}: „{{title}}“"
   },
   "usage": {
     "title": "Nutzung",
@@ -1674,5 +1686,18 @@
       "pdf": "PDF",
       "file": "Datei"
     }
+  },
+  "ask": {
+    "navLink": "Fragen",
+    "title": "Frag deine Bibliothek",
+    "intro": "Die Antworten stammen nur aus deinen Lesezeichen – Titel, Beschreibungen, Notizen, Zusammenfassungen und archivierte Seiten – und verweisen auf ihre Quellen. Prüfe Wichtiges in der Quelle nach.",
+    "unavailable": "Diese Funktion ist nicht eingeschaltet. Der Admin kann sie unter Einstellungen → KI freigeben.",
+    "conversation": "Unterhaltung",
+    "sources": "Quellen",
+    "question": "Deine Frage",
+    "placeholder": "Was habe ich über … gespeichert?",
+    "submit": "Fragen",
+    "thinking": "Denke nach …",
+    "newConversation": "Neue Unterhaltung"
   }
 }

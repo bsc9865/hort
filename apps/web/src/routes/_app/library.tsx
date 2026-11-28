@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import type { LibraryView } from '../../api/bookmarks.js';
 import { bookmarkQuery } from '../../api/bookmarks.js';
+import { aiStatusQuery } from '../../api/ai.js';
 import { collectionsQuery } from '../../api/collections.js';
 import { settingsQuery } from '../../api/settings.js';
 import { useLibraryLayout } from '../../lib/use-layout.js';
@@ -49,6 +50,7 @@ function LibraryPage() {
   const retentionDays = useQuery({ ...settingsQuery, enabled: view === 'trash' || searching }).data
     ?.trashRetentionDays;
   const collections = useQuery(collectionsQuery);
+  const aiChat = useQuery(aiStatusQuery).data?.features.chat ?? false;
   const current = collections.data?.find((c) => c.id === collectionId);
   // A smart list shows its saved search (ADR 0044); filters refine that search.
   const smartQuery = current?.smartQuery ?? null;
@@ -260,6 +262,13 @@ function LibraryPage() {
                     {t('rules.navLink')}
                   </Link>
                 </li>
+                {aiChat ? (
+                  <li>
+                    <Link to="/ask" className={tabClass}>
+                      {t('ask.navLink')}
+                    </Link>
+                  </li>
+                ) : null}
                 <li>
                   <Link to="/rediscover" className={tabClass}>
                     {t('rediscover.navLink')}

@@ -31,6 +31,7 @@ import { checkLink, linkCheckKeys } from '../api/link-checks.js';
 import { useTagColors } from '../api/tags.js';
 import { SuggestedTags } from './TagSuggestions.js';
 import { PageChangedBadge } from './PageChanges.js';
+import { SummaryBlock } from './SummaryBlock.js';
 import { openTracking } from '../lib/opens.js';
 import { isDue } from '../lib/reminder.js';
 import { PALETTE_BG } from '../lib/palette.js';
@@ -485,6 +486,7 @@ function BookmarkItem({
             </div>
           ) : null}
           {bookmark.status !== 'trashed' ? <SuggestedTags bookmark={bookmark} /> : null}
+          {bookmark.status !== 'trashed' ? <SummaryBlock bookmark={bookmark} name={name} /> : null}
           {bookmark.note.trim() !== '' ? (
             <details className="mt-2 text-sm" open={bookmark.type === 'note'}>
               <summary className="cursor-pointer text-muted">{t('bookmarks.showNote')}</summary>

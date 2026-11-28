@@ -31,9 +31,17 @@ export function AiPersonalSection() {
   const [error, setError] = useState<unknown>(null);
   const data = status.data;
   if (!data || data.disabledByServer) return null;
-  if (!data.offered.semanticSearch && !data.offered.tagSuggestions) return null;
+  const offered = data.offered;
+  if (!offered.semanticSearch && !offered.tagSuggestions && !offered.summaries && !offered.chat) {
+    return null;
+  }
 
-  const toggle = (change: { aiSemanticSearch?: boolean; aiTagSuggestions?: boolean }) => {
+  const toggle = (change: {
+    aiSemanticSearch?: boolean;
+    aiTagSuggestions?: boolean;
+    aiSummaries?: boolean;
+    aiChat?: boolean;
+  }) => {
     setError(null);
     updateSettings(change).then(
       async (saved) => {
@@ -83,6 +91,38 @@ export function AiPersonalSection() {
           <span>
             {t('ai.tagSuggestions')}
             <span className="block text-xs text-muted">{t('ai.tagSuggestionsHint')}</span>
+          </span>
+        </label>
+      ) : null}
+      {data.offered.summaries ? (
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={settings.data?.aiSummaries ?? true}
+            onChange={(event) => {
+              toggle({ aiSummaries: event.target.checked });
+            }}
+          />
+          <span>
+            {t('ai.summaries')}
+            <span className="block text-xs text-muted">{t('ai.summariesHint')}</span>
+          </span>
+        </label>
+      ) : null}
+      {data.offered.chat ? (
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={settings.data?.aiChat ?? true}
+            onChange={(event) => {
+              toggle({ aiChat: event.target.checked });
+            }}
+          />
+          <span>
+            {t('ai.chat')}
+            <span className="block text-xs text-muted">{t('ai.chatHint')}</span>
           </span>
         </label>
       ) : null}
@@ -264,6 +304,26 @@ function AiAdminForm({ settings }: { settings: AiSettings }) {
             }}
           />
           {t('ai.tagSuggestions')}
+        </label>
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={draft.summaries}
+            onChange={(event) => {
+              set({ summaries: event.target.checked });
+            }}
+          />
+          {t('ai.summaries')}
+        </label>
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={draft.chat}
+            onChange={(event) => {
+              set({ chat: event.target.checked });
+            }}
+          />
+          {t('ai.chat')}
         </label>
       </fieldset>
       {test ? (
