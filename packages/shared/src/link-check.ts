@@ -20,6 +20,8 @@ export const linkCheckSchema = z
     /** Address after redirects, when it differs from the bookmark's. */
     finalUrl: z.string().nullable(),
     checkedAt: z.iso.datetime(),
+    /** Copy at the Wayback Machine for a broken link (opt-in lookup, ADR 0061). */
+    waybackUrl: z.string().nullable().default(null),
   })
   .meta({ id: 'LinkCheck' });
 export type LinkCheck = z.infer<typeof linkCheckSchema>;

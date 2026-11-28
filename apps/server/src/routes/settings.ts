@@ -4,6 +4,7 @@ import { parseUserSettings, updateUserSettingsSchema, userSettingsSchema } from 
 import type { AppEnv } from '../app.js';
 import { enqueueAiIndex } from '../ai/job.js';
 import { requireUser } from '../auth/require-user.js';
+import { queueWaybackCatchUp } from '../wayback/service.js';
 import { json, jsonBody, jsonError, security } from './openapi.js';
 
 const getSettingsRoute = createRoute({
@@ -88,6 +89,10 @@ export function settingsRoutes() {
       tx.update(users).set({ settings: merged }).where(eq(users.id, user.id)).run();
       return merged;
     });
+    // Opting in to Wayback lookups covers the broken links found so far (ADR 0061).
+    if (changes.waybackLookup === true && queueWaybackCatchUp(db, user.id) > 0) {
+      c.var.deps.services.worker.notify();
+    }
     // Turning semantic search on indexes this person's bookmarks (ADR 0047).
     if (changes.aiSemanticSearch === true && enqueueAiIndex(db, c.var.deps.config)) {
       c.var.deps.services.worker.notify();

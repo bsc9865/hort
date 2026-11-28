@@ -8570,6 +8570,8 @@ export interface components {
             finalUrl: string | null;
             /** Format: date-time */
             checkedAt: string;
+            /** @default null */
+            waybackUrl: string | null;
         } | null;
         ArchiveInfo: {
             /** @enum {string} */
@@ -9649,6 +9651,8 @@ export interface components {
             trashRetentionDays: number;
             /** @default true */
             linkCheckEnabled: boolean;
+            /** @default false */
+            waybackLookup: boolean;
             /** @default true */
             archiveOnSave: boolean;
             /** @default true */
@@ -9688,6 +9692,7 @@ export interface components {
         UpdateUserSettingsRequest: {
             trashRetentionDays?: number;
             linkCheckEnabled?: boolean;
+            waybackLookup?: boolean;
             archiveOnSave?: boolean;
             archiveRespectNoarchive?: boolean;
             archivePdf?: boolean;

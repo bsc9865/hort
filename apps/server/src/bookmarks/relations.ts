@@ -166,6 +166,7 @@ export function loadRelations(
       httpStatus: check.httpStatus,
       finalUrl: check.finalUrl,
       checkedAt: check.checkedAt.toISOString(),
+      waybackUrl: check.waybackUrl,
     };
   }
 

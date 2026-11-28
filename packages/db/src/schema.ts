@@ -668,6 +668,10 @@ export const linkChecks = sqliteTable(
     failures: integer('failures').notNull().default(0),
     checkedAt: timestamp('checked_at').notNull(),
     nextCheckAt: timestamp('next_check_at').notNull(),
+    /** Wayback Machine copy found for a broken link (ADR 0061); null if none or not looked up. */
+    waybackUrl: text('wayback_url'),
+    /** When the Wayback Machine was asked (once per broken period). */
+    waybackCheckedAt: timestamp('wayback_checked_at'),
   },
   (t) => [
     index('link_checks_next_idx').on(t.nextCheckAt),

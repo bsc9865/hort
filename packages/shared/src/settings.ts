@@ -31,6 +31,8 @@ export const userSettingsSchema = z
       .default(TRASH_RETENTION_DEFAULT_DAYS),
     /** Check saved links for dead pages in the background (ADR 0029). */
     linkCheckEnabled: z.boolean().default(true),
+    /** Look up dead links without an own copy at the Wayback Machine (ADR 0061). */
+    waybackLookup: z.boolean().default(false),
     /** Archive new bookmarks automatically (ADR 0032). */
     archiveOnSave: z.boolean().default(true),
     /** Skip pages that ask not to be archived (`noarchive` meta tag or X-Robots-Tag). */
@@ -71,6 +73,7 @@ export const updateUserSettingsSchema = z
   .object({
     trashRetentionDays: z.number().int().min(0).max(TRASH_RETENTION_MAX_DAYS).optional(),
     linkCheckEnabled: z.boolean().optional(),
+    waybackLookup: z.boolean().optional(),
     archiveOnSave: z.boolean().optional(),
     archiveRespectNoarchive: z.boolean().optional(),
     archivePdf: z.boolean().optional(),

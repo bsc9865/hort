@@ -15,6 +15,7 @@ import {
 } from '@hort/db';
 import type { LinkCheckSummary } from '@hort/shared';
 import type { LinkChecker } from './checker.js';
+import { maybeQueueWayback } from '../wayback/service.js';
 import { classify, nextCheckAt, type CheckOutcome } from './classify.js';
 
 /** Bookmarks checked per database round trip of a batch. */
@@ -76,11 +77,18 @@ export function recordOutcome(
       .where(eq(linkChecks.bookmarkId, bookmarkId))
       .get();
     const result = classify(outcome, url, previous?.failures ?? 0);
-    const values = { ...result, checkedAt: now, nextCheckAt: nextCheckAt(result.state, now) };
+    const values = {
+      ...result,
+      checkedAt: now,
+      nextCheckAt: nextCheckAt(result.state, now),
+      // A link that works again forgets its Wayback lookup (ADR 0061).
+      ...(result.state === 'broken' ? {} : { waybackUrl: null, waybackCheckedAt: null }),
+    };
     tx.insert(linkChecks)
       .values({ bookmarkId, ...values })
       .onConflictDoUpdate({ target: linkChecks.bookmarkId, set: values })
       .run();
+    if (result.state === 'broken') maybeQueueWayback(tx, bookmarkId);
   });
 }
 

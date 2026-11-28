@@ -667,6 +667,13 @@
           "checkedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "waybackUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
           }
         },
         "required": [
@@ -5679,6 +5686,10 @@
             "type": "boolean",
             "default": true
           },
+          "waybackLookup": {
+            "type": "boolean",
+            "default": false
+          },
           "archiveOnSave": {
             "type": "boolean",
             "default": true
@@ -5768,6 +5779,9 @@
             "maximum": 3650
           },
           "linkCheckEnabled": {
+            "type": "boolean"
+          },
+          "waybackLookup": {
             "type": "boolean"
           },
           "archiveOnSave": {

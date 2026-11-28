@@ -24,6 +24,8 @@ const envSchema = z.object({
   CHROMIUM_PATH: z.string().min(1).optional(),
   /** Turns all AI features off and hides them, whatever the admin set (ADR 0047). */
   AI_DISABLED: z.stringbool().default(false),
+  /** Wayback Machine availability API (ADR 0061); only asked for users who opted in. */
+  WAYBACK_API_URL: z.url().default('https://archive.org/wayback/available'),
   /** Largest file upload in MB (ADR 0060). */
   UPLOAD_MAX_MB: z.coerce.number().int().min(1).max(1024).default(25),
   /** Directory with the built web app (index.html + assets). */
@@ -45,6 +47,7 @@ export interface Config {
   chromiumPath: string | undefined;
   aiDisabled: boolean;
   uploadMaxBytes: number;
+  waybackApiUrl: string;
 }
 
 export class ConfigError extends Error {
@@ -78,6 +81,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     CHROMIUM_PATH,
     AI_DISABLED,
     UPLOAD_MAX_MB,
+    WAYBACK_API_URL,
   } = result.data;
   return {
     env: NODE_ENV,
@@ -93,5 +97,6 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     chromiumPath: CHROMIUM_PATH,
     aiDisabled: AI_DISABLED,
     uploadMaxBytes: UPLOAD_MAX_MB * 1024 * 1024,
+    waybackApiUrl: WAYBACK_API_URL,
   };
 }

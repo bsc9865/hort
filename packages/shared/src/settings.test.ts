@@ -4,6 +4,7 @@ import { parseUserSettings, TRASH_RETENTION_DEFAULT_DAYS } from './settings.js';
 const defaults = {
   trashRetentionDays: TRASH_RETENTION_DEFAULT_DAYS,
   linkCheckEnabled: true,
+  waybackLookup: false,
   archiveOnSave: true,
   archiveRespectNoarchive: true,
   archivePdf: false,

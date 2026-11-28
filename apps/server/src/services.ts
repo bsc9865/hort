@@ -22,6 +22,7 @@ import { safeFetch } from './fetch/safe-fetch.js';
 import { watchPagesJob } from './watch/job.js';
 import type { PageFetcher } from './watch/service.js';
 import { UploadStore } from './uploads/store.js';
+import { waybackLookupJob } from './wayback/service.js';
 import { defaultIsAllowedAddress } from './fetch/safe-fetch.js';
 
 export interface Services {
@@ -104,6 +105,12 @@ export function createServices(
       aiIndexJob({ db, config, cache: vectorCache, logger }),
       suggestTagsJob({ db, config, logger }),
       watchPagesJob({ db, fetchPage, logger }),
+      waybackLookupJob({
+        db,
+        apiUrl: config.waybackApiUrl,
+        logger,
+        ...(isAllowedAddress ? { isAllowedAddress } : {}),
+      }),
       scheduledRulesJob(ruleDeps),
       fetchMetadataJob({ db, config, metadata, logger }),
       linkCheckJob({

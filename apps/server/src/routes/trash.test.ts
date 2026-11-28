@@ -105,6 +105,7 @@ describe('settings and auto-empty', () => {
     expect(userSettingsSchema.parse(await (await client.get('/api/settings')).json())).toEqual({
       trashRetentionDays: 30,
       linkCheckEnabled: true,
+      waybackLookup: false,
       archiveOnSave: true,
       archiveRespectNoarchive: true,
       archivePdf: false,
