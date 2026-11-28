@@ -628,7 +628,20 @@
     "newTabEmpty": "Your cockpit is empty. Add tabs, groups and links in Hort.",
     "newTabEdit": "Edit in Hort",
     "newTabOffline": "Hort is not reachable – showing the cockpit from {{date}}.",
-    "newTabTabs": "Cockpit tabs"
+    "newTabTabs": "Cockpit tabs",
+    "omnibox": {
+      "default": "Search your Hort – Enter opens the library search",
+      "notConnected": "Hort: connect the extension in its settings first (Enter opens them)",
+      "unreachable": "Hort can’t be reached right now."
+    },
+    "quickFind": {
+      "title": "Find a bookmark",
+      "label": "Search bookmarks",
+      "placeholder": "Words, tag:, site: …",
+      "results": "Results",
+      "searchLibrary": "Search the library for “{{query}}”",
+      "help": "↑ ↓ choose · Enter opens · Esc closes. Tip: type “hort” and a space in the address bar."
+    }
   },
   "pwa": {
     "offline": "You are offline. Hort shows what is loaded; saving and searching need the connection.",

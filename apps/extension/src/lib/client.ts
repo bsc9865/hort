@@ -21,6 +21,11 @@ import {
 
 /** Only the names are needed; also works with servers before hierarchical tags (ADR 0036). */
 const tagNamesSchema = z.object({ items: z.array(tagSchema.pick({ name: true })) });
+/** Search hits: only what quick find shows. */
+const searchSchema = z.object({
+  items: z.array(z.object({ id: z.string(), url: z.string(), title: z.string() })),
+  total: z.number().optional(),
+});
 /** Lenient about fields newer than the extension needs (works with older servers too). */
 const collectionsSchema = z.object({
   items: z.array(
@@ -98,6 +103,15 @@ export class HortClient {
       `/bookmarks/lookup?url=${encodeURIComponent(url)}`,
       bookmarkLookupResponseSchema,
     ).then((r) => r.bookmark);
+  }
+
+  /** Ranked search over library and catalog (same syntax as the web app). */
+  async search(
+    query: string,
+    limit: number,
+  ): Promise<{ id: string; url: string; title: string }[]> {
+    const params = new URLSearchParams({ q: query, limit: String(limit) });
+    return (await this.request('GET', `/bookmarks?${params.toString()}`, searchSchema)).items;
   }
 
   async tagNames(): Promise<string[]> {

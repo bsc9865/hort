@@ -2,6 +2,7 @@ import { browser } from 'wxt/browser';
 import type { NewTabDeps } from '../components/NewTab.js';
 import type { OptionsDeps } from '../components/Options.js';
 import type { PopupDeps } from '../components/Popup.js';
+import type { QuickFindDeps } from '../components/QuickFind.js';
 import { HortClient } from './client.js';
 import {
   loadCockpitCache,
@@ -40,6 +41,19 @@ export const popupDeps: PopupDeps = {
     return tabs.flatMap((tab) => (tab.url ? [{ url: tab.url, title: tab.title ?? '' }] : []));
   },
   requestTabsPermission: () => browser.permissions.request({ permissions: ['tabs'] }),
+};
+
+/** Wiring of the quick-find window (ADR 0046). */
+export const quickFindDeps: QuickFindDeps = {
+  loadConnection,
+  createClient,
+  openUrl,
+  openOptions: () => {
+    void browser.runtime.openOptionsPage();
+  },
+  close: () => {
+    window.close();
+  },
 };
 
 /** Wiring of the options page to the real browser APIs. */

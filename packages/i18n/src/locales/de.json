@@ -628,7 +628,20 @@
     "newTabEmpty": "Dein Cockpit ist leer. Lege Tabs, Gruppen und Links in Hort an.",
     "newTabEdit": "Im Hort bearbeiten",
     "newTabOffline": "Hort ist nicht erreichbar – das Cockpit ist vom {{date}}.",
-    "newTabTabs": "Cockpit-Tabs"
+    "newTabTabs": "Cockpit-Tabs",
+    "omnibox": {
+      "default": "Hort durchsuchen – Enter öffnet die Suche in der Bibliothek",
+      "notConnected": "Hort: Erweiterung zuerst in den Einstellungen verbinden (Enter öffnet sie)",
+      "unreachable": "Hort ist gerade nicht erreichbar."
+    },
+    "quickFind": {
+      "title": "Lesezeichen finden",
+      "label": "Lesezeichen suchen",
+      "placeholder": "Wörter, tag:, site: …",
+      "results": "Treffer",
+      "searchLibrary": "In der Bibliothek nach „{{query}}“ suchen",
+      "help": "↑ ↓ auswählen · Enter öffnen · Esc schließen. Tipp: In der Adressleiste „hort“ und Leertaste tippen."
+    }
   },
   "pwa": {
     "offline": "Du bist offline. Hort zeigt, was geladen ist; Speichern und Suchen brauchen die Verbindung.",

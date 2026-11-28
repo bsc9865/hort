@@ -23,7 +23,7 @@ export default defineConfig({
   manifestVersion: 3,
   outDir: e2eOrigin ? `.output/e2e${variant}` : `.output${newTab ? '/newtab' : ''}`,
   // The plain variant leaves the new-tab entrypoint out.
-  ...(newTab ? {} : { filterEntrypoints: ['popup', 'options'] }),
+  ...(newTab ? {} : { filterEntrypoints: ['popup', 'options', 'background', 'quickfind'] }),
   zip: {
     artifactTemplate: `hort-extension${variant}-{{version}}-{{browser}}.zip`,
     sourcesTemplate: 'hort-extension-{{version}}-sources.zip',
@@ -52,7 +52,14 @@ export default defineConfig({
         suggested_key: { default: 'Alt+Shift+S' },
         description: 'Save the current page',
       },
+      // Quick find in a small window (ADR 0046); changeable in the browser's shortcut settings.
+      'quick-find': {
+        suggested_key: { default: 'Alt+Shift+F' },
+        description: 'Find a bookmark',
+      },
     },
+    // Type "hort", a space or Tab, then words: matching bookmarks appear as suggestions.
+    omnibox: { keyword: 'hort' },
     ...(browser === 'firefox'
       ? {
           browser_specific_settings: {
