@@ -5651,6 +5651,122 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/suggestions/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tidy-up suggestions from usage
+         * @description Often opened bookmarks that are not in the cockpit, and bookmarks not opened for `catalogSuggestMonths` months (setting; 0 = off) that could move to the catalog. Unused time counts from the latest of opening, editing, saving and the start of usage tracking on this server. Pinned and cockpit bookmarks are never suggested for the catalog. Nothing is changed: use the cockpit, PATCH or bulk endpoints to act (ADR 0050).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The suggestions. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UsageSuggestions"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/suggestions/usage/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Do not suggest this again
+         * @description The bookmark is not suggested again for this kind (cockpit or catalog).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DismissUsageSuggestion"];
+                };
+            };
+            responses: {
+                /** @description Dismissed. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid input (VALIDATION_FAILED). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No such bookmark (NOT_FOUND). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/users": {
         parameters: {
             query?: never;
@@ -8462,6 +8578,17 @@ export interface components {
             /** @default [] */
             reject: string[];
         };
+        UsageSuggestions: {
+            cockpit: components["schemas"]["Bookmark"][];
+            catalog: components["schemas"]["Bookmark"][];
+            catalogTotal: number;
+            catalogMonths: number;
+        };
+        DismissUsageSuggestion: {
+            bookmarkId: string;
+            /** @enum {string} */
+            kind: "cockpit" | "catalog";
+        };
         AdminUserList: {
             items: components["schemas"]["AdminUser"][];
         };
@@ -8601,6 +8728,8 @@ export interface components {
             aiTagSuggestions: boolean;
             /** @default true */
             trackOpens: boolean;
+            /** @default 6 */
+            catalogSuggestMonths: number;
         };
         UpdateUserSettingsRequest: {
             trashRetentionDays?: number;
@@ -8619,6 +8748,7 @@ export interface components {
             aiSemanticSearch?: boolean;
             aiTagSuggestions?: boolean;
             trackOpens?: boolean;
+            catalogSuggestMonths?: number;
         };
         ApiTokenListResponse: {
             items: components["schemas"]["ApiToken"][];

@@ -1,0 +1,63 @@
+import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
+import { and, bookmarks, eq } from '@hort/db';
+import { dismissUsageSuggestionSchema, usageSuggestionsSchema } from '@hort/shared';
+import type { AppEnv } from '../app.js';
+import { requireUser } from '../auth/require-user.js';
+import { AppError } from '../errors.js';
+import { dismissUsageSuggestion, usageSuggestions } from '../usage/suggestions.js';
+import { json, jsonBody, jsonError, security } from './openapi.js';
+
+const listRoute = createRoute({
+  method: 'get',
+  path: '/suggestions/usage',
+  tags: ['Bookmarks'],
+  summary: 'Tidy-up suggestions from usage',
+  description:
+    'Often opened bookmarks that are not in the cockpit, and bookmarks not opened for `catalogSuggestMonths` months (setting; 0 = off) that could move to the catalog. Unused time counts from the latest of opening, editing, saving and the start of usage tracking on this server. Pinned and cockpit bookmarks are never suggested for the catalog. Nothing is changed: use the cockpit, PATCH or bulk endpoints to act (ADR 0050).',
+  security,
+  responses: {
+    200: json(usageSuggestionsSchema, 'The suggestions.'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+  },
+});
+
+const dismissRoute = createRoute({
+  method: 'post',
+  path: '/suggestions/usage/dismiss',
+  tags: ['Bookmarks'],
+  summary: 'Do not suggest this again',
+  description: 'The bookmark is not suggested again for this kind (cockpit or catalog).',
+  security,
+  request: jsonBody(dismissUsageSuggestionSchema),
+  responses: {
+    204: { description: 'Dismissed.' },
+    400: jsonError('Invalid input (VALIDATION_FAILED).'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+    404: jsonError('No such bookmark (NOT_FOUND).'),
+  },
+});
+
+export function usageRoutes() {
+  const router = new OpenAPIHono<AppEnv>();
+
+  router.openapi(listRoute, (c) => {
+    const user = requireUser(c);
+    return c.json(usageSuggestions(c.var.deps.db, user), 200);
+  });
+
+  router.openapi(dismissRoute, (c) => {
+    const user = requireUser(c);
+    const { db } = c.var.deps;
+    const { bookmarkId, kind } = c.req.valid('json');
+    const own = db
+      .select({ id: bookmarks.id })
+      .from(bookmarks)
+      .where(and(eq(bookmarks.id, bookmarkId), eq(bookmarks.userId, user.id)))
+      .get();
+    if (!own) throw new AppError('NOT_FOUND', 'Bookmark not found');
+    dismissUsageSuggestion(db, bookmarkId, kind);
+    return c.body(null, 204);
+  });
+
+  return router;
+}

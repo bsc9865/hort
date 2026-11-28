@@ -7,6 +7,7 @@ import {
   readerThemeSchema,
   readerWidthSchema,
 } from './reader.js';
+import { CATALOG_SUGGEST_MONTHS_DEFAULT, CATALOG_SUGGEST_MONTHS_MAX } from './usage.js';
 
 /** Days after which trashed bookmarks are deleted for good; 0 = never. */
 export const TRASH_RETENTION_DEFAULT_DAYS = 30;
@@ -51,6 +52,13 @@ export const userSettingsSchema = z
     aiTagSuggestions: z.boolean().default(true),
     /** Count how often and when bookmarks are opened from Hort (ADR 0049); stays on the server. */
     trackOpens: z.boolean().default(true),
+    /** Suggest moving bookmarks not opened for this many months to the catalog; 0 = off. */
+    catalogSuggestMonths: z
+      .number()
+      .int()
+      .min(0)
+      .max(CATALOG_SUGGEST_MONTHS_MAX)
+      .default(CATALOG_SUGGEST_MONTHS_DEFAULT),
   })
   .meta({ id: 'UserSettings' });
 export type UserSettings = z.infer<typeof userSettingsSchema>;
@@ -81,6 +89,7 @@ export const updateUserSettingsSchema = z
     aiSemanticSearch: z.boolean().optional(),
     aiTagSuggestions: z.boolean().optional(),
     trackOpens: z.boolean().optional(),
+    catalogSuggestMonths: z.number().int().min(0).max(CATALOG_SUGGEST_MONTHS_MAX).optional(),
   })
   .strict()
   .meta({ id: 'UpdateUserSettingsRequest' });

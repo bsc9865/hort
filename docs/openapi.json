@@ -4780,6 +4780,59 @@
         },
         "additionalProperties": false
       },
+      "UsageSuggestions": {
+        "type": "object",
+        "properties": {
+          "cockpit": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Bookmark"
+            }
+          },
+          "catalog": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Bookmark"
+            }
+          },
+          "catalogTotal": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "catalogMonths": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "cockpit",
+          "catalog",
+          "catalogTotal",
+          "catalogMonths"
+        ]
+      },
+      "DismissUsageSuggestion": {
+        "type": "object",
+        "properties": {
+          "bookmarkId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cockpit",
+              "catalog"
+            ]
+          }
+        },
+        "required": [
+          "bookmarkId",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
       "AdminUserList": {
         "type": "object",
         "properties": {
@@ -5253,6 +5306,12 @@
           "trackOpens": {
             "type": "boolean",
             "default": true
+          },
+          "catalogSuggestMonths": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60,
+            "default": 6
           }
         }
       },
@@ -5323,6 +5382,11 @@
           },
           "trackOpens": {
             "type": "boolean"
+          },
+          "catalogSuggestMonths": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60
           }
         },
         "additionalProperties": false
@@ -11697,6 +11761,107 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Invalid input (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such bookmark (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/suggestions/usage": {
+      "get": {
+        "tags": [
+          "Bookmarks"
+        ],
+        "summary": "Tidy-up suggestions from usage",
+        "description": "Often opened bookmarks that are not in the cockpit, and bookmarks not opened for `catalogSuggestMonths` months (setting; 0 = off) that could move to the catalog. Unused time counts from the latest of opening, editing, saving and the start of usage tracking on this server. Pinned and cockpit bookmarks are never suggested for the catalog. Nothing is changed: use the cockpit, PATCH or bulk endpoints to act (ADR 0050).",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The suggestions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageSuggestions"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/suggestions/usage/dismiss": {
+      "post": {
+        "tags": [
+          "Bookmarks"
+        ],
+        "summary": "Do not suggest this again",
+        "description": "The bookmark is not suggested again for this kind (cockpit or catalog).",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DismissUsageSuggestion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Dismissed."
           },
           "400": {
             "description": "Invalid input (VALIDATION_FAILED).",

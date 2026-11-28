@@ -16,6 +16,7 @@ import {
   READ_STATES,
   SUPPORTED_LOCALES,
   TAG_ORIGINS,
+  USAGE_SUGGESTION_KINDS,
   TOKEN_SCOPES,
   SHARE_KINDS,
   SHARE_PERMISSIONS,
@@ -741,6 +742,22 @@ export const embeddings = sqliteTable(
   (t) => [
     index('embeddings_user_idx').on(t.userId, t.model),
     check('embeddings_dimensions_check', sql`${t.dimensions} > 0`),
+  ],
+);
+
+/** Usage suggestions (ADR 0050) the person declined: not suggested again for this bookmark. */
+export const usageDismissals = sqliteTable(
+  'usage_dismissals',
+  {
+    bookmarkId: text('bookmark_id')
+      .notNull()
+      .references(() => bookmarks.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: USAGE_SUGGESTION_KINDS }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.bookmarkId, t.kind] }),
+    check('usage_dismissals_kind_check', oneOf(t.kind, USAGE_SUGGESTION_KINDS)),
   ],
 );
 

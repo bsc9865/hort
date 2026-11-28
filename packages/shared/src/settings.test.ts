@@ -15,6 +15,7 @@ const defaults = {
   aiSemanticSearch: true,
   aiTagSuggestions: true,
   trackOpens: true,
+  catalogSuggestMonths: 6,
 };
 
 describe('parseUserSettings', () => {
