@@ -174,6 +174,17 @@ function buildSearch(db: Db, userId: string, query: ParsedQuery, onlyIds?: strin
             return { sql: 'b.remind_at IS NOT NULL', params: [] };
           case 'due':
             return { sql: 'b.remind_at <= ?', params: [Date.now()] };
+          case 'watched':
+            return {
+              sql: 'EXISTS (SELECT 1 FROM page_watches w WHERE w.bookmark_id = b.id)',
+              params: [],
+            };
+          case 'changed':
+            return {
+              sql: `EXISTS (SELECT 1 FROM page_watches w WHERE w.bookmark_id = b.id
+                    AND w.changed_at IS NOT NULL AND (w.seen_at IS NULL OR w.seen_at < w.changed_at))`,
+              params: [],
+            };
         }
         return null;
       case 'type':

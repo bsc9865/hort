@@ -27,6 +27,9 @@ export const IS_VALUES = [
   /** Has a reminder / the reminder date has come (ADR 0051). */
   'reminder',
   'due',
+  /** Watched for changes / changed and not looked at yet (ADR 0055). */
+  'watched',
+  'changed',
 ] as const;
 export type IsValue = (typeof IS_VALUES)[number];
 
