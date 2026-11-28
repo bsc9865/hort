@@ -39,6 +39,20 @@ ${Array.from({ length: 40 }, (_, i) => `<p>Paragraph ${String(i + 1)}: archived 
   '/icon.png': (res) => res.writeHead(200, { 'content-type': 'image/png' }).end(PNG),
 };
 
+/** A stand-in for Ollama's embedding API: synonyms share a dimension (see fake-ollama.ts). */
+const SYNONYMS = { car: 'vehicle', cars: 'vehicle', auto: 'vehicle', automobile: 'vehicle' };
+const fakeEmbedding = (text) => {
+  const vector = new Array(1024).fill(0);
+  for (const raw of text.toLowerCase().match(/[a-z]+/g) ?? []) {
+    if (raw.length < 3) continue;
+    const word = SYNONYMS[raw] ?? raw;
+    let hash = 0;
+    for (const char of word) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+    vector[hash % 1024] += 1;
+  }
+  return vector;
+};
+
 /** Webhook deliveries received at /webhook, readable at /webhook-log (newest last). */
 const webhookLog = [];
 
@@ -54,6 +68,17 @@ createServer((req, res) => {
         body,
       });
       res.writeHead(204).end();
+    });
+    return;
+  }
+  if (path === '/ollama/api/embed' && req.method === 'POST') {
+    let body = '';
+    req.on('data', (chunk) => (body += chunk));
+    req.on('end', () => {
+      const { model, input } = JSON.parse(body || '{}');
+      res
+        .writeHead(200, { 'content-type': 'application/json' })
+        .end(JSON.stringify({ model, embeddings: input.map(fakeEmbedding) }));
     });
     return;
   }
