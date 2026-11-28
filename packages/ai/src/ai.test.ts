@@ -5,8 +5,12 @@ import {
   embed,
   embeddingText,
   fromBlob,
+  askPrompt,
+  citedSources,
+  cleanSummary,
   normalize,
   parseTagAnswer,
+  summaryPrompt,
   reciprocalRankFusion,
   tagPrompt,
   textHash,
@@ -233,5 +237,38 @@ describe('tag suggestions', () => {
     expect(user?.content).toContain('Already tagged: breakfast');
     expect(user?.content).toContain('Page text: Mix flour');
     expect(user?.content).not.toContain('Note:');
+  });
+});
+
+describe('summaries and answers', () => {
+  it('asks for a summary in the account language and cleans the answer', () => {
+    const [system, user] = summaryPrompt(
+      { title: 'T', url: 'https://t.example/', text: 'a  b' },
+      'de',
+    );
+    expect(system?.content).toContain('in German');
+    expect(user?.content).toContain('a b');
+    expect(cleanSummary('Summary: "It explains X."')).toBe('It explains X.');
+    expect(cleanSummary('Zusammenfassung: Text\n\n\n\nmehr')).toBe('Text\n\nmehr');
+  });
+
+  it('numbers the sources, keeps the history and finds the citations', () => {
+    const messages = askPrompt(
+      'What about rust?',
+      [
+        { title: 'Rust book', url: 'https://r.example/', text: 'Ownership' },
+        { title: 'Go', url: 'https://g.example/', text: 'Goroutines' },
+      ],
+      [
+        { role: 'user', content: 'Hi' },
+        { role: 'assistant', content: 'Hello' },
+      ],
+      'en',
+    );
+    expect(messages[0]?.content).toContain('[1] Rust book\nhttps://r.example/\nOwnership');
+    expect(messages[0]?.content).toContain('[2] Go');
+    expect(messages.map((m) => m.role)).toEqual(['system', 'user', 'assistant', 'user']);
+    expect(citedSources('Rust uses ownership [1][1], unlike Go [2] and [7].', 2)).toEqual([1, 2]);
+    expect(askPrompt('x', [], [], 'en')[0]?.content).toContain('no matching sources');
   });
 });
