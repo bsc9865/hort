@@ -14,6 +14,7 @@ const defaults = {
   readerTheme: 'auto',
   aiSemanticSearch: true,
   aiTagSuggestions: true,
+  trackOpens: true,
 };
 
 describe('parseUserSettings', () => {

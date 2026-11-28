@@ -5249,6 +5249,10 @@
           "aiTagSuggestions": {
             "type": "boolean",
             "default": true
+          },
+          "trackOpens": {
+            "type": "boolean",
+            "default": true
           }
         }
       },
@@ -5315,6 +5319,9 @@
             "type": "boolean"
           },
           "aiTagSuggestions": {
+            "type": "boolean"
+          },
+          "trackOpens": {
             "type": "boolean"
           }
         },
@@ -7132,6 +7139,59 @@
           },
           "409": {
             "description": "The operation was already undone (CONFLICT).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookmarks/{id}/opened": {
+      "post": {
+        "tags": [
+          "Bookmarks"
+        ],
+        "summary": "Count an opening of a bookmark",
+        "description": "Clients call this when the user opens a bookmark from Hort (list, cockpit, palette, extension). Raises `openCount` and sets `lastOpenedAt` without changing `updatedAt`. Does nothing when the user turned `trackOpens` off or the bookmark is in the trash. The data never leaves this server (ADR 0049).",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Counted (or ignored)."
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such bookmark (NOT_FOUND).",
             "content": {
               "application/json": {
                 "schema": {

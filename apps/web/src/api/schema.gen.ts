@@ -1335,6 +1335,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/bookmarks/{id}/opened": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Count an opening of a bookmark
+         * @description Clients call this when the user opens a bookmark from Hort (list, cockpit, palette, extension). Raises `openCount` and sets `lastOpenedAt` without changing `updatedAt`. Does nothing when the user turned `trackOpens` off or the bookmark is in the trash. The data never leaves this server (ADR 0049).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Counted (or ignored). */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No such bookmark (NOT_FOUND). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/assets/{id}": {
         parameters: {
             query?: never;
@@ -8542,6 +8599,8 @@ export interface components {
             aiSemanticSearch: boolean;
             /** @default true */
             aiTagSuggestions: boolean;
+            /** @default true */
+            trackOpens: boolean;
         };
         UpdateUserSettingsRequest: {
             trashRetentionDays?: number;
@@ -8559,6 +8618,7 @@ export interface components {
             readerTheme?: "auto" | "light" | "sepia" | "dark";
             aiSemanticSearch?: boolean;
             aiTagSuggestions?: boolean;
+            trackOpens?: boolean;
         };
         ApiTokenListResponse: {
             items: components["schemas"]["ApiToken"][];

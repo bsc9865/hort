@@ -36,6 +36,7 @@ import {
   linkPreviewRequestSchema,
   linkPreviewResponseSchema,
   normalizeUrl,
+  parseUserSettings,
   updateBookmarkRequestSchema,
 } from '@hort/shared';
 import type { AppEnv } from '../app.js';
@@ -178,6 +179,22 @@ const deleteBookmarkRoute = createRoute({
   request: { params: idParam },
   responses: {
     204: { description: 'Moved to the trash.' },
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+    404: jsonError('No such bookmark (NOT_FOUND).'),
+  },
+});
+
+const openedRoute = createRoute({
+  method: 'post',
+  path: '/bookmarks/{id}/opened',
+  tags: ['Bookmarks'],
+  summary: 'Count an opening of a bookmark',
+  description:
+    'Clients call this when the user opens a bookmark from Hort (list, cockpit, palette, extension). Raises `openCount` and sets `lastOpenedAt` without changing `updatedAt`. Does nothing when the user turned `trackOpens` off or the bookmark is in the trash. The data never leaves this server (ADR 0049).',
+  security,
+  request: { params: idParam },
+  responses: {
+    204: { description: 'Counted (or ignored).' },
     401: jsonError('Not signed in (UNAUTHORIZED).'),
     404: jsonError('No such bookmark (NOT_FOUND).'),
   },
@@ -690,6 +707,24 @@ export function bookmarkRoutes() {
     // Moving to the trash is a change (status "trashed"); deleting for good is bookmark.deleted.
     if (emitBookmarkEvent(db, user.id, 'bookmark.updated', [existing.id]) > 0) {
       c.var.deps.services.worker.notify();
+    }
+    return c.body(null, 204);
+  });
+
+  router.openapi(openedRoute, (c) => {
+    const user = requireUser(c);
+    const { db } = c.var.deps;
+    const existing = findOwnBookmark(db, user.id, c.req.valid('param').id);
+    if (existing.status !== 'trashed' && parseUserSettings(user.settings).trackOpens) {
+      db.update(bookmarks)
+        .set({
+          openCount: sql`${bookmarks.openCount} + 1`,
+          lastOpenedAt: new Date(),
+          // Opening is no edit: keeps the sort order and the semantic index (ADR 0047) as is.
+          updatedAt: sql`${bookmarks.updatedAt}`,
+        })
+        .where(eq(bookmarks.id, existing.id))
+        .run();
     }
     return c.body(null, 204);
   });

@@ -49,6 +49,8 @@ export const userSettingsSchema = z
     /** Use the AI features the instance offers (ADR 0047); each can be turned off. */
     aiSemanticSearch: z.boolean().default(true),
     aiTagSuggestions: z.boolean().default(true),
+    /** Count how often and when bookmarks are opened from Hort (ADR 0049); stays on the server. */
+    trackOpens: z.boolean().default(true),
   })
   .meta({ id: 'UserSettings' });
 export type UserSettings = z.infer<typeof userSettingsSchema>;
@@ -78,6 +80,7 @@ export const updateUserSettingsSchema = z
     readerTheme: readerThemeSchema.optional(),
     aiSemanticSearch: z.boolean().optional(),
     aiTagSuggestions: z.boolean().optional(),
+    trackOpens: z.boolean().optional(),
   })
   .strict()
   .meta({ id: 'UpdateUserSettingsRequest' });

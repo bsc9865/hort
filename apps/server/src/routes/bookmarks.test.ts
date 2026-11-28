@@ -347,3 +347,45 @@ describe('GET /api/assets/{id}', () => {
     await expectApiError(await client.get(`/api/assets/${'0'.repeat(64)}`), 404, 'NOT_FOUND');
   });
 });
+
+describe('POST /api/bookmarks/{id}/opened', () => {
+  it('counts openings without touching updatedAt, and they are searchable', async () => {
+    const { client, app, db } = await signedIn();
+    const used = await create(client, { url: 'https://used.example/', title: 'Used' });
+    const idle = await create(client, { url: 'https://idle.example/', title: 'Idle' });
+    for (let i = 0; i < 3; i += 1) {
+      expect((await client.post(`/api/bookmarks/${used.id}/opened`)).status).toBe(204);
+    }
+    const after = bookmarkSchema.parse(
+      await (await client.get(`/api/bookmarks/${used.id}`)).json(),
+    );
+    expect(after.openCount).toBe(3);
+    expect(after.lastOpenedAt).not.toBeNull();
+    expect(after.updatedAt).toBe(used.updatedAt);
+
+    const titles = async (q: string) =>
+      bookmarkListResponseSchema
+        .parse(await (await client.get(`/api/bookmarks?q=${encodeURIComponent(q)}`)).json())
+        .items.map((b) => b.title);
+    expect(await titles('opens:3')).toEqual(['Used']);
+    expect(await titles('opens:4')).toEqual([]);
+    expect(await titles('is:unopened')).toEqual(['Idle']);
+    expect(await titles('opened:7d')).toEqual(['Used']);
+    // Never opened counts as "not opened since".
+    expect(await titles('-opened:7d')).toEqual(['Idle']);
+
+    // Turned off, or in the trash: not counted.
+    await client.patch('/api/settings', { trackOpens: false });
+    await client.post(`/api/bookmarks/${idle.id}/opened`);
+    await client.patch('/api/settings', { trackOpens: true });
+    await client.delete(`/api/bookmarks/${idle.id}`);
+    await client.post(`/api/bookmarks/${idle.id}/opened`);
+    expect(db.select().from(bookmarks).where(eq(bookmarks.id, idle.id)).get()?.openCount).toBe(0);
+
+    // Someone else's bookmark does not exist for you.
+    setRegistrationOpen(db, true);
+    const other = createClient(app);
+    await other.post('/api/auth/register', bob);
+    await expectApiError(await other.post(`/api/bookmarks/${used.id}/opened`), 404, 'NOT_FOUND');
+  });
+});
