@@ -36,6 +36,8 @@ export default defineConfig({
       env: {
         ALLOW_PRIVATE_NETWORKS: 'true',
         WAYBACK_API_URL: `${FIXTURE_ORIGIN}/wayback/available`,
+        // Also stands in for Hacker News favorites (ADR 0068).
+        HACKERNEWS_URL: FIXTURE_ORIGIN,
       },
       stdout: 'ignore',
       stderr: 'pipe',

@@ -201,6 +201,18 @@ ${Array.from({ length: 6 }, (_, i) => `<p>Note ${String(i + 1)}: every release o
       .end(JSON.stringify({ archived_snapshots: closest ? { closest } : {} }));
     return;
   }
+  // Stand-in for Hacker News favorites of the user "e2e" (ADR 0068).
+  if (path === '/favorites') {
+    const user = new URL(req.url ?? '/', 'http://x').searchParams.get('id');
+    res
+      .writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
+      .end(
+        user === 'e2e'
+          ? `<table><tr class='athing submission' id='9001'><td><span class="titleline"><a href="http://127.0.0.1:${String(PORT)}/article?hn=1">HN Favorite Story</a></span></td></tr></table>`
+          : '<table></table>',
+      );
+    return;
+  }
   if (path === '/mail-log') {
     res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(mailLog));
     return;

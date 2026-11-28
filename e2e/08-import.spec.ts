@@ -1,3 +1,4 @@
+import { crc32 } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import {
   FIXTURE_ORIGIN,
@@ -107,4 +108,74 @@ test('the import section is accessible', async ({ page }) => {
     section.getByLabel('Export file (HTML, CSV, JSON or ZIP)'),
   ).toHaveAccessibleDescription('Please choose a file.');
   await expectNoA11yViolations(page);
+});
+
+/** A ZIP without compression (enough for small test archives). */
+function storedZip(files: { name: string; data: string }[]): Buffer {
+  const parts: Buffer[] = [];
+  const central: Buffer[] = [];
+  let offset = 0;
+  for (const file of files) {
+    const name = Buffer.from(file.name);
+    const data = Buffer.from(file.data);
+    const crc = crc32(data);
+    const header = Buffer.alloc(30);
+    header.writeUInt32LE(0x04034b50, 0);
+    header.writeUInt16LE(20, 4);
+    header.writeUInt32LE(crc, 14);
+    header.writeUInt32LE(data.length, 18);
+    header.writeUInt32LE(data.length, 22);
+    header.writeUInt16LE(name.length, 26);
+    const entry = Buffer.alloc(46);
+    entry.writeUInt32LE(0x02014b50, 0);
+    entry.writeUInt16LE(20, 4);
+    entry.writeUInt16LE(20, 6);
+    entry.writeUInt32LE(crc, 16);
+    entry.writeUInt32LE(data.length, 20);
+    entry.writeUInt32LE(data.length, 24);
+    entry.writeUInt16LE(name.length, 28);
+    entry.writeUInt32LE(offset, 42);
+    parts.push(header, name, data);
+    central.push(entry, name);
+    offset += 30 + name.length + data.length;
+  }
+  const directory = Buffer.concat(central);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(files.length, 8);
+  end.writeUInt16LE(files.length, 10);
+  end.writeUInt32LE(directory.length, 12);
+  end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...parts, directory, end]);
+}
+
+test('imports YouTube playlists from Google Takeout and Hacker News favorites', async ({
+  page,
+}) => {
+  await page.goto('/settings');
+  const section = page.getByRole('region', { name: 'Import' });
+  await section.getByLabel('Export file (HTML, CSV, JSON or ZIP)').setInputFiles({
+    name: 'takeout.zip',
+    mimeType: 'application/zip',
+    buffer: storedZip([
+      {
+        name: 'Takeout/YouTube and YouTube Music/playlists/Watch later-videos.csv',
+        data: 'Video ID,Playlist Video Creation Timestamp\nE2eVideo001,2025-03-01T10:00:00+00:00\n',
+      },
+    ]),
+  });
+  await section.getByRole('button', { name: 'Import', exact: true }).click();
+  await expect(section.getByText('Recognized format: YouTube (Google Takeout)')).toBeVisible();
+
+  await section.getByLabel('Hacker News favorites (user name)').fill('e2e');
+  await section.getByRole('button', { name: 'Fetch favorites' }).click();
+  await expect(section.getByText('Recognized format: Hacker News')).toBeVisible();
+  await expectNoA11yViolations(page);
+
+  const lookup = (await (
+    await page.request.get(
+      `/api/bookmarks/lookup?url=${encodeURIComponent(`${FIXTURE_ORIGIN}/article?hn=1`)}`,
+    )
+  ).json()) as { bookmark: { collectionPaths: string[] } | null };
+  expect(lookup.bookmark?.collectionPaths).toEqual(['Hacker News']);
 });

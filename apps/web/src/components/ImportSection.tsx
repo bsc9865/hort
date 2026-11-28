@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useRef, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { bookmarkKeys } from '../api/bookmarks.js';
-import { ApiRequestError } from '../api/client.js';
+import { api, ApiRequestError, unwrap } from '../api/client.js';
 import { importBookmarks } from '../api/imports.js';
 import { Button } from './Button.js';
 import { ErrorAlert } from './ErrorAlert.js';
@@ -31,10 +31,23 @@ export function ImportSection() {
   const mutation = useMutation({
     mutationFn: ({ file, skipDuplicates }: { file: File; skipDuplicates: boolean }) =>
       importBookmarks(file, skipDuplicates),
-    onSuccess: async () => {
+    onSuccess: async (data) => {
+      setLast(data);
       await queryClient.invalidateQueries({ queryKey: bookmarkKeys.all });
     },
   });
+  // Hacker News has no export file: its favorites are read by user name (ADR 0068).
+  const hnId = useId();
+  const [hnUser, setHnUser] = useState('');
+  const hackerNews = useMutation({
+    mutationFn: (username: string) =>
+      unwrap(api.POST('/imports/hackernews', { body: { username, skipDuplicates: true } })),
+    onSuccess: async (data) => {
+      setLast(data);
+      await queryClient.invalidateQueries({ queryKey: bookmarkKeys.all });
+    },
+  });
+  const [last, setLast] = useState<ImportResult | null>(null);
 
   function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -53,7 +66,7 @@ export function ImportSection() {
     mutation.mutate({ file, skipDuplicates: skipInput.current?.checked ?? true });
   }
 
-  const result = mutation.data;
+  const result = last;
 
   return (
     <section
@@ -94,6 +107,40 @@ export function ImportSection() {
         <Button type="submit" className="self-start" disabled={mutation.isPending}>
           {mutation.isPending ? t('import.importing') : t('import.submit')}
         </Button>
+      </form>
+
+      <form
+        noValidate
+        className="flex flex-col gap-2 border-t border-border pt-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (hnUser.trim() !== '') hackerNews.mutate(hnUser.trim());
+        }}
+      >
+        <ErrorAlert error={hackerNews.error} />
+        <label htmlFor={hnId} className="text-sm font-medium">
+          {t('import.hackerNews')}
+        </label>
+        <p className="text-xs text-muted">{t('import.hackerNewsHint')}</p>
+        <div className="flex flex-wrap gap-2">
+          <input
+            id={hnId}
+            value={hnUser}
+            autoComplete="off"
+            maxLength={15}
+            onChange={(event) => {
+              setHnUser(event.target.value);
+            }}
+            className="rounded-md border border-border bg-surface px-3 py-1.5 text-sm"
+          />
+          <Button
+            type="submit"
+            variant="secondary"
+            disabled={hackerNews.isPending || hnUser.trim() === ''}
+          >
+            {hackerNews.isPending ? t('import.importing') : t('import.hackerNewsSubmit')}
+          </Button>
+        </div>
       </form>
 
       <div role="status">

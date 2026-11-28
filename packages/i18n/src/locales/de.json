@@ -150,7 +150,7 @@
   },
   "import": {
     "title": "Import",
-    "intro": "Importiere Lesezeichen aus deinem Browser und aus Bookmark Ninja, Raindrop.io, Pocket, Pinboard, Instapaper, Linkwarden, Karakeep oder Omnivore. Das Format wird am Inhalt erkannt. Ordner werden zu Collections, Lesestatus und Favoriten bleiben erhalten.",
+    "intro": "Importiere Lesezeichen aus deinem Browser und aus Bookmark Ninja, Raindrop.io, Pocket, Pinboard, Instapaper, Linkwarden, Karakeep oder Omnivore – und aus den Datenexporten von X (Lesezeichen und Likes), Reddit (Gespeichertes) und YouTube über Google Takeout (Playlists und „Später ansehen“). Das Format wird am Inhalt erkannt. Ordner werden zu Sammlungen, Lesestatus und Favoriten bleiben erhalten.",
     "file": "Exportdatei (HTML, CSV, JSON oder ZIP)",
     "skipDuplicates": "Bereits gespeicherte Adressen überspringen",
     "submit": "Importieren",
@@ -182,8 +182,15 @@
       "instapaper": "Instapaper",
       "linkwarden": "Linkwarden",
       "karakeep": "Karakeep",
-      "omnivore": "Omnivore"
-    }
+      "omnivore": "Omnivore",
+      "twitter": "X (Twitter)",
+      "reddit": "Reddit",
+      "youtube": "YouTube (Google Takeout)",
+      "hackernews": "Hacker News"
+    },
+    "hackerNews": "Hacker-News-Favoriten (Benutzername)",
+    "hackerNewsHint": "Hacker News hat keinen Export: Hort liest deine öffentlichen Favoriten von news.ycombinator.com (bis zu 300).",
+    "hackerNewsSubmit": "Favoriten holen"
   },
   "cockpit": {
     "tabsLabel": "Cockpit-Tabs",
