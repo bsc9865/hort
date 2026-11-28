@@ -254,6 +254,16 @@ export function buildExport(db: DbExecutor, userId: string, appVersion: string):
         note: h.note,
         createdAt: iso(h.createdAt),
         updatedAt: iso(h.updatedAt),
+        ...(h.reviewDueAt
+          ? {
+              review: {
+                dueAt: iso(h.reviewDueAt),
+                intervalDays: h.reviewIntervalDays,
+                ease: h.reviewEase,
+                reps: h.reviewReps,
+              },
+            }
+          : {}),
       })),
   };
 }

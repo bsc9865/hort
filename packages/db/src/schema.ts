@@ -614,11 +614,18 @@ export const highlights = sqliteTable(
     color: text('color', { enum: HIGHLIGHT_COLORS }).notNull().default('yellow'),
     /** Markdown. */
     note: text('note').notNull().default(''),
+    /** Spaced repetition (ADR 0058): next review; null = never reviewed (due now). */
+    reviewDueAt: timestamp('review_due_at'),
+    reviewIntervalDays: integer('review_interval_days').notNull().default(0),
+    /** Ease in percent (250 = 2.5×). */
+    reviewEase: integer('review_ease').notNull().default(250),
+    reviewReps: integer('review_reps').notNull().default(0),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
     index('highlights_bookmark_idx').on(t.bookmarkId, t.position),
+    index('highlights_review_idx').on(t.userId, t.reviewDueAt),
     index('highlights_user_idx').on(t.userId, t.id),
     check('highlights_color_check', oneOf(t.color, HIGHLIGHT_COLORS)),
     check('highlights_text_not_empty', sql`length(${t.text}) > 0`),

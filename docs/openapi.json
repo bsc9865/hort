@@ -2091,6 +2091,35 @@
                 "updatedAt": {
                   "type": "string",
                   "format": "date-time"
+                },
+                "review": {
+                  "type": "object",
+                  "properties": {
+                    "dueAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "intervalDays": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 3650
+                    },
+                    "ease": {
+                      "type": "integer",
+                      "minimum": 130,
+                      "maximum": 1000
+                    },
+                    "reps": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "dueAt",
+                    "intervalDays",
+                    "ease",
+                    "reps"
+                  ]
                 }
               },
               "required": [
@@ -3727,6 +3756,60 @@
           "updatedAt",
           "bookmark"
         ]
+      },
+      "ReviewQueue": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HighlightWithBookmark"
+            }
+          },
+          "dueCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "dueCount"
+        ]
+      },
+      "ReviewResult": {
+        "type": "object",
+        "properties": {
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "intervalDays": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "dueAt",
+          "intervalDays"
+        ]
+      },
+      "ReviewRequest": {
+        "type": "object",
+        "properties": {
+          "grade": {
+            "type": "string",
+            "enum": [
+              "again",
+              "hard",
+              "good",
+              "easy"
+            ]
+          }
+        },
+        "required": [
+          "grade"
+        ],
+        "additionalProperties": false
       },
       "TwoFactorStatus": {
         "type": "object",
@@ -10363,6 +10446,125 @@
           },
           "401": {
             "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/highlights/review": {
+      "get": {
+        "tags": [
+          "Highlights"
+        ],
+        "summary": "Highlights due for review",
+        "description": "Spaced repetition (ADR 0058): highlights never reviewed or whose review date has come, oldest due first, at most 20 per session (trash excluded).",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Due highlights and how many are due in total.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewQueue"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/highlights/{id}/review": {
+      "post": {
+        "tags": [
+          "Highlights"
+        ],
+        "summary": "Grade a review",
+        "description": "`again` shows it again tomorrow; `hard`, `good` and `easy` push the next review further out (simplified SM-2).",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "When the highlight comes up next.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid grade (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such highlight (NOT_FOUND).",
             "content": {
               "application/json": {
                 "schema": {

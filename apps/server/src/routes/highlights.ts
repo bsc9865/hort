@@ -1,11 +1,29 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
-import { and, asc, bookmarks, desc, eq, highlights, lt, sql, type HighlightRow } from '@hort/db';
+import {
+  and,
+  asc,
+  bookmarks,
+  desc,
+  eq,
+  highlights,
+  isNull,
+  lt,
+  lte,
+  or,
+  sql,
+  type HighlightRow,
+} from '@hort/db';
 import {
   allHighlightsQuerySchema,
   allHighlightsResponseSchema,
   createHighlightRequestSchema,
   highlightListResponseSchema,
   highlightSchema,
+  nextReview,
+  REVIEW_SESSION_MAX,
+  reviewQueueSchema,
+  reviewRequestSchema,
+  reviewResultSchema,
   updateHighlightRequestSchema,
   type Highlight,
 } from '@hort/shared';
@@ -95,6 +113,37 @@ const allRoute = createRoute({
     200: json(allHighlightsResponseSchema, 'One page of highlights.'),
     400: jsonError('Invalid query (VALIDATION_FAILED).'),
     401: jsonError('Not signed in (UNAUTHORIZED).'),
+  },
+});
+
+const reviewQueueRoute = createRoute({
+  method: 'get',
+  path: '/highlights/review',
+  tags: ['Highlights'],
+  summary: 'Highlights due for review',
+  description:
+    'Spaced repetition (ADR 0058): highlights never reviewed or whose review date has come, oldest due first, at most 20 per session (trash excluded).',
+  security,
+  responses: {
+    200: json(reviewQueueSchema, 'Due highlights and how many are due in total.'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+  },
+});
+
+const reviewRoute = createRoute({
+  method: 'post',
+  path: '/highlights/{id}/review',
+  tags: ['Highlights'],
+  summary: 'Grade a review',
+  description:
+    '`again` shows it again tomorrow; `hard`, `good` and `easy` push the next review further out (simplified SM-2).',
+  security,
+  request: { params: idParam, ...jsonBody(reviewRequestSchema) },
+  responses: {
+    200: json(reviewResultSchema, 'When the highlight comes up next.'),
+    400: jsonError('Invalid grade (VALIDATION_FAILED).'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+    404: jsonError('No such highlight (NOT_FOUND).'),
   },
 });
 
@@ -217,6 +266,76 @@ export function highlightRoutes() {
       },
       200,
     );
+  });
+
+  router.openapi(reviewQueueRoute, (c) => {
+    const user = requireUser(c);
+    const { db } = c.var.deps;
+    const now = new Date();
+    const due = and(
+      eq(highlights.userId, user.id),
+      sql`${bookmarks.status} <> 'trashed'`,
+      or(isNull(highlights.reviewDueAt), lte(highlights.reviewDueAt, now)),
+    );
+    const rows = db
+      .select({
+        highlight: highlights,
+        bookmark: { id: bookmarks.id, title: bookmarks.title, url: bookmarks.url },
+      })
+      .from(highlights)
+      .innerJoin(bookmarks, eq(bookmarks.id, highlights.bookmarkId))
+      .where(due)
+      .orderBy(
+        sql`coalesce(${highlights.reviewDueAt}, ${highlights.createdAt})`,
+        asc(highlights.id),
+      )
+      .limit(REVIEW_SESSION_MAX)
+      .all();
+    const dueCount =
+      db
+        .select({ n: sql<number>`count(*)` })
+        .from(highlights)
+        .innerJoin(bookmarks, eq(bookmarks.id, highlights.bookmarkId))
+        .where(due)
+        .get()?.n ?? 0;
+    return c.json(
+      {
+        items: rows.map((row) => ({
+          ...toApiHighlight(row.highlight),
+          bookmark: { ...row.bookmark, title: row.bookmark.title || row.bookmark.url },
+        })),
+        dueCount,
+      },
+      200,
+    );
+  });
+
+  router.openapi(reviewRoute, (c) => {
+    const user = requireUser(c);
+    const { db } = c.var.deps;
+    const row = db
+      .select()
+      .from(highlights)
+      .where(and(eq(highlights.id, c.req.valid('param').id), eq(highlights.userId, user.id)))
+      .get();
+    if (!row) throw new AppError('NOT_FOUND', 'Highlight not found');
+    const next = nextReview(
+      { intervalDays: row.reviewIntervalDays, ease: row.reviewEase, reps: row.reviewReps },
+      c.req.valid('json').grade,
+      new Date(),
+    );
+    db.update(highlights)
+      .set({
+        reviewDueAt: next.dueAt,
+        reviewIntervalDays: next.intervalDays,
+        reviewEase: next.ease,
+        reviewReps: next.reps,
+        // Reviewing is no edit of the highlight.
+        updatedAt: row.updatedAt,
+      })
+      .where(eq(highlights.id, row.id))
+      .run();
+    return c.json({ dueAt: next.dueAt.toISOString(), intervalDays: next.intervalDays }, 200);
   });
 
   return router;

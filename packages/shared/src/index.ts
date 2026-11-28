@@ -31,3 +31,4 @@ export * from './usage.js';
 export * from './watch.js';
 export * from './cleanup.js';
 export * from './feed.js';
+export * from './review.js';

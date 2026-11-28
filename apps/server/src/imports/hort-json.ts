@@ -316,6 +316,14 @@ export function applyHortImport(
           position: h.position,
           color: h.color,
           note: h.note,
+          ...(h.review
+            ? {
+                reviewDueAt: new Date(h.review.dueAt),
+                reviewIntervalDays: h.review.intervalDays,
+                reviewEase: h.review.ease,
+                reviewReps: h.review.reps,
+              }
+            : {}),
           createdAt: new Date(h.createdAt),
           updatedAt: new Date(h.updatedAt),
         },

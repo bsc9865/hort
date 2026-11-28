@@ -4001,6 +4001,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/highlights/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Highlights due for review
+         * @description Spaced repetition (ADR 0058): highlights never reviewed or whose review date has come, oldest due first, at most 20 per session (trash excluded).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Due highlights and how many are due in total. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReviewQueue"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/highlights/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Grade a review
+         * @description `again` shows it again tomorrow; `hard`, `good` and `easy` push the next review further out (simplified SM-2).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReviewRequest"];
+                };
+            };
+            responses: {
+                /** @description When the highlight comes up next. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReviewResult"];
+                    };
+                };
+                /** @description Invalid grade (VALIDATION_FAILED). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No such highlight (NOT_FOUND). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/2fa": {
         parameters: {
             query?: never;
@@ -8499,6 +8619,13 @@ export interface components {
                 createdAt: string;
                 /** Format: date-time */
                 updatedAt: string;
+                review?: {
+                    /** Format: date-time */
+                    dueAt: string;
+                    intervalDays: number;
+                    ease: number;
+                    reps: number;
+                };
             }[];
             rules?: {
                 name: string;
@@ -8835,6 +8962,19 @@ export interface components {
                 title: string;
                 url: string;
             };
+        };
+        ReviewQueue: {
+            items: components["schemas"]["HighlightWithBookmark"][];
+            dueCount: number;
+        };
+        ReviewResult: {
+            /** Format: date-time */
+            dueAt: string;
+            intervalDays: number;
+        };
+        ReviewRequest: {
+            /** @enum {string} */
+            grade: "again" | "hard" | "good" | "easy";
         };
         TwoFactorStatus: {
             enabled: boolean;

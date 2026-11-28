@@ -99,6 +99,15 @@ export const exportHighlightSchema = z.object({
   note: z.string().max(10_000),
   createdAt: timestamp,
   updatedAt: timestamp,
+  /** Spaced repetition state (since Hort 2026-11, ADR 0058); absent = never reviewed. */
+  review: z
+    .object({
+      dueAt: timestamp,
+      intervalDays: z.number().int().min(1).max(3650),
+      ease: z.number().int().min(130).max(1000),
+      reps: z.number().int().min(0),
+    })
+    .optional(),
 });
 
 /**
