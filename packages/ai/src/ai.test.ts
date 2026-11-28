@@ -6,7 +6,9 @@ import {
   embeddingText,
   fromBlob,
   normalize,
+  parseTagAnswer,
   reciprocalRankFusion,
+  tagPrompt,
   textHash,
   toBlob,
   VectorMatrix,
@@ -185,5 +187,51 @@ describe('embedding text', () => {
       }),
     ).toHaveLength(4000);
     expect(textHash('m', 'a')).not.toBe(textHash('m2', 'a'));
+  });
+});
+
+describe('tag suggestions', () => {
+  const opts = { vocabulary: ['Recipes', 'Rust', 'web dev'], exclude: ['rust'] };
+
+  it('reads JSON objects, arrays, code fences and prose around them', () => {
+    expect(parseTagAnswer('{"tags": ["recipes", "baking"]}', opts)).toEqual(['Recipes', 'baking']);
+    expect(parseTagAnswer('Sure! ```json\n["#Web  Dev", "cooking."]\n```', opts)).toEqual([
+      'web dev',
+      'cooking',
+    ]);
+    expect(parseTagAnswer('Tags: {"tags":["a"]} hope this helps', opts)).toEqual(['a']);
+  });
+
+  it('drops tags the bookmark has, duplicates, non-strings, and caps the count', () => {
+    expect(
+      parseTagAnswer('{"tags": ["RUST", "x", "X", 3, null, "", "b", "c", "d", "e", "f"]}', opts),
+    ).toEqual(['x', 'b', 'c', 'd', 'e']);
+    expect(parseTagAnswer('{"tags": ["' + 'y'.repeat(150) + '"]}', opts)[0]).toHaveLength(100);
+  });
+
+  it('returns nothing for answers that are not JSON', () => {
+    expect(parseTagAnswer('I cannot help with that.', opts)).toEqual([]);
+    expect(parseTagAnswer('{"tags": "recipes"}', opts)).toEqual([]);
+    expect(parseTagAnswer('{broken', opts)).toEqual([]);
+  });
+
+  it('shows the existing vocabulary and the page to the model', () => {
+    const [system, user] = tagPrompt(
+      {
+        title: 'Pancakes',
+        description: 'Fluffy',
+        url: 'https://food.example/p',
+        note: '',
+        content: 'Mix   flour',
+        tags: ['breakfast'],
+      },
+      ['Recipes', 'Rust'],
+    );
+    expect(system?.role).toBe('system');
+    expect(system?.content).toContain('JSON');
+    expect(user?.content).toContain('Existing tags: Recipes, Rust');
+    expect(user?.content).toContain('Already tagged: breakfast');
+    expect(user?.content).toContain('Page text: Mix flour');
+    expect(user?.content).not.toContain('Note:');
   });
 });
