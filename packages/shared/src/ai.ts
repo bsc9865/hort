@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { tagListSchema } from './tag.js';
 
 /** Model servers Hort can talk to (ADR 0047). */
 export const AI_PROVIDERS = ['ollama', 'openai'] as const;
@@ -66,3 +67,15 @@ export const aiStatusSchema = z
   })
   .meta({ id: 'AiStatus' });
 export type AiStatus = z.infer<typeof aiStatusSchema>;
+
+/** Accept and/or reject suggested tags of a bookmark (names as in `suggestedTags`). */
+export const tagSuggestionDecisionSchema = z
+  .object({
+    /** Become normal tags of the bookmark. */
+    accept: tagListSchema.default([]),
+    /** Are dropped and never suggested again for this bookmark. */
+    reject: tagListSchema.default([]),
+  })
+  .strict()
+  .meta({ id: 'TagSuggestionDecision' });
+export type TagSuggestionDecision = z.infer<typeof tagSuggestionDecisionSchema>;

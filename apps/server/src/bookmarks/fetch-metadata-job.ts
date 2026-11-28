@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { FetchFailedError, UrlNotAllowedError } from '../fetch/safe-fetch.js';
 import type { Logger } from '../logger.js';
 import type { MetadataService } from '../metadata/service.js';
+import { enqueueTagSuggestions } from '../ai/job.js';
+import type { Config } from '../config.js';
 import { enqueueApplyRules } from '../rules/job.js';
 
 export const FETCH_METADATA = 'fetch-metadata';
@@ -25,10 +27,15 @@ function isPermanent(error: unknown): boolean {
 /**
  * Fetches favicon, preview image and – if the user left them empty – title and description
  * for a bookmark. User-entered values are never overwritten. With `applyRules` (new bookmarks,
- * not imports), the on-save rules run afterwards – also when the page could not be loaded – so
- * conditions on the title work (ADR 0045).
+ * not imports), the on-save rules (ADR 0045) and AI tag suggestions (ADR 0048) run afterwards –
+ * also when the page could not be loaded – so they see the loaded title.
  */
-export function fetchMetadataJob(deps: { db: Db; metadata: MetadataService; logger: Logger }) {
+export function fetchMetadataJob(deps: {
+  db: Db;
+  config: Config;
+  metadata: MetadataService;
+  logger: Logger;
+}) {
   return defineJob({
     type: FETCH_METADATA,
     payload: z.object({ bookmarkId: z.string(), applyRules: z.boolean().optional() }),
@@ -38,7 +45,10 @@ export function fetchMetadataJob(deps: { db: Db; metadata: MetadataService; logg
       const bookmark = db.select().from(bookmarks).where(eq(bookmarks.id, bookmarkId)).get();
       if (!bookmark || bookmark.status === 'trashed') return;
       const done = () => {
-        if (applyRules) enqueueApplyRules(db, bookmarkId);
+        if (!applyRules) return;
+        enqueueApplyRules(db, bookmarkId);
+        // AI tag suggestions (ADR 0048) read the loaded title and description.
+        enqueueTagSuggestions(db, deps.config, bookmarkId);
       };
 
       try {

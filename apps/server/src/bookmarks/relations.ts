@@ -15,6 +15,7 @@ import {
   type DbExecutor,
 } from '@hort/db';
 import type { ArchiveInfo, LinkCheck } from '@hort/shared';
+import { openSuggestions } from '../ai/tags.js';
 
 export interface CockpitPlacement {
   tabId: string;
@@ -25,6 +26,7 @@ export interface CockpitPlacement {
 
 export interface BookmarkRelations {
   tags: string[];
+  suggestedTags: string[];
   collectionPaths: string[];
   collections: { id: string; path: string }[];
   cockpitPlacements: CockpitPlacement[];
@@ -35,6 +37,7 @@ export interface BookmarkRelations {
 
 export const NO_RELATIONS: BookmarkRelations = {
   tags: [],
+  suggestedTags: [],
   collectionPaths: [],
   collections: [],
   cockpitPlacements: [],
@@ -79,6 +82,7 @@ export function loadRelations(
       id,
       {
         tags: [],
+        suggestedTags: [],
         collectionPaths: [],
         collections: [],
         cockpitPlacements: [],
@@ -98,6 +102,10 @@ export function loadRelations(
     .orderBy(asc(tags.name))
     .all();
   for (const row of tagRows) result.get(row.bookmarkId)?.tags.push(row.name);
+  for (const [bookmarkId, names] of openSuggestions(db, bookmarkIds)) {
+    const relations = result.get(bookmarkId);
+    if (relations) relations.suggestedTags = names;
+  }
 
   const collectionRows = db
     .select({

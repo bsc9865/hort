@@ -1,4 +1,13 @@
-import { and, bookmarkTags, eq, inArray, tags, uuidv7, type DbExecutor } from '@hort/db';
+import {
+  and,
+  bookmarkTags,
+  eq,
+  inArray,
+  tags,
+  tagSuggestions,
+  uuidv7,
+  type DbExecutor,
+} from '@hort/db';
 import { tagKey } from '@hort/shared';
 
 /**
@@ -54,6 +63,18 @@ export function setBookmarkTags(
   if (add.length > 0) {
     db.insert(bookmarkTags)
       .values(add.map((tagId) => ({ bookmarkId, tagId, origin: 'user' as const, confirmed: true })))
+      .run();
+  }
+  // A suggestion the user typed in is settled (it does not come back if the tag is removed).
+  if (names.length > 0) {
+    db.delete(tagSuggestions)
+      .where(
+        and(
+          eq(tagSuggestions.bookmarkId, bookmarkId),
+          eq(tagSuggestions.state, 'open'),
+          inArray(tagSuggestions.key, names.map(tagKey)),
+        ),
+      )
       .run();
   }
 }

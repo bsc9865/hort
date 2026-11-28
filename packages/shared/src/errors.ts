@@ -33,6 +33,10 @@ export const ERROR_CODES = [
   'TWO_FACTOR_EXPIRED',
   /** The invite or password reset link is unknown, used or expired. */
   'LINK_INVALID',
+  /** The AI feature is not available (not set up, switched off, or turned off by you). */
+  'AI_UNAVAILABLE',
+  /** The model server could not be reached or gave no usable answer. */
+  'AI_PROVIDER_FAILED',
 ] as const;
 
 export const errorCodeSchema = z.enum(ERROR_CODES);
@@ -59,6 +63,8 @@ export const ERROR_HTTP_STATUS = {
   INVALID_TWO_FACTOR_CODE: 401,
   TWO_FACTOR_EXPIRED: 401,
   LINK_INVALID: 410,
+  AI_UNAVAILABLE: 409,
+  AI_PROVIDER_FAILED: 502,
 } as const satisfies Record<ErrorCode, number>;
 
 export const fieldIssueSchema = z.object({

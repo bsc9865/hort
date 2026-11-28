@@ -59,6 +59,11 @@ export const bookmarkSchema = z
     metadataState: metadataStateSchema,
     /** Tag names, sorted alphabetically. */
     tags: z.array(z.string()),
+    /**
+     * Tags the AI suggested and the user has neither accepted nor rejected yet (ADR 0048).
+     * Not part of `tags`: they are not used anywhere until accepted. Empty without AI.
+     */
+    suggestedTags: z.array(z.string()).default([]),
     /** Collections the bookmark is in, as paths like "Work / Tools". */
     collectionPaths: z.array(z.string()),
     /** The same collections with ids, sorted by path. */

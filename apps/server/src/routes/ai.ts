@@ -1,14 +1,18 @@
 import { embed, AiProviderError } from '@hort/ai';
-import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
+import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
+import { and, bookmarks, eq, type Db } from '@hort/db';
 import {
   aiSettingsSchema,
   aiStatusSchema,
   aiTestResultSchema,
+  bookmarkSchema,
+  tagSuggestionDecisionSchema,
   updateAiSettingsSchema,
 } from '@hort/shared';
 import type { AppEnv } from '../app.js';
-import { enqueueAiIndex } from '../ai/job.js';
+import { CHAT_TIMEOUT_MS, enqueueAiIndex } from '../ai/job.js';
 import { indexCounts } from '../ai/semantic.js';
+import { decideTagSuggestions, generateTagSuggestions } from '../ai/tags.js';
 import {
   activeProvider,
   loadAiSettings,
@@ -20,7 +24,10 @@ import {
 } from '../ai/settings.js';
 import { requireAdminSession } from '../auth/require-admin.js';
 import { requireUser } from '../auth/require-user.js';
+import { loadRelations } from '../bookmarks/relations.js';
+import { toApiBookmark } from '../bookmarks/serialize.js';
 import { AppError } from '../errors.js';
+import { emitBookmarkEvent } from '../webhooks/service.js';
 import { json, jsonBody, jsonError, security } from './openapi.js';
 
 const adminErrors = {
@@ -78,6 +85,58 @@ const testRoute = createRoute({
   security,
   responses: { 200: json(aiTestResultSchema, 'Whether it worked, and why not.'), ...adminErrors },
 });
+
+const idParam = z.object({
+  id: z
+    .string()
+    .min(1)
+    .openapi({ param: { name: 'id', in: 'path' } }),
+});
+
+const suggestRoute = createRoute({
+  method: 'post',
+  path: '/bookmarks/{id}/tag-suggestions',
+  tags: ['AI'],
+  summary: 'Suggest tags now',
+  description:
+    'Asks the chat model for tags of this bookmark and returns the bookmark with the new `suggestedTags` (they replace earlier open suggestions). New bookmarks get suggestions in the background anyway; this is for older ones or to ask again. Waits for the model (up to two minutes).',
+  security,
+  request: { params: idParam },
+  responses: {
+    200: json(bookmarkSchema, 'The bookmark with its suggestions.'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+    404: jsonError('No such bookmark (NOT_FOUND).'),
+    409: jsonError('Tag suggestions are not available or turned off (AI_UNAVAILABLE).'),
+    502: jsonError('The model server failed (AI_PROVIDER_FAILED).'),
+  },
+});
+
+const decideRoute = createRoute({
+  method: 'post',
+  path: '/bookmarks/{id}/tag-suggestions/decision',
+  tags: ['AI'],
+  summary: 'Accept or reject suggested tags',
+  description:
+    'Accepted names become normal tags (marked as AI-suggested in the export); rejected ones are not suggested again for this bookmark. Works also after AI was switched off.',
+  security,
+  request: { params: idParam, ...jsonBody(tagSuggestionDecisionSchema) },
+  responses: {
+    200: json(bookmarkSchema, 'The updated bookmark.'),
+    400: jsonError('Invalid input (VALIDATION_FAILED).'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+    404: jsonError('No such bookmark (NOT_FOUND).'),
+  },
+});
+
+function ownBookmark(db: Db, userId: string, id: string) {
+  const row = db
+    .select()
+    .from(bookmarks)
+    .where(and(eq(bookmarks.id, id), eq(bookmarks.userId, userId)))
+    .get();
+  if (!row) throw new AppError('NOT_FOUND', 'Bookmark not found');
+  return row;
+}
 
 export function aiRoutes() {
   const router = new OpenAPIHono<AppEnv>();
@@ -144,6 +203,37 @@ export function aiRoutes() {
         200,
       );
     }
+  });
+
+  router.openapi(suggestRoute, async (c) => {
+    const user = requireUser(c);
+    const { db, config } = c.var.deps;
+    const row = ownBookmark(db, user.id, c.req.valid('param').id);
+    const provider = activeProvider(db, config);
+    if (!provider || !userFeatures(db, config, user).tagSuggestions) {
+      throw new AppError('AI_UNAVAILABLE', 'Tag suggestions are not available');
+    }
+    try {
+      await generateTagSuggestions(db, user.id, row.id, provider, providerPost(CHAT_TIMEOUT_MS));
+    } catch (error) {
+      if (error instanceof AiProviderError) throw new AppError('AI_PROVIDER_FAILED', error.message);
+      throw error;
+    }
+    return c.json(toApiBookmark(row, loadRelations(db, user.id, [row.id]).get(row.id)), 200);
+  });
+
+  router.openapi(decideRoute, (c) => {
+    const user = requireUser(c);
+    const { db, config, services } = c.var.deps;
+    const existing = ownBookmark(db, user.id, c.req.valid('param').id);
+    const changed = decideTagSuggestions(db, user.id, existing.id, c.req.valid('json'));
+    if (changed) {
+      const queued = emitBookmarkEvent(db, user.id, 'bookmark.updated', [existing.id]);
+      // Tags are part of the text the semantic index reads.
+      if (enqueueAiIndex(db, config) || queued > 0) services.worker.notify();
+    }
+    const row = ownBookmark(db, user.id, existing.id);
+    return c.json(toApiBookmark(row, loadRelations(db, user.id, [row.id]).get(row.id)), 200);
   });
 
   return router;

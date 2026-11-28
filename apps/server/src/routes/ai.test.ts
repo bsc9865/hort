@@ -7,12 +7,21 @@ import {
 } from '@hort/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { setRegistrationOpen } from '../auth/instance.js';
+import { bookmarkTags, eq } from '@hort/db';
 import { createClient, createTestApp, expectApiError } from '../test/harness.js';
 import { startFakeOllama } from '../test/fake-ollama.js';
 
 let ollama: Awaited<ReturnType<typeof startFakeOllama>>;
+/** What the fake chat model answers, and the prompts it saw. */
+let chatAnswer = (_prompt: string) => '{}';
+const prompts: string[] = [];
 beforeAll(async () => {
-  ollama = await startFakeOllama();
+  ollama = await startFakeOllama({
+    chat: (prompt) => {
+      prompts.push(prompt);
+      return chatAnswer(prompt);
+    },
+  });
 });
 afterAll(async () => {
   await ollama.close();
@@ -183,5 +192,95 @@ describe('semantic search', () => {
     expect(down.semantic).toBeUndefined();
     expect(down.items.map((b) => b.title)).toEqual([]);
     expect((await search('q=review')).items).toHaveLength(1);
+  });
+});
+
+describe('tag suggestions', () => {
+  const answer = '```json\n{"tags": ["recipes", "Breakfast", "baking"]}\n```';
+
+  it('suggests tags for new bookmarks in the background; accept and reject them', async () => {
+    const { admin, save, drain, db } = await setup();
+    chatAnswer = () => '{"tags": []}';
+    await save('Waffles', { tags: ['Recipes'] });
+    await admin.put('/api/admin/ai', settings({ semanticSearch: false, tagSuggestions: true }));
+    chatAnswer = (prompt) => (prompt.includes('Pancakes') ? answer : '{"tags": []}');
+    // A local address, so the metadata job finishes (404) instead of retrying.
+    const created = await save('Pancakes', { url: `${ollama.origin}/pancakes` });
+    expect(created.suggestedTags).toEqual([]);
+    await drain(); // metadata, then the suggestions
+    const get = async () =>
+      bookmarkSchema.parse(await (await admin.get(`/api/bookmarks/${created.id}`)).json());
+    // The model's "recipes" is spelled like the existing tag.
+    expect((await get()).suggestedTags).toEqual(['Recipes', 'Breakfast', 'baking']);
+    expect(prompts.at(-1)).toContain('Existing tags: Recipes');
+
+    // Suggestions are not tags yet: no tag, no filter match.
+    const tagNames = async () =>
+      ((await (await admin.get('/api/tags')).json()) as { items: { name: string }[] }).items.map(
+        (t) => t.name,
+      );
+    expect(await tagNames()).toEqual(['Recipes']);
+    expect((await get()).tags).toEqual([]);
+
+    const decided = bookmarkSchema.parse(
+      await (
+        await admin.post(`/api/bookmarks/${created.id}/tag-suggestions/decision`, {
+          accept: ['recipes'],
+          reject: ['baking'],
+        })
+      ).json(),
+    );
+    expect(decided.tags).toEqual(['Recipes']);
+    expect(decided.suggestedTags).toEqual(['Breakfast']);
+    expect(
+      db.select().from(bookmarkTags).where(eq(bookmarkTags.bookmarkId, created.id)).all(),
+    ).toMatchObject([{ origin: 'ai', confirmed: true }]);
+
+    // Asking again: neither the tag it has nor the rejected one comes back.
+    const again = bookmarkSchema.parse(
+      await (await admin.post(`/api/bookmarks/${created.id}/tag-suggestions`)).json(),
+    );
+    expect(again.suggestedTags).toEqual(['Breakfast']);
+    expect(prompts.at(-1)).toContain('Already tagged: Recipes');
+
+    // Typing a suggested tag settles it.
+    await admin.patch(`/api/bookmarks/${created.id}`, { tags: ['Recipes', 'breakfast'] });
+    await admin.patch(`/api/bookmarks/${created.id}`, { tags: ['Recipes'] });
+    expect((await get()).suggestedTags).toEqual([]);
+  });
+
+  it('respects the switches, skips imports and reports a failing model server', async () => {
+    const { admin, save, drain } = await setup();
+    const { id } = await save('Pancakes');
+    const suggest = () => admin.post(`/api/bookmarks/${id}/tag-suggestions`);
+    await expectApiError(await suggest(), 409, 'AI_UNAVAILABLE');
+
+    // Offered but turned off by this person: neither on demand nor in the background.
+    await admin.put('/api/admin/ai', settings({ semanticSearch: false, tagSuggestions: true }));
+    await admin.patch('/api/settings', { aiTagSuggestions: false });
+    chatAnswer = () => answer;
+    const chats = ollama.stats.chats;
+    await expectApiError(await suggest(), 409, 'AI_UNAVAILABLE');
+    await save('Crepes', { url: `${ollama.origin}/crepes` });
+    await drain();
+    expect(ollama.stats.chats).toBe(chats);
+    await admin.patch('/api/settings', { aiTagSuggestions: true });
+
+    // A garbled answer simply means no suggestions.
+    chatAnswer = () => 'I like pancakes.';
+    expect(bookmarkSchema.parse(await (await suggest()).json()).suggestedTags).toEqual([]);
+
+    await admin.put(
+      '/api/admin/ai',
+      settings({ semanticSearch: false, tagSuggestions: true, baseUrl: 'http://127.0.0.1:9' }),
+    );
+    await expectApiError(await suggest(), 502, 'AI_PROVIDER_FAILED');
+
+    // Deciding still works with AI off (e.g. suggestions from before).
+    await admin.put('/api/admin/ai', settings({ enabled: false }));
+    const decided = await admin.post(`/api/bookmarks/${id}/tag-suggestions/decision`, {
+      accept: ['x'],
+    });
+    expect(bookmarkSchema.parse(await decided.json()).tags).toEqual(['x']);
   });
 });

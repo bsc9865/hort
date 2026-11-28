@@ -33,7 +33,8 @@ export const DEFAULT_AI_SETTINGS: StoredAiSettings = {
   embeddingModel: 'nomic-embed-text',
   chatModel: 'llama3.2',
   semanticSearch: true,
-  tagSuggestions: true,
+  // Asks the chat model for every new bookmark: an explicit choice of the admin.
+  tagSuggestions: false,
 };
 
 export function loadAiSettings(db: DbExecutor): StoredAiSettings {

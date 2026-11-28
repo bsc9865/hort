@@ -187,6 +187,7 @@ describe('BookmarkForm (edit)', () => {
     previewImageUrl: null,
     metadataState: 'done' as const,
     tags: [],
+    suggestedTags: [],
     collectionPaths: [],
     collections: [],
     cockpitPlacements: [],
@@ -214,12 +215,16 @@ describe('BookmarkForm (edit)', () => {
     });
     const onSaved = vi.fn();
     renderWithQuery(<BookmarkForm bookmark={bookmark} onSaved={onSaved} onCancel={vi.fn()} />);
-    /** Requests other than loading the collection list for the picker. */
+    /** Requests other than loading the picker's collections and the AI status. */
     const writesAndPreviews = () =>
       fetchMock.mock.calls
         .map(([input]) => (input instanceof Request ? input : new Request(input)))
         .filter(
-          (request) => !(request.method === 'GET' && request.url.endsWith('/api/collections')),
+          (request) =>
+            !(
+              request.method === 'GET' &&
+              (request.url.endsWith('/api/collections') || request.url.endsWith('/api/ai/status'))
+            ),
         );
     return { fetchMock, patches, onSaved, writesAndPreviews };
   }

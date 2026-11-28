@@ -7,7 +7,7 @@ import type { Config } from './config.js';
 import { createLinkChecker, type LinkChecker } from './link-check/checker.js';
 import { linkCheckJob } from './link-check/job.js';
 import { backupJob } from './backup/job.js';
-import { aiIndexJob } from './ai/job.js';
+import { aiIndexJob, suggestTagsJob } from './ai/job.js';
 import { VectorCache } from './ai/semantic.js';
 import { applyRulesJob, scheduledRulesJob } from './rules/job.js';
 import { webhookDeliveryJob } from './webhooks/job.js';
@@ -86,8 +86,9 @@ export function createServices(
     definitions: [
       applyRulesJob(ruleDeps),
       aiIndexJob({ db, config, cache: vectorCache, logger }),
+      suggestTagsJob({ db, config, logger }),
       scheduledRulesJob(ruleDeps),
-      fetchMetadataJob({ db, metadata, logger }),
+      fetchMetadataJob({ db, config, metadata, logger }),
       linkCheckJob({
         db,
         checker: linkChecker,

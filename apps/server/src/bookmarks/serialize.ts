@@ -23,6 +23,7 @@ export function toApiBookmark(
     previewImageUrl: assetUrl(row.previewImageAssetId),
     metadataState: row.metadataState,
     tags: relations.tags,
+    suggestedTags: relations.suggestedTags,
     collectionPaths: relations.collectionPaths,
     collections: relations.collections,
     cockpitPlacements: relations.cockpitPlacements,

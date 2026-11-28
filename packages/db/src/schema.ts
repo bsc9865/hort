@@ -744,6 +744,32 @@ export const embeddings = sqliteTable(
   ],
 );
 
+export const TAG_SUGGESTION_STATES = ['open', 'rejected'] as const;
+
+/**
+ * Tags the AI suggested for a bookmark (ADR 0048). Kept apart from `bookmark_tags` so suggestions
+ * never show up in tag lists, filters, counts or shares before the user accepts them. A rejected
+ * suggestion is remembered so it is not suggested again.
+ */
+export const tagSuggestions = sqliteTable(
+  'tag_suggestions',
+  {
+    bookmarkId: text('bookmark_id')
+      .notNull()
+      .references(() => bookmarks.id, { onDelete: 'cascade' }),
+    /** tagKey(name): case-insensitive identity. */
+    key: text('key').notNull(),
+    name: text('name').notNull(),
+    state: text('state', { enum: TAG_SUGGESTION_STATES }).notNull().default('open'),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.bookmarkId, t.key] }),
+    check('tag_suggestions_state_check', oneOf(t.state, TAG_SUGGESTION_STATES)),
+    check('tag_suggestions_name_not_empty', sql`length(trim(${t.name})) > 0`),
+  ],
+);
+
 // ---------- rules ----------
 
 /** Automation rules of a user (ADR 0045): a saved search plus actions. */
@@ -817,4 +843,5 @@ export type JobRow = typeof jobs.$inferSelect;
 export type WebhookRow = typeof webhooks.$inferSelect;
 export type RuleRow = typeof rules.$inferSelect;
 export type EmbeddingRow = typeof embeddings.$inferSelect;
+export type TagSuggestionRow = typeof tagSuggestions.$inferSelect;
 export type WebhookDeliveryRow = typeof webhookDeliveries.$inferSelect;

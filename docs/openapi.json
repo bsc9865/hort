@@ -138,7 +138,9 @@
                   "LINK_CHECK_DISABLED",
                   "INVALID_TWO_FACTOR_CODE",
                   "TWO_FACTOR_EXPIRED",
-                  "LINK_INVALID"
+                  "LINK_INVALID",
+                  "AI_UNAVAILABLE",
+                  "AI_PROVIDER_FAILED"
                 ]
               },
               "message": {
@@ -477,6 +479,13 @@
             "items": {
               "type": "string"
             }
+          },
+          "suggestedTags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
           },
           "collectionPaths": {
             "type": "array",
@@ -4748,6 +4757,28 @@
           "error",
           "durationMs"
         ]
+      },
+      "TagSuggestionDecision": {
+        "type": "object",
+        "properties": {
+          "accept": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "default": []
+          },
+          "reject": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "default": []
+          }
+        },
+        "additionalProperties": false
       },
       "AdminUserList": {
         "type": "object",
@@ -11469,6 +11500,166 @@
           },
           "409": {
             "description": "AI is turned off on this server (AI_DISABLED) (CONFLICT).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookmarks/{id}/tag-suggestions": {
+      "post": {
+        "tags": [
+          "AI"
+        ],
+        "summary": "Suggest tags now",
+        "description": "Asks the chat model for tags of this bookmark and returns the bookmark with the new `suggestedTags` (they replace earlier open suggestions). New bookmarks get suggestions in the background anyway; this is for older ones or to ask again. Waits for the model (up to two minutes).",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The bookmark with its suggestions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bookmark"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such bookmark (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tag suggestions are not available or turned off (AI_UNAVAILABLE).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The model server failed (AI_PROVIDER_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookmarks/{id}/tag-suggestions/decision": {
+      "post": {
+        "tags": [
+          "AI"
+        ],
+        "summary": "Accept or reject suggested tags",
+        "description": "Accepted names become normal tags (marked as AI-suggested in the export); rejected ones are not suggested again for this bookmark. Works also after AI was switched off.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TagSuggestionDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated bookmark.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bookmark"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such bookmark (NOT_FOUND).",
             "content": {
               "application/json": {
                 "schema": {

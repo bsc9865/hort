@@ -63,6 +63,7 @@ describe('migrations', () => {
       'sessions',
       'shares',
       'snapshots',
+      'tag_suggestions',
       'tags',
       'users',
       'webhook_deliveries',
