@@ -46,6 +46,27 @@ describe('parseQuery', () => {
     expect(parseQuery('type:unknown').terms).toHaveLength(1);
   });
 
+  it('understands url patterns, sources and relative dates', () => {
+    const now = new Date('2026-03-31T12:00:00Z');
+    const day = 24 * 60 * 60 * 1000;
+    const { filters, terms } = parseQuery(
+      'url:GitHub.com/*/issues source:Extension -source:import before:30d after:2W before:6m after:1y source:fax',
+      now,
+    );
+    expect(filters).toEqual([
+      { kind: 'url', value: 'github.com/*/issues', negated: false },
+      { kind: 'source', value: 'extension', negated: false },
+      { kind: 'source', value: 'import', negated: true },
+      { kind: 'before', value: new Date(now.getTime() - 30 * day), negated: false },
+      { kind: 'after', value: new Date(now.getTime() - 14 * day), negated: false },
+      { kind: 'before', value: new Date(now.getTime() - 180 * day), negated: false },
+      { kind: 'after', value: new Date(now.getTime() - 365 * day), negated: false },
+    ]);
+    // An unknown source is text; so is a relative date without a unit.
+    expect(terms.map((term) => term.value)).toEqual(['source:fax']);
+    expect(parseQuery('before:30').terms).toHaveLength(1);
+  });
+
   it.each([
     [
       'unknown operators stay text',

@@ -1,11 +1,16 @@
 /**
  * Search query language (see docs/search.md):
- *   words, "exact phrases", -excluded, tag:x, site:x, in:x, is:x, type:x, before:YYYY-MM-DD,
- *   after:YYYY-MM-DD, archive:only|no; every operator can be negated with a leading "-" and take a "quoted"
+ *   words, "exact phrases", -excluded, tag:x, site:x, url:x, in:x, is:x, type:x, source:x,
+ *   before:YYYY-MM-DD|30d, after:YYYY-MM-DD|7d, archive:only|no; every operator can be negated with a leading "-" and take a "quoted"
  *   value. The parser never fails: anything it does not understand is searched as text.
  */
 
-import { BOOKMARK_TYPES, type BookmarkType } from '@hort/shared';
+import {
+  BOOKMARK_SOURCES,
+  BOOKMARK_TYPES,
+  type BookmarkSource,
+  type BookmarkType,
+} from '@hort/shared';
 
 export const IS_VALUES = [
   'unread',
@@ -32,6 +37,9 @@ export type Filter =
   | { kind: 'in'; value: string; negated: boolean }
   | { kind: 'is'; value: IsValue; negated: boolean }
   | { kind: 'type'; value: BookmarkType; negated: boolean }
+  /** Address pattern: a part of the URL, `*` matches anything (case-insensitive). */
+  | { kind: 'url'; value: string; negated: boolean }
+  | { kind: 'source'; value: BookmarkSource; negated: boolean }
   | { kind: 'before' | 'after'; value: Date; negated: boolean }
   /** Where words are searched: only in archived page text, or everywhere but there. */
   | { kind: 'archive'; value: 'only' | 'no'; negated: boolean };
@@ -87,8 +95,19 @@ export function tokenize(input: string): Token[] {
   return tokens;
 }
 
-/** Strict YYYY-MM-DD (UTC midnight); anything else is not a date. */
-function parseDate(value: string): Date | null {
+const DAY_MS = 24 * 60 * 60 * 1000;
+const UNIT_DAYS: Record<string, number> = { d: 1, w: 7, m: 30, y: 365 };
+
+/**
+ * Strict YYYY-MM-DD (UTC midnight), or an age relative to `now`: 30d, 4w, 6m, 1y (days, weeks,
+ * months of 30 days, years of 365 days). Anything else is not a date.
+ */
+function parseDate(value: string, now: Date): Date | null {
+  const relative = /^(\d{1,4})([dwmy])$/i.exec(value);
+  if (relative) {
+    const days = Number(relative[1]) * (UNIT_DAYS[(relative[2] ?? 'd').toLowerCase()] ?? 1);
+    return new Date(now.getTime() - days * DAY_MS);
+  }
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return null;
   const [, y, m, d] = match.map(Number);
@@ -107,7 +126,7 @@ export function normalizeSite(value: string): string {
     .replace(/\.$/, '');
 }
 
-function toFilter(token: Token): Filter | null {
+function toFilter(token: Token, now: Date): Filter | null {
   const { operator, value, negated } = token;
   if (!operator || value === '') return null;
   switch (operator) {
@@ -132,8 +151,16 @@ function toFilter(token: Token): Filter | null {
     }
     case 'before':
     case 'after': {
-      const date = parseDate(value);
+      const date = parseDate(value, now);
       return date ? { kind: operator, value: date, negated } : null;
+    }
+    case 'url':
+      return { kind: 'url', value: value.toLowerCase(), negated };
+    case 'source': {
+      const source = value.toLowerCase();
+      return (BOOKMARK_SOURCES as readonly string[]).includes(source)
+        ? { kind: 'source', value: source as BookmarkSource, negated }
+        : null;
     }
     case 'archive': {
       const scope = value.toLowerCase();
@@ -147,11 +174,12 @@ function toFilter(token: Token): Filter | null {
   }
 }
 
-export function parseQuery(input: string): ParsedQuery {
+/** `now` anchors relative dates (`before:30d`). */
+export function parseQuery(input: string, now: Date = new Date()): ParsedQuery {
   const terms: TextTerm[] = [];
   const filters: Filter[] = [];
   for (const token of tokenize(input.slice(0, 1000))) {
-    const filter = toFilter(token);
+    const filter = toFilter(token, now);
     if (filter) {
       filters.push(filter);
       continue;

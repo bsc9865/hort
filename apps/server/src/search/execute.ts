@@ -92,15 +92,15 @@ const placeholders = (values: unknown[]) => values.map(() => '?').join(', ');
  * Runs a parsed query for one user: FTS5 MATCH for text (ranked by BM25), SQL conditions for
  * operators. All user values are bound parameters; ids for tag:/in: are resolved first.
  */
-export function searchBookmarks(
-  db: Db,
-  userId: string,
-  query: ParsedQuery,
-  page: { limit: number; offset: number },
-): SearchResult {
+/** FROM/WHERE of a search with its parameters, shared by ranked search and rule matching. */
+function buildSearch(db: Db, userId: string, query: ParsedQuery, onlyIds?: string[]) {
   const { match, negatedOnly } = buildFtsQuery(query.terms, textScope(query));
   const where: string[] = ['b.user_id = ?'];
   const params: unknown[] = [userId];
+  if (onlyIds) {
+    where.push(onlyIds.length === 0 ? '0' : `b.id IN (${placeholders(onlyIds)})`);
+    params.push(...onlyIds);
+  }
 
   const wantsTrash = query.filters.some(
     (f) => f.kind === 'is' && f.value === 'trashed' && !f.negated,
@@ -172,6 +172,14 @@ export function searchBookmarks(
         return null;
       case 'type':
         return { sql: 'b.type = ?', params: [filter.value] };
+      case 'source':
+        return { sql: 'b.source = ?', params: [filter.value] };
+      case 'url':
+        // A part of the address; `*` stands for anything (the value is lower case already).
+        return {
+          sql: "lower(b.url) LIKE ? ESCAPE '\\'",
+          params: [`%${likeEscape(filter.value).replaceAll('*', '%')}%`],
+        };
       case 'after':
         return { sql: 'b.created_at >= ?', params: [filter.value.getTime()] };
       case 'archive':
@@ -188,13 +196,51 @@ export function searchBookmarks(
     params.push(...c.params);
   }
 
-  const sqlite = db.$client;
   const from = match
     ? 'FROM bookmarks_fts JOIN bookmarks b ON b.rowid = bookmarks_fts.rowid'
     : 'FROM bookmarks b';
   const matchClause = match ? 'bookmarks_fts MATCH ? AND ' : '';
   const matchParams = match ? [match] : [];
   const whereSql = `WHERE ${matchClause}${where.join(' AND ')}`;
+  return { match, from, whereSql, matchParams, params };
+}
+
+/** Ids of chunks of at most this many bookmarks are checked per statement. */
+const ID_CHUNK = 500;
+
+/**
+ * Ids of the user's bookmarks matching the query (trash only with `is:trashed`), newest first;
+ * with `onlyIds`, just which of these match. Used by the rule engine (ADR 0045).
+ */
+export function matchingBookmarkIds(
+  db: Db,
+  userId: string,
+  query: ParsedQuery,
+  onlyIds?: string[],
+): string[] {
+  const run = (ids?: string[]) => {
+    const { from, whereSql, matchParams, params } = buildSearch(db, userId, query, ids);
+    return (
+      db.$client
+        .prepare(`SELECT b.id AS id ${from} ${whereSql} ORDER BY b.id DESC`)
+        .all(...matchParams, ...params) as { id: string }[]
+    ).map((row) => row.id);
+  };
+  if (!onlyIds) return run();
+  const out: string[] = [];
+  for (let i = 0; i < onlyIds.length; i += ID_CHUNK)
+    out.push(...run(onlyIds.slice(i, i + ID_CHUNK)));
+  return out;
+}
+
+export function searchBookmarks(
+  db: Db,
+  userId: string,
+  query: ParsedQuery,
+  page: { limit: number; offset: number },
+): SearchResult {
+  const sqlite = db.$client;
+  const { match, from, whereSql, matchParams, params } = buildSearch(db, userId, query);
 
   const total = (
     sqlite.prepare(`SELECT count(*) AS n ${from} ${whereSql}`).get(...matchParams, ...params) as {
