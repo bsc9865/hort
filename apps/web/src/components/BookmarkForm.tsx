@@ -12,6 +12,7 @@ import { useDebounced } from '../lib/use-debounced.js';
 import { Button } from './Button.js';
 import { CollectionPicker } from './CollectionPicker.js';
 import { ErrorAlert } from './ErrorAlert.js';
+import { FormTagSuggestions } from './TagSuggestions.js';
 import { TagInput } from './TagInput.js';
 import { TextField } from './TextField.js';
 import { DIALOG_ACTIONS } from './Dialog.js';
@@ -219,6 +220,15 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
         }}
       />
       <TagInput value={tags} onChange={setTags} />
+      {bookmark ? (
+        <FormTagSuggestions
+          bookmark={bookmark}
+          tags={tags}
+          onAdd={(tag) => {
+            setTags((current) => [...current, tag]);
+          }}
+        />
+      ) : null}
       <CollectionPicker value={collectionIds} onChange={setCollectionIds} />
       <div className="flex flex-col gap-1">
         <label htmlFor={noteId} className="text-sm font-medium">

@@ -29,6 +29,7 @@ import { aiStatusQuery } from '../api/ai.js';
 import { dashboardKeys } from '../api/dashboard.js';
 import { checkLink, linkCheckKeys } from '../api/link-checks.js';
 import { useTagColors } from '../api/tags.js';
+import { SuggestedTags } from './TagSuggestions.js';
 import { PALETTE_BG } from '../lib/palette.js';
 import { Markdown } from '../lib/markdown.js';
 import { hostname } from '../lib/url.js';
@@ -368,6 +369,7 @@ function BookmarkItem({
               ) : null}
             </div>
           ) : null}
+          {bookmark.status !== 'trashed' ? <SuggestedTags bookmark={bookmark} /> : null}
           {bookmark.note.trim() !== '' ? (
             <details className="mt-2 text-sm">
               <summary className="cursor-pointer text-muted">{t('bookmarks.showNote')}</summary>

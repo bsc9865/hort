@@ -67,7 +67,9 @@
     "LINK_CHECK_DISABLED": "Die Linkprüfung ist ausgeschaltet.",
     "INVALID_TWO_FACTOR_CODE": "Dieser Code stimmt nicht. Prüfe den Code in deiner Authenticator-App oder nimm einen Wiederherstellungscode.",
     "TWO_FACTOR_EXPIRED": "Die Anmeldung hat zu lange gedauert oder es gab zu viele falsche Codes. Bitte melde dich neu an.",
-    "LINK_INVALID": "Dieser Link ist ungültig, wurde schon benutzt oder ist abgelaufen. Bitte den Administrator um einen neuen."
+    "LINK_INVALID": "Dieser Link ist ungültig, wurde schon benutzt oder ist abgelaufen. Bitte den Administrator um einen neuen.",
+    "AI_UNAVAILABLE": "Diese KI-Funktion ist nicht verfügbar.",
+    "AI_PROVIDER_FAILED": "Der Modell-Server ist nicht erreichbar oder hat keine brauchbare Antwort gegeben."
   },
   "validation": {
     "required": "Dieses Feld ist erforderlich.",
@@ -1437,6 +1439,17 @@
     "saved": "KI-Einstellungen gespeichert.",
     "test": "Verbindung testen",
     "testOk": "Verbindung klappt: {{dimensions}} Dimensionen in {{ms}} ms.",
-    "testFailed": "Verbindung fehlgeschlagen: {{error}}"
+    "testFailed": "Verbindung fehlgeschlagen: {{error}}",
+    "tagSuggestions": "Tag-Vorschläge",
+    "tagSuggestionsHint": "Das Sprachmodell schlägt für neue Lesezeichen Tags vor – bevorzugt deine vorhandenen. Nichts wird übernommen, bevor du zustimmst.",
+    "suggestedTags": "Vorschlag:",
+    "suggestedTagsLabel": "Vorgeschlagene Tags",
+    "acceptTag": "Tag #{{tag}} übernehmen",
+    "rejectTag": "Vorschlag #{{tag}} ablehnen",
+    "acceptAll": "Alle übernehmen",
+    "addSuggestedTag": "Vorgeschlagenen Tag #{{tag}} hinzufügen",
+    "suggestTags": "Tags vorschlagen",
+    "suggesting": "Frage das Modell …",
+    "noSuggestions": "Keine neuen Vorschläge."
   }
 }

@@ -67,7 +67,9 @@
     "LINK_CHECK_DISABLED": "Link checks are turned off.",
     "INVALID_TWO_FACTOR_CODE": "This code is not correct. Check the code in your authenticator app or use a recovery code.",
     "TWO_FACTOR_EXPIRED": "The sign-in took too long or had too many wrong codes. Please sign in again.",
-    "LINK_INVALID": "This link is invalid, was used already or has expired. Ask the administrator for a new one."
+    "LINK_INVALID": "This link is invalid, was used already or has expired. Ask the administrator for a new one.",
+    "AI_UNAVAILABLE": "This AI feature is not available.",
+    "AI_PROVIDER_FAILED": "The model server could not be reached or gave no usable answer."
   },
   "validation": {
     "required": "This field is required.",
@@ -1437,6 +1439,17 @@
     "saved": "AI settings saved.",
     "test": "Test connection",
     "testOk": "Connection works: {{dimensions}} dimensions in {{ms}} ms.",
-    "testFailed": "Connection failed: {{error}}"
+    "testFailed": "Connection failed: {{error}}",
+    "tagSuggestions": "Tag suggestions",
+    "tagSuggestionsHint": "The language model suggests tags for new bookmarks – preferring the ones you already use. Nothing is applied until you accept it.",
+    "suggestedTags": "Suggested:",
+    "suggestedTagsLabel": "Suggested tags",
+    "acceptTag": "Accept tag #{{tag}}",
+    "rejectTag": "Reject suggestion #{{tag}}",
+    "acceptAll": "Accept all",
+    "addSuggestedTag": "Add suggested tag #{{tag}}",
+    "suggestTags": "Suggest tags",
+    "suggesting": "Asking the model …",
+    "noSuggestions": "No new suggestions."
   }
 }

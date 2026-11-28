@@ -1,4 +1,4 @@
-import type { AiSettings, AiStatus, AiTestResult, UpdateAiSettings } from '@hort/shared';
+import type { AiSettings, AiStatus, AiTestResult, Bookmark, UpdateAiSettings } from '@hort/shared';
 import { queryOptions } from '@tanstack/react-query';
 import { api, unwrap } from './client.js';
 
@@ -29,4 +29,23 @@ export function saveAiSettings(body: UpdateAiSettings): Promise<AiSettings> {
 
 export function testAi(): Promise<AiTestResult> {
   return unwrap(api.POST('/admin/ai/test'));
+}
+
+/** Asks the model for tags of a bookmark now (ADR 0048); returns it with `suggestedTags`. */
+export function suggestTags(bookmarkId: string): Promise<Bookmark> {
+  return unwrap(
+    api.POST('/bookmarks/{id}/tag-suggestions', { params: { path: { id: bookmarkId } } }),
+  );
+}
+
+export function decideTagSuggestions(
+  bookmarkId: string,
+  body: { accept?: string[]; reject?: string[] },
+): Promise<Bookmark> {
+  return unwrap(
+    api.POST('/bookmarks/{id}/tag-suggestions/decision', {
+      params: { path: { id: bookmarkId } },
+      body: { accept: body.accept ?? [], reject: body.reject ?? [] },
+    }),
+  );
 }

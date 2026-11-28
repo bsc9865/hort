@@ -30,11 +30,12 @@ export function AiPersonalSection() {
   const settings = useQuery(settingsQuery);
   const [error, setError] = useState<unknown>(null);
   const data = status.data;
-  if (!data || data.disabledByServer || !data.offered.semanticSearch) return null;
+  if (!data || data.disabledByServer) return null;
+  if (!data.offered.semanticSearch && !data.offered.tagSuggestions) return null;
 
-  const toggle = (enabled: boolean) => {
+  const toggle = (change: { aiSemanticSearch?: boolean; aiTagSuggestions?: boolean }) => {
     setError(null);
-    updateSettings({ aiSemanticSearch: enabled }).then(
+    updateSettings(change).then(
       async (saved) => {
         queryClient.setQueryData(settingsKeys.all, saved);
         await queryClient.invalidateQueries({ queryKey: aiKeys.all });
@@ -53,20 +54,38 @@ export function AiPersonalSection() {
         {t('ai.personalTitle')}
       </h2>
       <ErrorAlert error={error} />
-      <label className="flex items-start gap-2 text-sm">
-        <input
-          type="checkbox"
-          className="mt-1"
-          checked={settings.data?.aiSemanticSearch ?? true}
-          onChange={(event) => {
-            toggle(event.target.checked);
-          }}
-        />
-        <span>
-          {t('ai.semanticSearch')}
-          <span className="block text-xs text-muted">{t('ai.semanticSearchHint')}</span>
-        </span>
-      </label>
+      {data.offered.semanticSearch ? (
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={settings.data?.aiSemanticSearch ?? true}
+            onChange={(event) => {
+              toggle({ aiSemanticSearch: event.target.checked });
+            }}
+          />
+          <span>
+            {t('ai.semanticSearch')}
+            <span className="block text-xs text-muted">{t('ai.semanticSearchHint')}</span>
+          </span>
+        </label>
+      ) : null}
+      {data.offered.tagSuggestions ? (
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={settings.data?.aiTagSuggestions ?? true}
+            onChange={(event) => {
+              toggle({ aiTagSuggestions: event.target.checked });
+            }}
+          />
+          <span>
+            {t('ai.tagSuggestions')}
+            <span className="block text-xs text-muted">{t('ai.tagSuggestionsHint')}</span>
+          </span>
+        </label>
+      ) : null}
       {data.features.semanticSearch ? (
         <p className="text-sm text-muted" role="status">
           {t('ai.indexProgress', { embedded: data.index.embedded, total: data.index.total })}
@@ -235,6 +254,16 @@ function AiAdminForm({ settings }: { settings: AiSettings }) {
             }}
           />
           {t('ai.semanticSearch')}
+        </label>
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={draft.tagSuggestions}
+            onChange={(event) => {
+              set({ tagSuggestions: event.target.checked });
+            }}
+          />
+          {t('ai.tagSuggestions')}
         </label>
       </fieldset>
       {test ? (
