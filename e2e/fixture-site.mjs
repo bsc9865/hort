@@ -82,6 +82,20 @@ createServer((req, res) => {
     });
     return;
   }
+  // Ollama's chat API: tags for pages about pancakes, none for anything else.
+  if (path === '/ollama/api/chat' && req.method === 'POST') {
+    let body = '';
+    req.on('data', (chunk) => (body += chunk));
+    req.on('end', () => {
+      const { messages } = JSON.parse(body || '{}');
+      const prompt = messages.map((m) => m.content).join('\n');
+      const tags = prompt.includes('Sunday pancake stack') ? ['recipes', 'breakfast'] : [];
+      res
+        .writeHead(200, { 'content-type': 'application/json' })
+        .end(JSON.stringify({ message: { role: 'assistant', content: JSON.stringify({ tags }) } }));
+    });
+    return;
+  }
   if (path === '/webhook-log') {
     res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(webhookLog));
     return;

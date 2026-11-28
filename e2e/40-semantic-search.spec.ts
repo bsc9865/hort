@@ -14,7 +14,7 @@ const OFF = {
   embeddingModel: 'nomic-embed-text',
   chatModel: 'llama3.2',
   semanticSearch: true,
-  tagSuggestions: true,
+  tagSuggestions: false,
   apiKey: '',
 };
 
@@ -86,5 +86,66 @@ test('semantic search: set up the model server, find by meaning, find similar', 
   await expect(
     page.getByRole('list', { name: 'Bookmarks' }).getByRole('listitem').first(),
   ).toContainText('Vehicle maintenance guide');
+  await expectNoA11yViolations(page);
+});
+
+test('tag suggestions: accept, reject and ask again', async ({ page }) => {
+  const url = (name: string) => `${FIXTURE_ORIGIN}/article?tags=${encodeURIComponent(name)}`;
+  // An existing tag the model should reuse.
+  await page.request.post('/api/bookmarks', {
+    data: { url: url('waffles'), title: 'Waffle iron tips', tags: ['Recipes'] },
+  });
+  await page.request.put('/api/admin/ai', {
+    data: {
+      ...OFF,
+      enabled: true,
+      baseUrl: `${FIXTURE_ORIGIN}/ollama`,
+      embeddingModel: 'fake-embed',
+      chatModel: 'fake-chat',
+      semanticSearch: false,
+      tagSuggestions: true,
+    },
+  });
+
+  // The admin can see the switch; so can everyone for themselves.
+  await page.goto('/settings');
+  await expect(
+    page
+      .getByRole('region', { name: 'AI (for everyone on this instance)' })
+      .getByLabel('Tag suggestions'),
+  ).toBeChecked();
+  await expect(
+    page.getByRole('region', { name: 'AI features' }).getByLabel('Tag suggestions'),
+  ).toBeChecked();
+
+  // A new bookmark gets suggestions in the background.
+  await page.request.post('/api/bookmarks', {
+    data: { url: url('pancakes'), title: 'Sunday pancake stack', description: 'Sunday morning' },
+  });
+  await page.goto(`/library?q=${encodeURIComponent('Sunday pancake stack')}`);
+  const item = page
+    .getByRole('list', { name: 'Search results' })
+    .getByRole('listitem')
+    .filter({ hasText: 'Sunday pancake stack' });
+  const suggested = item.getByRole('list', { name: 'Suggested tags', exact: true });
+  await expect(async () => {
+    await page.reload();
+    await expect(suggested.getByRole('button', { name: 'Accept tag #Recipes' })).toBeVisible({
+      timeout: 1000,
+    });
+  }).toPass({ timeout: 20_000 });
+  await expectNoA11yViolations(page);
+
+  await suggested.getByRole('button', { name: 'Reject suggestion #breakfast' }).click();
+  await expect(suggested.getByRole('button', { name: 'Accept tag #breakfast' })).toBeHidden();
+  await suggested.getByRole('button', { name: 'Accept tag #Recipes' }).click();
+  await expect(item.getByRole('list', { name: 'Tags', exact: true })).toContainText('#Recipes');
+  await expect(item.getByRole('list', { name: 'Suggested tags', exact: true })).toBeHidden();
+
+  // Asking again in the edit form: the tag it has and the rejected one do not come back.
+  await item.getByRole('button', { name: 'Edit: Sunday pancake stack' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Edit bookmark' });
+  await dialog.getByRole('button', { name: 'Suggest tags' }).click();
+  await expect(dialog.getByText('No new suggestions.')).toBeVisible();
   await expectNoA11yViolations(page);
 });
