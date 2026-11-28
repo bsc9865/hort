@@ -80,6 +80,13 @@ them off for themselves.
   with links. It looks for matching bookmarks by meaning (if semantic search is on) and by the
   words of your question. Follow-up questions keep the conversation.
 
+## Sort into collections
+
+With **Sort into collections** switched on, Library → Tidy up asks the chat model where bookmarks
+without a collection belong – an existing collection or a new one. You tick what to apply; it can
+be undone. The model sees titles, sites and tags of up to 60 such bookmarks and your collection
+names.
+
 ## Privacy
 
 What goes to the model server: the texts listed above for indexing, the words you search
