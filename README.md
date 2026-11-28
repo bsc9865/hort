@@ -168,6 +168,7 @@ Hort checks your links about once a month in the background (headers only, one r
 at a time) and marks broken or redirected ones. **Broken links only** in the library filters
 lists them; **Settings → Dead links** shows counts and lets you turn checking off. A dead link
 with an archived copy offers **Open archived copy**; a redirect offers **Use new address**.
+Pages you choose to **watch** are checked weekly; when their text changes, Hort shows what changed.
 
 ## Duplicates
 

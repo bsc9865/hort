@@ -8,6 +8,7 @@ bookmarks change. Up to 20 webhooks per account.
 | `bookmark.created` | saved in the app, extension, bookmarklet, API or batch save                               |
 | `bookmark.updated` | edited, moved, tagged, sent to the catalog or trash, restored, bulk changes, undo, merged |
 | `bookmark.deleted` | deleted for good (from the trash, by emptying it, or when the trash retention expires)    |
+| `bookmark.changed` | the text of a watched page changed (weekly change detection, ADR 0055)                    |
 | `ping`             | "Send test event"                                                                         |
 
 **Not sent** for imports (thousands at once), tag manager operations (rename/merge/delete change
