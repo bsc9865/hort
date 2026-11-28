@@ -29,11 +29,30 @@ test('review highlights with spaced repetition, graded by keyboard', async ({ pa
   const card = page.getByRole('region', { name: 'Highlight' });
   await expectNoA11yViolations(page);
 
-  // Earlier tests may have left highlights: grade them "easy" until ours comes up.
-  for (let i = 0; i < 25; i += 1) {
-    await expect(card.locator('blockquote')).toBeVisible();
-    if ((await card.locator('blockquote').innerText()) === text) break;
+  // Earlier tests may have left highlights: grade them "easy" until ours comes up. A session
+  // holds 20 cards; when it ends, reloading starts the next one.
+  const quote = card.locator('blockquote');
+  const finished = page.getByText(/^(Done: reviewed|Nothing is due right now)/);
+  for (let i = 0; i < 60; i += 1) {
+    await expect(quote.or(finished)).toBeVisible();
+    if (await finished.isVisible()) {
+      await page.reload();
+      continue;
+    }
+    if ((await quote.innerText()) === text) break;
+    const progress = await card.getByRole('status').innerText();
     await page.keyboard.press('4');
+    // Wait until the grade is saved: the progress moves on, or the session ends.
+    await expect
+      .poll(async () =>
+        (await finished.isVisible())
+          ? 'finished'
+          : await card
+              .getByRole('status')
+              .innerText()
+              .catch(() => progress),
+      )
+      .not.toBe(progress);
   }
   await expect(card.locator('blockquote')).toHaveText(text);
   await card.getByRole('button', { name: 'Show note' }).click();
