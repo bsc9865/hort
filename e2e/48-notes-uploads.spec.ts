@@ -4,6 +4,29 @@ const PDF = Buffer.from(
   '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF',
 );
 
+/** A valid PDF with one line of text (the search reads it, ADR 0067). */
+function textPdf(text: string): Buffer {
+  const stream = `BT /F1 18 Tf 72 720 Td (${text}) Tj ET`;
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+    `<< /Length ${String(stream.length)} >>\nstream\n${stream}\nendstream`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  ];
+  let body = '%PDF-1.4\n';
+  const offsets: number[] = [];
+  objects.forEach((object, index) => {
+    offsets.push(body.length);
+    body += `${String(index + 1)} 0 obj\n${object}\nendobj\n`;
+  });
+  const xref = body.length;
+  body += `xref\n0 ${String(objects.length + 1)}\n0000000000 65535 f \n`;
+  for (const offset of offsets) body += `${String(offset).padStart(10, '0')} 00000 n \n`;
+  body += `trailer\n<< /Size ${String(objects.length + 1)} /Root 1 0 R >>\nstartxref\n${String(xref)}\n%%EOF\n`;
+  return Buffer.from(body, 'latin1');
+}
+
 test.beforeEach(async ({ request, page }) => {
   await ensureAdmin(request);
   await login(page);
@@ -54,4 +77,31 @@ test('save a note and upload a file from the add dialog', async ({ page }) => {
   const res = await page.request.get(href ?? '');
   expect(res.headers()['content-type']).toBe('application/pdf');
   expect(Buffer.from(await res.body()).equals(PDF)).toBe(true);
+});
+
+test('the text of an uploaded PDF is searchable', async ({ page }) => {
+  const word = `zebrafish${String(Date.now())}`;
+  await page.goto('/library');
+  await page.getByRole('button', { name: 'Add bookmark' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add bookmark' });
+  await dialog.getByRole('button', { name: 'File' }).click();
+  await dialog.getByLabel('File', { exact: true }).setInputFiles({
+    name: 'study.pdf',
+    mimeType: 'application/pdf',
+    buffer: textPdf(`A study of ${word} migration`),
+  });
+  await dialog.getByRole('button', { name: 'Upload' }).click();
+  await expect(dialog).toBeHidden();
+
+  // The text is extracted in the background.
+  await expect(async () => {
+    await page.goto(`/library?q=${word}`);
+    await expect(
+      page
+        .getByRole('list', { name: 'Search results' })
+        .getByRole('listitem')
+        .filter({ hasText: 'study.pdf' }),
+    ).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
+  await expect(page.getByText('In the archived page:')).toBeVisible();
 });
