@@ -28,6 +28,7 @@ API: `GET /api/bookmarks?q=…`.
 | `source:extension` (web, import, email …)  | by how the bookmark was saved (web, extension, import, email, api, share)                    |
 | `opened:30d` · `-opened:6m`                | opened within the last 30 days / not opened for six months (or never)                        |
 | `opens:5` · `is:unopened`                  | opened at least five times / never opened                                                    |
+| `is:reminder` · `is:due`                   | bookmarks with a reminder / whose reminder date has come                                     |
 
 Every operator can be negated (`-tag:contest`, `-site:youtube.com`, `-in:Archive`) and all
 parts combine freely: `site:youtube.com tag:funk -contest after:2025-06-01`.
