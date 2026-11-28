@@ -14,6 +14,14 @@ import {
   parsePinboardJson,
 } from './formats/json-formats.js';
 import { looksLikePocketHtml, parsePocketHtml } from './formats/pocket-html.js';
+import {
+  isRedditExport,
+  isTwitterArchive,
+  isYoutubeTakeout,
+  parseRedditExport,
+  parseTwitterArchive,
+  parseYoutubeTakeout,
+} from './formats/social.js';
 import { looksLikeHortExport, parseHortExport } from './hort-json.js';
 import { InvalidImportFileError, parseNetscapeBookmarks, type ParsedImport } from './netscape.js';
 import { isZip, readZip, type ZipEntry } from './zip.js';
@@ -100,6 +108,11 @@ function merge(parts: ParsedImport[]): ParsedImport {
 /** Omnivore and Pocket ship ZIP archives; any archive with a single export file works too. */
 function parseZipImport(entries: ZipEntry[], decodeHtml: HtmlDecoder): DetectedImport {
   const files = entries.filter((entry) => !junk(entry.name));
+
+  // Archives of social services (ADR 0068), recognized by their well-known file names.
+  if (isTwitterArchive(files)) return { format: 'twitter', parsed: parseTwitterArchive(files) };
+  if (isRedditExport(files)) return { format: 'reddit', parsed: parseRedditExport(files) };
+  if (isYoutubeTakeout(files)) return { format: 'youtube', parsed: parseYoutubeTakeout(files) };
 
   const metadata = files.filter((entry) => /(^|\/)metadata_[^/]*\.json$/i.test(entry.name));
   if (metadata.length > 0) {

@@ -14,6 +14,11 @@ export const IMPORT_FORMATS = [
   'linkwarden',
   'karakeep',
   'omnivore',
+  /** Exports of social services (ADR 0068). */
+  'twitter',
+  'reddit',
+  'youtube',
+  'hackernews',
 ] as const;
 export const importFormatSchema = z.enum(IMPORT_FORMATS);
 export type ImportFormat = z.infer<typeof importFormatSchema>;
@@ -37,3 +42,14 @@ export const importResultSchema = z
   })
   .meta({ id: 'ImportResult' });
 export type ImportResult = z.infer<typeof importResultSchema>;
+
+export const hackerNewsImportRequestSchema = z
+  .object({
+    /** Hacker News user name whose public favorites are imported. */
+    username: z
+      .string()
+      .trim()
+      .regex(/^[\w-]{2,15}$/),
+    skipDuplicates: z.boolean().default(true),
+  })
+  .meta({ id: 'HackerNewsImportRequest' });

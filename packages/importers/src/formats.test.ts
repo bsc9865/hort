@@ -317,3 +317,96 @@ describe('import formats', () => {
     expect(() => detect(makeZip([{ name: 'a.txt', data: 'x' }]))).toThrow(/no supported export/);
   });
 });
+
+describe('social exports (ADR 0068)', () => {
+  it('reads bookmarks and likes from an X archive', () => {
+    const result = detect(
+      makeZip([
+        {
+          name: 'twitter-2026/data/bookmarks.js',
+          data: 'window.YTD.bookmark.part0 = [{"bookmark":{"tweetId":"111"}},{"bookmark":{"tweetId":"x"}}]',
+        },
+        {
+          name: 'twitter-2026/data/like.js',
+          data: 'window.YTD.like.part0 = [{"like":{"tweetId":"222","fullText":"A  good\\nthread"}}]',
+        },
+        { name: 'twitter-2026/data/account.js', data: 'window.YTD.account.part0 = []' },
+      ]),
+    );
+    expect(result.format).toBe('twitter');
+    expect(parsed(result).bookmarks.map((b) => [b.url, b.title, b.folderPath.join(' / ')])).toEqual(
+      [
+        ['https://x.com/i/web/status/111', 'X post 111', 'X / Bookmarks'],
+        ['https://x.com/i/web/status/222', 'A good thread', 'X / Likes'],
+      ],
+    );
+  });
+
+  it('reads saved posts and comments from a Reddit export', () => {
+    const result = detect(
+      makeZip([
+        {
+          name: 'saved_posts.csv',
+          data: 'id,permalink\nabc,https://www.reddit.com/r/rust/comments/abc/async_in_practice/\n',
+        },
+        { name: 'saved_comments.csv', data: 'id,permalink\nxyz,/r/go/comments/def/why_go/xyz/\n' },
+        { name: 'comments.csv', data: 'id,body\n1,hi\n' },
+      ]),
+    );
+    expect(result.format).toBe('reddit');
+    expect(parsed(result).bookmarks.map((b) => [b.url, b.title, b.folderPath.join(' / ')])).toEqual(
+      [
+        [
+          'https://www.reddit.com/r/rust/comments/abc/async_in_practice/',
+          'async in practice',
+          'Reddit / Saved posts',
+        ],
+        [
+          'https://www.reddit.com/r/go/comments/def/why_go/xyz/',
+          'why go',
+          'Reddit / Saved comments',
+        ],
+      ],
+    );
+  });
+
+  it('reads YouTube playlists from Google Takeout, also with the older header block', () => {
+    const result = detect(
+      makeZip([
+        {
+          name: 'Takeout/YouTube and YouTube Music/playlists/Watch later-videos.csv',
+          data: 'Video ID,Playlist Video Creation Timestamp\ndQw4w9WgXcQ,2025-03-01T10:00:00+00:00\n',
+        },
+        {
+          name: 'Takeout/YouTube and YouTube Music/playlists/Cooking.csv',
+          data: 'Playlist ID,Title\nPL1,Cooking\n\nVideo Id,Time Added\nabcdefghijk,2024-01-02 03:04:05 UTC\n',
+        },
+      ]),
+    );
+    expect(result.format).toBe('youtube');
+    expect(parsed(result).bookmarks.map((b) => [b.url, b.folderPath.join(' / ')])).toEqual([
+      ['https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'YouTube / Watch later'],
+      ['https://www.youtube.com/watch?v=abcdefghijk', 'YouTube / Cooking'],
+    ]);
+    expect(parsed(result).bookmarks[0]?.addedAt?.toISOString()).toBe('2025-03-01T10:00:00.000Z');
+  });
+});
+
+describe('Hacker News favorites', () => {
+  it('parses a favorites page with external and text posts', async () => {
+    const { parseHackerNewsFavorites, hackerNewsImport } = await import('./formats/social.js');
+    const page = `<table><tr class='athing submission' id='101'><td class="title"><span class="titleline"><a href="https://blog.example/post">A &amp; B</a><span class="sitebit"> (blog.example)</span></span></td></tr>
+      <tr class='athing submission' id='102'><td><span class="titleline"><a href="item?id=102">Ask HN: What&#x27;s new?</a></span></td></tr></table>
+      <a href="favorites?id=pg&amp;p=2" class='morelink' rel="next">More</a>`;
+    const parsed = parseHackerNewsFavorites(page);
+    expect(parsed).toEqual({
+      items: [
+        { url: 'https://blog.example/post', title: 'A & B' },
+        { url: 'https://news.ycombinator.com/item?id=102', title: "Ask HN: What's new?" },
+      ],
+      hasMore: true,
+    });
+    expect(hackerNewsImport(parsed.items).bookmarks[0]?.folderPath).toEqual(['Hacker News']);
+    expect(() => hackerNewsImport([])).toThrow(InvalidImportFileError);
+  });
+});
