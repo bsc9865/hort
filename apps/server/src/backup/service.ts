@@ -20,6 +20,7 @@ import {
   webdavStore,
   type BackupStore,
 } from './targets.js';
+import { UploadStore } from '../uploads/store.js';
 import { ZipFileWriter } from './zip-writer.js';
 
 const SETTINGS_KEY = 'backup';
@@ -201,11 +202,14 @@ const README = `Hort backup
 hort.db          the complete SQLite database (all users, settings, search index)
 exports/*.json   one JSON export per user (Settings -> Import on any Hort instance)
 
+uploads/**       your uploaded files (DATA_DIR/uploads)
+
 Archived page copies (DATA_DIR/archive) and images (DATA_DIR/assets) are not included;
 back up the data volume for them.
 
 Restore everything: stop Hort, replace DATA_DIR/hort.db with hort.db from this archive
-(delete hort.db-wal and hort.db-shm next to it), start Hort.
+(delete hort.db-wal and hort.db-shm next to it), copy the uploads folder to DATA_DIR/uploads,
+start Hort.
 `;
 
 /**
@@ -246,6 +250,11 @@ export async function runBackup(deps: BackupDeps, now = new Date()): Promise<Bac
       ),
     );
     await zip.addFile('hort.db', snapshot);
+    // Uploads are the only files that cannot be fetched again (ADR 0060).
+    const uploads = new UploadStore(join(deps.dataDir, 'uploads'));
+    for (const id of uploads.list()) {
+      await zip.addFile(`uploads/${id.slice(0, 2)}/${id}`, uploads.path(id));
+    }
     for (const user of deps.db.select({ id: users.id, email: users.email }).from(users).all()) {
       const data = buildExport(deps.db, user.id, deps.version);
       const file = user.email.replace(/[^a-z0-9@._-]/gi, '_');

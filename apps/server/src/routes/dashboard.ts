@@ -381,11 +381,17 @@ export function dashboardRoutes() {
       let created = false;
       if ('bookmarkId' in body) {
         const own = tx
-          .select({ id: bookmarks.id })
+          .select({ id: bookmarks.id, type: bookmarks.type })
           .from(bookmarks)
           .where(and(eq(bookmarks.id, body.bookmarkId), eq(bookmarks.userId, user.id)))
           .get();
         if (!own) throw new AppError('NOT_FOUND', 'Bookmark not found');
+        // The cockpit (also the extension's new tab page) opens web addresses (ADR 0060).
+        if (own.type !== 'link') {
+          throw new AppError('VALIDATION_FAILED', 'Only web links can go into the cockpit', [
+            { path: ['bookmarkId'], code: 'not_a_link' },
+          ]);
+        }
         bookmarkId = own.id;
       } else {
         const normalizedUrl = normalizeUrl(body.url);

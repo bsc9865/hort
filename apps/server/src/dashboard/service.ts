@@ -183,6 +183,8 @@ export function createFromCollections(
               inArray(bookmarkCollections.collectionId, ids),
               eq(bookmarks.userId, userId),
               ne(bookmarks.status, 'trashed'),
+              // The cockpit holds web links (notes and uploads have no address, ADR 0060).
+              eq(bookmarks.type, 'link'),
             ),
           )
           .orderBy(asc(bookmarks.createdAt), asc(bookmarks.id))

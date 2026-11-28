@@ -204,8 +204,18 @@ export function applyHortImport(
         lastOpenedAt: bookmark.lastOpenedAt ? new Date(bookmark.lastOpenedAt) : null,
         trashedAt: bookmark.trashedAt ? new Date(bookmark.trashedAt) : null,
         remindAt: bookmark.remindAt ? new Date(bookmark.remindAt) : null,
-        // Trashed bookmarks are not refreshed in the background.
-        metadataState: bookmark.status === 'trashed' ? 'done' : 'pending',
+        // Trashed bookmarks, notes and files are not refreshed in the background.
+        metadataState:
+          bookmark.status === 'trashed' || bookmark.type !== 'link' ? 'done' : 'pending',
+        // The file itself is in the data directory (or a backup), not in the export.
+        ...(bookmark.file
+          ? {
+              fileId: bookmark.file.contentHash,
+              fileName: bookmark.file.name,
+              fileMime: bookmark.file.mimeType,
+              fileSize: bookmark.file.size,
+            }
+          : {}),
         createdAt,
         updatedAt: new Date(bookmark.updatedAt),
       });
@@ -372,7 +382,7 @@ export function applyHortImport(
       tx,
       FETCH_METADATA,
       bookmarkRows
-        .filter((row) => row.status !== 'trashed')
+        .filter((row) => row.status !== 'trashed' && (row.type ?? 'link') === 'link')
         .map((row) => ({
           payload: { bookmarkId: row.id },
           dedupeKey: `${FETCH_METADATA}:${row.id ?? ''}`,

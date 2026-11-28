@@ -6375,6 +6375,203 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save a note
+         * @description A bookmark of type `note` without a web address (its `url` is `hort:note/<id>`): a title and Markdown text, with tags and collections like any bookmark (ADR 0060).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateNoteRequest"];
+                };
+            };
+            responses: {
+                /** @description The new note. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Bookmark"];
+                    };
+                };
+                /** @description Invalid input (VALIDATION_FAILED). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload a file, image or PDF
+         * @description Saves the file as a bookmark of type `image`, `pdf` (detected from the bytes) or `file`. Up to 25 MB by default (UPLOAD_MAX_MB). `tags` is a comma-separated list. Images are their own preview. The file is served to its owner at `file.url` (ADR 0060).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        /** Format: binary */
+                        file: string;
+                        title?: string;
+                        note?: string;
+                        tags?: string;
+                        collectionId?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The new bookmark. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Bookmark"];
+                    };
+                };
+                /** @description No file or invalid fields (VALIDATION_FAILED). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description File too large (FILE_TOO_LARGE). */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bookmarks/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The uploaded file of a bookmark
+         * @description PDFs, common images and plain text open in the browser; other types download. Owner only. Add `?download` to always download.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The file. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/octet-stream": string;
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No such bookmark, or no file (NOT_FOUND). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/users": {
         parameters: {
             query?: never;
@@ -8358,6 +8555,8 @@ export interface components {
              */
             remindAt: string | null;
             /** @default null */
+            file: components["schemas"]["BookmarkFile"] | null;
+            /** @default null */
             watch: components["schemas"]["PageWatch"] | null;
             /** Format: date-time */
             createdAt: string;
@@ -8382,6 +8581,12 @@ export interface components {
             archivedAt: string | null;
             size: number;
         } | null;
+        BookmarkFile: {
+            name: string;
+            mimeType: string;
+            size: number;
+            url: string;
+        };
         PageWatch: {
             /** Format: date-time */
             checkedAt: string | null;
@@ -8601,6 +8806,12 @@ export interface components {
                 /** Format: date-time */
                 remindAt?: string | null;
                 watched?: boolean;
+                file?: {
+                    name: string;
+                    mimeType: string;
+                    size: number;
+                    contentHash: string;
+                };
                 /** Format: date-time */
                 createdAt: string;
                 /** Format: date-time */
@@ -9322,6 +9533,13 @@ export interface components {
             url: string | null;
             /** Format: date-time */
             lastFetchedAt: string | null;
+        };
+        CreateNoteRequest: {
+            title: string;
+            /** @default  */
+            note: string;
+            tags?: string[];
+            collectionIds?: string[];
         };
         AdminUserList: {
             items: components["schemas"]["AdminUser"][];

@@ -44,6 +44,15 @@ export function fetchMetadataJob(deps: {
       const { db } = deps;
       const bookmark = db.select().from(bookmarks).where(eq(bookmarks.id, bookmarkId)).get();
       if (!bookmark || bookmark.status === 'trashed') return;
+      // Notes and uploads have no page to load (ADR 0060).
+      if (bookmark.type !== 'link') {
+        db.update(bookmarks)
+          .set({ metadataState: 'done' })
+          .where(eq(bookmarks.id, bookmarkId))
+          .run();
+        if (applyRules) enqueueApplyRules(db, bookmarkId);
+        return;
+      }
       const done = () => {
         if (!applyRules) return;
         enqueueApplyRules(db, bookmarkId);

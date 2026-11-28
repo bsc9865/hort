@@ -39,6 +39,8 @@ export function dueBookmarks(db: Db, now: Date, limit: number, userId?: string):
     .where(
       and(
         ne(bookmarks.status, 'trashed'),
+        // Notes and uploads have no web address (ADR 0060).
+        eq(bookmarks.type, 'link'),
         userId ? eq(bookmarks.userId, userId) : undefined,
         // Users who turned the checker off (JSON false is 0; missing means on).
         sql`coalesce(json_extract(${users.settings}, '$.linkCheckEnabled'), 1) <> 0`,
@@ -184,7 +186,13 @@ export function scheduleAll(db: Db, userId: string, now = new Date()): number {
     db
       .select({ n: sql<number>`count(*)` })
       .from(bookmarks)
-      .where(and(eq(bookmarks.userId, userId), ne(bookmarks.status, 'trashed')))
+      .where(
+        and(
+          eq(bookmarks.userId, userId),
+          ne(bookmarks.status, 'trashed'),
+          eq(bookmarks.type, 'link'),
+        ),
+      )
       .get()?.n ?? 0
   );
 }

@@ -32,6 +32,7 @@ import { usageRoutes } from './routes/usage.js';
 import { mcpRoutes } from './routes/mcp.js';
 import { watchRoutes } from './routes/watch.js';
 import { feedRoutes } from './routes/feeds.js';
+import { fileCsp, uploadRoutes } from './routes/uploads.js';
 import { ruleRoutes } from './routes/rules.js';
 import { webhookRoutes } from './routes/webhooks.js';
 import { adminUserRoutes } from './routes/admin-users.js';
@@ -105,6 +106,10 @@ export function createApp(deps: AppDeps) {
     if (c.res.headers.get('content-type') === 'image/svg+xml') {
       c.res.headers.set('Content-Security-Policy', SVG_CSP);
     }
+    // Uploaded files (ADR 0060): sandboxed; PDFs keep the browser's viewer working.
+    if (/^\/api\/bookmarks\/[^/]+\/file$/.test(c.req.path) && c.res.ok) {
+      c.res.headers.set('Content-Security-Policy', fileCsp(c.res.headers.get('content-type')));
+    }
   });
   // Strict CSP: the web app loads nothing from third parties (privacy principle).
   app.use(
@@ -149,6 +154,7 @@ export function createApp(deps: AppDeps) {
   api.route('/', usageRoutes());
   api.route('/', watchRoutes());
   api.route('/', feedRoutes());
+  api.route('/', uploadRoutes(deps.config.uploadMaxBytes));
   // Tool calls re-enter the whole app, so every API middleware applies to them as well.
   api.route(
     '/',

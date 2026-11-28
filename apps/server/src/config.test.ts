@@ -16,6 +16,7 @@ describe('loadConfig', () => {
       archive: true,
       chromiumPath: undefined,
       aiDisabled: false,
+      uploadMaxBytes: 25 * 1024 * 1024,
     });
   });
 

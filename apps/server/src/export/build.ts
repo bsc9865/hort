@@ -155,6 +155,16 @@ export function buildExport(db: DbExecutor, userId: string, appVersion: string):
     lastOpenedAt: isoOrNull(b.lastOpenedAt),
     remindAt: isoOrNull(b.remindAt),
     ...(watchedIds.has(b.id) ? { watched: true } : {}),
+    ...(b.fileId && b.fileName
+      ? {
+          file: {
+            name: b.fileName,
+            mimeType: b.fileMime ?? 'application/octet-stream',
+            size: b.fileSize ?? 0,
+            contentHash: b.fileId,
+          },
+        }
+      : {}),
     trashedAt: isoOrNull(b.trashedAt),
     createdAt: iso(b.createdAt),
     updatedAt: iso(b.updatedAt),

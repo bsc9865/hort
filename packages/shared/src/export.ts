@@ -62,6 +62,18 @@ export const exportBookmarkSchema = z.object({
   remindAt: timestamp.nullable().optional(),
   /** The page is watched for changes (since Hort 2026-11; ADR 0055). */
   watched: z.boolean().optional(),
+  /**
+   * Uploaded file (since Hort 2026-11, ADR 0060): its metadata; the file itself is in the data
+   * directory (`uploads/<contentHash>`) and in the backup ZIP, not in this export.
+   */
+  file: z
+    .object({
+      name: z.string().max(255),
+      mimeType: z.string().max(255),
+      size: z.number().int().nonnegative(),
+      contentHash: z.string().regex(/^[0-9a-f]{64}$/),
+    })
+    .optional(),
   createdAt: timestamp,
   updatedAt: timestamp,
   tags: z.array(z.object({ tagId: id, origin: tagOriginSchema, confirmed: z.boolean() })),

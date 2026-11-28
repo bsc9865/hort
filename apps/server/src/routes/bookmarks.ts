@@ -628,6 +628,11 @@ export function bookmarkRoutes() {
       ...changes
     } = c.req.valid('json');
     const urlChanged = changes.url !== undefined && changes.url !== existing.url;
+    if (urlChanged && existing.type !== 'link') {
+      throw new AppError('VALIDATION_FAILED', 'Notes and uploaded files have no web address', [
+        { path: ['url'], code: 'not_a_link' },
+      ]);
+    }
 
     const row = db.transaction((tx) => {
       const updated = tx

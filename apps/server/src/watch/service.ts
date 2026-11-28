@@ -51,6 +51,13 @@ export function loadWatches(db: DbExecutor, bookmarkIds: string[]): Map<string, 
 
 /** Starts (due right away, for the baseline) or stops watching; returns whether it changed. */
 export function setWatch(db: DbExecutor, userId: string, bookmarkId: string, on: boolean): boolean {
+  const type = db
+    .select({ type: bookmarks.type })
+    .from(bookmarks)
+    .where(eq(bookmarks.id, bookmarkId))
+    .get()?.type;
+  // Only web pages can change (notes and uploads have no address, ADR 0060).
+  if (on && type !== 'link') return false;
   const existing = db
     .select()
     .from(pageWatches)

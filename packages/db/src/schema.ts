@@ -274,6 +274,11 @@ export const bookmarks = sqliteTable(
     trashedAt: timestamp('trashed_at'),
     /** Resurface the bookmark on this date (reminder, ADR 0051); null = none. */
     remindAt: timestamp('remind_at'),
+    /** Uploaded file (ADR 0060): SHA-256 in DATA_DIR/uploads, original name, type, size. */
+    fileId: text('file_id'),
+    fileName: text('file_name'),
+    fileMime: text('file_mime'),
+    fileSize: integer('file_size'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

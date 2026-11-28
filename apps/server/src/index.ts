@@ -52,6 +52,8 @@ function main() {
     if (purged > 0) logger.info('Emptied expired trash', { deleted: purged });
     const expiredUndo = purgeExpiredAuditLog(database.db);
     if (expiredUndo > 0) logger.info('Removed expired undo entries', { removed: expiredUndo });
+    const removedUploads = services.uploads.sweep(database.db);
+    if (removedUploads > 0) logger.info('Removed unused uploads', { removed: removedUploads });
     const swept = sweepArchiveFiles(database.db, services.archive.files);
     if (swept > 0) logger.info('Removed unused archive files', { removed: swept });
     // Change detection (ADR 0055): due watched pages, hourly.

@@ -35,6 +35,15 @@ export function toApiBookmark(
     trashedAt: row.status === 'trashed' ? (row.trashedAt?.toISOString() ?? null) : null,
     remindAt: row.remindAt?.toISOString() ?? null,
     watch: relations.watch,
+    file:
+      row.fileId && row.fileName
+        ? {
+            name: row.fileName,
+            mimeType: row.fileMime ?? 'application/octet-stream',
+            size: row.fileSize ?? 0,
+            url: `/api/bookmarks/${row.id}/file`,
+          }
+        : null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };

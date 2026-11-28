@@ -72,6 +72,13 @@ export function enqueueArchive(
   bookmarkId: string,
   priority = PRIORITY_ON_SAVE,
 ): void {
+  // Notes and uploads have no web page to archive (ADR 0060).
+  const type = db
+    .select({ type: bookmarks.type })
+    .from(bookmarks)
+    .where(eq(bookmarks.id, bookmarkId))
+    .get()?.type;
+  if (type !== 'link') return;
   markPending(db, [bookmarkId]);
   enqueueJob(
     db,

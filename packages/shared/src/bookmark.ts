@@ -40,6 +40,20 @@ export const BOOKMARK_NOTE_MAX = 100_000;
 /** Statuses a client may set directly; trashing goes through DELETE. */
 export const editableBookmarkStatusSchema = z.enum(['active', 'catalog']);
 
+/** Largest upload by default (ADR 0060); the admin can change it with UPLOAD_MAX_MB. */
+export const UPLOAD_MAX_MB_DEFAULT = 25;
+
+export const bookmarkFileSchema = z
+  .object({
+    name: z.string(),
+    mimeType: z.string(),
+    size: z.number().int().nonnegative(),
+    /** Same-origin download/view URL (owner only). */
+    url: z.string(),
+  })
+  .meta({ id: 'BookmarkFile' });
+export type BookmarkFile = z.infer<typeof bookmarkFileSchema>;
+
 export const bookmarkSchema = z
   .object({
     id: z.string(),
@@ -93,6 +107,8 @@ export const bookmarkSchema = z
     trashedAt: z.iso.datetime().nullable(),
     /** Reminder: the bookmark resurfaces on this date (ADR 0051); null = none. */
     remindAt: z.iso.datetime().nullable().default(null),
+    /** The uploaded file of `image`, `pdf` and `file` bookmarks (ADR 0060); null for others. */
+    file: z.union([bookmarkFileSchema, z.null()]).default(null),
     /** Change detection (ADR 0055); null when the page is not watched. */
     watch: z.union([pageWatchSchema, z.null()]).default(null),
     createdAt: z.iso.datetime(),
@@ -103,6 +119,18 @@ export type Bookmark = z.infer<typeof bookmarkSchema>;
 
 /** A reminder date: ISO date-time with offset, e.g. 2026-12-24T08:00:00.000Z. */
 export const remindAtSchema = z.iso.datetime({ offset: true });
+
+/** A note: a bookmark without a web address (ADR 0060). */
+export const createNoteRequestSchema = z
+  .object({
+    title: z.string().trim().min(1).max(BOOKMARK_TITLE_MAX),
+    /** Markdown. */
+    note: z.string().max(BOOKMARK_NOTE_MAX).default(''),
+    tags: tagListSchema.optional(),
+    collectionIds: collectionIdListSchema.optional(),
+  })
+  .meta({ id: 'CreateNoteRequest' });
+export type CreateNoteRequest = z.infer<typeof createNoteRequestSchema>;
 
 export const createBookmarkRequestSchema = z
   .object({

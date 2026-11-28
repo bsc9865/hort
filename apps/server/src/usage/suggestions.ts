@@ -55,7 +55,7 @@ export function usageSuggestions(db: Db, user: UserRow, now = Date.now()): Usage
   const cockpitIds = ids(
     db,
     `SELECT b.id AS id FROM bookmarks b
-     WHERE b.user_id = ? AND b.status <> 'trashed' AND b.open_count >= ?
+     WHERE b.user_id = ? AND b.status <> 'trashed' AND b.type = 'link' AND b.open_count >= ?
        AND b.last_opened_at >= ? AND ${notInCockpit} AND ${notDismissed('cockpit')}
      ORDER BY b.open_count DESC, b.last_opened_at DESC LIMIT ?`,
     [

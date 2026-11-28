@@ -21,6 +21,7 @@ import { SsrfProxy } from './archive/proxy.js';
 import { safeFetch } from './fetch/safe-fetch.js';
 import { watchPagesJob } from './watch/job.js';
 import type { PageFetcher } from './watch/service.js';
+import { UploadStore } from './uploads/store.js';
 import { defaultIsAllowedAddress } from './fetch/safe-fetch.js';
 
 export interface Services {
@@ -38,6 +39,8 @@ export interface Services {
   ai: { cache: VectorCache };
   /** Change detection (ADR 0055): how watched pages are fetched. */
   watch: { fetchPage: PageFetcher };
+  /** Uploaded files (ADR 0060). */
+  uploads: UploadStore;
 }
 
 export interface ServiceOverrides {
@@ -130,5 +133,6 @@ export function createServices(
     archive: { available: browser !== null, files: archiveFiles, browser },
     ai: { cache: vectorCache },
     watch: { fetchPage },
+    uploads: new UploadStore(join(config.dataDir, 'uploads')),
   };
 }

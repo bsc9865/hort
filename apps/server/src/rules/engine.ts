@@ -126,6 +126,8 @@ function collectionUsable(db: DbExecutor, userId: string, collectionId: string):
 
 interface State {
   status: 'active' | 'catalog' | 'trashed';
+  /** Only web links go into the cockpit or the archive (ADR 0060). */
+  isLink: boolean;
   trashedAt: Date | null;
   readState: 'unread' | 'reading' | 'read';
   pinned: boolean;
@@ -143,6 +145,7 @@ function loadState(db: DbExecutor, ids: string[]): Map<string, State> {
       .select({
         id: bookmarks.id,
         status: bookmarks.status,
+        type: bookmarks.type,
         trashedAt: bookmarks.trashedAt,
         readState: bookmarks.readState,
         pinned: bookmarks.pinned,
@@ -150,8 +153,10 @@ function loadState(db: DbExecutor, ids: string[]): Map<string, State> {
       .from(bookmarks)
       .where(inArray(bookmarks.id, part))
       .all()) {
+      const { type, ...rest } = row;
       state.set(row.id, {
-        ...row,
+        ...rest,
+        isLink: type === 'link',
         tagKeys: new Set(),
         collectionIds: new Set(),
         groupIds: new Set(),
@@ -204,9 +209,9 @@ function changes(action: RuleAction, s: State, archiveAvailable: boolean): boole
     case 'moveToCollection':
       return s.collectionIds.size !== 1 || !s.collectionIds.has(action.collectionId);
     case 'addToGroup':
-      return !s.groupIds.has(action.groupId);
+      return s.isLink && !s.groupIds.has(action.groupId);
     case 'archive':
-      return archiveAvailable && !s.hasArchive;
+      return archiveAvailable && s.isLink && !s.hasArchive;
     case 'moveToCatalog':
       return s.status === 'active';
     case 'markRead':
