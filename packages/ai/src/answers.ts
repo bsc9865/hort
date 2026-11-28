@@ -88,3 +88,93 @@ export function citedSources(answer: string, count: number): number[] {
   }
   return seen;
 }
+
+/** Bookmarks without a collection shown to the model at once (ADR 0064). */
+export const ORGANIZE_BATCH = 60;
+
+/**
+ * Asks where bookmarks without a collection belong (ADR 0064): one of the existing collection
+ * paths, or a new collection, or nowhere. JSON answer with the bookmark numbers.
+ */
+export function organizePrompt(
+  items: { title: string; site: string; tags: string[] }[],
+  collections: string[],
+  locale: string,
+): ChatMessage[] {
+  const language = LANGUAGE[locale] ?? 'English';
+  return [
+    {
+      role: 'system',
+      content: [
+        'You sort bookmarks into the collections (folders) of a personal bookmark manager.',
+        'For each numbered bookmark, choose the best fitting existing collection path exactly as written.',
+        `If none fits but several bookmarks share a clear topic, you may propose a new top-level collection named "NEW: <name>" (name in ${language}, short).`,
+        'Leave out bookmarks that fit nowhere. Do not invent bookmark numbers.',
+        'Answer with JSON only, like {"assign": [{"b": 1, "c": "Work / Tools"}, {"b": 2, "c": "NEW: Recipes"}]}.',
+      ].join(' '),
+    },
+    {
+      role: 'user',
+      content: [
+        collections.length > 0
+          ? `Existing collections:\n${collections.map((c) => `- ${c}`).join('\n')}`
+          : 'There are no collections yet.',
+        '',
+        'Bookmarks:',
+        ...items.map(
+          (item, index) =>
+            `${String(index + 1)}. ${item.title} (${item.site})${item.tags.length > 0 ? ` #${item.tags.join(' #')}` : ''}`,
+        ),
+      ].join('\n'),
+    },
+  ];
+}
+
+export type OrganizeTarget = { kind: 'existing'; path: string } | { kind: 'new'; name: string };
+
+/**
+ * The model's assignments, validated: known bookmark numbers (each once), existing paths
+ * (case-insensitive) or "NEW: name" (at most 60 characters).
+ */
+export function parseOrganizeAnswer(
+  text: string,
+  count: number,
+  collections: string[],
+): { index: number; target: OrganizeTarget }[] {
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  if (start === -1 || end < start) return [];
+  let json: unknown;
+  try {
+    json = JSON.parse(text.slice(start, end + 1));
+  } catch {
+    // Not JSON: no proposals.
+    return [];
+  }
+  const assign = (json as { assign?: unknown }).assign;
+  if (!Array.isArray(assign)) return [];
+  const byKey = new Map(collections.map((path) => [path.toLowerCase(), path]));
+  const seen = new Set<number>();
+  const result: { index: number; target: OrganizeTarget }[] = [];
+  for (const entry of assign) {
+    const b = (entry as { b?: unknown }).b;
+    const c = (entry as { c?: unknown }).c;
+    if (typeof b !== 'number' || !Number.isInteger(b) || b < 1 || b > count || seen.has(b))
+      continue;
+    if (typeof c !== 'string') continue;
+    const value = c.trim();
+    const fresh = /^new:\s*(.+)$/i.exec(value);
+    let target: OrganizeTarget | null = null;
+    if (fresh?.[1]) {
+      const name = fresh[1].replace(/[/\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+      if (name !== '') target = { kind: 'new', name };
+    } else {
+      const path = byKey.get(value.toLowerCase());
+      if (path) target = { kind: 'existing', path };
+    }
+    if (!target) continue;
+    seen.add(b);
+    result.push({ index: b - 1, target });
+  }
+  return result;
+}

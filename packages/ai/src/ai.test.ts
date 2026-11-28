@@ -9,6 +9,8 @@ import {
   citedSources,
   cleanSummary,
   normalize,
+  organizePrompt,
+  parseOrganizeAnswer,
   parseTagAnswer,
   summaryPrompt,
   reciprocalRankFusion,
@@ -270,5 +272,29 @@ describe('summaries and answers', () => {
     expect(messages.map((m) => m.role)).toEqual(['system', 'user', 'assistant', 'user']);
     expect(citedSources('Rust uses ownership [1][1], unlike Go [2] and [7].', 2)).toEqual([1, 2]);
     expect(askPrompt('x', [], [], 'en')[0]?.content).toContain('no matching sources');
+  });
+});
+
+describe('organizing', () => {
+  it('lists collections and numbered bookmarks for the model', () => {
+    const [, user] = organizePrompt(
+      [{ title: 'Pasta', site: 'food.example', tags: ['italian'] }],
+      ['Cooking', 'Work / Tools'],
+      'de',
+    );
+    expect(user?.content).toContain('- Work / Tools');
+    expect(user?.content).toContain('1. Pasta (food.example) #italian');
+  });
+
+  it('keeps only valid assignments to existing or new collections', () => {
+    const answer = `Here: {"assign": [
+      {"b": 1, "c": "cooking"}, {"b": 2, "c": "NEW: Travel / Asia"}, {"b": 2, "c": "Cooking"},
+      {"b": 3, "c": "Unknown"}, {"b": 9, "c": "Cooking"}, {"b": "4", "c": "Cooking"},
+      {"b": 5, "c": "new:  "}]}`;
+    expect(parseOrganizeAnswer(answer, 5, ['Cooking', 'Work / Tools'])).toEqual([
+      { index: 0, target: { kind: 'existing', path: 'Cooking' } },
+      { index: 1, target: { kind: 'new', name: 'Travel Asia' } },
+    ]);
+    expect(parseOrganizeAnswer('no json', 3, [])).toEqual([]);
   });
 });
