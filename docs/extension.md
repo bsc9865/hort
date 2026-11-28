@@ -76,6 +76,12 @@ by default a new one named "Tabs of <date>" – and save them in one go. The fir
 browser asks for access to your tabs (needed to read their addresses); in Firefox the popup may
 close while asking, just open it again.
 
+### Restore a session
+
+**Open a collection as tabs** opens the web links of a collection (at most 100, newest first) in a
+new browser window – so "Save all tabs" and this button together save and restore tab sessions.
+Opening tabs needs no extra permission.
+
 ### Cockpit as new tab (new-tab variant)
 
 Every new tab shows your cockpit: tabs, groups and links (read only), with the quick filter

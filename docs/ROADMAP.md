@@ -147,7 +147,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 
 **Sessions & tabs**
 
-- [ ] P4 Save/restore tab sessions; session as collection
+- [x] P4 Save/restore tab sessions; session as collection
 
 ## Phase 4 – Polish & reach
 
