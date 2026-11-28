@@ -82,7 +82,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 - [x] P2 Reader view with typography settings, progress, read state
 - [x] P2 Highlights with colors and notes; highlight list per bookmark and global
 - [x] P2 Full-text search inside archived content
-- [ ] P3 Optional Wayback Machine snapshot on save (per-collection setting)
+- [x] P3 Optional Wayback Machine snapshot on save (per-collection setting) – opt-in lookup of copies for dead links (ADR 0061); saving to archive.org deliberately left out
 - [x] P3 Dead link → automatically offer archived copy; redirect detection updates URL (with confirmation)
 - [x] P3 Content-change detection (snapshot hash diff) with notification
 
