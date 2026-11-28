@@ -4918,6 +4918,54 @@
         ],
         "additionalProperties": false
       },
+      "CleanupSuggestions": {
+        "type": "object",
+        "properties": {
+          "tagGroups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "target": {
+                  "$ref": "#/components/schemas/Tag"
+                },
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Tag"
+                  }
+                }
+              },
+              "required": [
+                "target",
+                "sources"
+              ]
+            }
+          },
+          "unusedTags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Tag"
+            }
+          },
+          "emptyCollections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CollectionSummary"
+            }
+          },
+          "duplicateGroups": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "tagGroups",
+          "unusedTags",
+          "emptyCollections",
+          "duplicateGroups"
+        ]
+      },
       "Rediscover": {
         "type": "object",
         "properties": {
@@ -12082,6 +12130,45 @@
           },
           "404": {
             "description": "No such bookmark (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/suggestions/cleanup": {
+      "get": {
+        "tags": [
+          "Bookmarks"
+        ],
+        "summary": "Cleanup assistant: tags, collections, duplicates",
+        "description": "Proposals to review (ADR 0056): tags that look alike (case, accents, separators, plural \"s\") with the most used one as merge target, tags on no bookmark, empty collections, and how many duplicate groups exist. Apply them with POST /tags/merge, DELETE /tags/{id} (both undoable), DELETE /collections/{id} and the duplicates page.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The proposals.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanupSuggestions"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
             "content": {
               "application/json": {
                 "schema": {

@@ -118,7 +118,7 @@ const smartParentError = () =>
   ]);
 
 /** The listing with paths and bookmark counts (trash excluded; smart lists: their matches). */
-function listing(db: Db, userId: string) {
+export function listing(db: Db, userId: string) {
   const counts = db
     .select({ collectionId: bookmarkCollections.collectionId, count: sql<number>`count(*)` })
     .from(bookmarkCollections)

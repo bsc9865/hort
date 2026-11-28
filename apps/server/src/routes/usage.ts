@@ -1,6 +1,7 @@
 import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
 import { and, bookmarks, eq } from '@hort/db';
 import {
+  cleanupSuggestionsSchema,
   dismissUsageSuggestionSchema,
   rediscoverQuerySchema,
   rediscoverSchema,
@@ -9,6 +10,7 @@ import {
 import type { AppEnv } from '../app.js';
 import { requireUser } from '../auth/require-user.js';
 import { AppError } from '../errors.js';
+import { cleanupSuggestions } from '../usage/cleanup.js';
 import { rediscover } from '../usage/rediscover.js';
 import { dismissUsageSuggestion, usageSuggestions } from '../usage/suggestions.js';
 import { json, jsonBody, jsonError, security } from './openapi.js';
@@ -59,6 +61,20 @@ const rediscoverRoute = createRoute({
   },
 });
 
+const cleanupRoute = createRoute({
+  method: 'get',
+  path: '/suggestions/cleanup',
+  tags: ['Bookmarks'],
+  summary: 'Cleanup assistant: tags, collections, duplicates',
+  description:
+    'Proposals to review (ADR 0056): tags that look alike (case, accents, separators, plural "s") with the most used one as merge target, tags on no bookmark, empty collections, and how many duplicate groups exist. Apply them with POST /tags/merge, DELETE /tags/{id} (both undoable), DELETE /collections/{id} and the duplicates page.',
+  security,
+  responses: {
+    200: json(cleanupSuggestionsSchema, 'The proposals.'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+  },
+});
+
 export function usageRoutes() {
   const router = new OpenAPIHono<AppEnv>();
 
@@ -79,6 +95,11 @@ export function usageRoutes() {
     if (!own) throw new AppError('NOT_FOUND', 'Bookmark not found');
     dismissUsageSuggestion(db, bookmarkId, kind);
     return c.body(null, 204);
+  });
+
+  router.openapi(cleanupRoute, (c) => {
+    const user = requireUser(c);
+    return c.json(cleanupSuggestions(c.var.deps.db, user.id), 200);
   });
 
   router.openapi(rediscoverRoute, (c) => {

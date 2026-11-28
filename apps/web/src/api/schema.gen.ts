@@ -5768,6 +5768,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/suggestions/cleanup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cleanup assistant: tags, collections, duplicates
+         * @description Proposals to review (ADR 0056): tags that look alike (case, accents, separators, plural "s") with the most used one as merge target, tags on no bookmark, empty collections, and how many duplicate groups exist. Apply them with POST /tags/merge, DELETE /tags/{id} (both undoable), DELETE /collections/{id} and the duplicates page.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The proposals. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CleanupSuggestions"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/rediscover": {
         parameters: {
             query?: never;
@@ -8853,6 +8901,15 @@ export interface components {
             bookmarkId: string;
             /** @enum {string} */
             kind: "cockpit" | "catalog";
+        };
+        CleanupSuggestions: {
+            tagGroups: {
+                target: components["schemas"]["Tag"];
+                sources: components["schemas"]["Tag"][];
+            }[];
+            unusedTags: components["schemas"]["Tag"][];
+            emptyCollections: components["schemas"]["CollectionSummary"][];
+            duplicateGroups: number;
         };
         Rediscover: {
             due: components["schemas"]["Bookmark"][];
