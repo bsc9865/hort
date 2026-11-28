@@ -210,7 +210,7 @@ archived pages and – with a read-and-write API token – add or tag bookmarks.
 
 Hort counts when you open a bookmark from Hort (only on your server; can be turned off).
 **Library → Tidy up** suggests often used links for the cockpit and long unused ones for the
-catalog. **Library → Rediscover** shows due reminders (set a date on any bookmark), what you
+catalog, and proposes merging look-alike tags and removing unused tags and empty collections. **Library → Rediscover** shows due reminders (set a date on any bookmark), what you
 saved on this day in earlier years and a few random finds.
 
 ## Rules

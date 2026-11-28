@@ -127,7 +127,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 - [x] P3 Tag suggestions (confirm/reject, learns from confirmations)
 - [ ] P3 Summaries of archived pages
 - [ ] P3 Chat with your library ("what did I save about …"), answers cite bookmarks
-- [ ] P3 Cleanup assistant: proposes merges, tag consolidation, collection restructuring as a reviewable diff
+- [x] P3 Cleanup assistant: proposes merges, tag consolidation, collection restructuring as a reviewable diff – rule-based done (ADR 0056); AI-based collection restructuring open
 
 **Rediscovery – no more bookmark graveyard**
 
