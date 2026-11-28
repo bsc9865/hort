@@ -132,7 +132,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 **Rediscovery – no more bookmark graveyard**
 
 - [x] P3 Usage tracking per link (open count, last opened) – local only
-- [ ] P3 Auto-suggestions: frequently used → dashboard; unused for N months → catalog (always as suggestion)
+- [x] P3 Auto-suggestions: frequently used → dashboard; unused for N months → catalog (always as suggestion)
 - [ ] P3 Reminders / resurface date per bookmark; weekly digest (in-app, optional email)
 - [ ] P3 "On this day" and random rediscovery widget
 - [ ] P4 Spaced-repetition review for highlights
