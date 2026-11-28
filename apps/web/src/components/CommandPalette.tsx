@@ -11,6 +11,7 @@ import { changeLocale } from '../i18n.js';
 import { fuzzyScore } from '../lib/fuzzy.js';
 import { THEMES, setTheme } from '../lib/theme.js';
 import { useDebounced } from '../lib/use-debounced.js';
+import { recordOpen } from '../lib/opens.js';
 import { hostname } from '../lib/url.js';
 
 type GroupKey = 'actions' | 'collections' | 'tabs' | 'bookmarks';
@@ -230,6 +231,7 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
               meta: hostname(bookmark.url),
               run: run(() => {
                 window.open(bookmark.url, '_blank', 'noopener,noreferrer');
+                recordOpen(bookmark.id);
               }),
             })),
           ]

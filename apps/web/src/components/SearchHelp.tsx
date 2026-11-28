@@ -13,6 +13,7 @@ export function SearchHelp() {
     t('search.helpIs'),
     t('search.helpType'),
     t('search.helpDate'),
+    t('search.helpUsage'),
     t('search.helpArchive'),
   ];
   return (

@@ -19,6 +19,7 @@ import { TrashSettings } from '../../components/TrashSettings.js';
 import { LinkCheckSettings } from '../../components/LinkCheckSettings.js';
 import { ArchiveSettings } from '../../components/ArchiveSettings.js';
 import { AiAdminSection, AiPersonalSection } from '../../components/AiSection.js';
+import { UsageSettings } from '../../components/UsageSettings.js';
 
 export const Route = createFileRoute('/_app/settings')({ component: SettingsPage });
 
@@ -44,6 +45,7 @@ function SettingsPage() {
       <ExportSection />
       <TrashSettings />
       <LinkCheckSettings />
+      <UsageSettings />
       <ArchiveSettings />
       <AiPersonalSection />
       <BookmarkletSection />

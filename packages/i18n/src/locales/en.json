@@ -144,7 +144,9 @@
     "searchTag": "#{{tag}} – show all bookmarks with this tag",
     "cockpitGroup": "Also add to the cockpit",
     "cockpitGroupNone": "No",
-    "cockpitGroupHint": "Links in the cockpit are always in the library, not in the catalog."
+    "cockpitGroupHint": "Links in the cockpit are always in the library, not in the catalog.",
+    "openedStats_one": "opened once, last on {{date}}",
+    "openedStats_other": "opened {{count}} times, last on {{date}}"
   },
   "import": {
     "title": "Import",
@@ -322,7 +324,8 @@
     "helpDate": "after:2024-01-01 · before:2025-01-01 (date saved)",
     "helpType": "type:link · type:note · type:pdf (bookmark type)",
     "helpArchive": "archive:only (words only in archived pages) · archive:no (everywhere else)",
-    "fromArchive": "In the archived page:"
+    "fromArchive": "In the archived page:",
+    "helpUsage": "opened:30d · -opened:6m (not opened for 6 months) · opens:5 · is:unopened"
   },
   "catalog": {
     "viewsLabel": "Library views",
@@ -1451,5 +1454,11 @@
     "suggestTags": "Suggest tags",
     "suggesting": "Asking the model …",
     "noSuggestions": "No new suggestions."
+  },
+  "usage": {
+    "title": "Usage",
+    "intro": "Hort counts how often and when you open a bookmark from Hort (list, cockpit, command palette, extension). This stays on your server and is used for search (opens:, opened:).",
+    "trackOpens": "Count when bookmarks are opened",
+    "saved": "Saved."
   }
 }

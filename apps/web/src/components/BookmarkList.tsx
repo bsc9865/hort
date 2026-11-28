@@ -30,6 +30,7 @@ import { dashboardKeys } from '../api/dashboard.js';
 import { checkLink, linkCheckKeys } from '../api/link-checks.js';
 import { useTagColors } from '../api/tags.js';
 import { SuggestedTags } from './TagSuggestions.js';
+import { openTracking } from '../lib/opens.js';
 import { PALETTE_BG } from '../lib/palette.js';
 import { Markdown } from '../lib/markdown.js';
 import { hostname } from '../lib/url.js';
@@ -269,6 +270,7 @@ function BookmarkItem({
             target="_blank"
             rel="noopener noreferrer"
             className="font-medium hover:underline"
+            {...openTracking(bookmark.id)}
           >
             {highlight?.title ? <Highlighted text={highlight.title} /> : name}
             <span className="sr-only"> {t('bookmarks.opensInNewTab')}</span>
@@ -289,6 +291,17 @@ function BookmarkItem({
             <time dateTime={bookmark.createdAt}>
               {t('bookmarks.savedOn', { date: formatDate(date) })}
             </time>
+            {bookmark.openCount > 0 && bookmark.lastOpenedAt ? (
+              <>
+                {' · '}
+                <time dateTime={bookmark.lastOpenedAt}>
+                  {t('bookmarks.openedStats', {
+                    count: bookmark.openCount,
+                    date: formatDate(new Date(bookmark.lastOpenedAt)),
+                  })}
+                </time>
+              </>
+            ) : null}
           </p>
           {trashedAt ? (
             <p className="text-sm text-muted">

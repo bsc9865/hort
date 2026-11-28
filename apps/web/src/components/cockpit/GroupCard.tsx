@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { displayItems } from '../../lib/cockpit-order.js';
 import { PALETTE_BG, PALETTE_BORDER_TOP } from '../../lib/palette.js';
 import { hostname } from '../../lib/url.js';
+import { openTracking } from '../../lib/opens.js';
 import { Button } from '../Button.js';
 
 export const itemTitle = (item: DashboardItem) =>
@@ -70,6 +71,7 @@ function SortableLink({
         rel="noopener noreferrer"
         draggable={false}
         data-dashboard-link=""
+        {...openTracking(bookmark.id)}
         className="flex items-center gap-2 rounded px-1.5 py-1 text-sm hover:bg-bg"
       >
         {bookmark.faviconUrl ? (
