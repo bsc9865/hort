@@ -194,8 +194,22 @@ Operators: `tag:`, `site:`, `url:`, `in:` (collection), `is:unread|read|pinned|c
 Off by default. An administrator can connect a model server – **Ollama** on your own machine
 (recommended) or any **OpenAI-compatible** API with your own key – under **Settings → AI**.
 Then the search also finds bookmarks by meaning ("automobile" finds your car articles), and every
-bookmark offers **Similar**. Nothing is sent anywhere else; `AI_DISABLED=true` removes AI
-completely. Setup and privacy: [docs/ai.md](docs/ai.md).
+bookmark offers **Similar**. With a chat model, new bookmarks get **tag suggestions** you accept or
+reject. Nothing is sent anywhere else; `AI_DISABLED=true` removes AI completely. Setup and
+privacy: [docs/ai.md](docs/ai.md).
+
+## AI assistants (MCP)
+
+Hort is an MCP server at `/api/mcp`: Claude and other assistants can search your bookmarks, read
+archived pages and – with a read-and-write API token – add or tag bookmarks. Setup:
+[docs/mcp.md](docs/mcp.md).
+
+## Rediscover and tidy up
+
+Hort counts when you open a bookmark from Hort (only on your server; can be turned off).
+**Library → Tidy up** suggests often used links for the cockpit and long unused ones for the
+catalog. **Library → Rediscover** shows due reminders (set a date on any bookmark), what you
+saved on this day in earlier years and a few random finds.
 
 ## Rules
 
