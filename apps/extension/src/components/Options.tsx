@@ -155,7 +155,7 @@ export function Options({ deps }: { deps: OptionsDeps }) {
         <button
           type="submit"
           disabled={busy}
-          className="self-start rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-fg hover:opacity-90 disabled:opacity-60"
+          className="self-start rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-fg hover:brightness-95 disabled:opacity-60"
         >
           {busy ? t('extension.connecting') : t('extension.connect')}
         </button>

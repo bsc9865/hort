@@ -292,7 +292,7 @@ function SaveTabsForm({
       <button
         type="submit"
         disabled={saving || invalid}
-        className="self-end rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-fg hover:opacity-90 disabled:opacity-60"
+        className="self-end rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-fg hover:brightness-95 disabled:opacity-60"
       >
         {saving ? t('extension.saving') : t('extension.tabsSave', { count })}
       </button>

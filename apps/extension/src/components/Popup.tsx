@@ -382,7 +382,7 @@ function SaveForm({ data, deps }: { data: Loaded; deps: PopupDeps }) {
           type="submit"
           disabled={saving}
           aria-describedby={`${id}-hint`}
-          className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-fg hover:opacity-90 disabled:opacity-60"
+          className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-fg hover:brightness-95 disabled:opacity-60"
         >
           {saving ? t('extension.saving') : existing ? t('extension.update') : t('extension.save')}
         </button>
