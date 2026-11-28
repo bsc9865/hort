@@ -103,7 +103,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 
 - [x] P1 Public read-only link for a collection or dashboard tab, optional password and expiry
 - [x] P2 Multi-user instance; shared collections with roles (viewer, editor, admin)
-- [ ] P4 RSS feed per collection / smart list
+- [x] P4 RSS feed per collection / smart list
 
 **Platform & integration**
 

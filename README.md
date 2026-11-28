@@ -182,6 +182,11 @@ collections, notes and cockpit places; the other copies go to the trash.
 password and an expiry. Visitors need no account and see titles, addresses and descriptions;
 notes and tags only if you enable them. Revoke links any time (Settings → Shared links).
 
+## Feeds
+
+Every collection and smart list can have a private **RSS feed** (the 50 newest bookmarks) for your
+feed reader; its secret address can be replaced or turned off at any time.
+
 ## Search
 
 <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd> opens the command palette: actions, collections, cockpit tabs and
