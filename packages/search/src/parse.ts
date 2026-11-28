@@ -24,6 +24,9 @@ export const IS_VALUES = [
   'archived',
   /** Never opened (usage tracking, ADR 0049). */
   'unopened',
+  /** Has a reminder / the reminder date has come (ADR 0051). */
+  'reminder',
+  'due',
 ] as const;
 export type IsValue = (typeof IS_VALUES)[number];
 

@@ -170,6 +170,10 @@ function buildSearch(db: Db, userId: string, query: ParsedQuery, onlyIds?: strin
             };
           case 'unopened':
             return { sql: 'b.open_count = 0', params: [] };
+          case 'reminder':
+            return { sql: 'b.remind_at IS NOT NULL', params: [] };
+          case 'due':
+            return { sql: 'b.remind_at <= ?', params: [Date.now()] };
         }
         return null;
       case 'type':
