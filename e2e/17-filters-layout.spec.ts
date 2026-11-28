@@ -67,7 +67,9 @@ test('filters write search operators and combine', async ({ page }) => {
 });
 
 test('filters inside a collection keep the collection', async ({ page }) => {
-  const res = await page.request.post('/api/collections', { data: { name: 'Filter Box' } });
+  // A unique name: a retry must not find the collection of the first attempt as well.
+  const name = `Filter Box ${String(Date.now())}`;
+  const res = await page.request.post('/api/collections', { data: { name } });
   const { id } = (await res.json()) as { id: string };
   await page.request.post('/api/bookmarks', {
     data: {
@@ -79,7 +81,7 @@ test('filters inside a collection keep the collection', async ({ page }) => {
   });
   await page.goto(`/library?collection=${id}`);
   await page.getByRole('region', { name: 'Filters' }).getByLabel('Tag').selectOption('filtertag');
-  await expect(searchBox(page)).toHaveValue('in:"Filter Box" tag:filtertag');
+  await expect(searchBox(page)).toHaveValue(`in:"${name}" tag:filtertag`);
   await expect(results(page).getByRole('link', { name: /^Boxed Item/ })).toBeVisible();
   await expect(results(page).getByRole('link', { name: /^Filter Alpha/ })).toHaveCount(0);
 });

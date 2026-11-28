@@ -259,7 +259,10 @@ function LibraryPage() {
               </ul>
             </nav>
           )}
-          <FilterBar query={q} context={context} onChange={onFilter} />
+          {/* Inside a collection, filters need its name (in:"…"): wait until it is known. */}
+          {collectionId && collections.isPending ? null : (
+            <FilterBar query={q} context={context} onChange={onFilter} />
+          )}
           <div className="flex items-center justify-end gap-2 text-sm">
             <span id="layout-label" className="text-muted">
               {t('layout.label')}
