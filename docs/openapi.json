@@ -569,6 +569,14 @@
             ],
             "format": "date-time"
           },
+          "remindAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "default": null
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -757,6 +765,10 @@
               "maxLength": 64
             },
             "maxItems": 100
+          },
+          "remindAt": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "required": [
@@ -987,6 +999,13 @@
               "maxLength": 64
             },
             "maxItems": 100
+          },
+          "remindAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -1654,6 +1673,13 @@
                   "format": "date-time"
                 },
                 "trashedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "remindAt": {
                   "type": [
                     "string",
                     "null"
@@ -4832,6 +4858,59 @@
           "kind"
         ],
         "additionalProperties": false
+      },
+      "Rediscover": {
+        "type": "object",
+        "properties": {
+          "due": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Bookmark"
+            }
+          },
+          "upcoming": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Bookmark"
+            }
+          },
+          "onThisDay": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Bookmark"
+            }
+          },
+          "random": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Bookmark"
+            }
+          },
+          "week": {
+            "type": "object",
+            "properties": {
+              "saved": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "opened": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "saved",
+              "opened"
+            ]
+          }
+        },
+        "required": [
+          "due",
+          "upcoming",
+          "onThisDay",
+          "random",
+          "week"
+        ]
       },
       "AdminUserList": {
         "type": "object",
@@ -11885,6 +11964,71 @@
           },
           "404": {
             "description": "No such bookmark (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rediscover": {
+      "get": {
+        "tags": [
+          "Bookmarks"
+        ],
+        "summary": "Reminders, on this day, random picks",
+        "description": "Due and upcoming reminders (set `remindAt` on a bookmark), bookmarks saved on this calendar day in earlier years (pass `utcOffset` for your time zone), three random bookmarks (call again for others) and how many bookmarks you saved and opened in the last 7 days (ADR 0051).",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": -840,
+              "maximum": 840,
+              "default": 0
+            },
+            "required": false,
+            "name": "utcOffset",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What to look at again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rediscover"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
             "content": {
               "application/json": {
                 "schema": {

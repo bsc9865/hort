@@ -169,6 +169,13 @@
       "when": 1795863298513,
       "tag": "0023_usage_dismissals",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1795869746539,
+      "tag": "0024_reminders",
+      "breakpoints": true
     }
   ]
 }

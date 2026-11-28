@@ -5767,6 +5767,65 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/rediscover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Reminders, on this day, random picks
+         * @description Due and upcoming reminders (set `remindAt` on a bookmark), bookmarks saved on this calendar day in earlier years (pass `utcOffset` for your time zone), three random bookmarks (call again for others) and how many bookmarks you saved and opened in the last 7 days (ADR 0051).
+         */
+        get: {
+            parameters: {
+                query?: {
+                    utcOffset?: number | null;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description What to look at again. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Rediscover"];
+                    };
+                };
+                /** @description Invalid input (VALIDATION_FAILED). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/users": {
         parameters: {
             query?: never;
@@ -7696,6 +7755,11 @@ export interface components {
             lastOpenedAt: string | null;
             /** Format: date-time */
             trashedAt: string | null;
+            /**
+             * Format: date-time
+             * @default null
+             */
+            remindAt: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -7730,6 +7794,8 @@ export interface components {
             source?: "web" | "extension" | "import" | "email" | "api" | "share";
             tags?: string[];
             collectionIds?: string[];
+            /** Format: date-time */
+            remindAt?: string;
         };
         BookmarkList: {
             items: components["schemas"]["Bookmark"][];
@@ -7777,6 +7843,8 @@ export interface components {
             pinned?: boolean;
             tags?: string[];
             collectionIds?: string[];
+            /** Format: date-time */
+            remindAt?: string | null;
         };
         CreateBookmarksBatchResponse: {
             createdIds: string[];
@@ -7921,6 +7989,8 @@ export interface components {
                 lastOpenedAt: string | null;
                 /** Format: date-time */
                 trashedAt: string | null;
+                /** Format: date-time */
+                remindAt?: string | null;
                 /** Format: date-time */
                 createdAt: string;
                 /** Format: date-time */
@@ -8588,6 +8658,16 @@ export interface components {
             bookmarkId: string;
             /** @enum {string} */
             kind: "cockpit" | "catalog";
+        };
+        Rediscover: {
+            due: components["schemas"]["Bookmark"][];
+            upcoming: components["schemas"]["Bookmark"][];
+            onThisDay: components["schemas"]["Bookmark"][];
+            random: components["schemas"]["Bookmark"][];
+            week: {
+                saved: number;
+                opened: number;
+            };
         };
         AdminUserList: {
             items: components["schemas"]["AdminUser"][];

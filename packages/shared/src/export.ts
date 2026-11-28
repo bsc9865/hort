@@ -58,6 +58,8 @@ export const exportBookmarkSchema = z.object({
   openCount: z.number().int().nonnegative(),
   lastOpenedAt: timestamp.nullable(),
   trashedAt: timestamp.nullable(),
+  /** Reminder date (since Hort 2026-11); older files have none. */
+  remindAt: timestamp.nullable().optional(),
   createdAt: timestamp,
   updatedAt: timestamp,
   tags: z.array(z.object({ tagId: id, origin: tagOriginSchema, confirmed: z.boolean() })),

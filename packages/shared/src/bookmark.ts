@@ -90,11 +90,16 @@ export const bookmarkSchema = z
     lastOpenedAt: z.iso.datetime().nullable(),
     /** When the bookmark was moved to the trash; null outside the trash. */
     trashedAt: z.iso.datetime().nullable(),
+    /** Reminder: the bookmark resurfaces on this date (ADR 0051); null = none. */
+    remindAt: z.iso.datetime().nullable().default(null),
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
   })
   .meta({ id: 'Bookmark' });
 export type Bookmark = z.infer<typeof bookmarkSchema>;
+
+/** A reminder date: ISO date-time with offset, e.g. 2026-12-24T08:00:00.000Z. */
+export const remindAtSchema = z.iso.datetime({ offset: true });
 
 export const createBookmarkRequestSchema = z
   .object({
@@ -109,6 +114,8 @@ export const createBookmarkRequestSchema = z
     tags: tagListSchema.optional(),
     /** Collections to put the bookmark in (ids of your collections). */
     collectionIds: collectionIdListSchema.optional(),
+    /** Reminder date (ISO date-time). */
+    remindAt: remindAtSchema.optional(),
   })
   .meta({ id: 'CreateBookmarkRequest' });
 export type CreateBookmarkRequest = z.infer<typeof createBookmarkRequestSchema>;
@@ -126,6 +133,8 @@ export const updateBookmarkRequestSchema = z
     tags: tagListSchema,
     /** Replaces the bookmark's collections. */
     collectionIds: collectionIdListSchema,
+    /** Sets the reminder; null removes it. */
+    remindAt: remindAtSchema.nullable(),
   })
   .partial()
   .refine((value) => Object.keys(value).length > 0, { error: 'At least one field is required' })

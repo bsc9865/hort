@@ -1,9 +1,15 @@
 import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
 import { and, bookmarks, eq } from '@hort/db';
-import { dismissUsageSuggestionSchema, usageSuggestionsSchema } from '@hort/shared';
+import {
+  dismissUsageSuggestionSchema,
+  rediscoverQuerySchema,
+  rediscoverSchema,
+  usageSuggestionsSchema,
+} from '@hort/shared';
 import type { AppEnv } from '../app.js';
 import { requireUser } from '../auth/require-user.js';
 import { AppError } from '../errors.js';
+import { rediscover } from '../usage/rediscover.js';
 import { dismissUsageSuggestion, usageSuggestions } from '../usage/suggestions.js';
 import { json, jsonBody, jsonError, security } from './openapi.js';
 
@@ -37,6 +43,22 @@ const dismissRoute = createRoute({
   },
 });
 
+const rediscoverRoute = createRoute({
+  method: 'get',
+  path: '/rediscover',
+  tags: ['Bookmarks'],
+  summary: 'Reminders, on this day, random picks',
+  description:
+    'Due and upcoming reminders (set `remindAt` on a bookmark), bookmarks saved on this calendar day in earlier years (pass `utcOffset` for your time zone), three random bookmarks (call again for others) and how many bookmarks you saved and opened in the last 7 days (ADR 0051).',
+  security,
+  request: { query: rediscoverQuerySchema },
+  responses: {
+    200: json(rediscoverSchema, 'What to look at again.'),
+    400: jsonError('Invalid input (VALIDATION_FAILED).'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+  },
+});
+
 export function usageRoutes() {
   const router = new OpenAPIHono<AppEnv>();
 
@@ -57,6 +79,11 @@ export function usageRoutes() {
     if (!own) throw new AppError('NOT_FOUND', 'Bookmark not found');
     dismissUsageSuggestion(db, bookmarkId, kind);
     return c.body(null, 204);
+  });
+
+  router.openapi(rediscoverRoute, (c) => {
+    const user = requireUser(c);
+    return c.json(rediscover(c.var.deps.db, user.id, c.req.valid('query').utcOffset), 200);
   });
 
   return router;

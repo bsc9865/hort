@@ -201,6 +201,7 @@ export function applyHortImport(
         openCount: bookmark.openCount,
         lastOpenedAt: bookmark.lastOpenedAt ? new Date(bookmark.lastOpenedAt) : null,
         trashedAt: bookmark.trashedAt ? new Date(bookmark.trashedAt) : null,
+        remindAt: bookmark.remindAt ? new Date(bookmark.remindAt) : null,
         // Trashed bookmarks are not refreshed in the background.
         metadataState: bookmark.status === 'trashed' ? 'done' : 'pending',
         createdAt,

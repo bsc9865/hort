@@ -144,6 +144,7 @@ export function buildExport(db: DbExecutor, userId: string, appVersion: string):
     source: b.source,
     openCount: b.openCount,
     lastOpenedAt: isoOrNull(b.lastOpenedAt),
+    remindAt: isoOrNull(b.remindAt),
     trashedAt: isoOrNull(b.trashedAt),
     createdAt: iso(b.createdAt),
     updatedAt: iso(b.updatedAt),

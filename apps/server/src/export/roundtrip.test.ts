@@ -87,6 +87,7 @@ function seed(db: Db, userId: string) {
     source: 'extension',
     openCount: 7,
     lastOpenedAt: day(7),
+    remindAt: day(9),
   });
   const plain = bookmark('https://plain.example/', { title: '' });
   const trashed = bookmark('https://trashed.example/', { status: 'trashed', trashedAt: day(8) });

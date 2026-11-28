@@ -272,12 +272,15 @@ export const bookmarks = sqliteTable(
     lastOpenedAt: timestamp('last_opened_at'),
     /** When the bookmark was moved to the trash (for auto-empty). */
     trashedAt: timestamp('trashed_at'),
+    /** Resurface the bookmark on this date (reminder, ADR 0051); null = none. */
+    remindAt: timestamp('remind_at'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
     index('bookmarks_user_status_created_idx').on(t.userId, t.status, t.createdAt),
     index('bookmarks_user_normalized_url_idx').on(t.userId, t.normalizedUrl),
+    index('bookmarks_user_remind_idx').on(t.userId, t.remindAt),
     check('bookmarks_type_check', oneOf(t.type, BOOKMARK_TYPES)),
     check('bookmarks_status_check', oneOf(t.status, BOOKMARK_STATUSES)),
     check('bookmarks_read_state_check', oneOf(t.readState, READ_STATES)),

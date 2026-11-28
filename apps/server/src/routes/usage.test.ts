@@ -1,5 +1,11 @@
 import { bookmarks, eq, instanceSettings } from '@hort/db';
-import { bookmarkSchema, dashboardTabSchema, usageSuggestionsSchema } from '@hort/shared';
+import {
+  bookmarkListResponseSchema,
+  bookmarkSchema,
+  dashboardTabSchema,
+  rediscoverSchema,
+  usageSuggestionsSchema,
+} from '@hort/shared';
 import { describe, expect, it } from 'vitest';
 import { setRegistrationOpen } from '../auth/instance.js';
 import { createClient, createTestApp, expectApiError } from '../test/harness.js';
@@ -86,5 +92,72 @@ describe('usage suggestions', () => {
       'NOT_FOUND',
     );
     expect((await other.get('/api/suggestions/usage')).status).toBe(200);
+  });
+});
+
+describe('reminders and rediscovery', () => {
+  it('sets reminders, lists due and upcoming ones, and finds them by search', async () => {
+    const { client, save } = await setup();
+    const hour = 60 * 60 * 1000;
+    const due = await save('due', { remindAt: new Date(Date.now() - hour).toISOString() });
+    expect(due.remindAt).not.toBeNull();
+    const soon = await save('soon');
+    const patched = bookmarkSchema.parse(
+      await (
+        await client.patch(`/api/bookmarks/${soon.id}`, {
+          remindAt: new Date(Date.now() + 48 * hour).toISOString(),
+        })
+      ).json(),
+    );
+    expect(patched.remindAt).not.toBeNull();
+    await save('later', { remindAt: new Date(Date.now() + 30 * 24 * hour).toISOString() });
+    await save('none');
+
+    const result = rediscoverSchema.parse(await (await client.get('/api/rediscover')).json());
+    expect(result.due.map((b) => b.title)).toEqual(['due']);
+    expect(result.upcoming.map((b) => b.title)).toEqual(['soon']);
+    expect(result.random).toHaveLength(3);
+    expect(result.week).toEqual({ saved: 4, opened: 0 });
+
+    const titles = async (q: string) =>
+      bookmarkListResponseSchema
+        .parse(await (await client.get(`/api/bookmarks?q=${encodeURIComponent(q)}`)).json())
+        .items.map((b) => b.title)
+        .sort();
+    expect(await titles('is:due')).toEqual(['due']);
+    expect(await titles('is:reminder')).toEqual(['due', 'later', 'soon']);
+
+    // Done: the reminder is removed.
+    await client.patch(`/api/bookmarks/${due.id}`, { remindAt: null });
+    expect(await titles('is:due')).toEqual([]);
+    await expectApiError(
+      await client.patch(`/api/bookmarks/${due.id}`, { remindAt: 'tomorrow' }),
+      400,
+      'VALIDATION_FAILED',
+    );
+  });
+
+  it('shows bookmarks saved on this day in earlier years, in the local time zone', async () => {
+    const { client, save, db } = await setup();
+    const old = await save('twoyearsago');
+    await save('today');
+    // 23:30 UTC on this date two years ago: at UTC+1 that is already the next day.
+    const now = new Date();
+    const past = new Date(
+      Date.UTC(now.getUTCFullYear() - 2, now.getUTCMonth(), now.getUTCDate(), 23, 30),
+    );
+    db.update(bookmarks).set({ createdAt: past }).where(eq(bookmarks.id, old.id)).run();
+    const list = async (offset: number) =>
+      rediscoverSchema
+        .parse(await (await client.get(`/api/rediscover?utcOffset=${String(offset)}`)).json())
+        .onThisDay.map((b) => b.title);
+    const sameLocalDay = (offset: number) => {
+      const day = (ms: number) => new Date(ms + offset * 60_000).toISOString().slice(5, 10);
+      return day(past.getTime()) === day(Date.now());
+    };
+    for (const offset of [0, 60]) {
+      expect(await list(offset)).toEqual(sameLocalDay(offset) ? ['twoyearsago'] : []);
+    }
+    expect((await client.get('/api/rediscover?utcOffset=900')).status).toBe(400);
   });
 });
