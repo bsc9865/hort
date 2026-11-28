@@ -66,7 +66,11 @@ test('build a cockpit from imported collections', async ({ page }) => {
     await expect(dialog.getByRole('checkbox', { name: /Import Work/ })).toBeChecked();
     await dialog.getByRole('checkbox', { name: /Import Reading/ }).uncheck();
     await dialog.getByRole('button', { name: 'Create tabs' }).click();
-    await expect(page.getByText('Created 1 tabs with 1 groups and 2 links.')).toBeVisible();
+    // Other tests may have imported more collections (all are preselected but "Import Reading").
+    await expect(
+      page.getByText(/^Created \d+ tabs with \d+ groups and \d+ links\.$/),
+    ).toBeVisible();
+    await page.getByRole('tab', { name: 'Import Work' }).last().click();
   } else {
     await request.post('/api/dashboard/from-collections', {
       data: { collectionIds: [await collectionId(request, 'Import Work')] },
