@@ -302,7 +302,11 @@
     "markdown": "Markdown (notes)",
     "markdownHint": "Readable list grouped by collection, e.g. for Obsidian.",
     "download": "Download {{format}}",
-    "imagesNote": "Favicons and preview images are not included; they are fetched again after a restore."
+    "imagesNote": "Favicons and preview images are not included; they are fetched again after a restore.",
+    "obsidianNote": "Note",
+    "obsidianHighlights": "Highlights",
+    "obsidian": "Obsidian / Markdown folder",
+    "obsidianHint": "ZIP with one Markdown file per bookmark (front matter with URL, tags, collections; note and highlights), folders per collection. Open it as an Obsidian vault or drop it into any notes app."
   },
   "search": {
     "label": "Search bookmarks",

@@ -302,7 +302,11 @@
     "markdown": "Markdown (Notizen)",
     "markdownHint": "Lesbare Liste nach Collections, z. B. für Obsidian.",
     "download": "{{format}} herunterladen",
-    "imagesNote": "Favicons und Vorschaubilder sind nicht enthalten; sie werden nach einer Wiederherstellung neu geladen."
+    "imagesNote": "Favicons und Vorschaubilder sind nicht enthalten; sie werden nach einer Wiederherstellung neu geladen.",
+    "obsidianNote": "Notiz",
+    "obsidianHighlights": "Markierungen",
+    "obsidian": "Obsidian / Markdown-Ordner",
+    "obsidianHint": "ZIP mit einer Markdown-Datei pro Lesezeichen (Frontmatter mit URL, Tags, Sammlungen; Notiz und Markierungen), Ordner nach Sammlung. In Obsidian als Vault öffnen oder in jede Notiz-App ziehen."
   },
   "search": {
     "label": "Lesezeichen durchsuchen",

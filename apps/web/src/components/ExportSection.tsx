@@ -22,6 +22,7 @@ export function ExportSection() {
     { format: 'html', label: t('export.html'), hint: t('export.htmlHint') },
     { format: 'csv', label: t('export.csv'), hint: t('export.csvHint') },
     { format: 'markdown', label: t('export.markdown'), hint: t('export.markdownHint') },
+    { format: 'obsidian', label: t('export.obsidian'), hint: t('export.obsidianHint') },
   ];
 
   return (
@@ -60,7 +61,12 @@ export function ExportSection() {
             ) : null}
             <a href={exportUrl(format, structure)} download className={linkClass}>
               {t('export.download', {
-                format: format === 'markdown' ? 'Markdown' : format.toUpperCase(),
+                format:
+                  format === 'markdown'
+                    ? 'Markdown'
+                    : format === 'obsidian'
+                      ? 'ZIP'
+                      : format.toUpperCase(),
               })}
             </a>
           </li>

@@ -53,6 +53,12 @@ test('download all four formats', async ({ page }) => {
   const md = await download(page, 'Download Markdown');
   expect(md.name).toMatch(/\.md$/);
   expect(md.content).toContain('## Import Work / Daily Tools');
+
+  const section = page.getByRole('region', { name: 'Export', exact: true });
+  await expect(section.getByRole('link', { name: 'Download ZIP' })).toHaveAttribute(
+    'href',
+    '/api/export?format=obsidian',
+  );
 });
 
 test('the HTML export can use the cockpit structure', async ({ page }) => {
