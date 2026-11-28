@@ -55,6 +55,19 @@ note, collections, library or catalog, and optionally a cockpit group. Save with
 <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd>. Pages you already saved are recognized; saving
 then updates the existing bookmark.
 
+### Find from the address bar and with a hotkey
+
+- **Address bar:** type `hort`, then a space or <kbd>Tab</kbd>, then words – matching
+  bookmarks from your library and catalog appear as suggestions (same search syntax as the web
+  app: `tag:`, `site:`, `is:` …). Choose one to open it; <kbd>Enter</kbd> on your own words
+  opens the search in the library.
+- **Quick find:** <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> opens a small search window.
+  Type, choose with <kbd>↑</kbd>/<kbd>↓</kbd>, <kbd>Enter</kbd> opens the bookmark in a new tab,
+  <kbd>Esc</kbd> closes. The last entry searches the library.
+
+Both shortcuts can be changed in the browser (Chrome/Edge: `chrome://extensions/shortcuts`,
+Firefox: Add-ons → ⚙ → Manage extension shortcuts). A read-only token is enough for finding.
+
 ### Save all tabs
 
 **Save all tabs of this window** in the popup lists the window's web pages (each address once,
@@ -73,7 +86,8 @@ in the background. **Edit in Hort** opens the web app. A read-only token is enou
 ### Privacy
 
 The extension talks only to your Hort server. It reads the address and title of the current
-tab when you open the popup (`activeTab`), the addresses of all tabs of a window only for
+tab when you open the popup (`activeTab`), sends what you type after the `hort` keyword or in
+quick find to your server as a search (nothing else from the address bar reaches it), the addresses of all tabs of a window only for
 "save all tabs" (optional `tabs` permission, asked on first use), stores the server address,
 token and – in the new-tab variant – the last cockpit and favicons locally, and sends no
 cookies, telemetry or anything to third parties.
