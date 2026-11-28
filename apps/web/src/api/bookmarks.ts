@@ -15,8 +15,8 @@ import { api, omitUndefined, unwrap } from './client.js';
 export const bookmarkKeys = {
   all: ['bookmarks'] as const,
   /** One cache entry per view and search query ('' = plain listing). */
-  list: (q = '', view: LibraryView = 'library', collectionId = '') =>
-    [...bookmarkKeys.all, 'list', view, collectionId, q] as const,
+  list: (q = '', view: LibraryView = 'library', collectionId = '', similarTo = '') =>
+    [...bookmarkKeys.all, 'list', view, collectionId, q, similarTo] as const,
   duplicates: () => [...bookmarkKeys.all, 'duplicates'] as const,
 };
 
@@ -26,10 +26,16 @@ export type LibraryView = 'library' | 'catalog' | 'trash';
  * Library list (newest first) or search results (ranked) for `q`. Polls while background
  * metadata is still loading.
  */
-export function bookmarkListQuery(q = '', view: LibraryView = 'library', collectionId = '') {
+/** `similarTo`: bookmarks similar in meaning to this one (ADR 0047); wins over the rest. */
+export function bookmarkListQuery(
+  q = '',
+  view: LibraryView = 'library',
+  collectionId = '',
+  similarTo = '',
+) {
   const search = q.trim();
   return infiniteQueryOptions({
-    queryKey: bookmarkKeys.list(search, view, collectionId),
+    queryKey: bookmarkKeys.list(search, view, collectionId, similarTo),
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam, signal }): Promise<BookmarkListResponse> =>
       unwrap(
@@ -38,8 +44,8 @@ export function bookmarkListQuery(q = '', view: LibraryView = 'library', collect
             query: {
               ...(pageParam ? { cursor: pageParam } : {}),
               // A search covers library and catalog; the view only filters plain listings.
-              ...(search ? { q: search } : { view }),
-              ...(!search && collectionId ? { collectionId } : {}),
+              ...(similarTo ? { similarTo } : search ? { q: search } : { view }),
+              ...(!search && !similarTo && collectionId ? { collectionId } : {}),
             },
           },
           signal,

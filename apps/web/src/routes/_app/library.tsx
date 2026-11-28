@@ -6,6 +6,7 @@ import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import type { LibraryView } from '../../api/bookmarks.js';
+import { bookmarkQuery } from '../../api/bookmarks.js';
 import { collectionsQuery } from '../../api/collections.js';
 import { settingsQuery } from '../../api/settings.js';
 import { useLibraryLayout } from '../../lib/use-layout.js';
@@ -26,6 +27,8 @@ export const Route = createFileRoute('/_app/library')({
     q: z.string().max(1000).optional().catch(undefined),
     view: z.enum(['catalog', 'trash']).optional().catch(undefined),
     collection: z.string().max(64).optional().catch(undefined),
+    /** "Find similar" (ADR 0047): bookmarks close in meaning to this one. */
+    similar: z.string().max(64).optional().catch(undefined),
   }),
   component: LibraryPage,
 });
@@ -38,7 +41,8 @@ type Editing =
 function LibraryPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { q = '', view: viewParam, collection: collectionId } = Route.useSearch();
+  const { q = '', view: viewParam, collection: collectionId, similar } = Route.useSearch();
+  const similarTo = useQuery({ ...bookmarkQuery(similar ?? ''), enabled: similar !== undefined });
   const searching = q.trim() !== '';
   const view: LibraryView = viewParam ?? 'library';
   const retentionDays = useQuery({ ...settingsQuery, enabled: view === 'trash' || searching }).data
@@ -124,161 +128,173 @@ function LibraryPage() {
         <SharedNav />
       </aside>
 
-      <div className="flex min-w-0 flex-col gap-4">
-        <h1 className="text-2xl font-semibold">
-          {searching ? t('search.resultsTitle') : current ? current.path : viewTitle}
-        </h1>
-        {!searching && current ? (
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setEditing({ mode: 'edit', collection: current });
-              }}
-            >
-              {smartQuery === null ? t('collections.edit') : t('smartLists.edit')}
-            </Button>
-            {smartQuery === null ? (
-              <>
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    setEditing({ mode: 'create', parentId: current.id });
-                  }}
-                >
-                  {t('collections.newSub')}
-                </Button>
-                <Button
-                  variant="secondary"
-                  aria-label={t('shares.shareCollectionLabel', { name: current.path })}
-                  onClick={() => {
-                    setSharing(true);
-                  }}
-                >
-                  {t('shares.share')}
-                </Button>
-              </>
-            ) : null}
-          </div>
-        ) : null}
-        {searching ? (
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <SearchHelp />
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setEditing({ mode: 'create', parentId: null, smartQuery: q.trim() });
-              }}
-            >
-              {t('smartLists.saveSearch')}
-            </Button>
-          </div>
-        ) : smartQuery !== null ? (
-          <p className="text-sm text-muted">
-            {t('smartLists.shows')} <code className="rounded bg-surface px-1">{smartQuery}</code>
-          </p>
-        ) : (
-          <nav aria-label={t('catalog.viewsLabel')}>
-            <ul className="inline-flex gap-1 rounded-lg border border-border bg-surface p-1">
-              <li>
-                <Link
-                  to="/library"
-                  search={{ ...scope, view: undefined }}
-                  className={tabClass}
-                  // Active only without ?view= (an empty search would match any URL).
-                  activeOptions={{ includeSearch: true, explicitUndefined: true }}
-                >
-                  {t('catalog.library')}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/library"
-                  search={{ ...scope, view: 'catalog' }}
-                  className={tabClass}
-                  activeOptions={{ includeSearch: true }}
-                >
-                  {t('catalog.catalog')}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/library"
-                  search={{ ...scope, view: 'trash' }}
-                  className={tabClass}
-                  activeOptions={{ includeSearch: true }}
-                >
-                  {t('trash.view')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/duplicates" className={tabClass}>
-                  {t('duplicates.navLink')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/highlights" className={tabClass}>
-                  {t('highlights.navLink')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/tags" className={tabClass}>
-                  {t('tags.navLink')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/rules" className={tabClass}>
-                  {t('rules.navLink')}
-                </Link>
-              </li>
-            </ul>
-          </nav>
-        )}
-        <FilterBar query={q} context={context} onChange={onFilter} />
-        <div className="flex items-center justify-end gap-2 text-sm">
-          <span id="layout-label" className="text-muted">
-            {t('layout.label')}
-          </span>
-          <div
-            role="group"
-            aria-labelledby="layout-label"
-            className="inline-flex gap-1 rounded-lg border border-border bg-surface p-1"
-          >
-            {(['list', 'cards'] as const).map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={layout === value}
-                onClick={() => {
-                  setLayout(value);
-                }}
-                className="rounded-md px-3 py-1 text-sm font-medium hover:bg-bg aria-pressed:bg-accent aria-pressed:text-accent-fg"
-              >
-                {t(`layout.${value}`)}
-              </button>
-            ))}
-          </div>
+      {similar ? (
+        <div className="flex min-w-0 flex-col gap-4">
+          <h1 className="text-2xl font-semibold">
+            {t('ai.similarTitle', {
+              title: similarTo.data ? similarTo.data.title || similarTo.data.url : '…',
+            })}
+          </h1>
+          <p className="text-sm text-muted">{t('ai.similarHint')}</p>
+          <BookmarkList emptyText={t('ai.similarEmpty')} similarTo={similar} layout={layout} />
         </div>
-        {!searching && view === 'trash' ? <TrashHeader /> : null}
-        <BookmarkList
-          emptyText={
-            view === 'catalog'
-              ? t('catalog.emptyCatalog')
-              : view === 'trash'
-                ? t('trash.empty')
-                : smartQuery !== null
-                  ? t('smartLists.empty')
-                  : current
-                    ? t('collections.empty')
-                    : t('pages.library.empty')
-          }
-          {...(retentionDays === undefined ? {} : { retentionDays })}
-          q={q}
-          view={view}
-          {...(collectionId ? { collectionId } : {})}
-          layout={layout}
-        />
-      </div>
+      ) : (
+        <div className="flex min-w-0 flex-col gap-4">
+          <h1 className="text-2xl font-semibold">
+            {searching ? t('search.resultsTitle') : current ? current.path : viewTitle}
+          </h1>
+          {!searching && current ? (
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setEditing({ mode: 'edit', collection: current });
+                }}
+              >
+                {smartQuery === null ? t('collections.edit') : t('smartLists.edit')}
+              </Button>
+              {smartQuery === null ? (
+                <>
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      setEditing({ mode: 'create', parentId: current.id });
+                    }}
+                  >
+                    {t('collections.newSub')}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    aria-label={t('shares.shareCollectionLabel', { name: current.path })}
+                    onClick={() => {
+                      setSharing(true);
+                    }}
+                  >
+                    {t('shares.share')}
+                  </Button>
+                </>
+              ) : null}
+            </div>
+          ) : null}
+          {searching ? (
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <SearchHelp />
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setEditing({ mode: 'create', parentId: null, smartQuery: q.trim() });
+                }}
+              >
+                {t('smartLists.saveSearch')}
+              </Button>
+            </div>
+          ) : smartQuery !== null ? (
+            <p className="text-sm text-muted">
+              {t('smartLists.shows')} <code className="rounded bg-surface px-1">{smartQuery}</code>
+            </p>
+          ) : (
+            <nav aria-label={t('catalog.viewsLabel')}>
+              <ul className="inline-flex gap-1 rounded-lg border border-border bg-surface p-1">
+                <li>
+                  <Link
+                    to="/library"
+                    search={{ ...scope, view: undefined }}
+                    className={tabClass}
+                    // Active only without ?view= (an empty search would match any URL).
+                    activeOptions={{ includeSearch: true, explicitUndefined: true }}
+                  >
+                    {t('catalog.library')}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/library"
+                    search={{ ...scope, view: 'catalog' }}
+                    className={tabClass}
+                    activeOptions={{ includeSearch: true }}
+                  >
+                    {t('catalog.catalog')}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/library"
+                    search={{ ...scope, view: 'trash' }}
+                    className={tabClass}
+                    activeOptions={{ includeSearch: true }}
+                  >
+                    {t('trash.view')}
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/duplicates" className={tabClass}>
+                    {t('duplicates.navLink')}
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/highlights" className={tabClass}>
+                    {t('highlights.navLink')}
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/tags" className={tabClass}>
+                    {t('tags.navLink')}
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/rules" className={tabClass}>
+                    {t('rules.navLink')}
+                  </Link>
+                </li>
+              </ul>
+            </nav>
+          )}
+          <FilterBar query={q} context={context} onChange={onFilter} />
+          <div className="flex items-center justify-end gap-2 text-sm">
+            <span id="layout-label" className="text-muted">
+              {t('layout.label')}
+            </span>
+            <div
+              role="group"
+              aria-labelledby="layout-label"
+              className="inline-flex gap-1 rounded-lg border border-border bg-surface p-1"
+            >
+              {(['list', 'cards'] as const).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={layout === value}
+                  onClick={() => {
+                    setLayout(value);
+                  }}
+                  className="rounded-md px-3 py-1 text-sm font-medium hover:bg-bg aria-pressed:bg-accent aria-pressed:text-accent-fg"
+                >
+                  {t(`layout.${value}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+          {!searching && view === 'trash' ? <TrashHeader /> : null}
+          <BookmarkList
+            emptyText={
+              view === 'catalog'
+                ? t('catalog.emptyCatalog')
+                : view === 'trash'
+                  ? t('trash.empty')
+                  : smartQuery !== null
+                    ? t('smartLists.empty')
+                    : current
+                      ? t('collections.empty')
+                      : t('pages.library.empty')
+            }
+            {...(retentionDays === undefined ? {} : { retentionDays })}
+            q={q}
+            view={view}
+            {...(collectionId ? { collectionId } : {})}
+            layout={layout}
+          />
+        </div>
+      )}
 
       <Dialog
         open={sharing && current !== undefined}

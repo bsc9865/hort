@@ -18,6 +18,7 @@ import { ThemeSwitcher } from '../../components/ThemeSwitcher.js';
 import { TrashSettings } from '../../components/TrashSettings.js';
 import { LinkCheckSettings } from '../../components/LinkCheckSettings.js';
 import { ArchiveSettings } from '../../components/ArchiveSettings.js';
+import { AiAdminSection, AiPersonalSection } from '../../components/AiSection.js';
 
 export const Route = createFileRoute('/_app/settings')({ component: SettingsPage });
 
@@ -44,6 +45,7 @@ function SettingsPage() {
       <TrashSettings />
       <LinkCheckSettings />
       <ArchiveSettings />
+      <AiPersonalSection />
       <BookmarkletSection />
       <SharedLinksSection />
       <TwoFactorSection />
@@ -64,6 +66,7 @@ function SettingsPage() {
         </section>
       ) : null}
       {user?.role === 'admin' ? <BackupSection /> : null}
+      {user?.role === 'admin' ? <AiAdminSection /> : null}
       <section
         aria-labelledby="account"
         className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-6"

@@ -6,7 +6,12 @@ import {
   type SearchHighlight,
   type TagColor,
 } from '@hort/shared';
-import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
+import {
+  useInfiniteQuery,
+  useQuery,
+  useQueryClient,
+  type InfiniteData,
+} from '@tanstack/react-query';
 import { useCallback, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +25,7 @@ import {
   updateBookmark,
   type LibraryView,
 } from '../api/bookmarks.js';
+import { aiStatusQuery } from '../api/ai.js';
 import { dashboardKeys } from '../api/dashboard.js';
 import { checkLink, linkCheckKeys } from '../api/link-checks.js';
 import { useTagColors } from '../api/tags.js';
@@ -183,6 +189,10 @@ export type Layout = 'list' | 'cards';
 interface BookmarkItemProps {
   bookmark: Bookmark;
   highlight: SearchHighlight | undefined;
+  /** Found by semantic search only (ADR 0047). */
+  byMeaning: boolean;
+  /** Semantic search is on: offer "find similar". */
+  canFindSimilar: boolean;
   onEdit: (bookmark: Bookmark) => void;
   onTrash: (bookmark: Bookmark) => void;
   onSetStatus: (bookmark: Bookmark, status: 'active' | 'catalog') => void;
@@ -200,6 +210,8 @@ interface BookmarkItemProps {
 function BookmarkItem({
   bookmark,
   highlight,
+  byMeaning,
+  canFindSimilar,
   onEdit,
   onTrash,
   onSetStatus,
@@ -263,6 +275,11 @@ function BookmarkItem({
           {bookmark.status === 'catalog' ? (
             <span className="ml-2 rounded border border-border px-1.5 py-0.5 align-middle text-xs text-muted">
               {t('catalog.badge')}
+            </span>
+          ) : null}
+          {byMeaning ? (
+            <span className="ml-2 rounded border border-border px-1.5 py-0.5 align-middle text-xs text-muted">
+              {t('ai.byMeaning')}
             </span>
           ) : null}
           <ArchiveBadge bookmark={bookmark} name={name} />
@@ -464,6 +481,16 @@ function BookmarkItem({
               >
                 {t('archive.openArchive')}
               </Link>
+              {canFindSimilar ? (
+                <Link
+                  to="/library"
+                  search={{ similar: bookmark.id }}
+                  aria-label={t('ai.findSimilarLabel', { title: name })}
+                  className="rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap hover:bg-surface"
+                >
+                  {t('ai.findSimilar')}
+                </Link>
+              ) : null}
             </div>
           )}
         </div>
@@ -490,6 +517,8 @@ interface BookmarkListProps {
   /** Trash retention (days, 0 = never), to show when trashed bookmarks are deleted. */
   retentionDays?: number;
   layout?: Layout;
+  /** Bookmarks similar in meaning to this one (ADR 0047). */
+  similarTo?: string;
 }
 
 export function BookmarkList({
@@ -499,9 +528,11 @@ export function BookmarkList({
   collectionId = '',
   retentionDays,
   layout = 'list',
+  similarTo = '',
 }: BookmarkListProps) {
   const { t } = useTranslation();
-  const query = useInfiniteQuery(bookmarkListQuery(q, view, collectionId));
+  const query = useInfiniteQuery(bookmarkListQuery(q, view, collectionId, similarTo));
+  const canFindSimilar = useQuery(aiStatusQuery).data?.features.semanticSearch ?? false;
   const queryClient = useQueryClient();
   const toast = useToast();
   const [editing, setEditing] = useState<Bookmark | null>(null);
@@ -520,16 +551,18 @@ export function BookmarkList({
   const anchor = useRef<string | null>(null);
 
   const removeFromList = (id: string) => {
-    queryClient.setQueryData<ListData>(bookmarkKeys.list(q.trim(), view, collectionId), (data) =>
-      data
-        ? {
-            ...data,
-            pages: data.pages.map((page) => ({
-              ...page,
-              items: page.items.filter((b) => b.id !== id),
-            })),
-          }
-        : data,
+    queryClient.setQueryData<ListData>(
+      bookmarkKeys.list(q.trim(), view, collectionId, similarTo),
+      (data) =>
+        data
+          ? {
+              ...data,
+              pages: data.pages.map((page) => ({
+                ...page,
+                items: page.items.filter((b) => b.id !== id),
+              })),
+            }
+          : data,
     );
   };
 
@@ -667,7 +700,11 @@ export function BookmarkList({
     ...query.data.pages.map((page) => page.highlights),
   ) as Record<string, SearchHighlight>;
   const total = query.data.pages[0]?.total ?? null;
-  const searching = q.trim() !== '';
+  const searching = q.trim() !== '' && similarTo === '';
+  // Found by meaning only (shown with a badge); not for "find similar", where all are.
+  const byMeaning = new Set(
+    similarTo === '' ? query.data.pages.flatMap((page) => page.semanticIds ?? []) : [],
+  );
   // Only listed bookmarks count (the selection survives paging, but not a new query).
   const selectedIds = items.filter((b) => selected.has(b.id)).map((b) => b.id);
 
@@ -742,6 +779,8 @@ export function BookmarkList({
             key={bookmark.id}
             bookmark={bookmark}
             highlight={highlights[bookmark.id]}
+            byMeaning={byMeaning.has(bookmark.id)}
+            canFindSimilar={canFindSimilar}
             onEdit={setEditing}
             onTrash={onTrash}
             onSetStatus={onSetStatus}

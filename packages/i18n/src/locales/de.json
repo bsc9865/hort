@@ -1400,5 +1400,43 @@
       "moveToCollectionSummary": "Nach „{{name}}“ verschieben",
       "addToGroupSummary": "Ins Cockpit: {{name}}"
     }
+  },
+  "ai": {
+    "byMeaning": "nach Bedeutung",
+    "findSimilar": "Ähnliche",
+    "findSimilarLabel": "Ähnliche Lesezeichen wie „{{title}}“",
+    "similarTitle": "Ähnlich wie „{{title}}“",
+    "similarHint": "Lesezeichen mit verwandtem Inhalt, gefunden per semantischer Suche – ähnlichste zuerst.",
+    "similarEmpty": "Keine ähnlichen Lesezeichen gefunden – oder dieses ist noch nicht indexiert.",
+    "personalTitle": "KI-Funktionen",
+    "personalSaved": "Gespeichert.",
+    "semanticSearch": "Semantische Suche",
+    "semanticSearchHint": "Die Suche findet auch Lesezeichen, die das Gesuchte mit anderen Worten beschreiben, und „Ähnliche“ wird angeboten.",
+    "indexProgress": "Indexiert: {{embedded}} von {{total}} Lesezeichen.",
+    "adminTitle": "KI (für alle auf dieser Instanz)",
+    "adminIntro": "Optional und standardmäßig aus. Hort spricht mit einem Modell-Server deiner Wahl: Ollama (lokal, empfohlen) oder eine OpenAI-kompatible API mit eigenem Schlüssel. Daten gehen nur an diese Adresse.",
+    "enabled": "KI einschalten",
+    "provider": "Anbieter",
+    "providers": {
+      "ollama": "Ollama",
+      "openai": "OpenAI-kompatibel"
+    },
+    "baseUrl": "Adresse des Modell-Servers",
+    "baseUrlHintOllama": "z. B. http://ollama:11434 – Adressen im lokalen Netz sind hier erlaubt.",
+    "baseUrlHintOpenai": "Mit Versionspfad, z. B. https://api.openai.com/v1",
+    "apiKey": "API-Schlüssel",
+    "apiKeyHint": "Für Ollama meist nicht nötig.",
+    "apiKeyStored": "Ein Schlüssel ist gespeichert. Leer lassen, um ihn zu behalten.",
+    "removeKey": "Gespeicherten Schlüssel entfernen",
+    "embeddingModel": "Embedding-Modell",
+    "embeddingModelHint": "Für die semantische Suche, z. B. nomic-embed-text (Ollama) oder text-embedding-3-small.",
+    "chatModel": "Chat-Modell",
+    "chatModelHint": "Für Tag-Vorschläge, z. B. llama3.2 (Ollama) oder gpt-4o-mini.",
+    "features": "Funktionen",
+    "save": "Speichern",
+    "saved": "KI-Einstellungen gespeichert.",
+    "test": "Verbindung testen",
+    "testOk": "Verbindung klappt: {{dimensions}} Dimensionen in {{ms}} ms.",
+    "testFailed": "Verbindung fehlgeschlagen: {{error}}"
   }
 }

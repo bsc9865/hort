@@ -1400,5 +1400,43 @@
       "moveToCollectionSummary": "Move to “{{name}}”",
       "addToGroupSummary": "Into the cockpit: {{name}}"
     }
+  },
+  "ai": {
+    "byMeaning": "by meaning",
+    "findSimilar": "Similar",
+    "findSimilarLabel": "Bookmarks similar to “{{title}}”",
+    "similarTitle": "Similar to “{{title}}”",
+    "similarHint": "Bookmarks with related content, found by semantic search – most similar first.",
+    "similarEmpty": "No similar bookmarks found – or this one is not indexed yet.",
+    "personalTitle": "AI features",
+    "personalSaved": "Saved.",
+    "semanticSearch": "Semantic search",
+    "semanticSearchHint": "Search also finds bookmarks that describe what you look for in other words, and “Similar” is offered.",
+    "indexProgress": "Indexed: {{embedded}} of {{total}} bookmarks.",
+    "adminTitle": "AI (for everyone on this instance)",
+    "adminIntro": "Optional and off by default. Hort talks to a model server of your choice: Ollama (local, recommended) or an OpenAI-compatible API with your own key. Data goes only to that address.",
+    "enabled": "Switch AI on",
+    "provider": "Provider",
+    "providers": {
+      "ollama": "Ollama",
+      "openai": "OpenAI-compatible"
+    },
+    "baseUrl": "Model server address",
+    "baseUrlHintOllama": "e.g. http://ollama:11434 – addresses on the local network are allowed here.",
+    "baseUrlHintOpenai": "Including the version path, e.g. https://api.openai.com/v1",
+    "apiKey": "API key",
+    "apiKeyHint": "Usually not needed for Ollama.",
+    "apiKeyStored": "A key is stored. Leave empty to keep it.",
+    "removeKey": "Remove the stored key",
+    "embeddingModel": "Embedding model",
+    "embeddingModelHint": "For semantic search, e.g. nomic-embed-text (Ollama) or text-embedding-3-small.",
+    "chatModel": "Chat model",
+    "chatModelHint": "For tag suggestions, e.g. llama3.2 (Ollama) or gpt-4o-mini.",
+    "features": "Features",
+    "save": "Save",
+    "saved": "AI settings saved.",
+    "test": "Test connection",
+    "testOk": "Connection works: {{dimensions}} dimensions in {{ms}} ms.",
+    "testFailed": "Connection failed: {{error}}"
   }
 }
