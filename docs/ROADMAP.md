@@ -83,7 +83,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 - [x] P2 Highlights with colors and notes; highlight list per bookmark and global
 - [x] P2 Full-text search inside archived content
 - [ ] P3 Optional Wayback Machine snapshot on save (per-collection setting)
-- [ ] P3 Dead link → automatically offer archived copy; redirect detection updates URL (with confirmation)
+- [x] P3 Dead link → automatically offer archived copy; redirect detection updates URL (with confirmation)
 - [ ] P3 Content-change detection (snapshot hash diff) with notification
 
 **Capture everywhere**

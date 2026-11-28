@@ -166,7 +166,8 @@ in one of five colors and add notes; **Library → Highlights** collects them al
 
 Hort checks your links about once a month in the background (headers only, one request per site
 at a time) and marks broken or redirected ones. **Broken links only** in the library filters
-lists them; **Settings → Dead links** shows counts and lets you turn checking off.
+lists them; **Settings → Dead links** shows counts and lets you turn checking off. A dead link
+with an archived copy offers **Open archived copy**; a redirect offers **Use new address**.
 
 ## Duplicates
 
