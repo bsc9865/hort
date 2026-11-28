@@ -124,7 +124,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 **Optional AI (off by default, local-first)**
 
 - [x] P3 Provider settings: Ollama, OpenAI-compatible endpoint, user's own key; per-feature toggles; full kill switch
-- [ ] P3 Tag suggestions (confirm/reject, learns from confirmations)
+- [x] P3 Tag suggestions (confirm/reject, learns from confirmations)
 - [ ] P3 Summaries of archived pages
 - [ ] P3 Chat with your library ("what did I save about …"), answers cite bookmarks
 - [ ] P3 Cleanup assistant: proposes merges, tag consolidation, collection restructuring as a reviewable diff

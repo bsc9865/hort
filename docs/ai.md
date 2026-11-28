@@ -52,8 +52,26 @@ and changed bookmarks follow within minutes.
 Vectors are stored in the Hort database and compared in memory – no extra service; 10,000
 bookmarks take a few milliseconds.
 
+## Tag suggestions
+
+Switch on "Tag suggestions" (it needs a chat model, e.g. `ollama pull llama3.2`). Every new
+bookmark you save – not imported ones – is then shown to the chat model once its title and
+description are loaded, and the model suggests up to five tags. It sees your existing tags,
+most used first, and prefers them, so your vocabulary grows with what you accept.
+
+- Suggestions appear under the bookmark in the list ("Suggested: +#recipes ×"). Accept one or
+  all, or reject one; nothing is tagged until you accept.
+- A rejected suggestion is never suggested again for that bookmark.
+- In the edit dialog, "Suggest tags" asks the model again, also for older bookmarks; click a
+  suggestion to add it to the form.
+- Suggestions are not tags: they do not appear in the tag list, in `tag:` filters, in shares or
+  in the export until accepted. Accepted tags are marked `origin: "ai"` in the JSON export.
+
+Small local models answer in a few seconds on a modern CPU; Hort waits up to two minutes.
+
 ## Privacy
 
-What goes to the model server: the texts listed above for indexing, and the words you search
-for. Nothing else, and nothing to Hort's developers or third parties. With Ollama on your own
-machine, nothing leaves it.
+What goes to the model server: the texts listed above for indexing, the words you search
+for, and – for tag suggestions – a bookmark's title, address, description, note, the start of
+its archived text and the names of your most used tags. Nothing else, and nothing to Hort's
+developers or third parties. With Ollama on your own machine, nothing leaves it.
