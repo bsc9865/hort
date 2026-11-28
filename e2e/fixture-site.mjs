@@ -1,5 +1,6 @@
 // Tiny website that the E2E tests bookmark (title, Open Graph image, favicon).
 import { createServer } from 'node:http';
+import { createServer as createTcpServer } from 'node:net';
 
 const PORT = Number(process.env.FIXTURE_PORT ?? 4174);
 const PNG = Buffer.from(
@@ -57,6 +58,43 @@ const fakeEmbedding = (text) => {
 const changed = new Set();
 /** Names of /vanishing/<name> pages that were switched off. */
 const vanished = new Set();
+
+/** Mails received by the SMTP stand-in (raw messages, newest last), readable at /mail-log. */
+const mailLog = [];
+
+/** A minimal SMTP server on port 4175: accepts every mail and keeps it (ADR 0065). */
+createTcpServer((socket) => {
+  let data = false;
+  let message = '';
+  let buffer = '';
+  socket.write('220 fixture SMTP\r\n');
+  socket.on('data', (chunk) => {
+    buffer += chunk.toString('utf8');
+    let index;
+    while ((index = buffer.indexOf('\r\n')) !== -1) {
+      const line = buffer.slice(0, index);
+      buffer = buffer.slice(index + 2);
+      if (data) {
+        if (line === '.') {
+          data = false;
+          mailLog.push(message);
+          message = '';
+          socket.write('250 queued\r\n');
+        } else {
+          message += `${line.startsWith('..') ? line.slice(1) : line}\n`;
+        }
+        continue;
+      }
+      const command = line.slice(0, 4).toUpperCase();
+      if (command === 'EHLO' || command === 'HELO') socket.write('250 fixture\r\n');
+      else if (command === 'DATA') {
+        data = true;
+        socket.write('354 go ahead\r\n');
+      } else if (command === 'QUIT') socket.end('221 bye\r\n');
+      else socket.write('250 OK\r\n');
+    }
+  });
+}).listen(Number(process.env.FIXTURE_SMTP_PORT ?? 4175), '127.0.0.1');
 
 /** Webhook deliveries received at /webhook, readable at /webhook-log (newest last). */
 const webhookLog = [];
@@ -161,6 +199,10 @@ ${Array.from({ length: 6 }, (_, i) => `<p>Note ${String(i + 1)}: every release o
     res
       .writeHead(200, { 'content-type': 'application/json' })
       .end(JSON.stringify({ archived_snapshots: closest ? { closest } : {} }));
+    return;
+  }
+  if (path === '/mail-log') {
+    res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(mailLog));
     return;
   }
   if (path === '/webhook-log') {

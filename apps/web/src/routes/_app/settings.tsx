@@ -20,6 +20,7 @@ import { LinkCheckSettings } from '../../components/LinkCheckSettings.js';
 import { ArchiveSettings } from '../../components/ArchiveSettings.js';
 import { AiAdminSection, AiPersonalSection } from '../../components/AiSection.js';
 import { UsageSettings } from '../../components/UsageSettings.js';
+import { MailAdminSection, NotificationSettings } from '../../components/MailSection.js';
 import { AppearanceOptions, CustomCssEditor } from '../../components/AppearanceOptions.js';
 
 export const Route = createFileRoute('/_app/settings')({ component: SettingsPage });
@@ -49,6 +50,7 @@ function SettingsPage() {
       <TrashSettings />
       <LinkCheckSettings />
       <UsageSettings />
+      <NotificationSettings />
       <ArchiveSettings />
       <AiPersonalSection />
       <BookmarkletSection />
@@ -72,6 +74,7 @@ function SettingsPage() {
       ) : null}
       {user?.role === 'admin' ? <BackupSection /> : null}
       {user?.role === 'admin' ? <AiAdminSection /> : null}
+      {user?.role === 'admin' ? <MailAdminSection /> : null}
       <section
         aria-labelledby="account"
         className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-6"

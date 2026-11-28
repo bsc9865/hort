@@ -1717,5 +1717,61 @@
     "discard": "Verwerfen",
     "applied_one": "{{count}} Lesezeichen einsortiert.",
     "applied_other": "{{count}} Lesezeichen einsortiert."
+  },
+  "mailText": {
+    "resetSubject": "Neues Passwort für Hort",
+    "resetIntro": "Jemand hat ein neues Passwort für dein Hort-Konto angefordert. Mit diesem Link (24 Stunden gültig, nur einmal) setzt du es:",
+    "resetButton": "Neues Passwort setzen",
+    "resetIgnore": "Warst du das nicht? Dann ignoriere diese Mail – dein Passwort bleibt, wie es ist.",
+    "testSubject": "Hort: Testmail",
+    "testBody": "Der E-Mail-Versand von Hort funktioniert.",
+    "footer": "Gesendet von deinem Hort.",
+    "digestSubjectDaily": "Hort: heute fällig",
+    "digestSubjectWeekly": "Hort: deine Woche",
+    "digestDue": "Fällige Erinnerungen",
+    "digestChanged": "Geänderte Seiten",
+    "digestOnThisDay": "An diesem Tag gespeichert",
+    "digestWeek": "Diese Woche: {{saved}} gespeichert, {{opened}} geöffnet.",
+    "digestOpen": "In Hort ansehen",
+    "digestFooter": "Du bekommst diese Zusammenfassung, weil du sie in Hort eingeschaltet hast (Einstellungen → Benachrichtigungen)."
+  },
+  "mail": {
+    "notificationsTitle": "Benachrichtigungen",
+    "digest": "Zusammenfassung per E-Mail",
+    "digests": {
+      "off": "Aus",
+      "daily": "Täglich",
+      "weekly": "Wöchentlich"
+    },
+    "digestHint": "Fällige Erinnerungen, geänderte Seiten und (wöchentlich) deine Woche – nur wenn es etwas zu berichten gibt.",
+    "saved": "Gespeichert.",
+    "adminTitle": "E-Mail (für alle auf dieser Instanz)",
+    "adminIntro": "Optional. Mit einem SMTP-Server verschickt Hort Links zum Zurücksetzen des Passworts und die Zusammenfassungen, die jemand eingeschaltet hat. Setze PUBLIC_URL, damit die Links in Mails funktionieren.",
+    "enabled": "E-Mail einschalten",
+    "host": "SMTP-Server",
+    "port": "Port",
+    "security": "Verschlüsselung",
+    "securities": {
+      "tls": "TLS (meist Port 465)",
+      "starttls": "STARTTLS (meist Port 587)",
+      "none": "Keine (nur im lokalen Netz)"
+    },
+    "username": "Benutzername",
+    "password": "Passwort",
+    "passwordStored": "Ein Passwort ist gespeichert. Leer lassen, um es zu behalten.",
+    "from": "Absender",
+    "fromHint": "z. B. Hort <hort@example.org>",
+    "save": "Speichern",
+    "adminSaved": "E-Mail-Einstellungen gespeichert.",
+    "test": "Testmail an mich",
+    "testOk": "Testmail an {{to}} verschickt.",
+    "testFailed": "Versand fehlgeschlagen: {{error}}"
+  },
+  "forgot": {
+    "link": "Passwort vergessen?",
+    "title": "Passwort vergessen",
+    "intro": "Gib die E-Mail-Adresse deines Kontos ein. Wir schicken dir einen Link, mit dem du ein neues Passwort setzt.",
+    "submit": "Link schicken",
+    "sent": "Wenn es ein Konto mit dieser Adresse gibt, ist eine Mail unterwegs. Schau auch im Spam-Ordner nach."
   }
 }

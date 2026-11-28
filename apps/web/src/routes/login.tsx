@@ -36,6 +36,13 @@ function LoginPage() {
           void navigate({ to: safeRedirect(search.redirect) });
         }}
       />
+      {status.mailEnabled ? (
+        <p className="mt-4 text-center text-sm">
+          <Link to="/forgot-password" className="text-accent underline">
+            {t('forgot.link')}
+          </Link>
+        </p>
+      ) : null}
       {status.registrationOpen ? (
         <p className="mt-4 text-center text-sm text-muted">
           {t('auth.noAccount')}{' '}

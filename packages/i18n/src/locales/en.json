@@ -1717,5 +1717,61 @@
     "discard": "Discard",
     "applied_one": "Sorted {{count}} bookmark.",
     "applied_other": "Sorted {{count}} bookmarks."
+  },
+  "mailText": {
+    "resetSubject": "New password for Hort",
+    "resetIntro": "Someone asked for a new password for your Hort account. Set it with this link (valid for 24 hours, once):",
+    "resetButton": "Set a new password",
+    "resetIgnore": "Wasn’t you? Ignore this mail – your password stays as it is.",
+    "testSubject": "Hort: test mail",
+    "testBody": "Hort can send e-mail.",
+    "footer": "Sent by your Hort.",
+    "digestSubjectDaily": "Hort: due today",
+    "digestSubjectWeekly": "Hort: your week",
+    "digestDue": "Due reminders",
+    "digestChanged": "Changed pages",
+    "digestOnThisDay": "Saved on this day",
+    "digestWeek": "This week: {{saved}} saved, {{opened}} opened.",
+    "digestOpen": "Open in Hort",
+    "digestFooter": "You get this digest because you turned it on in Hort (Settings → Notifications)."
+  },
+  "mail": {
+    "notificationsTitle": "Notifications",
+    "digest": "E-mail digest",
+    "digests": {
+      "off": "Off",
+      "daily": "Daily",
+      "weekly": "Weekly"
+    },
+    "digestHint": "Due reminders, changed pages and (weekly) your week – only when there is something to report.",
+    "saved": "Saved.",
+    "adminTitle": "E-mail (for everyone on this instance)",
+    "adminIntro": "Optional. With an SMTP server, Hort sends password reset links and the digests people turn on. Set PUBLIC_URL so links in mails work.",
+    "enabled": "Switch e-mail on",
+    "host": "SMTP server",
+    "port": "Port",
+    "security": "Encryption",
+    "securities": {
+      "tls": "TLS (usually port 465)",
+      "starttls": "STARTTLS (usually port 587)",
+      "none": "None (local network only)"
+    },
+    "username": "User name",
+    "password": "Password",
+    "passwordStored": "A password is stored. Leave empty to keep it.",
+    "from": "Sender",
+    "fromHint": "e.g. Hort <hort@example.org>",
+    "save": "Save",
+    "adminSaved": "E-mail settings saved.",
+    "test": "Send me a test mail",
+    "testOk": "Test mail sent to {{to}}.",
+    "testFailed": "Sending failed: {{error}}"
+  },
+  "forgot": {
+    "link": "Forgot your password?",
+    "title": "Forgot your password",
+    "intro": "Enter the e-mail address of your account. We will send you a link to set a new password.",
+    "submit": "Send link",
+    "sent": "If there is an account with this address, a mail is on its way. Check your spam folder too."
   }
 }
