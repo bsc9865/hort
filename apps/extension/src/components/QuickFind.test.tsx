@@ -16,21 +16,22 @@ function setup(connected = true) {
         : [],
     ),
   );
+  const recordOpen = vi.fn((_id: string) => Promise.resolve());
   const deps: QuickFindDeps = {
     loadConnection: () => Promise.resolve(connected ? connection : null),
-    createClient: () => ({ search }),
+    createClient: () => ({ search, recordOpen }),
     openUrl: vi.fn(),
     openOptions: vi.fn(),
     close: vi.fn(),
   };
   render(<QuickFind deps={deps} />);
-  return { deps, search };
+  return { deps, search, recordOpen };
 }
 
 describe('QuickFind', () => {
   it('finds bookmarks while typing and opens the chosen one with the keyboard', async () => {
     const user = userEvent.setup();
-    const { deps, search } = setup();
+    const { deps, search, recordOpen } = setup();
     const box = await screen.findByRole('combobox', { name: 'Search bookmarks' });
     expect(box).toHaveFocus();
     await user.type(box, 'rust');
@@ -50,6 +51,7 @@ describe('QuickFind', () => {
     expect(box).toHaveAttribute('aria-activedescendant', options[1]?.id);
     await user.keyboard('{Enter}');
     expect(deps.openUrl).toHaveBeenCalledWith('https://cargo.example/');
+    expect(recordOpen).toHaveBeenCalledWith('2');
     expect(deps.close).toHaveBeenCalled();
   });
 

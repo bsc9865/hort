@@ -6,7 +6,7 @@ import type { Connection } from '../lib/settings.js';
 
 export interface QuickFindDeps {
   loadConnection: () => Promise<Connection | null>;
-  createClient: (connection: Connection) => Pick<HortClient, 'search'>;
+  createClient: (connection: Connection) => Pick<HortClient, 'search' | 'recordOpen'>;
   openUrl: (url: string) => void;
   openOptions: () => void;
   close: () => void;
@@ -83,6 +83,15 @@ export function QuickFind({ deps }: { deps: QuickFindDeps }) {
   const open = (index: number) => {
     const hit = shown[index];
     deps.openUrl(hit ? hit.url : searchUrl(connection.serverUrl, trimmed));
+    if (hit) {
+      // Usage tracking (ADR 0049); keepalive lets it finish while the window closes.
+      deps
+        .createClient(connection)
+        .recordOpen(hit.id)
+        .catch((error: unknown) => {
+          console.warn('Could not count the opening', error);
+        });
+    }
     deps.close();
   };
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {

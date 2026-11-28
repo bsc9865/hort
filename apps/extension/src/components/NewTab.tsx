@@ -180,6 +180,15 @@ export function NewTab({ deps }: { deps: NewTabDeps }) {
             setSelected(tabId);
             void deps.saveSelectedTab(tabId);
           }}
+          onOpen={(bookmarkId) => {
+            // Usage tracking (ADR 0049) is best effort, also offline.
+            deps
+              .createClient(state.connection)
+              .recordOpen(bookmarkId)
+              .catch((error: unknown) => {
+                console.warn('Could not count the opening', error);
+              });
+          }}
         />
       ) : null}
     </main>
@@ -193,6 +202,7 @@ function Board({
   favicons,
   selectedId,
   onSelect,
+  onOpen,
 }: {
   dashboard: Dashboard;
   serverUrl: string;
@@ -200,6 +210,7 @@ function Board({
   favicons: Record<string, string>;
   selectedId: string | null;
   onSelect: (tabId: string) => void;
+  onOpen: (bookmarkId: string) => void;
 }) {
   const { t, i18n } = useTranslation();
   const id = useId();
@@ -365,7 +376,7 @@ function Board({
                 {columnsOf(shown).map((groups, index) => (
                   <div key={`column-${String(index)}`} className="flex flex-col gap-4">
                     {groups.map((group) => (
-                      <Group key={group.id} group={group} favicons={favicons} />
+                      <Group key={group.id} group={group} favicons={favicons} onOpen={onOpen} />
                     ))}
                   </div>
                 ))}
@@ -378,7 +389,15 @@ function Board({
   );
 }
 
-function Group({ group, favicons }: { group: DashboardGroup; favicons: Record<string, string> }) {
+function Group({
+  group,
+  favicons,
+  onOpen,
+}: {
+  group: DashboardGroup;
+  favicons: Record<string, string>;
+  onOpen: (bookmarkId: string) => void;
+}) {
   const { i18n } = useTranslation();
   const headingId = useId();
   return (
@@ -398,6 +417,12 @@ function Group({ group, favicons }: { group: DashboardGroup; favicons: Record<st
             <li key={item.id}>
               <a
                 href={item.bookmark.url}
+                onClick={() => {
+                  onOpen(item.bookmark.id);
+                }}
+                onAuxClick={(event) => {
+                  if (event.button === 1) onOpen(item.bookmark.id);
+                }}
                 className="flex items-center gap-2 rounded px-1.5 py-1 text-sm hover:bg-bg"
               >
                 {icon ? (

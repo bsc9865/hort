@@ -63,6 +63,7 @@ export class HortClient {
     path: string,
     schema: z.ZodType<T> | null,
     body?: unknown,
+    options: { keepalive?: boolean } = {},
   ): Promise<T> {
     let res: Response;
     try {
@@ -75,6 +76,7 @@ export class HortClient {
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
         // Never send cookies: the token is the only credential.
         credentials: 'omit',
+        ...(options.keepalive ? { keepalive: true } : {}),
       });
     } catch (cause) {
       throw new HortError('NETWORK', 0, 'Server not reachable', { cause });
@@ -130,6 +132,13 @@ export class HortClient {
 
   dashboard(): Promise<Dashboard> {
     return this.request('GET', '/dashboard', dashboardSchema);
+  }
+
+  /** Counts that a bookmark was opened (ADR 0049); survives the page navigating away. */
+  recordOpen(id: string): Promise<void> {
+    return this.request('POST', `/bookmarks/${encodeURIComponent(id)}/opened`, null, undefined, {
+      keepalive: true,
+    });
   }
 
   createBookmark(body: CreateBookmarkRequest): Promise<Bookmark> {
