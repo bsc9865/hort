@@ -226,6 +226,11 @@ function LibraryPage() {
                   {t('tags.navLink')}
                 </Link>
               </li>
+              <li>
+                <Link to="/rules" className={tabClass}>
+                  {t('rules.navLink')}
+                </Link>
+              </li>
             </ul>
           </nav>
         )}

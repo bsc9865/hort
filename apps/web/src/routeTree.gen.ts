@@ -20,6 +20,7 @@ import { Route as AppAdminRouteImport } from './routes/_app/admin'
 import { Route as AppDuplicatesRouteImport } from './routes/_app/duplicates'
 import { Route as AppHighlightsRouteImport } from './routes/_app/highlights'
 import { Route as AppLibraryRouteImport } from './routes/_app/library'
+import { Route as AppRulesRouteImport } from './routes/_app/rules'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppTagsRouteImport } from './routes/_app/tags'
 import { Route as ReadBookmarkIdRouteImport } from './routes/read.$bookmarkId'
@@ -81,6 +82,11 @@ const AppLibraryRoute = AppLibraryRouteImport.update({
   path: '/library',
   getParentRoute: () => AppRoute,
 } as any)
+const AppRulesRoute = AppRulesRouteImport.update({
+  id: '/rules',
+  path: '/rules',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -123,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/duplicates': typeof AppDuplicatesRoute
   '/highlights': typeof AppHighlightsRoute
   '/library': typeof AppLibraryRoute
+  '/rules': typeof AppRulesRoute
   '/settings': typeof AppSettingsRoute
   '/tags': typeof AppTagsRoute
   '/read/$bookmarkId': typeof ReadBookmarkIdRoute
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/duplicates': typeof AppDuplicatesRoute
   '/highlights': typeof AppHighlightsRoute
   '/library': typeof AppLibraryRoute
+  '/rules': typeof AppRulesRoute
   '/settings': typeof AppSettingsRoute
   '/tags': typeof AppTagsRoute
   '/read/$bookmarkId': typeof ReadBookmarkIdRoute
@@ -160,6 +168,7 @@ export interface FileRoutesById {
   '/_app/duplicates': typeof AppDuplicatesRoute
   '/_app/highlights': typeof AppHighlightsRoute
   '/_app/library': typeof AppLibraryRoute
+  '/_app/rules': typeof AppRulesRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/tags': typeof AppTagsRoute
   '/read/$bookmarkId': typeof ReadBookmarkIdRoute
@@ -181,6 +190,7 @@ export interface FileRouteTypes {
     | '/duplicates'
     | '/highlights'
     | '/library'
+    | '/rules'
     | '/settings'
     | '/tags'
     | '/read/$bookmarkId'
@@ -198,6 +208,7 @@ export interface FileRouteTypes {
     | '/duplicates'
     | '/highlights'
     | '/library'
+    | '/rules'
     | '/settings'
     | '/tags'
     | '/read/$bookmarkId'
@@ -217,6 +228,7 @@ export interface FileRouteTypes {
     | '/_app/duplicates'
     | '/_app/highlights'
     | '/_app/library'
+    | '/_app/rules'
     | '/_app/settings'
     | '/_app/tags'
     | '/read/$bookmarkId'
@@ -316,6 +328,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLibraryRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/rules': {
+      id: '/_app/rules'
+      path: '/rules'
+      fullPath: '/rules'
+      preLoaderRoute: typeof AppRulesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings': {
       id: '/_app/settings'
       path: '/settings'
@@ -366,6 +385,7 @@ interface AppRouteChildren {
   AppDuplicatesRoute: typeof AppDuplicatesRoute
   AppHighlightsRoute: typeof AppHighlightsRoute
   AppLibraryRoute: typeof AppLibraryRoute
+  AppRulesRoute: typeof AppRulesRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppTagsRoute: typeof AppTagsRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -378,6 +398,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppDuplicatesRoute: AppDuplicatesRoute,
   AppHighlightsRoute: AppHighlightsRoute,
   AppLibraryRoute: AppLibraryRoute,
+  AppRulesRoute: AppRulesRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppTagsRoute: AppTagsRoute,
   AppIndexRoute: AppIndexRoute,

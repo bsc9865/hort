@@ -125,6 +125,12 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
       keywords: t('palette.duplicatesKeywords'),
       run: go('/duplicates'),
     },
+    {
+      id: 'go-rules',
+      label: t('palette.goRules'),
+      keywords: t('palette.rulesKeywords'),
+      run: go('/rules'),
+    },
     { id: 'go-settings', label: t('palette.goSettings'), run: go('/settings') },
     {
       id: 'add',
