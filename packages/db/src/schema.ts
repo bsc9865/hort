@@ -279,6 +279,8 @@ export const bookmarks = sqliteTable(
     fileName: text('file_name'),
     fileMime: text('file_mime'),
     fileSize: integer('file_size'),
+    /** Text of an uploaded PDF, for full-text and semantic search (ADR 0067). */
+    fileText: text('file_text'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

@@ -339,6 +339,9 @@ importers:
       playwright-core:
         specifier: 1.65.1
         version: 1.65.1
+      unpdf:
+        specifier: 2.2.3
+        version: 2.2.3
       uqr:
         specifier: 0.1.3
         version: 0.1.3
@@ -3554,6 +3557,17 @@ packages:
       rolldown:
         optional: true
 
+  unpdf@2.2.3:
+    resolution: {integrity: sha512-fDdQW4Wh+fYow4W0/Cid+Hh4ql1hw3RxhpwXCVHrDzwOpcptqww5QejjssClz7l/srO1S8ObdYswXQbtg+bjbg==}
+    peerDependencies:
+      '@napi-rs/canvas': ^0.1.69 || ^1.0.0
+      pdfjs-dist: '*'
+    peerDependenciesMeta:
+      '@napi-rs/canvas':
+        optional: true
+      pdfjs-dist:
+        optional: true
+
   unplugin-utils@0.3.2:
     resolution: {integrity: sha512-xVToRh2CTmLk2HnEG7ac4rl1MJTT3RFkpS8B++/SnB0kXvuaavD+n3m/vrzyWQOdJNSZQACnbz01pnppbwV5BA==}
     engines: {node: '>=20.19.0'}
@@ -6690,6 +6704,8 @@ snapshots:
       - unloader
       - vite
       - webpack
+
+  unpdf@2.2.3: {}
 
   unplugin-utils@0.3.2:
     dependencies:

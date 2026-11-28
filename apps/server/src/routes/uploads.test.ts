@@ -3,6 +3,7 @@ import { bookmarkSchema, exportV1Schema } from '@hort/shared';
 import { describe, expect, it } from 'vitest';
 import { setRegistrationOpen } from '../auth/instance.js';
 import { PNG_1X1 } from '../test/images.js';
+import { textPdf } from '../test/pdf.js';
 import { ORIGIN, createClient, createTestApp, expectApiError } from '../test/harness.js';
 
 async function setup(env: Record<string, string> = {}) {
@@ -111,5 +112,35 @@ describe('notes and uploads', () => {
       'FILE_TOO_LARGE',
     );
     await expectApiError(await upload('', 'empty.txt'), 400, 'VALIDATION_FAILED');
+  });
+});
+
+describe('search inside uploaded PDFs', () => {
+  it('extracts the text in the background and finds the PDF by it', async () => {
+    const { client, upload, services } = await setup();
+    const pdf = bookmarkSchema.parse(
+      await (await upload(textPdf('Notes on quantum gardening'), 'notes.pdf')).json(),
+    );
+    expect(pdf.type).toBe('pdf');
+    const search = async (q: string) =>
+      (
+        (await (await client.get(`/api/bookmarks?q=${encodeURIComponent(q)}`)).json()) as {
+          items: { id: string }[];
+        }
+      ).items.map((b) => b.id);
+    expect(await search('gardening')).toEqual([]);
+    while ((await services.worker.runDue()) > 0);
+    expect(await search('quantum gardening')).toEqual([pdf.id]);
+    expect(await search('gardening archive:only')).toEqual([pdf.id]);
+  });
+
+  it('leaves broken PDFs unsearchable without failing the upload', async () => {
+    const { upload, services, db } = await setup();
+    const res = await upload('%PDF-1.4 not really a pdf', 'broken.pdf');
+    expect(res.status).toBe(201);
+    const { id } = bookmarkSchema.parse(await res.json());
+    while ((await services.worker.runDue()) > 0);
+    // No text found (or the PDF could not be read): nothing to search, nothing broken.
+    expect(db.select().from(bookmarks).where(eq(bookmarks.id, id)).get()?.fileText ?? '').toBe('');
   });
 });

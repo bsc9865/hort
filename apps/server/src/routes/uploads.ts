@@ -19,6 +19,7 @@ import { toApiBookmark } from '../bookmarks/serialize.js';
 import { setBookmarkTags } from '../bookmarks/tags.js';
 import { enqueueAiIndex } from '../ai/job.js';
 import { AppError } from '../errors.js';
+import { enqueuePdfText } from '../uploads/pdf-text.js';
 import { showsInline, uploadKind } from '../uploads/store.js';
 import { emitBookmarkEvent } from '../webhooks/service.js';
 import { json, jsonBody, jsonError, security } from './openapi.js';
@@ -224,7 +225,10 @@ export function uploadRoutes(maxBytes: number) {
       if (tags.data.length > 0) setBookmarkTags(tx, user.id, id, tags.data);
       if (form.collectionId) setBookmarkCollections(tx, user.id, id, [form.collectionId]);
     });
-    if (enqueueAiIndex(db, config)) services.worker.notify();
+    // PDFs become searchable once their text is extracted (ADR 0067).
+    if (kind.type === 'pdf') enqueuePdfText(db, id);
+    enqueueAiIndex(db, config);
+    services.worker.notify();
     return c.json(created(db, user.id, id), 201);
   });
 

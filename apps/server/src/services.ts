@@ -21,6 +21,7 @@ import { SsrfProxy } from './archive/proxy.js';
 import { safeFetch } from './fetch/safe-fetch.js';
 import { watchPagesJob } from './watch/job.js';
 import type { PageFetcher } from './watch/service.js';
+import { pdfTextJob } from './uploads/pdf-text.js';
 import { UploadStore } from './uploads/store.js';
 import { waybackLookupJob } from './wayback/service.js';
 import { mailDigestJob } from './mail/digest.js';
@@ -91,6 +92,7 @@ export function createServices(
   }
   const vectorCache = new VectorCache();
   const sendMail = overrides.mailSender ?? smtpSender;
+  const uploads = new UploadStore(join(config.dataDir, 'uploads'));
   const inbox = overrides.mailInbox ?? imapInbox;
   const fetchPage: PageFetcher = (url, signal) =>
     safeFetch(url, {
@@ -118,6 +120,7 @@ export function createServices(
       watchPagesJob({ db, fetchPage, logger }),
       mailDigestJob({ db, send: sendMail, origin: config.publicOrigin, logger }),
       inboxJob({ db, inbox, archiveAvailable: browser !== null, logger }),
+      pdfTextJob({ db, uploads, logger }),
       waybackLookupJob({
         db,
         apiUrl: config.waybackApiUrl,
@@ -153,7 +156,7 @@ export function createServices(
     archive: { available: browser !== null, files: archiveFiles, browser },
     ai: { cache: vectorCache },
     watch: { fetchPage },
-    uploads: new UploadStore(join(config.dataDir, 'uploads')),
+    uploads,
     mail: { send: sendMail, inbox },
   };
 }

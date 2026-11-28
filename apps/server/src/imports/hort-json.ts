@@ -27,6 +27,7 @@ import {
   type RuleAction,
 } from '@hort/shared';
 import { FETCH_METADATA } from '../bookmarks/fetch-metadata-job.js';
+import { EXTRACT_PDF_TEXT } from '../uploads/pdf-text.js';
 import { nextSortOrder } from '../dashboard/service.js';
 import { listRules } from '../rules/engine.js';
 import { IMPORT_JOB_PRIORITY, type ImportOptions } from './service.js';
@@ -251,6 +252,17 @@ export function applyHortImport(
     for (const rows of chunks(tagLinks)) tx.insert(bookmarkTags).values(rows).run();
     for (const rows of chunks(collectionLinks)) tx.insert(bookmarkCollections).values(rows).run();
     for (const rows of chunks(summaryRows)) tx.insert(summaries).values(rows).run();
+    // Uploaded PDFs get their text extracted again for search (ADR 0067).
+    enqueueJobs(
+      tx,
+      EXTRACT_PDF_TEXT,
+      bookmarkRows
+        .filter((row) => row.type === 'pdf' && row.fileId)
+        .map((row) => ({
+          payload: { bookmarkId: row.id },
+          dedupeKey: `${EXTRACT_PDF_TEXT}:${row.id ?? ''}`,
+        })),
+    );
     // Watched pages (ADR 0055) start over with a new baseline.
     const dueAt = new Date();
     for (const rows of chunks(watched.map((bookmarkId) => ({ bookmarkId, userId, dueAt })))) {

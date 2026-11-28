@@ -133,7 +133,8 @@ export async function indexBatch(
       url: row.url,
       tags: relations.get(row.id)?.tags ?? [],
       note: row.note,
-      content: readable.get(row.id) ?? null,
+      // Uploaded PDFs (ADR 0067) have their extracted text instead of an archived page.
+      content: readable.get(row.id) ?? row.fileText ?? null,
     });
     return { id: row.id, text, hash: textHash(model, text) };
   });
