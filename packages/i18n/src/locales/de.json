@@ -324,7 +324,7 @@
     "helpTag": "tag:dev · tag:\"mail client\"",
     "helpSite": "site:github.com (inklusive Subdomains)",
     "helpIn": "in:Funk · in:\"Firma / Tools\" (inklusive Unter-Collections)",
-    "helpIs": "is:unread · is:read · is:pinned · is:catalog · is:trashed · is:broken · is:redirect · is:archived · is:reminder · is:due",
+    "helpIs": "is:unread · is:read · is:pinned · is:catalog · is:trashed · is:broken · is:redirect · is:archived · is:reminder · is:due · is:watched · is:changed",
     "helpDate": "after:2024-01-01 · before:2025-01-01 (Speicherdatum)",
     "helpType": "type:link · type:note · type:pdf (Art des Lesezeichens)",
     "helpArchive": "archive:only (Wörter nur in archivierten Seiten) · archive:no (überall sonst)",
@@ -1179,7 +1179,8 @@
     "eventNames": {
       "bookmark.created": "Lesezeichen gespeichert",
       "bookmark.updated": "Lesezeichen geändert",
-      "bookmark.deleted": "Lesezeichen endgültig gelöscht"
+      "bookmark.deleted": "Lesezeichen endgültig gelöscht",
+      "bookmark.changed": "Überwachte Seite geändert"
     },
     "create": "Webhook anlegen",
     "save": "Speichern",
@@ -1549,5 +1550,19 @@
     "randomTitle": "Zufallsfunde",
     "randomAgain": "Andere zeigen",
     "randomEmpty": "Noch keine Lesezeichen."
+  },
+  "watch": {
+    "watchLabel": "Seite auf Änderungen überwachen",
+    "watchHint": "Hort lädt die Seite einmal pro Woche und meldet, wenn sich ihr Haupttext ändert.",
+    "badge": "Seite geändert",
+    "showChangesLabel": "Änderungen ansehen: „{{title}}“",
+    "dialogTitle": "Was sich geändert hat: „{{title}}“",
+    "changedOn": "geändert am {{date}}",
+    "diffLabel": "Änderungen",
+    "added": "Neu",
+    "removed": "Entfernt",
+    "close": "Schließen",
+    "markSeen": "Gesehen",
+    "rediscoverTitle": "Geänderte Seiten"
   }
 }

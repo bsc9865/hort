@@ -324,7 +324,7 @@
     "helpTag": "tag:dev · tag:\"mail client\"",
     "helpSite": "site:github.com (including subdomains)",
     "helpIn": "in:Funk · in:\"Work / Tools\" (including sub-collections)",
-    "helpIs": "is:unread · is:read · is:pinned · is:catalog · is:trashed · is:broken · is:redirect · is:archived · is:reminder · is:due",
+    "helpIs": "is:unread · is:read · is:pinned · is:catalog · is:trashed · is:broken · is:redirect · is:archived · is:reminder · is:due · is:watched · is:changed",
     "helpDate": "after:2024-01-01 · before:2025-01-01 (date saved)",
     "helpType": "type:link · type:note · type:pdf (bookmark type)",
     "helpArchive": "archive:only (words only in archived pages) · archive:no (everywhere else)",
@@ -1179,7 +1179,8 @@
     "eventNames": {
       "bookmark.created": "Bookmark saved",
       "bookmark.updated": "Bookmark changed",
-      "bookmark.deleted": "Bookmark deleted for good"
+      "bookmark.deleted": "Bookmark deleted for good",
+      "bookmark.changed": "Watched page changed"
     },
     "create": "Create webhook",
     "save": "Save",
@@ -1549,5 +1550,19 @@
     "randomTitle": "Random finds",
     "randomAgain": "Show others",
     "randomEmpty": "No bookmarks yet."
+  },
+  "watch": {
+    "watchLabel": "Watch the page for changes",
+    "watchHint": "Hort loads the page once a week and tells you when its main text changes.",
+    "badge": "Page changed",
+    "showChangesLabel": "Show changes: “{{title}}”",
+    "dialogTitle": "What changed: “{{title}}”",
+    "changedOn": "changed on {{date}}",
+    "diffLabel": "Changes",
+    "added": "Added",
+    "removed": "Removed",
+    "close": "Close",
+    "markSeen": "Seen",
+    "rediscoverTitle": "Changed pages"
   }
 }

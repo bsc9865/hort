@@ -7,6 +7,7 @@ import { bookmarkKeys, updateBookmark } from '../../api/bookmarks.js';
 import { rediscoverKeys, rediscoverQuery } from '../../api/rediscover.js';
 import { Button } from '../../components/Button.js';
 import { ErrorAlert } from '../../components/ErrorAlert.js';
+import { PageChangedBadge } from '../../components/PageChanges.js';
 import { useToast } from '../../components/Toast.js';
 import { openTracking } from '../../lib/opens.js';
 import { inDays } from '../../lib/reminder.js';
@@ -152,6 +153,28 @@ function RediscoverPage() {
               </>
             ) : null}
           </section>
+
+          {result.changed.length > 0 ? (
+            <section aria-labelledby="rediscover-changed" className={box}>
+              <h2 id="rediscover-changed" className="text-lg font-semibold">
+                {t('watch.rediscoverTitle')}
+              </h2>
+              <ul
+                aria-labelledby="rediscover-changed"
+                className="flex flex-col divide-y divide-border"
+              >
+                {result.changed.map((bookmark) =>
+                  row(
+                    bookmark,
+                    t('watch.changedOn', {
+                      date: formatDate(bookmark.watch?.changedAt ?? bookmark.updatedAt),
+                    }),
+                    <PageChangedBadge bookmark={bookmark} name={title(bookmark)} />,
+                  ),
+                )}
+              </ul>
+            </section>
+          ) : null}
 
           <section aria-labelledby="rediscover-day" className={box}>
             <h2 id="rediscover-day" className="text-lg font-semibold">

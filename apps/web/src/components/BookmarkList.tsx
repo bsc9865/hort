@@ -30,6 +30,7 @@ import { dashboardKeys } from '../api/dashboard.js';
 import { checkLink, linkCheckKeys } from '../api/link-checks.js';
 import { useTagColors } from '../api/tags.js';
 import { SuggestedTags } from './TagSuggestions.js';
+import { PageChangedBadge } from './PageChanges.js';
 import { openTracking } from '../lib/opens.js';
 import { isDue } from '../lib/reminder.js';
 import { PALETTE_BG } from '../lib/palette.js';
@@ -339,6 +340,7 @@ function BookmarkItem({
             </span>
           ) : null}
           <ArchiveBadge bookmark={bookmark} name={name} />
+          <PageChangedBadge bookmark={bookmark} name={name} />
           {bookmark.remindAt && bookmark.status !== 'trashed' ? (
             <span
               className={`ml-2 rounded border px-1.5 py-0.5 align-middle text-xs ${

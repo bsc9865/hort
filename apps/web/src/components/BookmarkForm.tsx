@@ -39,6 +39,8 @@ interface FormValues {
   collectionIds: string[];
   /** Reminder as `<input type="date">` value ('' = none, ADR 0051). */
   remind: string;
+  /** Watch the page for changes (ADR 0055). */
+  watch: boolean;
   /** Also place the new bookmark in this cockpit group ('' = no). */
   groupId: string;
 }
@@ -52,6 +54,7 @@ function changedFields(bookmark: Bookmark, values: FormValues): UpdateBookmarkRe
   if (values.note !== bookmark.note) changes.note = values.note;
   if (values.status !== bookmark.status) changes.status = values.status;
   if (values.tags.join('\n') !== bookmark.tags.join('\n')) changes.tags = values.tags;
+  if (values.watch !== (bookmark.watch !== null)) changes.watchChanges = values.watch;
   if (values.remind !== toDateInput(bookmark.remindAt)) {
     changes.remindAt = fromDateInput(values.remind);
   }
@@ -85,6 +88,7 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
   );
   const [note, setNote] = useState(bookmark?.note ?? '');
   const [remind, setRemind] = useState(toDateInput(bookmark?.remindAt ?? null));
+  const [watch, setWatch] = useState(bookmark ? bookmark.watch !== null : false);
   const remindId = useId();
   const [tags, setTags] = useState<string[]>(bookmark?.tags ?? []);
   const [collectionIds, setCollectionIds] = useState<string[]>(
@@ -118,12 +122,13 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
   const save = useMutation({
     mutationFn: async (values: FormValues) => {
       if (!bookmark) {
-        const { groupId: group, remind, ...fields } = values;
+        const { groupId: group, remind, watch, ...fields } = values;
         const remindAt = fromDateInput(remind);
         const created = await createBookmark({
           ...fields,
           source: 'web',
           ...(remindAt ? { remindAt } : {}),
+          ...(watch ? { watchChanges: true } : {}),
         });
         if (group) await dashboardApi.createItem({ groupId: group, bookmarkId: created.id });
         return;
@@ -159,6 +164,7 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
       tags,
       collectionIds,
       remind,
+      watch,
       groupId,
     });
   }
@@ -244,6 +250,20 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
         />
       ) : null}
       <CollectionPicker value={collectionIds} onChange={setCollectionIds} />
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          className="mt-1"
+          checked={watch}
+          onChange={(event) => {
+            setWatch(event.target.checked);
+          }}
+        />
+        <span>
+          {t('watch.watchLabel')}
+          <span className="block text-xs text-muted">{t('watch.watchHint')}</span>
+        </span>
+      </label>
       <div className="flex flex-col gap-1">
         <label htmlFor={remindId} className="text-sm font-medium">
           {t('rediscover.remindOn')}
