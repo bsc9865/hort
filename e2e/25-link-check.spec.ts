@@ -108,3 +108,33 @@ test('a redirect can update the address; a dead link offers the archived copy', 
   await dead.getByRole('link', { name: 'Open archived copy of “Vanishing Page”' }).click();
   await expect(page).toHaveURL(new RegExp(`/archive/${vanishing.id}`));
 });
+
+test('dead links without an own copy can point to the Wayback Machine (opt-in)', async ({
+  page,
+}) => {
+  await page.goto('/settings#link-check');
+  const section = page.getByRole('region', { name: 'Dead links' });
+  const toggle = section.getByLabel('Look up dead links at the Wayback Machine');
+  await expect(toggle).not.toBeChecked();
+  await toggle.check();
+  await expect(page.getByText('Setting saved.').first()).toBeVisible();
+
+  const { id } = (await (
+    await page.request.post('/api/bookmarks', {
+      data: {
+        url: `${FIXTURE_ORIGIN}/gone-but-archived-${String(Date.now())}`,
+        title: 'Lost Page',
+      },
+    })
+  ).json()) as { id: string };
+  await page.request.post(`/api/bookmarks/${id}/check`);
+  const item = page.locator(`[data-bookmark-id="${id}"]`);
+  await expect(async () => {
+    await page.goto('/library');
+    await expect(
+      item.getByRole('link', { name: 'Copy at archive.org: “Lost Page”' }),
+    ).toHaveAttribute('href', /^https:\/\/web\.archive\.org\/web\/2020\//, { timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
+  await expectNoA11yViolations(page);
+  await page.request.patch('/api/settings', { data: { waybackLookup: false } });
+});

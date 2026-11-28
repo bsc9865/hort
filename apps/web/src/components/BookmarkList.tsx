@@ -197,6 +197,17 @@ function LinkCheckBadge({
       <span className="text-xs text-muted">
         <time dateTime={check.checkedAt}>{t('linkCheck.checkedOn', { date })}</time>
       </span>
+      {broken && !archived && check.waybackUrl ? (
+        <a
+          href={check.waybackUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-xs font-medium text-fg underline"
+          aria-label={t('linkCheck.openWaybackLabel', { title: name })}
+        >
+          {t('linkCheck.openWayback')}
+        </a>
+      ) : null}
       {broken && archived ? (
         <Link
           to="/archive/$bookmarkId"

@@ -32,7 +32,11 @@ export default defineConfig({
       command: 'node e2e/serve.mjs',
       url: `${BASE_URL}/api/health`,
       reuseExistingServer: false,
-      env: { ALLOW_PRIVATE_NETWORKS: 'true' },
+      // The fixture site also stands in for the Wayback Machine API (ADR 0061).
+      env: {
+        ALLOW_PRIVATE_NETWORKS: 'true',
+        WAYBACK_API_URL: `${FIXTURE_ORIGIN}/wayback/available`,
+      },
       stdout: 'ignore',
       stderr: 'pipe',
     },

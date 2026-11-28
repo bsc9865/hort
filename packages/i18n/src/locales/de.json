@@ -912,7 +912,11 @@
     "openArchiveLabel": "Archivierte Kopie von „{{title}}“ öffnen",
     "applyRedirect": "Neue Adresse übernehmen",
     "applyRedirectLabel": "Neue Adresse übernehmen für „{{title}}“",
-    "redirectApplied": "Adresse aktualisiert."
+    "redirectApplied": "Adresse aktualisiert.",
+    "wayback": "Tote Links bei der Wayback Machine nachschlagen",
+    "waybackHint": "Hat ein toter Link keine eigene Archivkopie, fragt Hort einmal bei archive.org nach einer Kopie. Dabei wird nur die Adresse an archive.org geschickt.",
+    "openWayback": "Kopie bei archive.org",
+    "openWaybackLabel": "Kopie bei archive.org: „{{title}}“"
   },
   "archive": {
     "title": "Archiv",

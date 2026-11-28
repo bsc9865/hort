@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { linkCheckKeys, linkCheckSummaryQuery, runLinkChecks } from '../api/link-checks.js';
-import { settingsKeys, updateSettings } from '../api/settings.js';
+import { settingsKeys, settingsQuery, updateSettings } from '../api/settings.js';
 import { Button } from './Button.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { useToast } from './Toast.js';
@@ -71,6 +71,7 @@ export function LinkCheckSettings() {
             />
             {t('linkCheck.enabled')}
           </label>
+          <WaybackToggle />
           <dl
             aria-label={t('linkCheck.summaryLabel')}
             className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3"
@@ -116,5 +117,42 @@ export function LinkCheckSettings() {
         </>
       ) : null}
     </section>
+  );
+}
+
+/** Opt-in lookup of dead links at the Wayback Machine (ADR 0061). */
+function WaybackToggle() {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const toast = useToast();
+  const settings = useQuery(settingsQuery);
+  const [pending, setPending] = useState<boolean | null>(null);
+  const toggle = useMutation({
+    mutationFn: (enabled: boolean) => updateSettings({ waybackLookup: enabled }),
+    onSettled: () => {
+      setPending(null);
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(settingsKeys.all, data);
+      toast(t('linkCheck.saved'));
+    },
+  });
+  return (
+    <label className="flex items-start gap-2 text-sm">
+      <input
+        type="checkbox"
+        className="mt-1"
+        checked={pending ?? settings.data?.waybackLookup ?? false}
+        disabled={toggle.isPending || !settings.data}
+        onChange={(event) => {
+          setPending(event.target.checked);
+          toggle.mutate(event.target.checked);
+        }}
+      />
+      <span>
+        {t('linkCheck.wayback')}
+        <span className="block text-xs text-muted">{t('linkCheck.waybackHint')}</span>
+      </span>
+    </label>
   );
 }

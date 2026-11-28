@@ -134,6 +134,17 @@ ${Array.from({ length: 6 }, (_, i) => `<p>Note ${String(i + 1)}: every release o
     else routes['/long-read']?.(res);
     return;
   }
+  // Stand-in for the Wayback Machine availability API: pages with "archived" have a copy.
+  if (path === '/wayback/available') {
+    const asked = new URL(req.url ?? '/', 'http://x').searchParams.get('url') ?? '';
+    const closest = asked.includes('archived')
+      ? { available: true, status: '200', url: `http://web.archive.org/web/2020/${asked}` }
+      : undefined;
+    res
+      .writeHead(200, { 'content-type': 'application/json' })
+      .end(JSON.stringify({ archived_snapshots: closest ? { closest } : {} }));
+    return;
+  }
   if (path === '/webhook-log') {
     res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(webhookLog));
     return;
