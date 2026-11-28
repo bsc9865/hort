@@ -193,6 +193,8 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
           <TextField
             label={t('bookmarks.url')}
             name="url"
+            // The dialog starts here, before the link/note/file switch (ADR 0060).
+            data-autofocus=""
             type="url"
             inputMode="url"
             autoComplete="url"

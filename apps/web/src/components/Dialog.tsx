@@ -34,10 +34,12 @@ export function Dialog({ open, onClose, title, children }: DialogProps) {
         document.activeElement instanceof HTMLElement ? document.activeElement : null;
       dialog.showModal();
       document.documentElement.classList.add('overflow-hidden');
-      // Browsers may focus the scroll container first; start at the first field instead.
-      dialog
-        .querySelector<HTMLElement>('[data-autofocus], input, select, textarea, button')
-        ?.focus();
+      // Browsers may focus the scroll container first; start at the marked field, else the
+      // first one (a selector list would match in document order, not by preference).
+      (
+        dialog.querySelector<HTMLElement>('[data-autofocus]') ??
+        dialog.querySelector<HTMLElement>('input, select, textarea, button')
+      )?.focus();
     } else if (!open && dialog.open) {
       dialog.close();
     }
