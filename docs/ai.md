@@ -69,9 +69,21 @@ most used first, and prefers them, so your vocabulary grows with what you accept
 
 Small local models answer in a few seconds on a modern CPU; Hort waits up to two minutes.
 
+## Summaries and "Ask your library"
+
+Both use the chat model and are switched on by the admin (Settings → AI); each person can turn
+them off for themselves.
+
+- **Summarize** appears on archived bookmarks. The model reads the archived page text and writes
+  3–5 sentences in your language; the summary is stored with the bookmark (and in the export).
+- **Library → Ask** answers questions from your own bookmarks only and cites them as [1], [2] …
+  with links. It looks for matching bookmarks by meaning (if semantic search is on) and by the
+  words of your question. Follow-up questions keep the conversation.
+
 ## Privacy
 
 What goes to the model server: the texts listed above for indexing, the words you search
 for, and – for tag suggestions – a bookmark's title, address, description, note, the start of
-its archived text and the names of your most used tags. Nothing else, and nothing to Hort's
+its archived text and the names of your most used tags; for a summary, the archived page text;
+for a question, the question and excerpts of the matching bookmarks. Nothing else, and nothing to Hort's
 developers or third parties. With Ollama on your own machine, nothing leaves it.

@@ -211,7 +211,8 @@ Off by default. An administrator can connect a model server – **Ollama** on yo
 (recommended) or any **OpenAI-compatible** API with your own key – under **Settings → AI**.
 Then the search also finds bookmarks by meaning ("automobile" finds your car articles), and every
 bookmark offers **Similar**. With a chat model, new bookmarks get **tag suggestions** you accept or
-reject. Nothing is sent anywhere else; `AI_DISABLED=true` removes AI completely. Setup and
+reject; archived pages can be **summarized**, and **Ask** answers questions from your bookmarks
+with sources. Nothing is sent anywhere else; `AI_DISABLED=true` removes AI completely. Setup and
 privacy: [docs/ai.md](docs/ai.md).
 
 ## AI assistants (MCP)
