@@ -1460,7 +1460,7 @@ export interface paths {
         put?: never;
         /**
          * Import a bookmarks file (browsers, bookmark services, Hort JSON export)
-         * @description Recognizes the format by content: the HTML bookmarks export of browsers and most services (Netscape format), Raindrop.io CSV, Pocket (CSV/ZIP or the classic HTML), Pinboard JSON, Instapaper CSV, Linkwarden JSON, Karakeep JSON, Omnivore (ZIP or metadata JSON) and Hort's own JSON export (complete restore with new ids; cockpit tabs are appended). Folders become nested collections, read state and favorites are kept, duplicate URLs within the file are merged. Runs in one transaction; favicons and preview images follow in the background. The response names the recognized `format`.
+         * @description Recognizes the format by content: the HTML bookmarks export of browsers and most services (Netscape format), Raindrop.io CSV, Pocket (CSV/ZIP or the classic HTML), Pinboard JSON, Instapaper CSV, Linkwarden JSON, Karakeep JSON, Omnivore (ZIP or metadata JSON), the archives of X/Twitter (bookmarks and likes), Reddit (saved posts and comments) and YouTube playlists from Google Takeout (Watch later included), and Hort's own JSON export (complete restore with new ids; cockpit tabs are appended). Folders become nested collections, read state and favorites are kept, duplicate URLs within the file are merged. Runs in one transaction; favicons and preview images follow in the background. The response names the recognized `format`.
          */
         post: {
             parameters: {
@@ -1521,6 +1521,85 @@ export interface paths {
                 };
                 /** @description Not a bookmarks file (INVALID_IMPORT_FILE). */
                 422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imports/hackernews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Hacker News favorites
+         * @description Hacker News has no export: Hort reads the public favorites pages of the user name (up to 300 stories) from news.ycombinator.com and imports them into the collection "Hacker News" (ADR 0068). Only this request goes out, when you ask for it.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["HackerNewsImportRequest"];
+                };
+            };
+            responses: {
+                /** @description Summary of the import. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImportResult"];
+                    };
+                };
+                /** @description Invalid user name (VALIDATION_FAILED). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No favorites found (INVALID_IMPORT_FILE). */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Hacker News could not be reached (FETCH_FAILED). */
+                502: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -9402,7 +9481,7 @@ export interface components {
         };
         ImportResult: {
             /** @enum {string} */
-            format: "netscape" | "hort" | "raindrop" | "pocket" | "pinboard" | "instapaper" | "linkwarden" | "karakeep" | "omnivore";
+            format: "netscape" | "hort" | "raindrop" | "pocket" | "pinboard" | "instapaper" | "linkwarden" | "karakeep" | "omnivore" | "twitter" | "reddit" | "youtube" | "hackernews";
             created: number;
             duplicatesSkipped: number;
             merged: number;
@@ -9410,6 +9489,11 @@ export interface components {
             collectionsCreated: number;
             tagsCreated: number;
             tabsCreated: number;
+        };
+        HackerNewsImportRequest: {
+            username: string;
+            /** @default true */
+            skipDuplicates: boolean;
         };
         HortExportV1: {
             /** @enum {string} */

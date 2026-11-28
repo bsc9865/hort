@@ -18,6 +18,7 @@ describe('loadConfig', () => {
       aiDisabled: false,
       uploadMaxBytes: 25 * 1024 * 1024,
       waybackApiUrl: 'https://archive.org/wayback/available',
+      hackerNewsUrl: 'https://news.ycombinator.com',
     });
   });
 
