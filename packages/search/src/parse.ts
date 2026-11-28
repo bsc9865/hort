@@ -1,7 +1,7 @@
 /**
  * Search query language (see docs/search.md):
  *   words, "exact phrases", -excluded, tag:x, site:x, url:x, in:x, is:x, type:x, source:x,
- *   before:YYYY-MM-DD|30d, after:YYYY-MM-DD|7d, archive:only|no; every operator can be negated with a leading "-" and take a "quoted"
+ *   before:YYYY-MM-DD|30d, after:YYYY-MM-DD|7d, opened:30d, opens:N, archive:only|no; every operator can be negated with a leading "-" and take a "quoted"
  *   value. The parser never fails: anything it does not understand is searched as text.
  */
 
@@ -22,6 +22,8 @@ export const IS_VALUES = [
   'broken',
   'redirect',
   'archived',
+  /** Never opened (usage tracking, ADR 0049). */
+  'unopened',
 ] as const;
 export type IsValue = (typeof IS_VALUES)[number];
 
@@ -41,6 +43,10 @@ export type Filter =
   | { kind: 'url'; value: string; negated: boolean }
   | { kind: 'source'; value: BookmarkSource; negated: boolean }
   | { kind: 'before' | 'after'; value: Date; negated: boolean }
+  /** Opened on or after this date (`-opened:6m`: not opened for six months, or never). */
+  | { kind: 'opened'; value: Date; negated: boolean }
+  /** Opened at least this many times. */
+  | { kind: 'opens'; value: number; negated: boolean }
   /** Where words are searched: only in archived page text, or everywhere but there. */
   | { kind: 'archive'; value: 'only' | 'no'; negated: boolean };
 
@@ -154,6 +160,12 @@ function toFilter(token: Token, now: Date): Filter | null {
       const date = parseDate(value, now);
       return date ? { kind: operator, value: date, negated } : null;
     }
+    case 'opened': {
+      const date = parseDate(value, now);
+      return date ? { kind: 'opened', value: date, negated } : null;
+    }
+    case 'opens':
+      return /^\d{1,6}$/.test(value) ? { kind: 'opens', value: Number(value), negated } : null;
     case 'url':
       return { kind: 'url', value: value.toLowerCase(), negated };
     case 'source': {

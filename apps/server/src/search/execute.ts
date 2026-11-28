@@ -168,6 +168,8 @@ function buildSearch(db: Db, userId: string, query: ParsedQuery, onlyIds?: strin
               sql: "EXISTS (SELECT 1 FROM archives a WHERE a.bookmark_id = b.id AND a.state = 'done')",
               params: [],
             };
+          case 'unopened':
+            return { sql: 'b.open_count = 0', params: [] };
         }
         return null;
       case 'type':
@@ -186,6 +188,11 @@ function buildSearch(db: Db, userId: string, query: ParsedQuery, onlyIds?: strin
         return null; // applied to the text match (textScope)
       case 'before':
         return { sql: 'b.created_at < ?', params: [filter.value.getTime()] };
+      case 'opened':
+        // Never opened counts as "not since" (so -opened:6m includes it).
+        return { sql: 'coalesce(b.last_opened_at, 0) >= ?', params: [filter.value.getTime()] };
+      case 'opens':
+        return { sql: 'b.open_count >= ?', params: [filter.value] };
     }
   };
 

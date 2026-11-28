@@ -67,6 +67,19 @@ describe('parseQuery', () => {
     expect(parseQuery('before:30').terms).toHaveLength(1);
   });
 
+  it('parses usage operators', () => {
+    const now = new Date('2026-03-31T12:00:00Z');
+    const day = 24 * 60 * 60 * 1000;
+    const { filters, terms } = parseQuery('opened:7d -opened:6m opens:5 is:unopened opens:x', now);
+    expect(filters).toEqual([
+      { kind: 'opened', value: new Date(now.getTime() - 7 * day), negated: false },
+      { kind: 'opened', value: new Date(now.getTime() - 180 * day), negated: true },
+      { kind: 'opens', value: 5, negated: false },
+      { kind: 'is', value: 'unopened', negated: false },
+    ]);
+    expect(terms.map((term) => term.value)).toEqual(['opens:x']);
+  });
+
   it.each([
     [
       'unknown operators stay text',
