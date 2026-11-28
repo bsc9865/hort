@@ -121,6 +121,7 @@ describe('settings and auto-empty', () => {
       aiOrganize: true,
       trackOpens: true,
       catalogSuggestMonths: 6,
+      mailDigest: 'off',
       customCss: '',
     });
     expect((await client.patch('/api/settings', { trashRetentionDays: -1 })).status).toBe(400);

@@ -18,11 +18,13 @@ describe('GET /api/auth/status', () => {
     expect(authStatusSchema.parse(await (await client.get('/api/auth/status')).json())).toEqual({
       setupRequired: true,
       registrationOpen: true,
+      mailEnabled: false,
     });
     await client.post('/api/auth/register', ada);
     expect(authStatusSchema.parse(await (await client.get('/api/auth/status')).json())).toEqual({
       setupRequired: false,
       registrationOpen: false,
+      mailEnabled: false,
     });
   });
 });

@@ -59,6 +59,8 @@ export const authStatusSchema = z
     /** No user exists yet: the next registration creates the administrator. */
     setupRequired: z.boolean(),
     registrationOpen: z.boolean(),
+    /** E-mail is set up: "Forgot password?" works (ADR 0065). */
+    mailEnabled: z.boolean().default(false),
   })
   .meta({ id: 'AuthStatus' });
 export type AuthStatus = z.infer<typeof authStatusSchema>;

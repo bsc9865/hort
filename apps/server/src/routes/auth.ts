@@ -27,6 +27,7 @@ import { isTwoFactorEnabled, LoginChallenges, verifySecondFactor } from '../auth
 import { toApiUser } from '../auth/users.js';
 import { findLink, resetEmail, resetPassword, useLink } from '../admin/users.js';
 import { AppError } from '../errors.js';
+import { mailEnabled } from '../mail/settings.js';
 import { json, jsonError, security } from './openapi.js';
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
@@ -196,7 +197,14 @@ export function authRoutes() {
 
   router.openapi(statusRoute, (c) => {
     const { db } = c.var.deps;
-    return c.json({ setupRequired: !hasUsers(db), registrationOpen: isRegistrationOpen(db) }, 200);
+    return c.json(
+      {
+        setupRequired: !hasUsers(db),
+        registrationOpen: isRegistrationOpen(db),
+        mailEnabled: mailEnabled(db),
+      },
+      200,
+    );
   });
 
   router.openapi(registerRoute, async (c) => {

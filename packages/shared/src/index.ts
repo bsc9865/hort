@@ -32,3 +32,4 @@ export * from './watch.js';
 export * from './cleanup.js';
 export * from './feed.js';
 export * from './review.js';
+export * from './mail.js';

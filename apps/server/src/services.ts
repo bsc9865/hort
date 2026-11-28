@@ -23,6 +23,8 @@ import { watchPagesJob } from './watch/job.js';
 import type { PageFetcher } from './watch/service.js';
 import { UploadStore } from './uploads/store.js';
 import { waybackLookupJob } from './wayback/service.js';
+import { mailDigestJob } from './mail/digest.js';
+import { smtpSender, type MailSender } from './mail/mailer.js';
 import { defaultIsAllowedAddress } from './fetch/safe-fetch.js';
 
 export interface Services {
@@ -42,6 +44,8 @@ export interface Services {
   watch: { fetchPage: PageFetcher };
   /** Uploaded files (ADR 0060). */
   uploads: UploadStore;
+  /** E-mail (ADR 0065). */
+  mail: { send: MailSender };
 }
 
 export interface ServiceOverrides {
@@ -49,6 +53,8 @@ export interface ServiceOverrides {
   isAllowedAddress?: (address: string) => boolean;
   /** Pause between requests to one host during link checks (tests: 0). */
   linkCheckSpacingMs?: number;
+  /** How mails are sent (tests: a fake that records them). */
+  mailSender?: MailSender;
   /** Browser for archiving (tests: a local Chromium or none). */
   chromiumPath?: string | null;
 }
@@ -81,6 +87,7 @@ export function createServices(
     logger.info('Archiving unavailable: no Chromium found (set CHROMIUM_PATH)');
   }
   const vectorCache = new VectorCache();
+  const sendMail = overrides.mailSender ?? smtpSender;
   const fetchPage: PageFetcher = (url, signal) =>
     safeFetch(url, {
       maxBytes: 5 * 1024 * 1024,
@@ -105,6 +112,7 @@ export function createServices(
       aiIndexJob({ db, config, cache: vectorCache, logger }),
       suggestTagsJob({ db, config, logger }),
       watchPagesJob({ db, fetchPage, logger }),
+      mailDigestJob({ db, send: sendMail, origin: config.publicOrigin, logger }),
       waybackLookupJob({
         db,
         apiUrl: config.waybackApiUrl,
@@ -141,5 +149,6 @@ export function createServices(
     ai: { cache: vectorCache },
     watch: { fetchPage },
     uploads: new UploadStore(join(config.dataDir, 'uploads')),
+    mail: { send: sendMail },
   };
 }

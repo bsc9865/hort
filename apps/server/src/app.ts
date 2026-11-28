@@ -33,6 +33,7 @@ import { mcpRoutes } from './routes/mcp.js';
 import { watchRoutes } from './routes/watch.js';
 import { feedRoutes } from './routes/feeds.js';
 import { fileCsp, uploadRoutes } from './routes/uploads.js';
+import { mailRoutes } from './routes/mail.js';
 import { ruleRoutes } from './routes/rules.js';
 import { webhookRoutes } from './routes/webhooks.js';
 import { adminUserRoutes } from './routes/admin-users.js';
@@ -154,6 +155,7 @@ export function createApp(deps: AppDeps) {
   api.route('/', usageRoutes());
   api.route('/', watchRoutes());
   api.route('/', feedRoutes());
+  api.route('/', mailRoutes());
   api.route('/', uploadRoutes(deps.config.uploadMaxBytes));
   // Tool calls re-enter the whole app, so every API middleware applies to them as well.
   api.route(

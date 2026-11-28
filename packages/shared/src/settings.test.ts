@@ -20,6 +20,7 @@ const defaults = {
   aiOrganize: true,
   trackOpens: true,
   catalogSuggestMonths: 6,
+  mailDigest: 'off',
   customCss: '',
 };
 

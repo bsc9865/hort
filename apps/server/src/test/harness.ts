@@ -8,6 +8,7 @@ import { createApp, type App } from '../app.js';
 import { loadConfig } from '../config.js';
 import type { Logger } from '../logger.js';
 import { createServices, type Services } from '../services.js';
+import type { OutgoingMail } from '../mail/mailer.js';
 import { onlyLoopbackV4 } from './http-fixture.js';
 
 const openHandles: DatabaseHandle[] = [];
@@ -28,6 +29,8 @@ export interface TestContext {
   services: Services;
   /** Temporary DATA_DIR of this app (deleted after the test file). */
   dataDir: string;
+  /** Mails the app sent (ADR 0065). */
+  mails: OutgoingMail[];
 }
 
 export function createTestApp(
@@ -48,15 +51,21 @@ export function createTestApp(
     DATA_DIR: dataDir,
     ...env,
   });
+  const mails: OutgoingMail[] = [];
   // Outgoing fetches may only reach local fixture servers (127.0.0.1).
   const services = createServices(config, database.db, logger, {
     isAllowedAddress: onlyLoopbackV4,
     linkCheckSpacingMs: 0,
     // No browser unless a test asks for one (archiving launches Chromium).
     chromiumPath: options.chromiumPath ?? null,
+    // Mails are recorded, never sent.
+    mailSender: (_settings, mail) => {
+      mails.push(mail);
+      return Promise.resolve();
+    },
   });
   const app = createApp({ config, db: database.db, version: '1.2.3', logger, services });
-  return { app, db: database.db, logError, services, dataDir };
+  return { app, db: database.db, logError, services, dataDir, mails };
 }
 
 /** Minimal browser-like client: keeps cookies and sends a same-origin Origin header. */

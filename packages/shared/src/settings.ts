@@ -7,6 +7,7 @@ import {
   readerThemeSchema,
   readerWidthSchema,
 } from './reader.js';
+import { mailDigestSchema } from './mail.js';
 import { CATALOG_SUGGEST_MONTHS_DEFAULT, CATALOG_SUGGEST_MONTHS_MAX } from './usage.js';
 
 /** Days after which trashed bookmarks are deleted for good; 0 = never. */
@@ -66,6 +67,8 @@ export const userSettingsSchema = z
       .min(0)
       .max(CATALOG_SUGGEST_MONTHS_MAX)
       .default(CATALOG_SUGGEST_MONTHS_DEFAULT),
+    /** E-mail digest of reminders and changed pages (ADR 0065). */
+    mailDigest: mailDigestSchema.default('off'),
     /** Own CSS loaded after Hort's styles (ADR 0059); empty = none. */
     customCss: z.string().max(CUSTOM_CSS_MAX).default(''),
   })
@@ -104,6 +107,7 @@ export const updateUserSettingsSchema = z
     trackOpens: z.boolean().optional(),
     catalogSuggestMonths: z.number().int().min(0).max(CATALOG_SUGGEST_MONTHS_MAX).optional(),
     customCss: z.string().max(CUSTOM_CSS_MAX).optional(),
+    mailDigest: mailDigestSchema.optional(),
   })
   .strict()
   .meta({ id: 'UpdateUserSettingsRequest' });
