@@ -98,6 +98,13 @@ createServer((req, res) => {
       let content;
       if (prompt.includes('You summarize web pages')) {
         content = 'Archived pages stay readable after the original disappears.';
+      } else if (prompt.includes('You sort bookmarks into the collections')) {
+        // Bookmarks titled "Organize me …" go into a new collection.
+        const assign = [...prompt.matchAll(/^(\d+)\. Organize me/gm)].map((m) => ({
+          b: Number(m[1]),
+          c: 'NEW: E2E Sorted',
+        }));
+        content = JSON.stringify({ assign });
       } else if (prompt.includes("questions about the user's saved bookmarks")) {
         content = prompt.includes('[1] ')
           ? 'Your archive keeps pages readable [1].'

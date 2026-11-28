@@ -32,7 +32,13 @@ export function AiPersonalSection() {
   const data = status.data;
   if (!data || data.disabledByServer) return null;
   const offered = data.offered;
-  if (!offered.semanticSearch && !offered.tagSuggestions && !offered.summaries && !offered.chat) {
+  if (
+    !offered.semanticSearch &&
+    !offered.tagSuggestions &&
+    !offered.summaries &&
+    !offered.chat &&
+    !offered.organize
+  ) {
     return null;
   }
 
@@ -41,6 +47,7 @@ export function AiPersonalSection() {
     aiTagSuggestions?: boolean;
     aiSummaries?: boolean;
     aiChat?: boolean;
+    aiOrganize?: boolean;
   }) => {
     setError(null);
     updateSettings(change).then(
@@ -123,6 +130,22 @@ export function AiPersonalSection() {
           <span>
             {t('ai.chat')}
             <span className="block text-xs text-muted">{t('ai.chatHint')}</span>
+          </span>
+        </label>
+      ) : null}
+      {data.offered.organize ? (
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={settings.data?.aiOrganize ?? true}
+            onChange={(event) => {
+              toggle({ aiOrganize: event.target.checked });
+            }}
+          />
+          <span>
+            {t('ai.organize')}
+            <span className="block text-xs text-muted">{t('ai.organizeHint')}</span>
           </span>
         </label>
       ) : null}
@@ -324,6 +347,16 @@ function AiAdminForm({ settings }: { settings: AiSettings }) {
             }}
           />
           {t('ai.chat')}
+        </label>
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={draft.organize}
+            onChange={(event) => {
+              set({ organize: event.target.checked });
+            }}
+          />
+          {t('ai.organize')}
         </label>
       </fieldset>
       {test ? (

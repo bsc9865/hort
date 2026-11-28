@@ -74,6 +74,6 @@ test('cleanup assistant: merge look-alike tags, with undo', async ({ page }) => 
   await expect(section.getByText(`#${source} (1) → #${target} (2)`)).toBeHidden();
 
   await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(page.getByText('Undone.')).toBeVisible();
+  await expect(page.getByText('Undone.', { exact: true })).toBeVisible();
   await expect(section.getByText(`#${source} (1) → #${target} (2)`)).toBeVisible();
 });

@@ -8,6 +8,7 @@ import { dismissUsageSuggestion, usageKeys, usageSuggestionsQuery } from '../../
 import { AddToCockpitForm } from '../../components/AddToCockpitForm.js';
 import { Button } from '../../components/Button.js';
 import { CleanupSection } from '../../components/CleanupSection.js';
+import { OrganizeSection } from '../../components/OrganizeSection.js';
 import { Dialog } from '../../components/Dialog.js';
 import { ErrorAlert } from '../../components/ErrorAlert.js';
 import { useToast } from '../../components/Toast.js';
@@ -230,6 +231,7 @@ function TidyPage() {
         </>
       ) : null}
       <CleanupSection />
+      <OrganizeSection />
       <Dialog open={placing !== null} onClose={closePlace} title={t('catalog.addToCockpitTitle')}>
         {placing ? (
           <AddToCockpitForm

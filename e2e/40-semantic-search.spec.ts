@@ -211,3 +211,53 @@ test('summaries and "ask your library" answer from the own bookmarks', async ({ 
   ).not.toHaveCount(0);
   await expectNoA11yViolations(page);
 });
+
+test('sort into collections: AI proposals are reviewed and applied, with undo', async ({
+  page,
+}) => {
+  const stamp = String(Date.now());
+  for (const n of ['1', '2']) {
+    await page.request.post('/api/bookmarks', {
+      data: {
+        url: `${FIXTURE_ORIGIN}/article?organize=${stamp}-${n}`,
+        title: `Organize me ${stamp}-${n}`,
+      },
+    });
+  }
+  await page.request.put('/api/admin/ai', {
+    data: {
+      ...OFF,
+      enabled: true,
+      baseUrl: `${FIXTURE_ORIGIN}/ollama`,
+      embeddingModel: 'fake-embed',
+      chatModel: 'fake-chat',
+      semanticSearch: false,
+      organize: true,
+    },
+  });
+  await page.goto('/tidy');
+  const section = page.getByRole('region', { name: 'Sort into collections (AI)' });
+  await section.getByRole('button', { name: 'Get proposals' }).click();
+  const list = section.getByRole('list');
+  await expect(list.getByText(`Organize me ${stamp}-1`)).toBeVisible();
+  await expect(list.getByText('E2E Sorted').first()).toBeVisible();
+  await expectNoA11yViolations(page);
+  // Leave one out.
+  await list.getByRole('checkbox', { name: new RegExp(`Organize me ${stamp}-2`) }).uncheck();
+  await section.getByRole('button', { name: /^Apply \d+$/ }).click();
+  await expect(page.getByText(/^Sorted \d+ bookmarks?\.$/)).toBeVisible();
+
+  const lookup = async (n: string) =>
+    (
+      (await (
+        await page.request.get(
+          `/api/bookmarks/lookup?url=${encodeURIComponent(`${FIXTURE_ORIGIN}/article?organize=${stamp}-${n}`)}`,
+        )
+      ).json()) as { bookmark: { collectionPaths: string[] } }
+    ).bookmark.collectionPaths;
+  expect(await lookup('1')).toEqual(['E2E Sorted']);
+  expect(await lookup('2')).toEqual([]);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByText('Undone.', { exact: true })).toBeVisible();
+  expect(await lookup('1')).toEqual([]);
+});

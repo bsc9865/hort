@@ -1494,7 +1494,9 @@
     "summarize": "Zusammenfassen",
     "summarizeAgain": "Neu zusammenfassen",
     "summarizing": "Fasse zusammen …",
-    "actionFor": "{{action}}: „{{title}}“"
+    "actionFor": "{{action}}: „{{title}}“",
+    "organize": "Einsortieren",
+    "organizeHint": "Vorschläge, in welche Sammlung Lesezeichen ohne Sammlung gehören (unter Aufräumen)."
   },
   "usage": {
     "title": "Nutzung",
@@ -1699,5 +1701,21 @@
     "submit": "Fragen",
     "thinking": "Denke nach …",
     "newConversation": "Neue Unterhaltung"
+  },
+  "organize": {
+    "title": "Einsortieren (KI)",
+    "intro": "Das Sprachmodell schlägt für Lesezeichen ohne Sammlung eine passende Sammlung vor – vorhandene oder neue. Du wählst aus, was übernommen wird; es lässt sich rückgängig machen.",
+    "fetch": "Vorschläge holen",
+    "thinking": "Denke nach …",
+    "allSorted": "Alle Lesezeichen sind in Sammlungen.",
+    "none": "Keine passenden Vorschläge gefunden.",
+    "found_one": "{{count}} Vorschlag ({{unsorted}} Lesezeichen ohne Sammlung).",
+    "found_other": "{{count}} Vorschläge ({{unsorted}} Lesezeichen ohne Sammlung).",
+    "newCollection": "neue Sammlung",
+    "apply_one": "{{count}} übernehmen",
+    "apply_other": "{{count}} übernehmen",
+    "discard": "Verwerfen",
+    "applied_one": "{{count}} Lesezeichen einsortiert.",
+    "applied_other": "{{count}} Lesezeichen einsortiert."
   }
 }

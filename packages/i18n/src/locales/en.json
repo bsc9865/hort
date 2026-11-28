@@ -1494,7 +1494,9 @@
     "summarize": "Summarize",
     "summarizeAgain": "Summarize again",
     "summarizing": "Summarizing …",
-    "actionFor": "{{action}}: “{{title}}”"
+    "actionFor": "{{action}}: “{{title}}”",
+    "organize": "Sort into collections",
+    "organizeHint": "Proposals where bookmarks without a collection belong (under Tidy up)."
   },
   "usage": {
     "title": "Usage",
@@ -1699,5 +1701,21 @@
     "submit": "Ask",
     "thinking": "Thinking …",
     "newConversation": "New conversation"
+  },
+  "organize": {
+    "title": "Sort into collections (AI)",
+    "intro": "The language model proposes a fitting collection for bookmarks that are in none – an existing one or a new one. You choose what is applied; it can be undone.",
+    "fetch": "Get proposals",
+    "thinking": "Thinking …",
+    "allSorted": "All bookmarks are in collections.",
+    "none": "No fitting proposals found.",
+    "found_one": "{{count}} proposal ({{unsorted}} bookmarks without a collection).",
+    "found_other": "{{count}} proposals ({{unsorted}} bookmarks without a collection).",
+    "newCollection": "new collection",
+    "apply_one": "Apply {{count}}",
+    "apply_other": "Apply {{count}}",
+    "discard": "Discard",
+    "applied_one": "Sorted {{count}} bookmark.",
+    "applied_other": "Sorted {{count}} bookmarks."
   }
 }
