@@ -770,7 +770,9 @@
     "goAdmin": "Manage users",
     "adminKeywords": "users accounts invite admin registration",
     "goRules": "Open rules",
-    "rulesKeywords": "rules automation automatic"
+    "rulesKeywords": "rules automation automatic",
+    "goTidy": "Tidy up",
+    "tidyKeywords": "suggestions catalog cockpit usage unused"
   },
   "bulk": {
     "select": "Select",
@@ -1457,8 +1459,44 @@
   },
   "usage": {
     "title": "Usage",
-    "intro": "Hort counts how often and when you open a bookmark from Hort (list, cockpit, command palette, extension). This stays on your server and is used for search (opens:, opened:).",
+    "intro": "Hort counts how often and when you open a bookmark from Hort (list, cockpit, command palette, extension). This stays on your server and is used for search (opens:, opened:) and for the suggestions under “Tidy up”.",
     "trackOpens": "Count when bookmarks are opened",
-    "saved": "Saved."
+    "saved": "Saved.",
+    "catalogMonths": "Suggest the catalog for bookmarks not opened for",
+    "catalogMonthsOff": "Never (off)",
+    "months_one": "{{count}} month",
+    "months_other": "{{count}} months",
+    "catalogMonthsHint": "Suggestions are under Library → Tidy up. Time only counts since Hort started counting openings."
+  },
+  "tidy": {
+    "navLink": "Tidy up",
+    "title": "Tidy up",
+    "intro": "Suggestions from how you use your bookmarks. Nothing changes until you click.",
+    "cockpitTitle": "Used often – add to the cockpit?",
+    "cockpitHint": "Opened at least five times, the last time within 30 days, but not in the cockpit yet.",
+    "cockpitEmpty": "Nothing right now – everything you use often is in the cockpit.",
+    "addToCockpit": "Add to cockpit",
+    "addToCockpitLabel": "Add to cockpit: “{{title}}”",
+    "addedToCockpit": "Added to the cockpit.",
+    "dismiss": "Don’t suggest",
+    "dismissLabel": "Don’t suggest: “{{title}}”",
+    "catalogTitle": "Not used for a long time – move to the catalog?",
+    "catalogHint_one": "Not opened or edited for at least a month; pinned bookmarks and those in the cockpit are left out. In the catalog they stay searchable.",
+    "catalogHint_other": "Not opened or edited for at least {{count}} months; pinned bookmarks and those in the cockpit are left out. In the catalog they stay searchable.",
+    "catalogOff": "Catalog suggestions are turned off.",
+    "toSettings": "Go to settings",
+    "catalogEmpty": "Nothing right now – everything is in use.",
+    "catalogCount_one": "{{count}} bookmark",
+    "catalogCount_other": "{{count}} bookmarks",
+    "allToCatalog_one": "Move this one to the catalog",
+    "allToCatalog_other": "Move all {{count}} to the catalog",
+    "toCatalog": "Move to catalog",
+    "toCatalogLabel": "Move to catalog: “{{title}}”",
+    "keep": "Keep",
+    "keepLabel": "Keep: “{{title}}” (don’t suggest again)",
+    "lastOpened": "Last opened on {{date}}",
+    "neverOpened": "Never opened (saved on {{date}})",
+    "movedToCatalog_one": "Moved {{count}} bookmark to the catalog.",
+    "movedToCatalog_other": "Moved {{count}} bookmarks to the catalog."
   }
 }

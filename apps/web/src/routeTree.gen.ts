@@ -23,6 +23,7 @@ import { Route as AppLibraryRouteImport } from './routes/_app/library'
 import { Route as AppRulesRouteImport } from './routes/_app/rules'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppTagsRouteImport } from './routes/_app/tags'
+import { Route as AppTidyRouteImport } from './routes/_app/tidy'
 import { Route as ReadBookmarkIdRouteImport } from './routes/read.$bookmarkId'
 import { Route as STokenRouteImport } from './routes/s.$token'
 import { Route as AppArchiveBookmarkIdRouteImport } from './routes/_app/archive.$bookmarkId'
@@ -97,6 +98,11 @@ const AppTagsRoute = AppTagsRouteImport.update({
   path: '/tags',
   getParentRoute: () => AppRoute,
 } as any)
+const AppTidyRoute = AppTidyRouteImport.update({
+  id: '/tidy',
+  path: '/tidy',
+  getParentRoute: () => AppRoute,
+} as any)
 const ReadBookmarkIdRoute = ReadBookmarkIdRouteImport.update({
   id: '/read/$bookmarkId',
   path: '/read/$bookmarkId',
@@ -132,6 +138,7 @@ export interface FileRoutesByFullPath {
   '/rules': typeof AppRulesRoute
   '/settings': typeof AppSettingsRoute
   '/tags': typeof AppTagsRoute
+  '/tidy': typeof AppTidyRoute
   '/read/$bookmarkId': typeof ReadBookmarkIdRoute
   '/s/$token': typeof STokenRoute
   '/archive/$bookmarkId': typeof AppArchiveBookmarkIdRoute
@@ -150,6 +157,7 @@ export interface FileRoutesByTo {
   '/rules': typeof AppRulesRoute
   '/settings': typeof AppSettingsRoute
   '/tags': typeof AppTagsRoute
+  '/tidy': typeof AppTidyRoute
   '/read/$bookmarkId': typeof ReadBookmarkIdRoute
   '/s/$token': typeof STokenRoute
   '/': typeof AppIndexRoute
@@ -171,6 +179,7 @@ export interface FileRoutesById {
   '/_app/rules': typeof AppRulesRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/tags': typeof AppTagsRoute
+  '/_app/tidy': typeof AppTidyRoute
   '/read/$bookmarkId': typeof ReadBookmarkIdRoute
   '/s/$token': typeof STokenRoute
   '/_app/': typeof AppIndexRoute
@@ -193,6 +202,7 @@ export interface FileRouteTypes {
     | '/rules'
     | '/settings'
     | '/tags'
+    | '/tidy'
     | '/read/$bookmarkId'
     | '/s/$token'
     | '/archive/$bookmarkId'
@@ -211,6 +221,7 @@ export interface FileRouteTypes {
     | '/rules'
     | '/settings'
     | '/tags'
+    | '/tidy'
     | '/read/$bookmarkId'
     | '/s/$token'
     | '/'
@@ -231,6 +242,7 @@ export interface FileRouteTypes {
     | '/_app/rules'
     | '/_app/settings'
     | '/_app/tags'
+    | '/_app/tidy'
     | '/read/$bookmarkId'
     | '/s/$token'
     | '/_app/'
@@ -349,6 +361,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTagsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/tidy': {
+      id: '/_app/tidy'
+      path: '/tidy'
+      fullPath: '/tidy'
+      preLoaderRoute: typeof AppTidyRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/read/$bookmarkId': {
       id: '/read/$bookmarkId'
       path: '/read/$bookmarkId'
@@ -388,6 +407,7 @@ interface AppRouteChildren {
   AppRulesRoute: typeof AppRulesRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppTagsRoute: typeof AppTagsRoute
+  AppTidyRoute: typeof AppTidyRoute
   AppIndexRoute: typeof AppIndexRoute
   AppArchiveBookmarkIdRoute: typeof AppArchiveBookmarkIdRoute
   AppSharedCollectionIdRoute: typeof AppSharedCollectionIdRoute
@@ -401,6 +421,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppRulesRoute: AppRulesRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppTagsRoute: AppTagsRoute,
+  AppTidyRoute: AppTidyRoute,
   AppIndexRoute: AppIndexRoute,
   AppArchiveBookmarkIdRoute: AppArchiveBookmarkIdRoute,
   AppSharedCollectionIdRoute: AppSharedCollectionIdRoute,

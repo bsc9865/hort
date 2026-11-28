@@ -132,6 +132,12 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
       keywords: t('palette.rulesKeywords'),
       run: go('/rules'),
     },
+    {
+      id: 'go-tidy',
+      label: t('palette.goTidy'),
+      keywords: t('palette.tidyKeywords'),
+      run: go('/tidy'),
+    },
     { id: 'go-settings', label: t('palette.goSettings'), run: go('/settings') },
     {
       id: 'add',

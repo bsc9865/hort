@@ -770,7 +770,9 @@
     "goAdmin": "Nutzer verwalten",
     "adminKeywords": "nutzer konten einladen admin registrierung",
     "goRules": "Regeln öffnen",
-    "rulesKeywords": "regeln automatisierung automatik"
+    "rulesKeywords": "regeln automatisierung automatik",
+    "goTidy": "Aufräumen",
+    "tidyKeywords": "vorschläge katalog cockpit nutzung ungenutzt"
   },
   "bulk": {
     "select": "Auswählen",
@@ -1457,8 +1459,44 @@
   },
   "usage": {
     "title": "Nutzung",
-    "intro": "Hort zählt, wie oft und wann du ein Lesezeichen aus Hort heraus öffnest (Liste, Cockpit, Befehlspalette, Erweiterung). Das bleibt auf deinem Server und dient der Suche (opens:, opened:).",
+    "intro": "Hort zählt, wie oft und wann du ein Lesezeichen aus Hort heraus öffnest (Liste, Cockpit, Befehlspalette, Erweiterung). Das bleibt auf deinem Server und dient der Suche (opens:, opened:) und den Vorschlägen unter „Aufräumen“.",
     "trackOpens": "Öffnen von Lesezeichen zählen",
-    "saved": "Gespeichert."
+    "saved": "Gespeichert.",
+    "catalogMonths": "Katalog vorschlagen für Lesezeichen, die nicht geöffnet wurden seit",
+    "catalogMonthsOff": "Nie (aus)",
+    "months_one": "{{count}} Monat",
+    "months_other": "{{count}} Monaten",
+    "catalogMonthsHint": "Die Vorschläge stehen unter Bibliothek → Aufräumen. Gezählt wird erst, seit Hort das Öffnen zählt."
+  },
+  "tidy": {
+    "navLink": "Aufräumen",
+    "title": "Aufräumen",
+    "intro": "Vorschläge aus deiner Nutzung. Nichts ändert sich, bevor du klickst.",
+    "cockpitTitle": "Oft genutzt – ins Cockpit?",
+    "cockpitHint": "Mindestens fünfmal geöffnet, zuletzt in den letzten 30 Tagen, aber noch nicht im Cockpit.",
+    "cockpitEmpty": "Gerade nichts – alles Häufige ist schon im Cockpit.",
+    "addToCockpit": "Ins Cockpit",
+    "addToCockpitLabel": "Ins Cockpit: „{{title}}“",
+    "addedToCockpit": "Im Cockpit.",
+    "dismiss": "Nicht vorschlagen",
+    "dismissLabel": "Nicht vorschlagen: „{{title}}“",
+    "catalogTitle": "Lange nicht genutzt – in den Katalog?",
+    "catalogHint_one": "Seit mindestens einem Monat nicht geöffnet oder bearbeitet; Angeheftetes und Lesezeichen im Cockpit sind ausgenommen. Im Katalog bleiben sie durchsuchbar.",
+    "catalogHint_other": "Seit mindestens {{count}} Monaten nicht geöffnet oder bearbeitet; Angeheftetes und Lesezeichen im Cockpit sind ausgenommen. Im Katalog bleiben sie durchsuchbar.",
+    "catalogOff": "Katalog-Vorschläge sind ausgeschaltet.",
+    "toSettings": "Zu den Einstellungen",
+    "catalogEmpty": "Gerade nichts – alles wird genutzt.",
+    "catalogCount_one": "{{count}} Lesezeichen",
+    "catalogCount_other": "{{count}} Lesezeichen",
+    "allToCatalog_one": "Dieses in den Katalog",
+    "allToCatalog_other": "Alle {{count}} in den Katalog",
+    "toCatalog": "In den Katalog",
+    "toCatalogLabel": "In den Katalog: „{{title}}“",
+    "keep": "Behalten",
+    "keepLabel": "Behalten: „{{title}}“ (nicht mehr vorschlagen)",
+    "lastOpened": "Zuletzt geöffnet am {{date}}",
+    "neverOpened": "Nie geöffnet (gespeichert am {{date}})",
+    "movedToCatalog_one": "{{count}} Lesezeichen in den Katalog verschoben.",
+    "movedToCatalog_other": "{{count}} Lesezeichen in den Katalog verschoben."
   }
 }
