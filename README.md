@@ -255,6 +255,7 @@ Your bookmarks belong to you. **Settings → Export** downloads everything at an
 Import recognizes the format by content: HTML bookmark files from browsers, Bookmark Ninja and
 most other tools, the native exports of Raindrop.io, Pocket, Pinboard, Instapaper, Linkwarden,
 Karakeep and Omnivore (CSV, JSON or ZIP – read state, favorites and nested collections are kept),
+the data exports of X, Reddit and YouTube (Google Takeout), Hacker News favorites by user name,
 and Hort's own JSON export. How to export from each tool: [docs/import.md](docs/import.md).
 
 ## Webhooks
