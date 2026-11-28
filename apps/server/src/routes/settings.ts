@@ -1,4 +1,4 @@
-import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
+import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { eq, users } from '@hort/db';
 import { parseUserSettings, updateUserSettingsSchema, userSettingsSchema } from '@hort/shared';
 import type { AppEnv } from '../app.js';
@@ -34,6 +34,20 @@ const updateSettingsRoute = createRoute({
   },
 });
 
+const customCssRoute = createRoute({
+  method: 'get',
+  path: '/settings/custom.css',
+  tags: ['Account'],
+  summary: 'Your own CSS as a stylesheet',
+  description:
+    'The `customCss` setting served as `text/css`, so the web app can load it under its strict Content Security Policy (styles from the own origin only; images and fonts from elsewhere stay blocked). Empty when not set (ADR 0059).',
+  security,
+  responses: {
+    200: { description: 'The stylesheet.', content: { 'text/css': { schema: z.string() } } },
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+  },
+});
+
 export function settingsRoutes() {
   const router = new OpenAPIHono<AppEnv>();
   const stored = (c: Parameters<typeof requireUser>[0], userId: string) =>
@@ -43,6 +57,17 @@ export function settingsRoutes() {
   router.openapi(getSettingsRoute, (c) => {
     const user = requireUser(c);
     return c.json(parseUserSettings(stored(c, user.id)), 200);
+  });
+
+  router.openapi(customCssRoute, (c) => {
+    const user = requireUser(c);
+    const css = parseUserSettings(stored(c, user.id)).customCss;
+    return c.body(css, 200, {
+      'Content-Type': 'text/css; charset=utf-8',
+      // The URL carries a content hash; a change loads a new URL.
+      'Cache-Control': 'private, max-age=31536000, immutable',
+      'X-Content-Type-Options': 'nosniff',
+    });
   });
 
   router.openapi(updateSettingsRoute, (c) => {

@@ -117,6 +117,7 @@ describe('settings and auto-empty', () => {
       aiTagSuggestions: true,
       trackOpens: true,
       catalogSuggestMonths: 6,
+      customCss: '',
     });
     expect((await client.patch('/api/settings', { trashRetentionDays: -1 })).status).toBe(400);
     expect((await client.patch('/api/settings', { unknown: 1 })).status).toBe(400);

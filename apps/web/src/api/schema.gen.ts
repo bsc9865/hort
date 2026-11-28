@@ -7618,6 +7618,54 @@ export interface paths {
         };
         trace?: never;
     };
+    "/settings/custom.css": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Your own CSS as a stylesheet
+         * @description The `customCss` setting served as `text/css`, so the web app can load it under its strict Content Security Policy (styles from the own origin only; images and fonts from elsewhere stay blocked). Empty when not set (ADR 0059).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The stylesheet. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/css": string;
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tokens": {
         parameters: {
             query?: never;
@@ -9416,6 +9464,8 @@ export interface components {
             trackOpens: boolean;
             /** @default 6 */
             catalogSuggestMonths: number;
+            /** @default  */
+            customCss: string;
         };
         UpdateUserSettingsRequest: {
             trashRetentionDays?: number;
@@ -9435,6 +9485,7 @@ export interface components {
             aiTagSuggestions?: boolean;
             trackOpens?: boolean;
             catalogSuggestMonths?: number;
+            customCss?: string;
         };
         ApiTokenListResponse: {
             items: components["schemas"]["ApiToken"][];

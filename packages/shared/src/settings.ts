@@ -14,6 +14,8 @@ export const TRASH_RETENTION_DEFAULT_DAYS = 30;
 export const TRASH_RETENTION_MAX_DAYS = 3650;
 /** Most domains on the "never archive" list. */
 export const ARCHIVE_EXCLUDED_MAX = 200;
+/** Own CSS for the web app (ADR 0059). */
+export const CUSTOM_CSS_MAX = 20_000;
 
 /**
  * Per-user settings stored on the server (users.settings JSON). Unknown keys in the stored JSON
@@ -59,6 +61,8 @@ export const userSettingsSchema = z
       .min(0)
       .max(CATALOG_SUGGEST_MONTHS_MAX)
       .default(CATALOG_SUGGEST_MONTHS_DEFAULT),
+    /** Own CSS loaded after Hort's styles (ADR 0059); empty = none. */
+    customCss: z.string().max(CUSTOM_CSS_MAX).default(''),
   })
   .meta({ id: 'UserSettings' });
 export type UserSettings = z.infer<typeof userSettingsSchema>;
@@ -90,6 +94,7 @@ export const updateUserSettingsSchema = z
     aiTagSuggestions: z.boolean().optional(),
     trackOpens: z.boolean().optional(),
     catalogSuggestMonths: z.number().int().min(0).max(CATALOG_SUGGEST_MONTHS_MAX).optional(),
+    customCss: z.string().max(CUSTOM_CSS_MAX).optional(),
   })
   .strict()
   .meta({ id: 'UpdateUserSettingsRequest' });

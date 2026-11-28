@@ -5655,6 +5655,11 @@
             "minimum": 0,
             "maximum": 60,
             "default": 6
+          },
+          "customCss": {
+            "type": "string",
+            "maxLength": 20000,
+            "default": ""
           }
         }
       },
@@ -5730,6 +5735,10 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 60
+          },
+          "customCss": {
+            "type": "string",
+            "maxLength": 20000
           }
         },
         "additionalProperties": false
@@ -14267,6 +14276,45 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/settings/custom.css": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Your own CSS as a stylesheet",
+        "description": "The `customCss` setting served as `text/css`, so the web app can load it under its strict Content Security Policy (styles from the own origin only; images and fonts from elsewhere stay blocked). Empty when not set (ADR 0059).",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The stylesheet.",
+            "content": {
+              "text/css": {
+                "schema": {
+                  "type": "string"
                 }
               }
             }
