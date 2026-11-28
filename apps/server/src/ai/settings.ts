@@ -25,6 +25,7 @@ const storedSchema = z.object({
   // Added later (ADR 0063): stored settings from before have none.
   summaries: z.boolean().default(false),
   chat: z.boolean().default(false),
+  organize: z.boolean().default(false),
 });
 export type StoredAiSettings = z.infer<typeof storedSchema>;
 
@@ -40,6 +41,7 @@ export const DEFAULT_AI_SETTINGS: StoredAiSettings = {
   tagSuggestions: false,
   summaries: false,
   chat: false,
+  organize: false,
 };
 
 export function loadAiSettings(db: DbExecutor): StoredAiSettings {
@@ -65,7 +67,8 @@ export function saveAiSettings(db: DbExecutor, update: UpdateAiSettings): Stored
     const missing = [
       ...(next.baseUrl === '' ? [['baseUrl']] : []),
       ...(next.embeddingModel === '' ? [['embeddingModel']] : []),
-      ...((next.tagSuggestions || next.summaries || next.chat) && next.chatModel === ''
+      ...((next.tagSuggestions || next.summaries || next.chat || next.organize) &&
+      next.chatModel === ''
         ? [['chatModel']]
         : []),
     ];
@@ -100,6 +103,7 @@ export interface AiFeatures {
   tagSuggestions: boolean;
   summaries: boolean;
   chat: boolean;
+  organize: boolean;
 }
 
 /** What the instance offers (provider set up and feature switched on by the admin). */
@@ -111,6 +115,7 @@ export function offeredFeatures(db: DbExecutor, config: Config): AiFeatures {
     tagSuggestions: provider !== null && settings.tagSuggestions && settings.chatModel !== '',
     summaries: provider !== null && settings.summaries && settings.chatModel !== '',
     chat: provider !== null && settings.chat && settings.chatModel !== '',
+    organize: provider !== null && settings.organize && settings.chatModel !== '',
   };
 }
 
@@ -123,6 +128,7 @@ export function userFeatures(db: DbExecutor, config: Config, user: UserRow): AiF
     tagSuggestions: offered.tagSuggestions && settings.aiTagSuggestions,
     summaries: offered.summaries && settings.aiSummaries,
     chat: offered.chat && settings.aiChat,
+    organize: offered.organize && settings.aiOrganize,
   };
 }
 

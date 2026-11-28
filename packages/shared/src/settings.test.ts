@@ -17,6 +17,7 @@ const defaults = {
   aiTagSuggestions: true,
   aiSummaries: true,
   aiChat: true,
+  aiOrganize: true,
   trackOpens: true,
   catalogSuggestMonths: 6,
   customCss: '',

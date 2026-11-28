@@ -3,6 +3,9 @@ import {
   chat,
   citedSources,
   cleanSummary,
+  ORGANIZE_BATCH,
+  organizePrompt,
+  parseOrganizeAnswer,
   reciprocalRankFusion,
   summaryPrompt,
   type ChatMessage,
@@ -22,7 +25,9 @@ import {
   type UserRow,
 } from '@hort/db';
 import { parseQuery } from '@hort/search';
-import type { AskResponse, BookmarkSummary } from '@hort/shared';
+import type { AskResponse, BookmarkSummary, OrganizeResponse } from '@hort/shared';
+import { loadRelations } from '../bookmarks/relations.js';
+import { listing } from '../routes/collections.js';
 import { AppError } from '../errors.js';
 import { matchingBookmarkIds } from '../search/execute.js';
 import type { VectorCache } from './semantic.js';
@@ -187,5 +192,91 @@ export async function askLibrary(
       const row = ordered[n - 1];
       return row ? [{ n, id: row.id, title: row.title || row.url, url: row.url }] : [];
     }),
+  };
+}
+
+/** Bookmarks (not in the trash) that are in no collection, newest first. */
+function unsortedIds(db: Db, userId: string): string[] {
+  return (
+    db.$client
+      .prepare(
+        `SELECT b.id AS id FROM bookmarks b
+         WHERE b.user_id = ? AND b.status <> 'trashed'
+           AND NOT EXISTS (SELECT 1 FROM bookmark_collections bc WHERE bc.bookmark_id = b.id)
+         ORDER BY b.created_at DESC`,
+      )
+      .all(userId) as { id: string }[]
+  ).map((row) => row.id);
+}
+
+/**
+ * Proposals where bookmarks without a collection belong (ADR 0064). Smart lists are no
+ * targets (they hold no bookmarks); nothing is changed here.
+ */
+export async function organizeProposals(
+  db: Db,
+  user: UserRow,
+  provider: ProviderConfig,
+  post: PostJson,
+): Promise<OrganizeResponse> {
+  const all = unsortedIds(db, user.id);
+  const ids = all.slice(0, ORGANIZE_BATCH);
+  const collections = listing(db, user.id).filter((c) => c.smartQuery === null);
+  if (ids.length === 0) return { proposals: [], unsorted: 0 };
+  const rows = new Map(
+    db
+      .select()
+      .from(bookmarks)
+      .where(inArray(bookmarks.id, ids))
+      .all()
+      .map((row) => [row.id, row]),
+  );
+  const ordered = ids.flatMap((id) => {
+    const row = rows.get(id);
+    return row ? [row] : [];
+  });
+  const relations = loadRelations(
+    db,
+    user.id,
+    ordered.map((row) => row.id),
+  );
+  const site = (url: string) => {
+    try {
+      return new URL(url).hostname.replace(/^www\./, '');
+    } catch {
+      // Notes and uploads have no site.
+      return 'note';
+    }
+  };
+  const paths = collections.map((c) => c.path);
+  const answer = await chat(
+    provider,
+    post,
+    organizePrompt(
+      ordered.map((row) => ({
+        title: row.title || row.url,
+        site: site(row.url),
+        tags: relations.get(row.id)?.tags ?? [],
+      })),
+      paths,
+      user.locale,
+    ),
+    { json: true },
+  );
+  const byPath = new Map(collections.map((c) => [c.path, c.id]));
+  return {
+    proposals: parseOrganizeAnswer(answer, ordered.length, paths).flatMap(
+      ({ index, target }): OrganizeResponse['proposals'] => {
+        const row = ordered[index];
+        if (!row) return [];
+        const bookmark = { id: row.id, title: row.title || row.url, url: row.url };
+        if (target.kind === 'new') return [{ bookmark, target }];
+        const collectionId = byPath.get(target.path);
+        return collectionId
+          ? [{ bookmark, target: { kind: 'existing' as const, collectionId, path: target.path } }]
+          : [];
+      },
+    ),
+    unsorted: all.length,
   };
 }

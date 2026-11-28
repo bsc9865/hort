@@ -29,6 +29,8 @@ const shared = {
   /** Summaries of archived pages and "Ask your library" (ADR 0063); off until switched on. */
   summaries: z.boolean().default(false),
   chat: z.boolean().default(false),
+  /** Proposals to sort bookmarks into collections (ADR 0064). */
+  organize: z.boolean().default(false),
 };
 
 /** AI settings as the admin sees them: the API key is never returned. */
@@ -59,6 +61,7 @@ const aiFeaturesSchema = z.object({
   tagSuggestions: z.boolean(),
   summaries: z.boolean().default(false),
   chat: z.boolean().default(false),
+  organize: z.boolean().default(false),
 });
 
 /** What the signed-in person can use (all false when AI is off or disabled on the server). */
@@ -126,3 +129,22 @@ export const askResponseSchema = z
   })
   .meta({ id: 'AskResponse' });
 export type AskResponse = z.infer<typeof askResponseSchema>;
+
+/** "Sort into collections" proposals (ADR 0064); nothing changes until they are applied. */
+export const organizeResponseSchema = z
+  .object({
+    proposals: z.array(
+      z.object({
+        bookmark: z.object({ id: z.string(), title: z.string(), url: z.string() }),
+        /** An existing collection (`collectionId`, `path`) or a new one (`name`). */
+        target: z.union([
+          z.object({ kind: z.literal('existing'), collectionId: z.string(), path: z.string() }),
+          z.object({ kind: z.literal('new'), name: z.string() }),
+        ]),
+      }),
+    ),
+    /** Bookmarks without a collection in total (one request looks at up to 60). */
+    unsorted: z.number().int().nonnegative(),
+  })
+  .meta({ id: 'OrganizeResponse' });
+export type OrganizeResponse = z.infer<typeof organizeResponseSchema>;

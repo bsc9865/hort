@@ -5777,6 +5777,72 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ai/organize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Proposals to sort bookmarks into collections
+         * @description Shows the chat model up to 60 of your bookmarks that are in no collection, with your collection paths, and returns where each could go: an existing collection or a new one. Nothing is changed; apply the ones you want with the bulk endpoint (ADR 0064).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The proposals. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrganizeResponse"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not available or turned off (AI_UNAVAILABLE). */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description The model server failed (AI_PROVIDER_FAILED). */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ai/ask": {
         parameters: {
             query?: never;
@@ -9621,6 +9687,8 @@ export interface components {
                 summaries: boolean;
                 /** @default false */
                 chat: boolean;
+                /** @default false */
+                organize: boolean;
             };
             offered: {
                 semanticSearch: boolean;
@@ -9629,6 +9697,8 @@ export interface components {
                 summaries: boolean;
                 /** @default false */
                 chat: boolean;
+                /** @default false */
+                organize: boolean;
             };
             index: {
                 embedded: number;
@@ -9648,6 +9718,8 @@ export interface components {
             summaries: boolean;
             /** @default false */
             chat: boolean;
+            /** @default false */
+            organize: boolean;
             hasApiKey: boolean;
         };
         UpdateAiSettings: {
@@ -9663,6 +9735,8 @@ export interface components {
             summaries: boolean;
             /** @default false */
             chat: boolean;
+            /** @default false */
+            organize: boolean;
             apiKey?: string;
         };
         AiTestResult: {
@@ -9670,6 +9744,26 @@ export interface components {
             dimensions: number | null;
             error: string | null;
             durationMs: number;
+        };
+        OrganizeResponse: {
+            proposals: {
+                bookmark: {
+                    id: string;
+                    title: string;
+                    url: string;
+                };
+                target: {
+                    /** @enum {string} */
+                    kind: "existing";
+                    collectionId: string;
+                    path: string;
+                } | {
+                    /** @enum {string} */
+                    kind: "new";
+                    name: string;
+                };
+            }[];
+            unsorted: number;
         };
         AskResponse: {
             answer: string;
@@ -9891,6 +9985,8 @@ export interface components {
             /** @default true */
             aiChat: boolean;
             /** @default true */
+            aiOrganize: boolean;
+            /** @default true */
             trackOpens: boolean;
             /** @default 6 */
             catalogSuggestMonths: number;
@@ -9916,6 +10012,7 @@ export interface components {
             aiTagSuggestions?: boolean;
             aiSummaries?: boolean;
             aiChat?: boolean;
+            aiOrganize?: boolean;
             trackOpens?: boolean;
             catalogSuggestMonths?: number;
             customCss?: string;

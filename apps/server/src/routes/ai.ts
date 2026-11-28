@@ -7,6 +7,7 @@ import {
   aiTestResultSchema,
   askRequestSchema,
   askResponseSchema,
+  organizeResponseSchema,
   bookmarkSchema,
   bookmarkSummarySchema,
   tagSuggestionDecisionSchema,
@@ -15,7 +16,7 @@ import {
 import type { AppEnv } from '../app.js';
 import { CHAT_TIMEOUT_MS, enqueueAiIndex } from '../ai/job.js';
 import { indexCounts } from '../ai/semantic.js';
-import { askLibrary, summarizeBookmark } from '../ai/answers.js';
+import { askLibrary, organizeProposals, summarizeBookmark } from '../ai/answers.js';
 import { decideTagSuggestions, generateTagSuggestions } from '../ai/tags.js';
 import {
   activeProvider,
@@ -168,6 +169,22 @@ const askRoute = createRoute({
   },
 });
 
+const organizeRoute = createRoute({
+  method: 'post',
+  path: '/ai/organize',
+  tags: ['AI'],
+  summary: 'Proposals to sort bookmarks into collections',
+  description:
+    'Shows the chat model up to 60 of your bookmarks that are in no collection, with your collection paths, and returns where each could go: an existing collection or a new one. Nothing is changed; apply the ones you want with the bulk endpoint (ADR 0064).',
+  security,
+  responses: {
+    200: json(organizeResponseSchema, 'The proposals.'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+    409: jsonError('Not available or turned off (AI_UNAVAILABLE).'),
+    502: jsonError('The model server failed (AI_PROVIDER_FAILED).'),
+  },
+});
+
 function ownBookmark(db: Db, userId: string, id: string) {
   const row = db
     .select()
@@ -273,6 +290,24 @@ export function aiRoutes() {
     try {
       return c.json(
         await summarizeBookmark(db, user, row.id, provider, providerPost(CHAT_TIMEOUT_MS)),
+        200,
+      );
+    } catch (error) {
+      if (error instanceof AiProviderError) throw new AppError('AI_PROVIDER_FAILED', error.message);
+      throw error;
+    }
+  });
+
+  router.openapi(organizeRoute, async (c) => {
+    const user = requireUser(c);
+    const { db, config } = c.var.deps;
+    const provider = activeProvider(db, config);
+    if (!provider || !userFeatures(db, config, user).organize) {
+      throw new AppError('AI_UNAVAILABLE', 'Sorting proposals are not available');
+    }
+    try {
+      return c.json(
+        await organizeProposals(db, user, provider, providerPost(CHAT_TIMEOUT_MS)),
         200,
       );
     } catch (error) {

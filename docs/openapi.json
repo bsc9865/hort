@@ -4888,6 +4888,10 @@
               "chat": {
                 "type": "boolean",
                 "default": false
+              },
+              "organize": {
+                "type": "boolean",
+                "default": false
               }
             },
             "required": [
@@ -4909,6 +4913,10 @@
                 "default": false
               },
               "chat": {
+                "type": "boolean",
+                "default": false
+              },
+              "organize": {
                 "type": "boolean",
                 "default": false
               }
@@ -4981,6 +4989,10 @@
             "type": "boolean",
             "default": false
           },
+          "organize": {
+            "type": "boolean",
+            "default": false
+          },
           "hasApiKey": {
             "type": "boolean"
           }
@@ -5035,6 +5047,10 @@
             "type": "boolean",
             "default": false
           },
+          "organize": {
+            "type": "boolean",
+            "default": false
+          },
           "apiKey": {
             "type": "string",
             "maxLength": 500
@@ -5078,6 +5094,94 @@
           "dimensions",
           "error",
           "durationMs"
+        ]
+      },
+      "OrganizeResponse": {
+        "type": "object",
+        "properties": {
+          "proposals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "bookmark": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "url"
+                  ]
+                },
+                "target": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "existing"
+                          ]
+                        },
+                        "collectionId": {
+                          "type": "string"
+                        },
+                        "path": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "collectionId",
+                        "path"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "new"
+                          ]
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "name"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "bookmark",
+                "target"
+              ]
+            }
+          },
+          "unsorted": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "proposals",
+          "unsorted"
         ]
       },
       "AskResponse": {
@@ -5923,6 +6027,10 @@
             "type": "boolean",
             "default": true
           },
+          "aiOrganize": {
+            "type": "boolean",
+            "default": true
+          },
           "trackOpens": {
             "type": "boolean",
             "default": true
@@ -6012,6 +6120,9 @@
             "type": "boolean"
           },
           "aiChat": {
+            "type": "boolean"
+          },
+          "aiOrganize": {
             "type": "boolean"
           },
           "trackOpens": {
@@ -12538,6 +12649,65 @@
           },
           "409": {
             "description": "Not available (AI_UNAVAILABLE) or no archived text yet (CONFLICT).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The model server failed (AI_PROVIDER_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/organize": {
+      "post": {
+        "tags": [
+          "AI"
+        ],
+        "summary": "Proposals to sort bookmarks into collections",
+        "description": "Shows the chat model up to 60 of your bookmarks that are in no collection, with your collection paths, and returns where each could go: an existing collection or a new one. Nothing is changed; apply the ones you want with the bulk endpoint (ADR 0064).",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The proposals.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizeResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not available or turned off (AI_UNAVAILABLE).",
             "content": {
               "application/json": {
                 "schema": {

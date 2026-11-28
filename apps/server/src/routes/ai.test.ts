@@ -3,6 +3,7 @@ import {
   aiStatusSchema,
   aiTestResultSchema,
   askResponseSchema,
+  organizeResponseSchema,
   bookmarkSummarySchema,
   bookmarkListResponseSchema,
   bookmarkSchema,
@@ -70,8 +71,20 @@ describe('AI settings', () => {
     expect(await status()).toEqual({
       disabledByServer: false,
       available: false,
-      features: { semanticSearch: false, tagSuggestions: false, summaries: false, chat: false },
-      offered: { semanticSearch: false, tagSuggestions: false, summaries: false, chat: false },
+      features: {
+        semanticSearch: false,
+        tagSuggestions: false,
+        summaries: false,
+        chat: false,
+        organize: false,
+      },
+      offered: {
+        semanticSearch: false,
+        tagSuggestions: false,
+        summaries: false,
+        chat: false,
+        organize: false,
+      },
       index: { embedded: 0, total: 0 },
     });
     expect(aiSettingsSchema.parse(await (await admin.get('/api/admin/ai')).json())).toMatchObject({
@@ -362,5 +375,53 @@ describe('summaries and asking the library', () => {
     expect(follow.sources).toEqual([]);
     expect(prompts.at(-1)).toContain(result.answer);
     await expectApiError(await ask({ question: '' }), 400, 'VALIDATION_FAILED');
+  });
+});
+
+describe('sorting into collections', () => {
+  it('proposes existing or new collections for unsorted bookmarks, changing nothing', async () => {
+    const { admin, save } = await setup();
+    const cooking = (await (await admin.post('/api/collections', { name: 'Cooking' })).json()) as {
+      id: string;
+    };
+    await save('Sorted already', { collectionIds: [cooking.id] });
+    const pasta = await save('Pasta basics');
+    const flight = await save('Cheap flights');
+    chatAnswer = (prompt) =>
+      prompt.includes('sort bookmarks into the collections')
+        ? JSON.stringify({
+            assign: [
+              {
+                b: prompt.indexOf('Pasta basics') < prompt.indexOf('Cheap flights') ? 1 : 2,
+                c: 'cooking',
+              },
+              {
+                b: prompt.indexOf('Pasta basics') < prompt.indexOf('Cheap flights') ? 2 : 1,
+                c: 'NEW: Travel',
+              },
+            ],
+          })
+        : '{}';
+    await expectApiError(await admin.post('/api/ai/organize'), 409, 'AI_UNAVAILABLE');
+    await admin.put('/api/admin/ai', settings({ semanticSearch: false, organize: true }));
+    const result = organizeResponseSchema.parse(
+      await (await admin.post('/api/ai/organize')).json(),
+    );
+    expect(result.unsorted).toBe(2);
+    expect(prompts.at(-1)).not.toContain('Sorted already');
+    expect(prompts.at(-1)).toContain('- Cooking');
+    const byTitle = new Map(result.proposals.map((p) => [p.bookmark.title, p.target]));
+    expect(byTitle.get('Pasta basics')).toEqual({
+      kind: 'existing',
+      collectionId: cooking.id,
+      path: 'Cooking',
+    });
+    expect(byTitle.get('Cheap flights')).toEqual({ kind: 'new', name: 'Travel' });
+    // Nothing moved yet.
+    const again = bookmarkSchema.parse(
+      await (await admin.get(`/api/bookmarks/${pasta.id}`)).json(),
+    );
+    expect(again.collections).toEqual([]);
+    expect(flight.collections).toEqual([]);
   });
 });
