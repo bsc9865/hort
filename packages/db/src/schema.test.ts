@@ -52,6 +52,7 @@ describe('migrations', () => {
       'dashboard_items',
       'dashboard_tabs',
       'embeddings',
+      'feeds',
       'highlights',
       'instance_settings',
       'invites',

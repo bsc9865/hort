@@ -775,6 +775,27 @@ export const pageWatches = sqliteTable(
   (t) => [index('page_watches_due_idx').on(t.dueAt), index('page_watches_user_idx').on(t.userId)],
 );
 
+/** Private RSS feed of a collection or smart list (ADR 0057); the token is the secret URL. */
+export const feeds = sqliteTable(
+  'feeds',
+  {
+    id: id(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    collectionId: text('collection_id')
+      .notNull()
+      .references(() => collections.id, { onDelete: 'cascade' }),
+    token: text('token').notNull(),
+    lastFetchedAt: timestamp('last_fetched_at'),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('feeds_token_unique').on(t.token),
+    uniqueIndex('feeds_collection_unique').on(t.collectionId),
+  ],
+);
+
 /** Usage suggestions (ADR 0050) the person declined: not suggested again for this bookmark. */
 export const usageDismissals = sqliteTable(
   'usage_dismissals',
