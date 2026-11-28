@@ -31,6 +31,7 @@ import { checkLink, linkCheckKeys } from '../api/link-checks.js';
 import { useTagColors } from '../api/tags.js';
 import { SuggestedTags } from './TagSuggestions.js';
 import { openTracking } from '../lib/opens.js';
+import { isDue } from '../lib/reminder.js';
 import { PALETTE_BG } from '../lib/palette.js';
 import { Markdown } from '../lib/markdown.js';
 import { hostname } from '../lib/url.js';
@@ -286,6 +287,17 @@ function BookmarkItem({
             </span>
           ) : null}
           <ArchiveBadge bookmark={bookmark} name={name} />
+          {bookmark.remindAt && bookmark.status !== 'trashed' ? (
+            <span
+              className={`ml-2 rounded border px-1.5 py-0.5 align-middle text-xs ${
+                isDue(bookmark.remindAt) ? 'border-accent text-fg' : 'border-border text-muted'
+              }`}
+            >
+              {isDue(bookmark.remindAt)
+                ? t('rediscover.badgeDue')
+                : t('rediscover.badge', { date: formatDate(new Date(bookmark.remindAt)) })}
+            </span>
+          ) : null}
           <p className="truncate text-sm text-muted">
             {hostname(bookmark.url)} ·{' '}
             <time dateTime={bookmark.createdAt}>

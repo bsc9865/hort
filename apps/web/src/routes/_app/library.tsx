@@ -247,6 +247,11 @@ function LibraryPage() {
                   </Link>
                 </li>
                 <li>
+                  <Link to="/rediscover" className={tabClass}>
+                    {t('rediscover.navLink')}
+                  </Link>
+                </li>
+                <li>
                   <Link to="/tidy" className={tabClass}>
                     {t('tidy.navLink')}
                   </Link>

@@ -15,6 +15,7 @@ import { ErrorAlert } from './ErrorAlert.js';
 import { FormTagSuggestions } from './TagSuggestions.js';
 import { TagInput } from './TagInput.js';
 import { TextField } from './TextField.js';
+import { fromDateInput, toDateInput } from '../lib/reminder.js';
 import { DIALOG_ACTIONS } from './Dialog.js';
 
 type EditableStatus = Extract<BookmarkStatus, 'active' | 'catalog'>;
@@ -36,6 +37,8 @@ interface FormValues {
   status: EditableStatus;
   tags: string[];
   collectionIds: string[];
+  /** Reminder as `<input type="date">` value ('' = none, ADR 0051). */
+  remind: string;
   /** Also place the new bookmark in this cockpit group ('' = no). */
   groupId: string;
 }
@@ -49,6 +52,9 @@ function changedFields(bookmark: Bookmark, values: FormValues): UpdateBookmarkRe
   if (values.note !== bookmark.note) changes.note = values.note;
   if (values.status !== bookmark.status) changes.status = values.status;
   if (values.tags.join('\n') !== bookmark.tags.join('\n')) changes.tags = values.tags;
+  if (values.remind !== toDateInput(bookmark.remindAt)) {
+    changes.remindAt = fromDateInput(values.remind);
+  }
   const before = bookmark.collections.map((c) => c.id);
   if (
     values.collectionIds.length !== before.length ||
@@ -78,6 +84,8 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
     bookmark?.description ?? null,
   );
   const [note, setNote] = useState(bookmark?.note ?? '');
+  const [remind, setRemind] = useState(toDateInput(bookmark?.remindAt ?? null));
+  const remindId = useId();
   const [tags, setTags] = useState<string[]>(bookmark?.tags ?? []);
   const [collectionIds, setCollectionIds] = useState<string[]>(
     bookmark?.collections.map((c) => c.id) ?? [],
@@ -110,8 +118,13 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
   const save = useMutation({
     mutationFn: async (values: FormValues) => {
       if (!bookmark) {
-        const { groupId: group, ...fields } = values;
-        const created = await createBookmark({ ...fields, source: 'web' });
+        const { groupId: group, remind, ...fields } = values;
+        const remindAt = fromDateInput(remind);
+        const created = await createBookmark({
+          ...fields,
+          source: 'web',
+          ...(remindAt ? { remindAt } : {}),
+        });
         if (group) await dashboardApi.createItem({ groupId: group, bookmarkId: created.id });
         return;
       }
@@ -145,6 +158,7 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
       status: groupId ? 'active' : status,
       tags,
       collectionIds,
+      remind,
       groupId,
     });
   }
@@ -230,6 +244,33 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
         />
       ) : null}
       <CollectionPicker value={collectionIds} onChange={setCollectionIds} />
+      <div className="flex flex-col gap-1">
+        <label htmlFor={remindId} className="text-sm font-medium">
+          {t('rediscover.remindOn')}
+        </label>
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            id={remindId}
+            type="date"
+            value={remind}
+            onChange={(event) => {
+              setRemind(event.target.value);
+            }}
+            className="rounded-md border border-border bg-surface px-3 py-2 text-base"
+          />
+          {remind !== '' ? (
+            <Button
+              variant="ghost"
+              className="px-3 py-1.5"
+              onClick={() => {
+                setRemind('');
+              }}
+            >
+              {t('rediscover.removeReminder')}
+            </Button>
+          ) : null}
+        </div>
+      </div>
       <div className="flex flex-col gap-1">
         <label htmlFor={noteId} className="text-sm font-medium">
           {t('bookmarks.note')}
