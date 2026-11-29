@@ -1,6 +1,7 @@
 import { API_TOKEN_PREFIX } from '@hort/shared';
 import { browser } from 'wxt/browser';
 import { z } from 'zod';
+import { syncConfigSchema, type SyncConfig } from './bookmark-sync.js';
 
 /** Connection settings, kept in the extension's local storage (never synced). */
 export const connectionSchema = z.object({
@@ -40,4 +41,18 @@ export async function loadConnection(): Promise<Connection | null> {
 
 export async function saveConnection(connection: Connection): Promise<void> {
   await browser.storage.local.set({ [KEY]: connection });
+}
+
+const SYNC_KEY = 'bookmarkSync';
+
+/** The browser sync configuration (ADR 0070), or null when it is off. */
+export async function loadSyncConfig(): Promise<SyncConfig | null> {
+  const stored: Record<string, unknown> = await browser.storage.local.get(SYNC_KEY);
+  const parsed = syncConfigSchema.safeParse(stored[SYNC_KEY]);
+  return parsed.success ? parsed.data : null;
+}
+
+export async function saveSyncConfig(config: SyncConfig | null): Promise<void> {
+  if (config === null) await browser.storage.local.remove(SYNC_KEY);
+  else await browser.storage.local.set({ [SYNC_KEY]: config });
 }

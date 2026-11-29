@@ -9,7 +9,9 @@ import {
   QUICK_FIND_COMMAND,
   toSuggestions,
 } from '../lib/quick-find.js';
-import { loadConnection } from '../lib/settings.js';
+import { runSync } from '../lib/bookmark-sync.js';
+import { browserBookmarks } from '../lib/browser-deps.js';
+import { loadConnection, loadSyncConfig, saveSyncConfig } from '../lib/settings.js';
 
 /**
  * Address-bar keyword "hort" and the quick-find hotkey (ADR 0046). The worker only talks to the
@@ -72,6 +74,47 @@ export default defineBackground(() => {
       else await browser.tabs.create({ url, active: disposition === 'newForegroundTab' });
     })();
   });
+
+  // Browser bookmarks sync (ADR 0070): every 15 minutes and shortly after changes.
+  const SYNC_ALARM = 'hort-bookmark-sync';
+  let syncing = false;
+  let quietUntil = 0;
+  let pending: ReturnType<typeof setTimeout> | undefined;
+  const syncBookmarks = async () => {
+    if (syncing) return;
+    const [config, connection] = await Promise.all([loadSyncConfig(), loadConnection()]);
+    if (!config || !connection) return;
+    if (!(await browser.permissions.contains({ permissions: ['bookmarks'] }))) return;
+    syncing = true;
+    try {
+      const next = await runSync(new HortClient(connection), browserBookmarks, config);
+      await saveSyncConfig(next);
+    } catch (error) {
+      // Offline or the server is down: the next round tries again.
+      console.warn('Bookmark sync failed', error);
+    } finally {
+      syncing = false;
+      // Our own changes fire bookmark events too; they must not start another round.
+      quietUntil = Date.now() + 5000;
+    }
+  };
+  void browser.alarms.create(SYNC_ALARM, { periodInMinutes: 15 });
+  browser.alarms.onAlarm.addListener((alarm) => {
+    if (alarm.name === SYNC_ALARM) void syncBookmarks();
+  });
+  const soon = () => {
+    if (syncing || Date.now() < quietUntil) return;
+    clearTimeout(pending);
+    pending = setTimeout(() => void syncBookmarks(), 10_000);
+  };
+  // Only present once the optional permission was granted (the types always declare it).
+  const bookmarksApi = (browser as { bookmarks?: typeof browser.bookmarks }).bookmarks;
+  if (bookmarksApi) {
+    bookmarksApi.onCreated.addListener(soon);
+    bookmarksApi.onRemoved.addListener(soon);
+    bookmarksApi.onChanged.addListener(soon);
+    bookmarksApi.onMoved.addListener(soon);
+  }
 
   browser.commands.onCommand.addListener((command) => {
     if (command !== QUICK_FIND_COMMAND) return;

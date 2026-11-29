@@ -669,7 +669,18 @@
     "openSessionCollection": "Sammlung",
     "openSessionSubmit": "In neuem Fenster öffnen",
     "openSessionNone": "Noch keine Sammlungen. Mit „Alle Tabs speichern“ wird aus einem Fenster eine Sammlung.",
-    "openSessionEmpty": "Diese Sammlung enthält keine Web-Links."
+    "openSessionEmpty": "Diese Sammlung enthält keine Web-Links.",
+    "syncTitle": "Mit Browser-Lesezeichen synchronisieren",
+    "syncIntro": "Ein Ordner deiner Browser-Lesezeichen und eine Hort-Sammlung bleiben gleich: Neues kommt jeweils auf die andere Seite, im Browser gelöschte Lesezeichen verlassen nur die Sammlung (sie bleiben in Hort). Alle 15 Minuten und nach Änderungen im Ordner. Unterordner bleiben außen vor.",
+    "syncCollection": "Sammlung",
+    "syncEnable": "Synchronisieren einschalten",
+    "syncPermissionDenied": "Ohne Zugriff auf die Lesezeichen kann die Erweiterung nicht synchronisieren.",
+    "syncActive": "Synchronisiert mit „{{collection}}“ (Ordner „Hort: {{collection}}“).",
+    "syncLast": "Zuletzt: {{date}} – {{toHort}} nach Hort, {{toBrowser}} in den Browser, {{removed}} entfernt.",
+    "syncNever": "Noch nicht synchronisiert.",
+    "syncNow": "Jetzt synchronisieren",
+    "syncRunning": "Synchronisiere …",
+    "syncStop": "Sync beenden"
   },
   "pwa": {
     "offline": "Du bist offline. Hort zeigt, was geladen ist; Speichern und Suchen brauchen die Verbindung.",

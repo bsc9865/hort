@@ -12,7 +12,8 @@ import {
   saveFavicons,
   saveSelectedTab,
 } from './cockpit-cache.js';
-import { loadConnection, saveConnection } from './settings.js';
+import { webChildren, type BookmarksApi } from './bookmark-sync.js';
+import { loadConnection, loadSyncConfig, saveConnection, saveSyncConfig } from './settings.js';
 
 const createClient = (connection: Parameters<PopupDeps['createClient']>[0]) =>
   new HortClient(connection);
@@ -59,6 +60,17 @@ export const quickFindDeps: QuickFindDeps = {
   },
 };
 
+/** The browser's bookmarks for the sync (ADR 0070); needs the optional "bookmarks" permission. */
+export const browserBookmarks: BookmarksApi = {
+  children: async (folderId) => webChildren(await browser.bookmarks.getChildren(folderId)),
+  create: async (folderId, item) => {
+    await browser.bookmarks.create({ parentId: folderId, url: item.url, title: item.title });
+  },
+  remove: async (id) => {
+    await browser.bookmarks.remove(id);
+  },
+};
+
 /** Wiring of the options page to the real browser APIs. */
 export const optionsDeps: OptionsDeps = {
   loadConnection,
@@ -66,6 +78,22 @@ export const optionsDeps: OptionsDeps = {
   requestPermission: (pattern) => browser.permissions.request({ origins: [pattern] }),
   createClient,
   openUrl,
+  bookmarkSync: {
+    load: loadSyncConfig,
+    save: saveSyncConfig,
+    requestPermission: () => browser.permissions.request({ permissions: ['bookmarks'] }),
+    createFolder: async (title) => {
+      // "Other bookmarks" (Chrome) or the bookmarks menu's sibling (Firefox).
+      const [root] = await browser.bookmarks.getTree();
+      const parent = root?.children?.[1] ?? root?.children?.[0];
+      const folder = await browser.bookmarks.create({
+        ...(parent ? { parentId: parent.id } : {}),
+        title,
+      });
+      return folder.id;
+    },
+    api: browserBookmarks,
+  },
 };
 
 /** Wiring of the new-tab page (only in the "Hort with cockpit new tab" variant). */

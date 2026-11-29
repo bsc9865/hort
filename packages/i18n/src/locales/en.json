@@ -669,7 +669,18 @@
     "openSessionCollection": "Collection",
     "openSessionSubmit": "Open in a new window",
     "openSessionNone": "No collections yet. “Save all tabs” turns a window into a collection.",
-    "openSessionEmpty": "This collection has no web links."
+    "openSessionEmpty": "This collection has no web links.",
+    "syncTitle": "Sync with browser bookmarks",
+    "syncIntro": "A folder of your browser bookmarks and a Hort collection stay the same: new items go to the other side, bookmarks deleted in the browser only leave the collection (they stay in Hort). Every 15 minutes and after changes in the folder. Sub-folders are left alone.",
+    "syncCollection": "Collection",
+    "syncEnable": "Turn sync on",
+    "syncPermissionDenied": "Without access to your bookmarks the extension cannot sync.",
+    "syncActive": "Synced with “{{collection}}” (folder “Hort: {{collection}}”).",
+    "syncLast": "Last: {{date}} – {{toHort}} to Hort, {{toBrowser}} to the browser, {{removed}} removed.",
+    "syncNever": "Not synced yet.",
+    "syncNow": "Sync now",
+    "syncRunning": "Syncing …",
+    "syncStop": "Stop syncing"
   },
   "pwa": {
     "offline": "You are offline. Hort shows what is loaded; saving and searching need the connection.",

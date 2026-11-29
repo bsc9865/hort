@@ -173,6 +173,79 @@ test('extension opens a saved collection as tabs of a new window', async ({ page
     .toBe(2);
 });
 
+test('extension syncs a browser bookmarks folder with a collection both ways', async ({
+  page,
+  request,
+}) => {
+  await ensureAdmin(request);
+  await login(page);
+  const name = `Synced ${String(Date.now())}`;
+  const { id: collectionId } = (await (
+    await page.request.post('/api/collections', { data: { name } })
+  ).json()) as { id: string };
+  await page.request.post('/api/bookmarks', {
+    data: {
+      url: `${FIXTURE_ORIGIN}/article?sync=from-hort`,
+      title: 'From Hort',
+      collectionIds: [collectionId],
+    },
+  });
+
+  const options = await context.newPage();
+  await options.goto(`chrome-extension://${extensionId}/options.html`);
+  const section = options.getByRole('region', { name: 'Sync with browser bookmarks' });
+  await section.getByLabel('Collection').selectOption({ label: name });
+  await section.getByRole('button', { name: 'Turn sync on' }).click();
+  await expect(section.getByText(/1 to the browser/)).toBeVisible();
+  await expectNoA11yViolations(options);
+
+  // Hort → browser: the bookmark is in the new folder.
+  const folderUrls = () =>
+    options.evaluate(async (folder) => {
+      const chromeApi = (
+        globalThis as unknown as {
+          chrome: {
+            bookmarks: {
+              search: (q: { title: string }) => Promise<{ id: string }[]>;
+              getChildren: (id: string) => Promise<{ url?: string }[]>;
+            };
+          };
+        }
+      ).chrome;
+      const [found] = await chromeApi.bookmarks.search({ title: folder });
+      return found ? (await chromeApi.bookmarks.getChildren(found.id)).map((c) => c.url) : [];
+    }, `Hort: ${name}`);
+  expect(await folderUrls()).toEqual([`${FIXTURE_ORIGIN}/article?sync=from-hort`]);
+
+  // Browser → Hort: a bookmark added to the folder joins the collection.
+  await options.evaluate(
+    async ({ folder, url }) => {
+      const chromeApi = (
+        globalThis as unknown as {
+          chrome: {
+            bookmarks: {
+              search: (q: { title: string }) => Promise<{ id: string }[]>;
+              create: (b: { parentId: string; url: string; title: string }) => Promise<unknown>;
+            };
+          };
+        }
+      ).chrome;
+      const [found] = await chromeApi.bookmarks.search({ title: folder });
+      if (found)
+        await chromeApi.bookmarks.create({ parentId: found.id, url, title: 'From browser' });
+    },
+    { folder: `Hort: ${name}`, url: `${FIXTURE_ORIGIN}/article?sync=from-browser` },
+  );
+  await section.getByRole('button', { name: 'Sync now' }).click();
+  await expect(section.getByText(/1 to Hort/)).toBeVisible();
+  const list = (await (
+    await page.request.get(`/api/bookmarks?collectionId=${collectionId}`)
+  ).json()) as { items: { title: string }[] };
+  expect(list.items.map((b) => b.title).sort()).toEqual(['From Hort', 'From browser']);
+  await section.getByRole('button', { name: 'Stop syncing' }).click();
+  await expect(section.getByRole('button', { name: 'Turn sync on' })).toBeVisible();
+});
+
 test('extension quick find and address-bar keyword find saved bookmarks', async ({
   page,
   request,

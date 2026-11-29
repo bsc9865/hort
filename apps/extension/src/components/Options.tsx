@@ -3,6 +3,7 @@ import { useEffect, useId, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { HortClient } from '../lib/client.js';
 import { normalizeServerUrl, originPattern, type Connection } from '../lib/settings.js';
+import { BrowserSync, type BookmarkSyncDeps } from './BrowserSync.js';
 import { ErrorMessage } from './ErrorMessage.js';
 
 export interface OptionsDeps {
@@ -12,6 +13,8 @@ export interface OptionsDeps {
   requestPermission: (pattern: string) => Promise<boolean>;
   createClient: (connection: Connection) => HortClient;
   openUrl: (url: string) => void;
+  /** Browser bookmarks sync (ADR 0070); left out where the browser has no bookmarks API. */
+  bookmarkSync?: BookmarkSyncDeps;
 }
 
 export function Options({ deps }: { deps: OptionsDeps }) {
@@ -24,10 +27,12 @@ export function Options({ deps }: { deps: OptionsDeps }) {
   const [error, setError] = useState<unknown>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
+  const [connection, setConnection] = useState<Connection | null>(null);
 
   useEffect(() => {
     void deps.loadConnection().then((stored) => {
       if (!stored) return;
+      setConnection(stored);
       setServerUrl(stored.serverUrl);
       setToken(stored.token);
     });
@@ -58,6 +63,7 @@ export function Options({ deps }: { deps: OptionsDeps }) {
       const connection = { serverUrl: origin, token: trimmedToken };
       const me = await deps.createClient(connection).me();
       await deps.saveConnection(connection);
+      setConnection(connection);
       setServerUrl(origin);
       setUser(me);
     } catch (caught) {
@@ -160,6 +166,13 @@ export function Options({ deps }: { deps: OptionsDeps }) {
           {busy ? t('extension.connecting') : t('extension.connect')}
         </button>
       </form>
+      {deps.bookmarkSync ? (
+        <BrowserSync
+          deps={deps.bookmarkSync}
+          connection={connection}
+          createClient={deps.createClient}
+        />
+      ) : null}
     </main>
   );
 }

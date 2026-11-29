@@ -42,8 +42,10 @@ export default defineConfig({
       : 'Save the current page to your Hort, the self-hosted bookmark manager.',
     // activeTab: address and title of the current tab, only when you open the popup.
     // tabs (optional): addresses of all tabs, asked for on first use of "Save all tabs".
-    permissions: ['activeTab', 'storage', ...(e2eOrigin ? ['tabs'] : [])],
-    optional_permissions: e2eOrigin ? [] : ['tabs'],
+    // bookmarks (optional): asked for when the browser sync is turned on (ADR 0070).
+    // alarms: the periodic browser sync, without a permission warning.
+    permissions: ['activeTab', 'storage', 'alarms', ...(e2eOrigin ? ['tabs', 'bookmarks'] : [])],
+    optional_permissions: e2eOrigin ? [] : ['tabs', 'bookmarks'],
     // Access to your Hort server only, requested at runtime for exactly its address.
     optional_host_permissions: ['http://*/*', 'https://*/*'],
     ...(e2eOrigin ? { host_permissions: [`${e2eOrigin}/*`] } : {}),

@@ -26,6 +26,18 @@ const searchSchema = z.object({
   items: z.array(z.object({ id: z.string(), url: z.string(), title: z.string() })),
   total: z.number().optional(),
 });
+/** One page of a collection for the browser sync (ADR 0070). */
+const collectionPageSchema = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      url: z.string(),
+      title: z.string(),
+      collections: z.array(z.object({ id: z.string() })).optional(),
+    }),
+  ),
+  nextCursor: z.string().nullable().optional(),
+});
 /** Lenient about fields newer than the extension needs (works with older servers too). */
 const collectionsSchema = z.object({
   items: z.array(
@@ -159,6 +171,47 @@ export class HortClient {
   /** Saves many pages at once (all tabs of a window); duplicates are skipped by the server. */
   createBatch(body: CreateBookmarksBatchRequest): Promise<CreateBookmarksBatchResponse> {
     return this.request('POST', '/bookmarks/batch', createBookmarksBatchResponseSchema, body);
+  }
+
+  /** All bookmarks of a collection (with sub-collections), page by page (ADR 0070). */
+  async collectionItems(
+    collectionId: string,
+  ): Promise<{ id: string; url: string; title: string; collectionIds: string[] }[]> {
+    const items: { id: string; url: string; title: string; collectionIds: string[] }[] = [];
+    let cursor: string | null = null;
+    do {
+      const params = new URLSearchParams({ collectionId, limit: '100' });
+      if (cursor) params.set('cursor', cursor);
+      const page = await this.request(
+        'GET',
+        `/bookmarks?${params.toString()}`,
+        collectionPageSchema,
+      );
+      for (const item of page.items) {
+        items.push({
+          id: item.id,
+          url: item.url,
+          title: item.title,
+          collectionIds: (item.collections ?? []).map((c) => c.id),
+        });
+      }
+      cursor = page.nextCursor ?? null;
+    } while (cursor && items.length < 5000);
+    return items;
+  }
+
+  /** Adds bookmarks to a collection (bulk, undoable on the server). */
+  async addToCollection(ids: string[], collectionId: string): Promise<void> {
+    if (ids.length === 0) return;
+    await this.request('POST', '/bookmarks/bulk', null, {
+      ids,
+      action: { type: 'addToCollection', collectionId },
+    });
+  }
+
+  /** Replaces the collections of a bookmark. */
+  async setCollections(id: string, collectionIds: string[]): Promise<void> {
+    await this.request('PATCH', `/bookmarks/${encodeURIComponent(id)}`, null, { collectionIds });
   }
 
   /** Bookmark ids of the URLs that are already saved. */
