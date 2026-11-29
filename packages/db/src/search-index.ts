@@ -9,6 +9,8 @@ const TRIGGERS = [
   'bookmarks_fts_tag_rename',
   'bookmarks_fts_snapshot_insert',
   'bookmarks_fts_snapshot_delete',
+  /** Text of uploaded PDFs (migration 0032, ADR 0067). */
+  'bookmarks_fts_file_text',
 ] as const;
 
 /** Refills the full-text index from the bookmarks table (fast: ~10k rows per 100 ms). */
@@ -19,7 +21,11 @@ export function rebuildSearchIndex(db: Db): void {
     SELECT b.rowid, b.title,
       coalesce((SELECT group_concat(t.name, ' , ') FROM bookmark_tags bt JOIN tags t ON t.id = bt.tag_id WHERE bt.bookmark_id = b.id), ''),
       b.url, b.description, b.note,
-      coalesce((SELECT substr(s.text, 1, 200000) FROM snapshots s WHERE s.bookmark_id = b.id AND s.kind = 'html'), '')
+      coalesce(
+        (SELECT substr(s.text, 1, 200000) FROM snapshots s WHERE s.bookmark_id = b.id AND s.kind = 'html'),
+        substr(b.file_text, 1, 200000),
+        ''
+      )
     FROM bookmarks b;
   `);
 }
