@@ -88,6 +88,13 @@ test('API tokens are created once, work and can be revoked', async ({ page, play
   expect(tools.map((tool) => tool.name)).toContain('search_bookmarks');
   expect(tools.map((tool) => tool.name)).not.toContain('add_bookmark');
 
+  // Floccus downloads the bookmarks as XBEL over WebDAV with the same token.
+  const dav = await api.get('/dav/bookmarks.xbel', {
+    headers: { authorization: `Basic ${Buffer.from(`floccus:${token}`).toString('base64')}` },
+  });
+  expect(dav.status()).toBe(200);
+  expect(await dav.text()).toContain('<xbel version="1.0">');
+
   await section.getByRole('button', { name: 'Revoke: E2E script' }).click();
   await section.getByRole('alert').getByRole('button', { name: 'Revoke' }).click();
   await expect(section.getByText(/E2E script/)).toHaveCount(0);

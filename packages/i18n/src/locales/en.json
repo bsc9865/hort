@@ -559,7 +559,10 @@
     "cancel": "Cancel",
     "mcpTitle": "Connect AI assistants (MCP)",
     "mcpIntro": "Hort is an MCP server: assistants such as Claude can search your bookmarks, read archived pages and – with a read-and-write token – add or tag bookmarks. Address:",
-    "mcpExample": "For example in Claude Code (create a token above):"
+    "mcpExample": "For example in Claude Code (create a token above):",
+    "floccusTitle": "Sync with your browser (Floccus)",
+    "floccusIntro": "Floccus keeps your browser's bookmarks in sync with Hort: folders become collections. In Floccus choose “XBEL in WebDAV” and enter:",
+    "floccusHow": "Server URL: the address without “/bookmarks.xbel”, file path: bookmarks.xbel, user name: anything, password: a read-and-write token from above. Leave Floccus' encryption (passphrase) empty. Bookmarks deleted in the browser go to Hort's trash."
   },
   "save": {
     "title": "Save to Hort",

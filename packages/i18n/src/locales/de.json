@@ -559,7 +559,10 @@
     "cancel": "Abbrechen",
     "mcpTitle": "KI-Assistenten anbinden (MCP)",
     "mcpIntro": "Hort ist ein MCP-Server: Assistenten wie Claude können deine Lesezeichen durchsuchen, archivierte Seiten lesen und – mit einem Token mit Schreibzugriff – Lesezeichen hinzufügen oder taggen. Adresse:",
-    "mcpExample": "Zum Beispiel in Claude Code (Token oben erstellen):"
+    "mcpExample": "Zum Beispiel in Claude Code (Token oben erstellen):",
+    "floccusTitle": "Mit dem Browser synchronisieren (Floccus)",
+    "floccusIntro": "Floccus gleicht die Lesezeichen deines Browsers mit Hort ab: Ordner werden zu Sammlungen. Wähle in Floccus „XBEL in WebDAV“ und trage ein:",
+    "floccusHow": "Server-URL: die Adresse ohne „/bookmarks.xbel“, Dateipfad: bookmarks.xbel, Benutzername: beliebig, Passwort: ein Token mit Schreibzugriff von oben. Lass die Verschlüsselung (Passphrase) in Floccus leer. Im Browser Gelöschtes landet in Horts Papierkorb."
   },
   "save": {
     "title": "In Hort speichern",

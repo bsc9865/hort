@@ -129,6 +129,16 @@ export function ApiTokensSection() {
         </ul>
       ) : null}
       <details className="text-sm">
+        <summary className="cursor-pointer font-medium">{t('tokens.floccusTitle')}</summary>
+        <div className="mt-2 flex flex-col gap-2 text-muted">
+          <p>{t('tokens.floccusIntro')}</p>
+          <code className="block overflow-x-auto rounded bg-bg px-2 py-1 text-xs text-fg">
+            {`${window.location.origin}/dav/bookmarks.xbel`}
+          </code>
+          <p>{t('tokens.floccusHow')}</p>
+        </div>
+      </details>
+      <details className="text-sm">
         <summary className="cursor-pointer font-medium">{t('tokens.mcpTitle')}</summary>
         <div className="mt-2 flex flex-col gap-2 text-muted">
           <p>{t('tokens.mcpIntro')}</p>
