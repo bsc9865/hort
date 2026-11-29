@@ -136,8 +136,9 @@ bar (type `hort` and a space) or with <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kb
 
 Hort works on phones and installs as an app (PWA): open it in the browser, then **Settings →
 App** (Android, desktop Chrome/Edge) or Safari's Share menu → "Add to Home Screen" (iOS).
-On Android, links shared from other apps can go straight to Hort. Installing needs HTTPS
-(see "Behind a reverse proxy") or localhost.
+On Android, links shared from other apps can go straight to Hort; on iPhone and iPad a Shortcut
+adds "Save to Hort" to the Share menu ([docs/ios-shortcut.md](docs/ios-shortcut.md)). Installing
+needs HTTPS (see "Behind a reverse proxy") or localhost.
 
 ## Bulk changes
 
