@@ -34,6 +34,7 @@ import { watchRoutes } from './routes/watch.js';
 import { feedRoutes } from './routes/feeds.js';
 import { fileCsp, uploadRoutes } from './routes/uploads.js';
 import { mailRoutes } from './routes/mail.js';
+import { floccusRoutes } from './floccus/routes.js';
 import { ruleRoutes } from './routes/rules.js';
 import { webhookRoutes } from './routes/webhooks.js';
 import { adminUserRoutes } from './routes/admin-users.js';
@@ -181,6 +182,8 @@ export function createApp(deps: AppDeps) {
   });
 
   app.route('/api', api);
+  // Floccus syncs over WebDAV (ADR 0069), outside the cookie-based API.
+  app.route('/dav', floccusRoutes());
 
   if (mountWebApp(app, deps.config.webDir)) {
     logger.info('Serving web app', { dir: deps.config.webDir });

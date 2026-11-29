@@ -837,6 +837,41 @@ export const inboxTokens = sqliteTable(
   (t) => [uniqueIndex('inbox_tokens_token_unique').on(t.token)],
 );
 
+/**
+ * Floccus sync (ADR 0069): stable XBEL ids for collections ("folder") and for a bookmark in a
+ * collection or at the top ("placement"), so moves, renames and deletions can be told apart.
+ */
+export const floccusIds = sqliteTable(
+  'floccus_ids',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    num: integer('num').notNull(),
+    kind: text('kind', { enum: ['folder', 'placement'] }).notNull(),
+    collectionId: text('collection_id'),
+    bookmarkId: text('bookmark_id'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.num] }),
+    index('floccus_ids_ref_idx').on(t.userId, t.kind, t.collectionId, t.bookmarkId),
+  ],
+);
+
+/** Small helper files Floccus keeps next to the bookmarks file (its lock file). */
+export const floccusFiles = sqliteTable(
+  'floccus_files',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    content: text('content').notNull(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.name] })],
+);
+
 /** Usage suggestions (ADR 0050) the person declined: not suggested again for this bookmark. */
 export const usageDismissals = sqliteTable(
   'usage_dismissals',
