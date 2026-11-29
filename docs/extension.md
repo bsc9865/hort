@@ -82,6 +82,12 @@ close while asking, just open it again.
 new browser window – so "Save all tabs" and this button together save and restore tab sessions.
 Opening tabs needs no extra permission.
 
+### Highlight on the page
+
+**Highlight on this page** in the popup lets you select text on the page you are reading and save
+it with the floating "Highlight in Hort" button – the page is saved too if it was not yet. Your
+highlights of the page are marked when you start; they also show in Hort's reader view.
+
 ### Sync with browser bookmarks
 
 In the extension's **options**, "Sync with browser bookmarks" connects one Hort collection with a
