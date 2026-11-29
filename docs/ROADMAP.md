@@ -139,7 +139,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 
 **Interoperability**
 
-- [ ] P3 Two-way sync with native browser bookmarks (selected folders, via extension)
+- [x] P3 Two-way sync with native browser bookmarks (selected folders, via extension)
 - [x] P3 Social saves import: X/Twitter, Reddit, YouTube "Watch later", Hacker News favorites (via exports/APIs where possible)
 - [x] P3 MCP server so AI assistants can search and add bookmarks (token-scoped)
 - [x] P3 Obsidian/Markdown export per bookmark with highlights

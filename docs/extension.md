@@ -82,6 +82,15 @@ close while asking, just open it again.
 new browser window – so "Save all tabs" and this button together save and restore tab sessions.
 Opening tabs needs no extra permission.
 
+### Sync with browser bookmarks
+
+In the extension's **options**, "Sync with browser bookmarks" connects one Hort collection with a
+browser folder "Hort: <collection>" (created for you; the browser asks for access to your
+bookmarks once). New bookmarks go to the other side; one deleted in the browser leaves the
+collection but stays in Hort; one removed from the collection in Hort disappears from the folder.
+It runs every 15 minutes and shortly after changes; "Sync now" runs it at once. Sub-folders are
+not synced. For your whole bookmark tree, use [Floccus](floccus.md).
+
 ### Cockpit as new tab (new-tab variant)
 
 Every new tab shows your cockpit: tabs, groups and links (read only), with the quick filter
