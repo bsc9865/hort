@@ -105,13 +105,15 @@ test.describe('drag and drop', () => {
     await expect(link(page, 'Target G', 'Mover')).toBeVisible();
   });
 
-  test('drop a link on another tab', async ({ page }) => {
-    const other = await setup(page, 'dnd3b', { 'Other First': [] });
+  test('drop a link on another tab', async ({ page }, testInfo) => {
+    // A retry must not find the tab of the failed attempt.
+    const name = `dnd3b${String(testInfo.retry)}`;
+    const other = await setup(page, name, { 'Other First': [] });
     const { groups } = await setup(page, 'dnd3a', { 'Home G': ['Traveller'] });
     await drag(
       page,
       link(page, 'Home G', 'Traveller'),
-      page.getByRole('tab', { name: 'dnd3b Tab' }),
+      page.getByRole('tab', { name: `${name} Tab` }),
     );
     await expect
       .poll(() => titlesIn(page, other.groups['Other First'] ?? ''))
