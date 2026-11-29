@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { openDatabase, type DatabaseHandle } from './client.js';
 import { MIGRATIONS_FOLDER, runMigrations } from './migrate.js';
+import { ensureSearchIndex, rebuildSearchIndex } from './search-index.js';
 
 interface Journal {
   entries: { idx: number; tag: string }[];
@@ -195,5 +196,67 @@ describe('migration upgrades keep existing data', () => {
         )
         .run(),
     ).toThrow(/FOREIGN KEY/);
+  });
+});
+
+describe('upgrading from the first release of the schema', () => {
+  it('applies every migration, one by one, to a database with data and keeps it consistent', () => {
+    const { db, sqlite } = open();
+    const total = (
+      JSON.parse(readFileSync(join(MIGRATIONS_FOLDER, 'meta', '_journal.json'), 'utf8')) as Journal
+    ).entries.length;
+    runMigrations(db, migrationsUpTo(2));
+    sqlite.exec(`
+      insert into users (id, email, password_hash, created_at, updated_at) values ('u1', 'a@b.de', 'x', 0, 0);
+      insert into bookmarks (id, user_id, url, normalized_url, title, description, note, created_at, updated_at)
+        values ('b1', 'u1', 'https://example.org/', 'https://example.org/', 'Zebrafish study', 'old', '# note', 0, 0),
+               ('b2', 'u1', 'https://other.example/', 'https://other.example/', 'Other', '', '', 1, 1);
+      insert into tags (id, user_id, name, created_at, updated_at) values ('t1', 'u1', 'biology', 0, 0);
+      insert into bookmark_tags (bookmark_id, tag_id, created_at) values ('b1', 't1', 0);
+      insert into collections (id, user_id, name, created_at, updated_at) values ('c1', 'u1', 'Read', 0, 0);
+      insert into bookmark_collections (bookmark_id, collection_id, created_at) values ('b1', 'c1', 0);
+    `);
+
+    for (let count = 3; count <= total; count += 1) {
+      runMigrations(db, migrationsUpTo(count));
+      expect(sqlite.pragma('integrity_check', { simple: true }), `after ${String(count)}`).toBe(
+        'ok',
+      );
+      expect(sqlite.pragma('foreign_key_check'), `after ${String(count)}`).toEqual([]);
+    }
+
+    expect(sqlite.prepare('select count(*) as n from bookmarks').get()).toEqual({ n: 2 });
+    expect(sqlite.prepare('select count(*) as n from bookmarks_fts').get()).toEqual({ n: 2 });
+    const match = (query: string) =>
+      (
+        sqlite
+          .prepare('select count(*) as n from bookmarks_fts where bookmarks_fts match ?')
+          .get(query) as { n: number }
+      ).n;
+    expect(match('"zebrafish"')).toBe(1);
+    expect(match('tags:"biology"')).toBe(1);
+    expect(ensureSearchIndex(db)).toEqual({ triggersPresent: true, rebuilt: false });
+    // The links survived every table rebuild.
+    expect(sqlite.prepare('select count(*) as n from bookmark_tags').get()).toEqual({ n: 1 });
+    expect(sqlite.prepare('select count(*) as n from bookmark_collections').get()).toEqual({
+      n: 1,
+    });
+  });
+
+  it('a rebuilt search index keeps the text of uploaded PDFs', () => {
+    const { db, sqlite } = open();
+    runMigrations(db);
+    sqlite.exec(`
+      insert into users (id, email, password_hash, created_at, updated_at) values ('u1', 'a@b.de', 'x', 0, 0);
+      insert into bookmarks (id, user_id, url, normalized_url, title, type, created_at, updated_at)
+        values ('p1', 'u1', 'hort:file/p1', 'hort:file/p1', 'paper.pdf', 'pdf', 0, 0);
+      update bookmarks set file_text = 'about axolotl regeneration' where id = 'p1';
+    `);
+    rebuildSearchIndex(db);
+    expect(
+      sqlite
+        .prepare('select count(*) as n from bookmarks_fts where bookmarks_fts match \'"axolotl"\'')
+        .get(),
+    ).toEqual({ n: 1 });
   });
 });
