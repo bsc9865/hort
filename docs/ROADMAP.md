@@ -154,7 +154,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 - [ ] P4 Native mobile apps (only if PWA proves insufficient)
 - [ ] P4 Desktop app wrapper with global hotkey
 - [ ] P4 Postgres support for large multi-user instances
-- [ ] P4 More UI languages via community translation platform (e.g. Weblate)
+- [x] P4 More UI languages via community translation platform (e.g. Weblate) – setup and guide (docs/translating.md, ADR 0073); registering the Weblate project is up to the maintainer
 - [x] P4 Themes and custom CSS
 - [x] P4 Visual search (by dominant color) for image bookmarks
 - [x] P4 Annotations directly on live web pages (extension overlay)

@@ -73,3 +73,7 @@ ensures every language has exactly the same keys and placeholders.
 ## Security issues
 
 Please do **not** open public issues for vulnerabilities – see [SECURITY.md](SECURITY.md).
+
+## Translations
+
+Help translate Hort into your language: see [docs/translating.md](docs/translating.md).
