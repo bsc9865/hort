@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { PwaBanners } from '../components/PwaBanners.js';
 import { RouteAnnouncer } from '../components/RouteAnnouncer.js';
 import { ApiRequestError } from '../api/client.js';
+import { offlineEnabled } from '../lib/offline.js';
 import type { RouterContext } from '../router-context.js';
 
 export const Route = createRootRouteWithContext<RouterContext>()({
@@ -72,6 +73,13 @@ function RouteError({ error, reset }: ErrorComponentProps) {
         >
           {t('common.retry')}
         </button>
+        {network && offlineEnabled() ? (
+          <p className="mt-6">
+            <Link to="/offline" className="text-accent underline">
+              {t('offline.readOffline')}
+            </Link>
+          </p>
+        ) : null}
       </main>
       <PwaBanners />
     </>

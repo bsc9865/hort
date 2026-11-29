@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Link, Outlet, createFileRoute, redirect } from '@tanstack/react-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { meQuery } from '../api/auth.js';
 import { AddItem } from '../components/AddItem.js';
@@ -12,6 +12,7 @@ import { AddIcon, CockpitIcon, LibraryIcon, SettingsIcon } from '../components/i
 import { isApple, useHotkey, useModHotkey } from '../lib/hotkeys.js';
 import { CommandPalette } from '../components/CommandPalette.js';
 import { CustomCssLoader } from '../components/AppearanceOptions.js';
+import { refreshOfflineIfDue } from '../lib/offline.js';
 import { useLogout } from '../lib/use-logout.js';
 
 /** Layout for all signed-in pages; redirects to the login page when there is no session. */
@@ -24,6 +25,12 @@ export const Route = createFileRoute('/_app')({
 });
 
 function AppLayoutWithToasts() {
+  // Offline reading (ADR 0079): refresh the kept articles now and then, in the background.
+  useEffect(() => {
+    refreshOfflineIfDue().catch((error: unknown) => {
+      console.warn('Offline articles could not be refreshed', error);
+    });
+  }, []);
   return (
     <ToastProvider>
       <CustomCssLoader />

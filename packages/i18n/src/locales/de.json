@@ -1829,5 +1829,22 @@
     "black": "Schwarz",
     "white": "Weiß",
     "gray": "Grau"
+  },
+  "offline": {
+    "title": "Offline lesen",
+    "settingsTitle": "Offline lesen",
+    "intro": "Hort kann auf diesem Gerät die Leseansicht deiner angehefteten und ungelesenen archivierten Lesezeichen aufbewahren (höchstens {{max}}), damit du sie ohne Verbindung lesen kannst. Die Texte bleiben nur in diesem Browser und werden beim Abmelden gelöscht.",
+    "toggle": "Auf diesem Gerät für offline aufbewahren",
+    "syncing": "Wird aktualisiert …",
+    "count_one": "{{count}} Artikel offline verfügbar.",
+    "count_other": "{{count}} Artikel offline verfügbar.",
+    "syncNow": "Jetzt aktualisieren",
+    "open": "Offline-Artikel ansehen",
+    "savedAt": "Stand: {{date}}",
+    "empty": "Auf diesem Gerät sind keine Artikel für offline gespeichert.",
+    "listLabel": "Offline verfügbare Artikel",
+    "pinned": "angeheftet",
+    "backToHort": "Zu Hort",
+    "readOffline": "Offline gespeicherte Artikel lesen"
   }
 }

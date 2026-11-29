@@ -10,6 +10,7 @@ import { BackupSection } from '../../components/BackupSection.js';
 import { WebhooksSection } from '../../components/WebhooksSection.js';
 import { BookmarkletSection } from '../../components/BookmarkletSection.js';
 import { InstallSection } from '../../components/InstallSection.js';
+import { OfflineSection } from '../../components/OfflineSection.js';
 import { SharedLinksSection } from '../../components/SharedLinksSection.js';
 import { ExportSection } from '../../components/ExportSection.js';
 import { ImportSection } from '../../components/ImportSection.js';
@@ -50,6 +51,7 @@ function SettingsPage() {
         <CustomCssEditor />
       </section>
       <InstallSection />
+      <OfflineSection />
       <ImportSection />
       <ExportSection />
       <TrashSettings />

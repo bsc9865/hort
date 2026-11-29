@@ -1829,5 +1829,22 @@
     "black": "Black",
     "white": "White",
     "gray": "Gray"
+  },
+  "offline": {
+    "title": "Read offline",
+    "settingsTitle": "Read offline",
+    "intro": "Hort can keep the reader view of your pinned and unread archived bookmarks on this device (up to {{max}}) so you can read them without a connection. The texts stay in this browser only and are deleted when you sign out.",
+    "toggle": "Keep for offline reading on this device",
+    "syncing": "Updating …",
+    "count_one": "{{count}} article available offline.",
+    "count_other": "{{count}} articles available offline.",
+    "syncNow": "Update now",
+    "open": "See offline articles",
+    "savedAt": "As of {{date}}",
+    "empty": "No articles are kept for offline reading on this device.",
+    "listLabel": "Articles available offline",
+    "pinned": "pinned",
+    "backToHort": "To Hort",
+    "readOffline": "Read articles kept offline"
   }
 }

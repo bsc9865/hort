@@ -19,11 +19,19 @@ import { ErrorAlert } from '../components/ErrorAlert.js';
 import { HighlightedArticle } from '../components/HighlightedArticle.js';
 import { highlightsQuery } from '../api/highlights.js';
 import { useHotkey } from '../lib/hotkeys.js';
+import { offlineEnabled } from '../lib/offline.js';
 
 /** Distraction-free reader view of an archived article (ADR 0033). */
 export const Route = createFileRoute('/read/$bookmarkId')({
   beforeLoad: async ({ context, location }) => {
-    const user = await context.queryClient.query({ ...meQuery, staleTime: 'static' });
+    let user;
+    try {
+      user = await context.queryClient.query({ ...meQuery, staleTime: 'static' });
+    } catch (error) {
+      // Offline with articles kept on this device (ADR 0079): the reader shows the kept copy.
+      if (error instanceof ApiRequestError && error.code === 'NETWORK' && offlineEnabled()) return;
+      throw error;
+    }
     if (!user) throw redirect({ to: '/login', search: { redirect: location.href } });
   },
   component: ReaderPage,
