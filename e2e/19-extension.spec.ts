@@ -281,7 +281,8 @@ test('extension highlights text on the live page and saves it to the bookmark', 
 
   // Select a sentence and use the floating button.
   await article.bringToFront();
-  const paragraph = article.getByText(/^Paragraph 3:/);
+  // Paragraph 3 belongs to the reader highlights test; this one uses another.
+  const paragraph = article.getByText(/^Paragraph 17:/);
   await paragraph.selectText();
   await paragraph.dispatchEvent('mouseup');
   await article.getByRole('button', { name: 'Highlight in Hort' }).click();
@@ -299,7 +300,7 @@ test('extension highlights text on the live page and saves it to the bookmark', 
       ).json()) as { items: { text: string }[] };
       return list.items.map((h) => h.text);
     })
-    .toEqual([expect.stringMatching(/^Paragraph 3: archived pages stay readable/)]);
+    .toEqual([expect.stringMatching(/^Paragraph 17: archived pages stay readable/)]);
 });
 
 test('extension quick find and address-bar keyword find saved bookmarks', async ({
