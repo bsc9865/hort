@@ -19,6 +19,7 @@ import {
 } from '@hort/db';
 import { enqueueJobs } from '@hort/jobs';
 import {
+  colorBucket,
   httpUrlSchema,
   normalizeUrl,
   RULES_MAX,
@@ -176,24 +177,31 @@ export function applyHortImport(
     let invalidSkipped = 0;
 
     for (const bookmark of data.bookmarks) {
-      if (!httpUrlSchema.safeParse(bookmark.url).success) {
+      // Notes and files (ADR 0060) have no web address: they get one for their new id.
+      const local = /^hort:(note|file)\//.exec(bookmark.url)?.[1];
+      if (!local && !httpUrlSchema.safeParse(bookmark.url).success) {
         invalidSkipped += 1;
         continue;
       }
-      const normalizedUrl = normalizeUrl(bookmark.url);
-      const existing = bookmark.status !== 'trashed' ? existingByUrl.get(normalizedUrl) : undefined;
+      const createdAt = new Date(bookmark.createdAt);
+      const id = uuidv7(createdAt.getTime());
+      const url = local ? `hort:${local}/${id}` : bookmark.url;
+      const normalizedUrl = local ? url : normalizeUrl(bookmark.url);
+      // A note or file is a duplicate when its old address exists here (same account).
+      const existing =
+        bookmark.status !== 'trashed'
+          ? existingByUrl.get(local ? bookmark.url : normalizedUrl)
+          : undefined;
       if (existing) {
         bookmarkMap.set(bookmark.id, existing);
         duplicatesSkipped += 1;
         continue;
       }
-      const createdAt = new Date(bookmark.createdAt);
-      const id = uuidv7(createdAt.getTime());
       bookmarkMap.set(bookmark.id, id);
       bookmarkRows.push({
         id,
         userId,
-        url: bookmark.url,
+        url,
         normalizedUrl,
         title: bookmark.title,
         description: bookmark.description,
@@ -217,6 +225,12 @@ export function applyHortImport(
               fileName: bookmark.file.name,
               fileMime: bookmark.file.mimeType,
               fileSize: bookmark.file.size,
+              ...(bookmark.file.color
+                ? {
+                    fileColor: bookmark.file.color.toLowerCase(),
+                    fileColorBucket: colorBucket(bookmark.file.color),
+                  }
+                : {}),
             }
           : {}),
         createdAt,
