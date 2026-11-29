@@ -7,28 +7,29 @@ API: `GET /api/bookmarks?q=…`.
 
 ## Syntax
 
-| Input                                      | Finds                                                                                        |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| `rust cli`                                 | bookmarks containing **all** words; the start of a word is enough (`typ` finds _TypeScript_) |
-| `"ham radio"`                              | this exact phrase                                                                            |
-| `funk -kurzwelle`                          | _funk_ but not _kurzwelle_ (`-"two words"` excludes a phrase)                                |
-| `tag:dev` · `tag:"mail client"`            | bookmarks with this tag or one of its child tags (case-insensitive)                          |
-| `site:github.com`                          | bookmarks from this site, including subdomains (`gist.github.com`)                           |
-| `url:github.com/*/issues`                  | addresses containing this text; `*` stands for anything (case-insensitive)                   |
-| `in:Funk` · `in:"Work / Tools"`            | bookmarks in this collection or its sub-collections (name or path)                           |
-| `is:unread` · `is:reading` · `is:read`     | by read state                                                                                |
-| `is:pinned` · `is:catalog`                 | pinned bookmarks / bookmarks in the catalog                                                  |
-| `is:trashed`                               | bookmarks in the trash (otherwise the trash is never searched)                               |
-| `is:broken` · `is:redirect`                | dead links / links that redirect elsewhere (from the link checker)                           |
-| `is:archived`                              | bookmarks with an archived copy of the page                                                  |
-| `archive:only` · `archive:no`              | search words only in archived page text / everywhere except there                            |
-| `type:note` (link, note, image, file, pdf) | by bookmark type                                                                             |
-| `after:2024-01-01` · `before:2025-01-01`   | by the date the bookmark was saved (UTC)                                                     |
-| `after:7d` · `before:30d` (d, w, m, y)     | saved within / before the last 7 days, 30 days (also weeks, months, years)                   |
-| `source:extension` (web, import, email …)  | by how the bookmark was saved (web, extension, import, email, api, share)                    |
-| `opened:30d` · `-opened:6m`                | opened within the last 30 days / not opened for six months (or never)                        |
-| `opens:5` · `is:unopened`                  | opened at least five times / never opened                                                    |
-| `is:reminder` · `is:due`                   | bookmarks with a reminder / whose reminder date has come                                     |
+| Input                                      | Finds                                                                                                                          |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `rust cli`                                 | bookmarks containing **all** words; the start of a word is enough (`typ` finds _TypeScript_)                                   |
+| `"ham radio"`                              | this exact phrase                                                                                                              |
+| `funk -kurzwelle`                          | _funk_ but not _kurzwelle_ (`-"two words"` excludes a phrase)                                                                  |
+| `tag:dev` · `tag:"mail client"`            | bookmarks with this tag or one of its child tags (case-insensitive)                                                            |
+| `site:github.com`                          | bookmarks from this site, including subdomains (`gist.github.com`)                                                             |
+| `url:github.com/*/issues`                  | addresses containing this text; `*` stands for anything (case-insensitive)                                                     |
+| `in:Funk` · `in:"Work / Tools"`            | bookmarks in this collection or its sub-collections (name or path)                                                             |
+| `is:unread` · `is:reading` · `is:read`     | by read state                                                                                                                  |
+| `is:pinned` · `is:catalog`                 | pinned bookmarks / bookmarks in the catalog                                                                                    |
+| `is:trashed`                               | bookmarks in the trash (otherwise the trash is never searched)                                                                 |
+| `is:broken` · `is:redirect`                | dead links / links that redirect elsewhere (from the link checker)                                                             |
+| `is:archived`                              | bookmarks with an archived copy of the page                                                                                    |
+| `archive:only` · `archive:no`              | search words only in archived page text / everywhere except there                                                              |
+| `color:blue` · `farbe:blau`                | images by their main color: red, orange, yellow, green, teal, blue, purple, pink, brown, black, white, gray (German names too) |
+| `type:note` (link, note, image, file, pdf) | by bookmark type                                                                                                               |
+| `after:2024-01-01` · `before:2025-01-01`   | by the date the bookmark was saved (UTC)                                                                                       |
+| `after:7d` · `before:30d` (d, w, m, y)     | saved within / before the last 7 days, 30 days (also weeks, months, years)                                                     |
+| `source:extension` (web, import, email …)  | by how the bookmark was saved (web, extension, import, email, api, share)                                                      |
+| `opened:30d` · `-opened:6m`                | opened within the last 30 days / not opened for six months (or never)                                                          |
+| `opens:5` · `is:unopened`                  | opened at least five times / never opened                                                                                      |
+| `is:reminder` · `is:due`                   | bookmarks with a reminder / whose reminder date has come                                                                       |
 
 Every operator can be negated (`-tag:contest`, `-site:youtube.com`, `-in:Archive`) and all
 parts combine freely: `site:youtube.com tag:funk -contest after:2025-06-01`.

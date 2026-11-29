@@ -156,7 +156,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 - [ ] P4 Postgres support for large multi-user instances
 - [ ] P4 More UI languages via community translation platform (e.g. Weblate)
 - [x] P4 Themes and custom CSS
-- [ ] P4 Visual search (by dominant color) for image bookmarks
+- [x] P4 Visual search (by dominant color) for image bookmarks
 - [x] P4 Annotations directly on live web pages (extension overlay)
 
 ---
