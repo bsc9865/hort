@@ -202,6 +202,23 @@ function seed(db: Db, userId: string) {
     .run();
 }
 
+/** An upload of the seeded photo in another account. */
+function ownPhoto(db: Db, userId: string) {
+  db.insert(bookmarks)
+    .values({
+      userId,
+      url: 'hort:file/own',
+      normalizedUrl: 'hort:file/own',
+      type: 'image',
+      title: 'own',
+      fileId: 'a'.repeat(64),
+      fileName: 'own.png',
+      fileMime: 'image/png',
+      fileSize: 1234,
+    })
+    .run();
+}
+
 /** Replaces file-local ids by natural keys so two exports can be compared. */
 function normalize(data: ExportV1) {
   const tagById = new Map(data.tags.map((t) => [t.id, t]));
@@ -293,6 +310,8 @@ describe('JSON round trip (export → import → export)', () => {
     seed(db, alice);
 
     const original = buildExport(db, alice, '1.0.0');
+    // Files are linked again only for an account that has them (ADR 0078).
+    ownPhoto(db, bob);
     // The file goes through JSON text exactly like a downloaded backup.
     const result = applyHortImport(db, bob, JSON.parse(JSON.stringify(original)) as ExportV1, {
       skipDuplicates: true,
@@ -307,12 +326,25 @@ describe('JSON round trip (export → import → export)', () => {
       tabsCreated: 2,
     });
 
-    const restored = buildExport(db, bob, '1.0.0');
+    const all = buildExport(db, bob, '1.0.0');
+    // Bob's own earlier upload of the same photo (see below) is not part of the comparison.
+    const restored = { ...all, bookmarks: all.bookmarks.filter((b) => b.title !== 'own') };
     expect(original.rules).toHaveLength(2);
     expect(normalize(restored)).toEqual(normalize(original));
     // New ids everywhere: nothing of Alice's is shared.
     const originalIds = new Set(original.bookmarks.map((b) => b.id));
     expect(restored.bookmarks.some((b) => originalIds.has(b.id))).toBe(false);
+  });
+
+  it('does not link files the importing account does not have (ADR 0078)', () => {
+    const { db } = createTestApp();
+    const alice = createUser(db, 'alice@example.org');
+    const mallory = createUser(db, 'mallory@example.org');
+    seed(db, alice);
+    applyHortImport(db, mallory, buildExport(db, alice, '1.0.0'), { skipDuplicates: true });
+    const photo = buildExport(db, mallory, '1.0.0').bookmarks.find((b) => b.type === 'image');
+    expect(photo?.title).toBe('Title of hort:file/photo');
+    expect(photo?.file).toBeUndefined();
   });
 
   it('importing into the same account skips duplicates but keeps the cockpit links intact', () => {

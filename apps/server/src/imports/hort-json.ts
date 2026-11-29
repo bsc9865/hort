@@ -11,6 +11,7 @@ import {
   dashboardTabs,
   highlights,
   eq,
+  isNotNull,
   ne,
   rules,
   tags,
@@ -167,6 +168,16 @@ export function applyHortImport(
         existingByUrl.set(row.normalizedUrl, row.id);
       }
     }
+    // Uploaded files are stored once per content (ADR 0060), so a hash in the file must not
+    // open someone else's file: only files this account already has are linked again.
+    const ownFiles = new Set(
+      tx
+        .select({ fileId: bookmarks.fileId })
+        .from(bookmarks)
+        .where(and(eq(bookmarks.userId, userId), isNotNull(bookmarks.fileId)))
+        .all()
+        .flatMap((row) => (row.fileId ? [row.fileId] : [])),
+    );
     const bookmarkMap = new Map<string, string>();
     const bookmarkRows: (typeof bookmarks.$inferInsert)[] = [];
     const tagLinks: (typeof bookmarkTags.$inferInsert)[] = [];
@@ -219,7 +230,7 @@ export function applyHortImport(
         metadataState:
           bookmark.status === 'trashed' || bookmark.type !== 'link' ? 'done' : 'pending',
         // The file itself is in the data directory (or a backup), not in the export.
-        ...(bookmark.file
+        ...(bookmark.file && ownFiles.has(bookmark.file.contentHash)
           ? {
               fileId: bookmark.file.contentHash,
               fileName: bookmark.file.name,
