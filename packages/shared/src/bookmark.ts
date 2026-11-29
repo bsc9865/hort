@@ -6,6 +6,7 @@ import { linkCheckSchema } from './link-check.js';
 import { pageWatchSchema } from './watch.js';
 import { bookmarkSummarySchema } from './ai.js';
 import { tagListSchema } from './tag.js';
+import { hexColorSchema } from './color.js';
 
 export const BOOKMARK_TYPES = ['link', 'note', 'image', 'file', 'pdf'] as const;
 export const bookmarkTypeSchema = z.enum(BOOKMARK_TYPES);
@@ -51,6 +52,8 @@ export const bookmarkFileSchema = z
     size: z.number().int().nonnegative(),
     /** Same-origin download/view URL (owner only). */
     url: z.string(),
+    /** Main color of an image (ADR 0072), e.g. "#2563eb"; null until known or for non-images. */
+    color: z.union([hexColorSchema, z.null()]).default(null),
   })
   .meta({ id: 'BookmarkFile' });
 export type BookmarkFile = z.infer<typeof bookmarkFileSchema>;

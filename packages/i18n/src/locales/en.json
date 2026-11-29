@@ -146,7 +146,8 @@
     "cockpitGroupNone": "No",
     "cockpitGroupHint": "Links in the cockpit are always in the library, not in the catalog.",
     "openedStats_one": "opened once, last on {{date}}",
-    "openedStats_other": "opened {{count}} times, last on {{date}}"
+    "openedStats_other": "opened {{count}} times, last on {{date}}",
+    "imageColor": "Main color: {{color}}"
   },
   "import": {
     "title": "Import",
@@ -1813,5 +1814,19 @@
     "addressLabel": "Mailbox address",
     "addressHint": "Without “+”, e.g. hort@example.org",
     "adminSaved": "Mailbox settings saved."
+  },
+  "colors": {
+    "red": "Red",
+    "orange": "Orange",
+    "yellow": "Yellow",
+    "green": "Green",
+    "teal": "Teal",
+    "blue": "Blue",
+    "purple": "Purple",
+    "pink": "Pink",
+    "brown": "Brown",
+    "black": "Black",
+    "white": "White",
+    "gray": "Gray"
   }
 }

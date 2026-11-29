@@ -6,7 +6,9 @@ import {
   BOOKMARK_NOTE_MAX,
   BOOKMARK_TITLE_MAX,
   bookmarkSchema,
+  colorBucket,
   createNoteRequestSchema,
+  setImageColorSchema,
   tagListSchema,
 } from '@hort/shared';
 import { bodyLimit } from 'hono/body-limit';
@@ -97,6 +99,23 @@ const fileRoute = createRoute({
     },
     401: jsonError('Not signed in (UNAUTHORIZED).'),
     404: jsonError('No such bookmark, or no file (NOT_FOUND).'),
+  },
+});
+
+const colorRoute = createRoute({
+  method: 'put',
+  path: '/bookmarks/{id}/color',
+  tags: ['Bookmarks'],
+  summary: 'Set the main color of an image bookmark',
+  description:
+    'The web app measures the main color of an uploaded image and stores it here, so `color:blue` finds the image (ADR 0072). Images only.',
+  security,
+  request: { params: idParam, ...jsonBody(setImageColorSchema) },
+  responses: {
+    200: json(bookmarkSchema, 'The bookmark with its color.'),
+    400: jsonError('Not an image bookmark (VALIDATION_FAILED).'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+    404: jsonError('No such bookmark (NOT_FOUND).'),
   },
 });
 
@@ -255,6 +274,28 @@ export function uploadRoutes(maxBytes: number) {
       'Cache-Control': 'private, max-age=3600',
       'X-Content-Type-Options': 'nosniff',
     });
+  });
+
+  router.openapi(colorRoute, (c) => {
+    const user = requireUser(c);
+    const { db } = c.var.deps;
+    const { id } = c.req.valid('param');
+    const { color } = c.req.valid('json');
+    const row = db
+      .select({ type: bookmarks.type })
+      .from(bookmarks)
+      .where(and(eq(bookmarks.id, id), eq(bookmarks.userId, user.id)))
+      .get();
+    if (!row) throw new AppError('NOT_FOUND', 'No such bookmark');
+    if (row.type !== 'image') throw new AppError('VALIDATION_FAILED', 'Only images have a color');
+    const hex = color.toLowerCase();
+    db.update(bookmarks)
+      .set({ fileColor: hex, fileColorBucket: colorBucket(hex) })
+      .where(eq(bookmarks.id, id))
+      .run();
+    const updated = db.select().from(bookmarks).where(eq(bookmarks.id, id)).get();
+    if (!updated) throw new AppError('INTERNAL', 'Bookmark vanished');
+    return c.json(toApiBookmark(updated, loadRelations(db, user.id, [id]).get(id)), 200);
   });
 
   return router;

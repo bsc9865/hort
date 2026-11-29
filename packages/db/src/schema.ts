@@ -281,6 +281,9 @@ export const bookmarks = sqliteTable(
     fileSize: integer('file_size'),
     /** Text of an uploaded PDF, for full-text and semantic search (ADR 0067). */
     fileText: text('file_text'),
+    /** Main color of an uploaded image (ADR 0072): hex and its color name for `color:`. */
+    fileColor: text('file_color'),
+    fileColorBucket: text('file_color_bucket'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

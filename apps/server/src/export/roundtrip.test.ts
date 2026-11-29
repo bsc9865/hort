@@ -92,6 +92,16 @@ function seed(db: Db, userId: string) {
     remindAt: day(9),
   });
   const plain = bookmark('https://plain.example/', { title: '' });
+  // An uploaded image with its main color (ADR 0060, 0072).
+  bookmark('hort:file/photo', {
+    type: 'image',
+    fileId: 'a'.repeat(64),
+    fileName: 'photo.png',
+    fileMime: 'image/png',
+    fileSize: 1234,
+    fileColor: '#2563eb',
+    fileColorBucket: 'blue',
+  });
   const trashed = bookmark('https://trashed.example/', { status: 'trashed', trashedAt: day(8) });
   db.insert(pageWatches)
     .values({ bookmarkId: full, userId, dueAt: day(10) })
@@ -206,7 +216,11 @@ function normalize(data: ExportV1) {
     if (!c) return '?';
     return c.parentId ? `${collectionPath(c.parentId)}/${c.name}` : c.name;
   };
-  const bookmarkKey = new Map(data.bookmarks.map((b) => [b.id, `${b.url}@${b.createdAt}`]));
+  // Notes and files get a new address with their new id on import.
+  const localUrl = (url: string) => url.replace(/^(hort:(?:note|file))\/.*$/, '$1');
+  const bookmarkKey = new Map(
+    data.bookmarks.map((b) => [b.id, `${localUrl(b.url)}@${b.createdAt}`]),
+  );
   const groupName = new Map(
     data.dashboard.tabs.flatMap((tab) => tab.groups.map((g) => [g.id, `${tab.name}/${g.name}`])),
   );
@@ -228,6 +242,7 @@ function normalize(data: ExportV1) {
     bookmarks: sortBy(
       data.bookmarks.map(({ id: _id, ...rest }) => ({
         ...rest,
+        url: localUrl(rest.url),
         tags: sortBy(
           rest.tags.map((t) => ({ ...t, tagId: tagPath(t.tagId) })),
           (t) => t.tagId,
@@ -237,7 +252,7 @@ function normalize(data: ExportV1) {
           (c) => c.collectionId,
         ),
       })),
-      (b) => `${b.url}@${b.createdAt}`,
+      (b) => `${localUrl(b.url)}@${b.createdAt}`,
     ),
     dashboard: [...data.dashboard.tabs]
       .sort((a, b) => a.sortOrder - b.sortOrder)
@@ -283,7 +298,7 @@ describe('JSON round trip (export → import → export)', () => {
       skipDuplicates: true,
     });
     expect(result).toEqual({
-      created: 3,
+      created: 4,
       duplicatesSkipped: 0,
       merged: 0,
       invalidSkipped: 0,
@@ -310,7 +325,7 @@ describe('JSON round trip (export → import → export)', () => {
     // The trashed bookmark is not a duplicate of anything visible, so it is restored again.
     expect(result).toMatchObject({
       created: 1,
-      duplicatesSkipped: 2,
+      duplicatesSkipped: 3,
       collectionsCreated: 0,
       tagsCreated: 0,
       tabsCreated: 2,
@@ -353,7 +368,8 @@ describe('Netscape HTML round trip (export → import)', () => {
     };
     const comparable = (data: ExportV1) =>
       data.bookmarks
-        .filter((b) => b.status !== 'trashed')
+        // Notes and files have no address a browser could use; the format leaves them out.
+        .filter((b) => b.status !== 'trashed' && !b.url.startsWith('hort:'))
         .map((b) => ({
           url: b.url,
           title: b.title || b.url,

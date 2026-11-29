@@ -76,6 +76,11 @@ export const exportBookmarkSchema = z.object({
       mimeType: z.string().max(255),
       size: z.number().int().nonnegative(),
       contentHash: z.string().regex(/^[0-9a-f]{64}$/),
+      /** Main color of an image (since Hort 2026-11, ADR 0072). */
+      color: z
+        .string()
+        .regex(/^#[0-9a-f]{6}$/i)
+        .optional(),
     })
     .optional(),
   createdAt: timestamp,

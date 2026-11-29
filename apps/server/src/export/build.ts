@@ -180,6 +180,7 @@ export function buildExport(db: DbExecutor, userId: string, appVersion: string):
             mimeType: b.fileMime ?? 'application/octet-stream',
             size: b.fileSize ?? 0,
             contentHash: b.fileId,
+            ...(b.fileColor ? { color: b.fileColor } : {}),
           },
         }
       : {}),

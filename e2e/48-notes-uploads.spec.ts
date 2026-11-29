@@ -1,4 +1,28 @@
+import { crc32, deflateSync } from 'node:zlib';
 import { ensureAdmin, expect, expectNoA11yViolations, login, test } from './fixtures.js';
+
+/** A small PNG in one color (for the color search). */
+function solidPng(r: number, g: number, b: number, size = 8): Buffer {
+  const chunk = (type: string, data: Buffer) => {
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(crc32(body));
+    return Buffer.concat([length, body, crc]);
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(size, 0);
+  header.writeUInt32BE(size, 4);
+  header.set([8, 2, 0, 0, 0], 8); // 8 bit, RGB
+  const row = Buffer.concat([Buffer.from([0]), Buffer.from(Array(size).fill([r, g, b]).flat())]);
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    chunk('IHDR', header),
+    chunk('IDAT', deflateSync(Buffer.concat(Array<Buffer>(size).fill(row)))),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
 
 const PDF = Buffer.from(
   '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF',
@@ -104,4 +128,29 @@ test('the text of an uploaded PDF is searchable', async ({ page }) => {
     ).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 15_000 });
   await expect(page.getByText('In the archived page:')).toBeVisible();
+});
+
+test('uploaded images are found by their main color', async ({ page }) => {
+  const stamp = String(Date.now());
+  await page.goto('/library');
+  await page.getByRole('button', { name: 'Add bookmark' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add bookmark' });
+  await dialog.getByRole('button', { name: 'File' }).click();
+  await dialog.getByLabel('File', { exact: true }).setInputFiles({
+    name: `tomato-${stamp}.png`,
+    mimeType: 'image/png',
+    buffer: solidPng(220, 30, 30),
+  });
+  await dialog.getByRole('button', { name: 'Upload' }).click();
+  await expect(dialog).toBeHidden();
+
+  await page.goto(`/library?q=${encodeURIComponent(`color:red tomato-${stamp}`)}`);
+  const item = page
+    .getByRole('list', { name: 'Search results' })
+    .getByRole('listitem')
+    .filter({ hasText: `tomato-${stamp}.png` });
+  await expect(item).toBeVisible();
+  await expect(item.getByText('Main color: Red')).toBeAttached();
+  await page.goto(`/library?q=${encodeURIComponent(`color:blue tomato-${stamp}`)}`);
+  await expect(page.getByText(`tomato-${stamp}.png`)).toBeHidden();
 });

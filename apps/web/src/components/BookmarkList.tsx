@@ -1,5 +1,6 @@
 import { splitHighlight } from '@hort/search';
 import {
+  colorBucket,
   tagKey,
   type Bookmark,
   type BookmarkListResponse,
@@ -12,7 +13,7 @@ import {
   useQueryClient,
   type InfiniteData,
 } from '@tanstack/react-query';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { ApiRequestError } from '../api/client.js';
@@ -33,6 +34,7 @@ import { SuggestedTags } from './TagSuggestions.js';
 import { PageChangedBadge } from './PageChanges.js';
 import { SummaryBlock } from './SummaryBlock.js';
 import { openTracking } from '../lib/opens.js';
+import { fillImageColors } from '../lib/image-color.js';
 import { isDue } from '../lib/reminder.js';
 import { PALETTE_BG } from '../lib/palette.js';
 import { Markdown } from '../lib/markdown.js';
@@ -364,6 +366,19 @@ function BookmarkItem({
             <span className="ml-2 rounded border border-border px-1.5 py-0.5 align-middle text-xs text-muted">
               {t(`add.typeBadge.${bookmark.type}`)}
               {bookmark.file ? ` · ${formatSize(bookmark.file.size, i18n.language)}` : ''}
+              {bookmark.file?.color ? (
+                <span
+                  className="ms-1.5 inline-block size-2.5 rounded-full border border-border align-middle"
+                  style={{ backgroundColor: bookmark.file.color }}
+                  title={t(`colors.${colorBucket(bookmark.file.color)}`)}
+                >
+                  <span className="sr-only">
+                    {t('bookmarks.imageColor', {
+                      color: t(`colors.${colorBucket(bookmark.file.color)}`),
+                    })}
+                  </span>
+                </span>
+              ) : null}
             </span>
           ) : null}
           {bookmark.status === 'catalog' ? (
@@ -653,6 +668,20 @@ export function BookmarkList({
   const query = useInfiniteQuery(bookmarkListQuery(q, view, collectionId, similarTo));
   const canFindSimilar = useQuery(aiStatusQuery).data?.features.semanticSearch ?? false;
   const queryClient = useQueryClient();
+  // Older images get their main color measured once they are listed (ADR 0072).
+  const pages = query.data?.pages;
+  useEffect(() => {
+    if (!pages) return;
+    void fillImageColors(pages.flatMap((page) => page.items))
+      .then((stored) => {
+        if (stored) return queryClient.invalidateQueries({ queryKey: bookmarkKeys.all });
+        return undefined;
+      })
+      .catch((caught: unknown) => {
+        // Only a convenience: the image works without its color.
+        console.warn('Could not measure image colors', caught);
+      });
+  }, [pages, queryClient]);
   const toast = useToast();
   const [editing, setEditing] = useState<Bookmark | null>(null);
   const [placing, setPlacing] = useState<Bookmark | null>(null);

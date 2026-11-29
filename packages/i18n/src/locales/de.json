@@ -146,7 +146,8 @@
     "cockpitGroupNone": "Nein",
     "cockpitGroupHint": "Links im Cockpit liegen immer in der Bibliothek, nicht im Katalog.",
     "openedStats_one": "einmal geöffnet, zuletzt am {{date}}",
-    "openedStats_other": "{{count}}-mal geöffnet, zuletzt am {{date}}"
+    "openedStats_other": "{{count}}-mal geöffnet, zuletzt am {{date}}",
+    "imageColor": "Hauptfarbe: {{color}}"
   },
   "import": {
     "title": "Import",
@@ -1813,5 +1814,19 @@
     "addressLabel": "Adresse des Postfachs",
     "addressHint": "Ohne „+“, z. B. hort@example.org",
     "adminSaved": "Postfach-Einstellungen gespeichert."
+  },
+  "colors": {
+    "red": "Rot",
+    "orange": "Orange",
+    "yellow": "Gelb",
+    "green": "Grün",
+    "teal": "Türkis",
+    "blue": "Blau",
+    "purple": "Lila",
+    "pink": "Rosa",
+    "brown": "Braun",
+    "black": "Schwarz",
+    "white": "Weiß",
+    "gray": "Grau"
   }
 }

@@ -75,6 +75,11 @@ export function updateBookmark(id: string, changes: UpdateBookmarkRequest): Prom
   );
 }
 
+/** Stores the main color the browser measured for an image bookmark (ADR 0072). */
+export function setImageColor(id: string, color: string): Promise<Bookmark> {
+  return unwrap(api.PUT('/bookmarks/{id}/color', { params: { path: { id } }, body: { color } }));
+}
+
 /** Moves a bookmark to the trash. */
 export async function trashBookmark(id: string): Promise<void> {
   await unwrap(api.DELETE('/bookmarks/{id}', { params: { path: { id } } }));

@@ -104,6 +104,39 @@ describe('notes and uploads', () => {
     expect(services.uploads.sweep(db)).toBe(0);
   });
 
+  it('stores the main color of images and finds them by it (ADR 0072)', async () => {
+    const { client, upload } = await setup();
+    const image = bookmarkSchema.parse(await (await upload(PNG_1X1, 'sky.png')).json());
+    expect(image.file?.color).toBeNull();
+    const pdf = bookmarkSchema.parse(await (await upload('%PDF-1.4 tiny', 'a.pdf')).json());
+
+    const colored = bookmarkSchema.parse(
+      await (await client.put(`/api/bookmarks/${image.id}/color`, { color: '#2563EB' })).json(),
+    );
+    expect(colored.file?.color).toBe('#2563eb');
+    await expectApiError(
+      await client.put(`/api/bookmarks/${pdf.id}/color`, { color: '#2563eb' }),
+      400,
+      'VALIDATION_FAILED',
+    );
+    await expectApiError(
+      await client.put(`/api/bookmarks/${image.id}/color`, { color: 'blue' }),
+      400,
+      'VALIDATION_FAILED',
+    );
+
+    const titles = async (q: string) =>
+      (
+        (await (await client.get(`/api/bookmarks?q=${encodeURIComponent(q)}`)).json()) as {
+          items: { title: string }[];
+        }
+      ).items.map((b) => b.title);
+    expect(await titles('color:blue')).toEqual(['sky.png']);
+    expect(await titles('farbe:blau')).toEqual(['sky.png']);
+    expect(await titles('color:red')).toEqual([]);
+    expect(await titles('-color:blue')).toEqual(['a.pdf']);
+  });
+
   it('rejects files over the limit and empty ones', async () => {
     const { upload } = await setup({ UPLOAD_MAX_MB: '1' });
     await expectApiError(

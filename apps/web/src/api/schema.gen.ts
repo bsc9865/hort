@@ -7307,6 +7307,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/bookmarks/{id}/color": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set the main color of an image bookmark
+         * @description The web app measures the main color of an uploaded image and stores it here, so `color:blue` finds the image (ADR 0072). Images only.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SetImageColor"];
+                };
+            };
+            responses: {
+                /** @description The bookmark with its color. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Bookmark"];
+                    };
+                };
+                /** @description Not an image bookmark (VALIDATION_FAILED). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No such bookmark (NOT_FOUND). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/users": {
         parameters: {
             query?: never;
@@ -9327,6 +9399,8 @@ export interface components {
             mimeType: string;
             size: number;
             url: string;
+            /** @default null */
+            color: string | null;
         };
         BookmarkSummary: {
             text: string;
@@ -9569,6 +9643,7 @@ export interface components {
                     mimeType: string;
                     size: number;
                     contentHash: string;
+                    color?: string;
                 };
                 /** Format: date-time */
                 createdAt: string;
@@ -10412,6 +10487,9 @@ export interface components {
             note: string;
             tags?: string[];
             collectionIds?: string[];
+        };
+        SetImageColor: {
+            color: string;
         };
         AdminUserList: {
             items: components["schemas"]["AdminUser"][];

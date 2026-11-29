@@ -1,3 +1,4 @@
+import type { Bookmark } from '@hort/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +11,8 @@ import { CollectionPicker } from './CollectionPicker.js';
 import { DIALOG_ACTIONS } from './Dialog.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { TagInput } from './TagInput.js';
+import { setImageColor } from '../api/bookmarks.js';
+import { measureImageColor } from '../lib/image-color.js';
 import { TextField } from './TextField.js';
 
 type Kind = 'link' | 'note' | 'file';
@@ -167,6 +170,12 @@ function UploadForm({ onSaved, onCancel }: { onSaved: () => void; onCancel: () =
             (body?.error?.code as ApiRequestError['code'] | undefined) ?? 'INTERNAL',
             res.status,
           );
+        }
+        // An image's main color is measured here, from the local file (ADR 0072).
+        const saved = (await res.json()) as Bookmark;
+        if (saved.type === 'image') {
+          const color = await measureImageColor(file);
+          if (color) await setImageColor(saved.id, color);
         }
         await refresh();
         onSaved();

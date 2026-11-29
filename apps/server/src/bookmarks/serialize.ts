@@ -43,6 +43,7 @@ export function toApiBookmark(
             mimeType: row.fileMime ?? 'application/octet-stream',
             size: row.fileSize ?? 0,
             url: `/api/bookmarks/${row.id}/file`,
+            color: row.fileColor,
           }
         : null,
     createdAt: row.createdAt.toISOString(),

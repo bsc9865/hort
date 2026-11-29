@@ -208,6 +208,9 @@ function buildSearch(db: Db, userId: string, query: ParsedQuery, onlyIds?: strin
         return { sql: 'coalesce(b.last_opened_at, 0) >= ?', params: [filter.value.getTime()] };
       case 'opens':
         return { sql: 'b.open_count >= ?', params: [filter.value] };
+      case 'color':
+        // "-color:blue" keeps images of another color and everything without one.
+        return { sql: "coalesce(b.file_color_bucket, '') = ?", params: [filter.value] };
     }
   };
 

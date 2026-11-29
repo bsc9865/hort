@@ -772,6 +772,18 @@
           },
           "url": {
             "type": "string"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$/i"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [
@@ -1877,6 +1889,10 @@
                     "contentHash": {
                       "type": "string",
                       "pattern": "^[0-9a-f]{64}$"
+                    },
+                    "color": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-f]{6}$/i"
                     }
                   },
                   "required": [
@@ -5799,6 +5815,19 @@
         "required": [
           "title"
         ]
+      },
+      "SetImageColor": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-f]{6}$/i"
+          }
+        },
+        "required": [
+          "color"
+        ],
+        "additionalProperties": false
       },
       "AdminUserList": {
         "type": "object",
@@ -14452,6 +14481,86 @@
           },
           "404": {
             "description": "No such bookmark, or no file (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookmarks/{id}/color": {
+      "put": {
+        "tags": [
+          "Bookmarks"
+        ],
+        "summary": "Set the main color of an image bookmark",
+        "description": "The web app measures the main color of an uploaded image and stores it here, so `color:blue` finds the image (ADR 0072). Images only.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetImageColor"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The bookmark with its color.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bookmark"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not an image bookmark (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such bookmark (NOT_FOUND).",
             "content": {
               "application/json": {
                 "schema": {

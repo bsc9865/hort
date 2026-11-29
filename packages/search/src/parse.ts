@@ -1,16 +1,42 @@
 /**
  * Search query language (see docs/search.md):
  *   words, "exact phrases", -excluded, tag:x, site:x, url:x, in:x, is:x, type:x, source:x,
- *   before:YYYY-MM-DD|30d, after:YYYY-MM-DD|7d, opened:30d, opens:N, archive:only|no; every operator can be negated with a leading "-" and take a "quoted"
+ *   before:YYYY-MM-DD|30d, after:YYYY-MM-DD|7d, opened:30d, opens:N, archive:only|no, color:blue; every operator can be negated with a leading "-" and take a "quoted"
  *   value. The parser never fails: anything it does not understand is searched as text.
  */
 
 import {
   BOOKMARK_SOURCES,
   BOOKMARK_TYPES,
+  COLOR_BUCKETS,
   type BookmarkSource,
   type BookmarkType,
+  type ColorBucket,
 } from '@hort/shared';
+
+/** English and German color names (the UI is bilingual). */
+const COLOR_NAMES: Record<string, ColorBucket> = {
+  ...Object.fromEntries(COLOR_BUCKETS.map((bucket) => [bucket, bucket])),
+  grey: 'gray',
+  violet: 'purple',
+  rot: 'red',
+  orange: 'orange',
+  gelb: 'yellow',
+  grün: 'green',
+  gruen: 'green',
+  türkis: 'teal',
+  tuerkis: 'teal',
+  blau: 'blue',
+  lila: 'purple',
+  violett: 'purple',
+  rosa: 'pink',
+  pink: 'pink',
+  braun: 'brown',
+  schwarz: 'black',
+  weiß: 'white',
+  weiss: 'white',
+  grau: 'gray',
+};
 
 export const IS_VALUES = [
   'unread',
@@ -54,7 +80,9 @@ export type Filter =
   /** Opened at least this many times. */
   | { kind: 'opens'; value: number; negated: boolean }
   /** Where words are searched: only in archived page text, or everywhere but there. */
-  | { kind: 'archive'; value: 'only' | 'no'; negated: boolean };
+  | { kind: 'archive'; value: 'only' | 'no'; negated: boolean }
+  /** Main color of an image (ADR 0072). */
+  | { kind: 'color'; value: ColorBucket; negated: boolean };
 
 export interface ParsedQuery {
   terms: TextTerm[];
@@ -186,6 +214,11 @@ function toFilter(token: Token, now: Date): Filter | null {
       // "-archive:only" means the same as "archive:no" (and the other way round).
       const effective = negated ? (scope === 'only' ? 'no' : 'only') : scope;
       return { kind: 'archive', value: effective, negated: false };
+    }
+    case 'color':
+    case 'farbe': {
+      const bucket = COLOR_NAMES[value.toLowerCase()];
+      return bucket ? { kind: 'color', value: bucket, negated } : null;
     }
     default:
       return null;

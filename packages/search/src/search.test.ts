@@ -200,3 +200,15 @@ describe('splitHighlight', () => {
     expect(splitHighlight('<script>')).toEqual([{ text: '<script>', match: false }]);
   });
 });
+
+describe('color operator (ADR 0072)', () => {
+  it('understands English and German color names, else searches the text', () => {
+    expect(parseQuery('color:Blue').filters).toEqual([
+      { kind: 'color', value: 'blue', negated: false },
+    ]);
+    expect(parseQuery('-farbe:grün').filters).toEqual([
+      { kind: 'color', value: 'green', negated: true },
+    ]);
+    expect(parseQuery('color:plaid').filters).toEqual([]);
+  });
+});
