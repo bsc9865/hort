@@ -46,6 +46,11 @@ docker compose up -d --build
 
 Database migrations run automatically on start.
 
+From the first release on, every version is also published as a ready-made image for amd64 and
+arm64 (`ghcr.io/bsc9865/hort:1`, see [CHANGELOG.md](CHANGELOG.md)): replace `build: .` in
+`docker-compose.yml` with `image: ghcr.io/bsc9865/hort:1` and update with
+`docker compose pull && docker compose up -d`. How releases are made: [docs/releasing.md](docs/releasing.md).
+
 ## Configuration
 
 All settings are environment variables (in `docker-compose.yml` or a `.env` file next to it).
