@@ -59,6 +59,7 @@ archive and a finder.
 - REST API with scoped tokens and OpenAPI reference, webhooks, MCP server for AI assistants.
 - Optional AI (off by default, local models via Ollama or any OpenAI-compatible endpoint): tag
   suggestions, summaries, questions to your library, organizing proposals.
+- Installable app (PWA) with optional offline reading of pinned and unread articles.
 - Two-factor sign-in (TOTP), password reset by e-mail, themes and custom CSS, German and
   English interface.
 - One Docker image (amd64 and arm64), SQLite in one data volume.

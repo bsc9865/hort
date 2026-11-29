@@ -143,7 +143,8 @@ Hort works on phones and installs as an app (PWA): open it in the browser, then 
 App** (Android, desktop Chrome/Edge) or Safari's Share menu → "Add to Home Screen" (iOS).
 On Android, links shared from other apps can go straight to Hort; on iPhone and iPad a Shortcut
 adds "Save to Hort" to the Share menu ([docs/ios-shortcut.md](docs/ios-shortcut.md)). Installing
-needs HTTPS (see "Behind a reverse proxy") or localhost.
+needs HTTPS (see "Behind a reverse proxy") or localhost. **Settings → Read offline** keeps your
+pinned and unread articles on the device for reading without a connection.
 
 ## Bulk changes
 

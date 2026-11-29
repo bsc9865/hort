@@ -26,7 +26,7 @@ No native app for now. Each app is a second and third client to build, review in
 API. The gaps above are small:
 
 1. Offline reading in the PWA (cache the reader view of recent and pinned bookmarks) closes the
-   largest one and benefits every platform.
+   largest one and benefits every platform – built, see ADR 0079.
 2. If users still ask for a native share extension on iOS, a minimal **share-only** app
    (Swift, one screen: server address + token, saves via `POST /api/bookmarks`) is the next
    step – not a full app.
