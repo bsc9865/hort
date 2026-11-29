@@ -54,6 +54,9 @@ jobs:
             exit 1
           fi
 
+      - name: All packages share one version
+        run: node scripts/version.mjs --check "$(node -p "require('./package.json').version")"
+
       - name: No new minimumReleaseAge exclusions
         run: |
           if grep -q minimumReleaseAgeExclude pnpm-workspace.yaml; then

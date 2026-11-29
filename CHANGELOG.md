@@ -1,0 +1,67 @@
+# Changelog
+
+All notable changes to Hort. The format follows [Keep a Changelog](https://keepachangelog.com/),
+versions follow [Semantic Versioning](https://semver.org/): a new major version is needed for
+changes that break the REST API, the JSON export format or an upgrade without manual steps.
+
+## [Unreleased]
+
+## [1.0.0] – unreleased
+
+The first release: a self-hosted bookmark manager that combines a cockpit, a library, an
+archive and a finder.
+
+### Cockpit
+
+- Tabs → groups → links in 1–6 columns, colors, alphabetical sorting, drag and drop with a
+  keyboard alternative, a dynamic tab bar and a quick filter.
+- As the browser's new-tab page (extension variant "Hort – cockpit new tab").
+
+### Library
+
+- List and card views; tags (hierarchical, with a tag manager), nested collections, Markdown
+  notes, the catalog for rarely used links, smart lists, trash with automatic emptying.
+- Notes, images, PDFs and other files (uploads up to 25 MB by default).
+- Bulk changes with undo, duplicate finder with merge, rule engine on save and on schedule.
+- Reminders, "on this day", rediscovery, usage-based suggestions and a tidy-up assistant.
+
+### Archive and reading
+
+- A copy of every page: single-file HTML, reader view, screenshot, optional PDF; full-text
+  search inside it.
+- Reader view with typography settings and progress; highlights with colors and notes,
+  spaced-repetition review; highlighting directly on live pages (extension).
+- Dead link checker with archived copies and Wayback Machine lookup (opt-in); redirect
+  detection; page change detection.
+
+### Finder
+
+- One search box: keywords, full text, operators (`tag:`, `site:`, `in:`, `is:`, `type:`,
+  `before:`, `after:`, `color:` …) and optional semantic search with "find similar".
+- Command palette (Ctrl/Cmd+K), address-bar keyword and quick-find hotkey in the extension.
+
+### Capture
+
+- Browser extension for Chrome, Edge and Firefox: save with tags, note and target, save all
+  tabs, open a collection as a window, two-way sync with a browser bookmarks folder.
+- Bookmarklet, Android share target, iOS Shortcut, save by e-mail, Floccus sync endpoint.
+- Imports: browsers and Bookmark Ninja (Netscape HTML), Raindrop, Pocket, Pinboard, Instapaper,
+  Linkwarden, Karakeep, Omnivore, Hort JSON, X/Twitter, Reddit, YouTube, Hacker News.
+
+### Your data
+
+- Exports: Netscape HTML, versioned JSON (complete), CSV, Markdown, Obsidian; RSS feeds.
+- Scheduled backups to a folder, WebDAV or S3-compatible storage.
+
+### Sharing and platform
+
+- Several users, shared collections with roles, public links with password and expiry.
+- REST API with scoped tokens and OpenAPI reference, webhooks, MCP server for AI assistants.
+- Optional AI (off by default, local models via Ollama or any OpenAI-compatible endpoint): tag
+  suggestions, summaries, questions to your library, organizing proposals.
+- Two-factor sign-in (TOTP), password reset by e-mail, themes and custom CSS, German and
+  English interface.
+- One Docker image (amd64 and arm64), SQLite in one data volume.
+
+[Unreleased]: https://github.com/bsc9865/hort/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/bsc9865/hort/releases/tag/v1.0.0
