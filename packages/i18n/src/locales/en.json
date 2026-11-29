@@ -69,7 +69,8 @@
     "TWO_FACTOR_EXPIRED": "The sign-in took too long or had too many wrong codes. Please sign in again.",
     "LINK_INVALID": "This link is invalid, was used already or has expired. Ask the administrator for a new one.",
     "AI_UNAVAILABLE": "This AI feature is not available.",
-    "AI_PROVIDER_FAILED": "The model server could not be reached or gave no usable answer."
+    "AI_PROVIDER_FAILED": "The model server could not be reached or gave no usable answer.",
+    "REQUEST_TOO_LARGE": "The request is too large."
   },
   "validation": {
     "required": "This field is required.",

@@ -98,3 +98,16 @@ describe('error handling', () => {
     });
   });
 });
+
+describe('request size', () => {
+  it('rejects oversized bodies before any route reads them, also without a session', async () => {
+    const { app } = setup();
+    const big = JSON.stringify({ email: 'a@example.org', password: 'x'.repeat(5 * 1024 * 1024) });
+    const res = await app.request('http://localhost/api/auth/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin: 'http://localhost' },
+      body: big,
+    });
+    await expectApiError(res, 413, 'REQUEST_TOO_LARGE');
+  });
+});

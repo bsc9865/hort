@@ -69,7 +69,8 @@
     "TWO_FACTOR_EXPIRED": "Die Anmeldung hat zu lange gedauert oder es gab zu viele falsche Codes. Bitte melde dich neu an.",
     "LINK_INVALID": "Dieser Link ist ungültig, wurde schon benutzt oder ist abgelaufen. Bitte den Administrator um einen neuen.",
     "AI_UNAVAILABLE": "Diese KI-Funktion ist nicht verfügbar.",
-    "AI_PROVIDER_FAILED": "Der Modell-Server ist nicht erreichbar oder hat keine brauchbare Antwort gegeben."
+    "AI_PROVIDER_FAILED": "Der Modell-Server ist nicht erreichbar oder hat keine brauchbare Antwort gegeben.",
+    "REQUEST_TOO_LARGE": "Die Anfrage ist zu groß."
   },
   "validation": {
     "required": "Dieses Feld ist erforderlich.",

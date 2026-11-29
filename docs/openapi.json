@@ -144,7 +144,8 @@
                   "TWO_FACTOR_EXPIRED",
                   "LINK_INVALID",
                   "AI_UNAVAILABLE",
-                  "AI_PROVIDER_FAILED"
+                  "AI_PROVIDER_FAILED",
+                  "REQUEST_TOO_LARGE"
                 ]
               },
               "message": {

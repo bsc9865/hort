@@ -37,6 +37,8 @@ export const ERROR_CODES = [
   'AI_UNAVAILABLE',
   /** The model server could not be reached or gave no usable answer. */
   'AI_PROVIDER_FAILED',
+  /** The request body is larger than the server accepts. */
+  'REQUEST_TOO_LARGE',
 ] as const;
 
 export const errorCodeSchema = z.enum(ERROR_CODES);
@@ -65,6 +67,7 @@ export const ERROR_HTTP_STATUS = {
   LINK_INVALID: 410,
   AI_UNAVAILABLE: 409,
   AI_PROVIDER_FAILED: 502,
+  REQUEST_TOO_LARGE: 413,
 } as const satisfies Record<ErrorCode, number>;
 
 export const fieldIssueSchema = z.object({

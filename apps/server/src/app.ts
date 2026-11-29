@@ -39,6 +39,9 @@ import { ruleRoutes } from './routes/rules.js';
 import { webhookRoutes } from './routes/webhooks.js';
 import { adminUserRoutes } from './routes/admin-users.js';
 import { sharingRoutes } from './routes/sharing.js';
+import type { MiddlewareHandler } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
+import { except } from 'hono/combine';
 import { mountWebApp } from './static.js';
 
 export interface AppDeps {
@@ -76,6 +79,15 @@ const validationHook: Hook<any, AppEnv, any, any> = (result, c) => {
 export function createRouter() {
   return new OpenAPIHono<AppEnv>({ defaultHook: validationHook });
 }
+
+/** Largest JSON (or other) request body outside uploads and imports. */
+export const REQUEST_BODY_MAX = 4 * 1024 * 1024;
+const requestBodyLimit: MiddlewareHandler<AppEnv> = bodyLimit({
+  maxSize: REQUEST_BODY_MAX,
+  onError: () => {
+    throw new AppError('REQUEST_TOO_LARGE', 'Request too large');
+  },
+});
 
 export function createApp(deps: AppDeps) {
   const { version, logger } = deps;
@@ -133,6 +145,9 @@ export function createApp(deps: AppDeps) {
       crossOriginEmbedderPolicy: false,
     }),
   );
+  // Request bodies are read into memory: cap them before any route parses one. Uploads,
+  // imports and the Floccus file have their own (larger) limits.
+  app.use('*', except(['/api/uploads', '/api/imports', '/dav/*'], requestBodyLimit));
   api.use('*', originCheck, sessionMiddleware);
 
   api.route('/', healthRoutes(version));
