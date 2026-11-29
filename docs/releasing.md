@@ -12,6 +12,7 @@ made from `main` by pushing a tag; the `Release` workflow does the rest.
 
    ```sh
    node scripts/version.mjs 1.1.0
+   pnpm generate:api   # the OpenAPI spec carries the version
    ```
 
 4. In `CHANGELOG.md`, move the entries from "Unreleased" to a new section
