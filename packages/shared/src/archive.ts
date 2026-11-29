@@ -40,6 +40,8 @@ export const archiveInfoSchema = z
     archivedAt: z.iso.datetime().nullable(),
     /** Bytes of all snapshot files. */
     size: z.number().int().min(0),
+    /** A reader view exists (the page had an article to extract). */
+    readable: z.boolean().default(false),
   })
   .meta({ id: 'ArchiveInfo' });
 export type ArchiveInfo = z.infer<typeof archiveInfoSchema>;

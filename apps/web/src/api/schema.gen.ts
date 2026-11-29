@@ -9393,6 +9393,8 @@ export interface components {
             /** Format: date-time */
             archivedAt: string | null;
             size: number;
+            /** @default false */
+            readable: boolean;
         } | null;
         BookmarkFile: {
             name: string;

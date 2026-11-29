@@ -197,6 +197,7 @@ export function archiveRoutes() {
               httpStatus: archive.httpStatus,
               archivedAt: archive.archivedAt?.toISOString() ?? null,
               size: archive.size,
+              readable: rows.some((row) => row.kind === 'readable'),
             }
           : null,
         finalUrl: archive?.finalUrl ?? null,

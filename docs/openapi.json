@@ -748,6 +748,10 @@
           "size": {
             "type": "integer",
             "minimum": 0
+          },
+          "readable": {
+            "type": "boolean",
+            "default": false
           }
         },
         "required": [

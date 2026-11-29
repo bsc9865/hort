@@ -136,6 +136,8 @@ describe('reader API', () => {
       await (await client.get(`/api/bookmarks/${bookmark.id}`)).json(),
     );
     expect(after).toMatchObject({ readState: 'reading', readProgress: 0.4 });
+    // Offline reading picks only bookmarks with a reader view (ADR 0079).
+    expect(after.archive?.readable).toBe(true);
     await client.put(`/api/bookmarks/${bookmark.id}/progress`, { progress: 0.7 });
     const reader = readerResponseSchema.parse(
       await (await client.get(`/api/bookmarks/${bookmark.id}/reader`)).json(),

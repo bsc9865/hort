@@ -1,4 +1,5 @@
 import {
+  and,
   asc,
   bookmarkCollections,
   bookmarkTags,
@@ -11,6 +12,7 @@ import {
   inArray,
   linkChecks,
   readingProgress,
+  snapshots,
   tags,
   type DbExecutor,
 } from '@hort/db';
@@ -179,10 +181,19 @@ export function loadRelations(
     .from(archives)
     .where(inArray(archives.bookmarkId, bookmarkIds))
     .all();
+  const readable = new Set(
+    db
+      .select({ bookmarkId: snapshots.bookmarkId })
+      .from(snapshots)
+      .where(and(inArray(snapshots.bookmarkId, bookmarkIds), eq(snapshots.kind, 'readable')))
+      .all()
+      .map((row) => row.bookmarkId),
+  );
   for (const row of archiveRows) {
     const relations = result.get(row.bookmarkId);
     if (!relations) continue;
     relations.archive = {
+      readable: readable.has(row.bookmarkId),
       state: row.state,
       reason: row.reason,
       httpStatus: row.httpStatus,

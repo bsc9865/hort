@@ -69,7 +69,13 @@ export async function clearOffline(): Promise<void> {
 
 const listSchema = z.object({
   items: z.array(
-    z.object({ id: z.string(), title: z.string(), url: z.string(), pinned: z.boolean() }),
+    z.object({
+      id: z.string(),
+      title: z.string(),
+      url: z.string(),
+      pinned: z.boolean(),
+      archive: z.object({ readable: z.boolean().optional() }).nullable(),
+    }),
   ),
 });
 
@@ -81,7 +87,11 @@ async function list(query: string): Promise<OfflineEntry[]> {
     },
   );
   if (!res.ok) throw new Error(`Bookmark list failed (${String(res.status)})`);
-  return listSchema.parse(await res.json()).items;
+  // Only articles with a reader view (others would answer 404).
+  return listSchema
+    .parse(await res.json())
+    .items.filter((item) => item.archive?.readable === true)
+    .map(({ id, title, url, pinned }) => ({ id, title, url, pinned }));
 }
 
 /**
