@@ -680,7 +680,8 @@
     "syncNever": "Not synced yet.",
     "syncNow": "Sync now",
     "syncRunning": "Syncing …",
-    "syncStop": "Stop syncing"
+    "syncStop": "Stop syncing",
+    "highlightPage": "Highlight on this page"
   },
   "pwa": {
     "offline": "You are offline. Hort shows what is loaded; saving and searching need the connection.",

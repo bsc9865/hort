@@ -246,6 +246,62 @@ test('extension syncs a browser bookmarks folder with a collection both ways', a
   await expect(section.getByRole('button', { name: 'Turn sync on' })).toBeVisible();
 });
 
+test('extension highlights text on the live page and saves it to the bookmark', async ({
+  page,
+  request,
+}) => {
+  await ensureAdmin(request);
+  await login(page);
+  const url = `${FIXTURE_ORIGIN}/long-read?live=${String(Date.now())}`;
+  const article = await context.newPage();
+  await article.goto(url);
+
+  // What the popup's "Highlight on this page" does for the active tab.
+  const extension = await context.newPage();
+  await extension.goto(`chrome-extension://${extensionId}/options.html`);
+  await extension.evaluate(async (pageUrl) => {
+    const chromeApi = (
+      globalThis as unknown as {
+        chrome: {
+          tabs: { query: (q: { url: string }) => Promise<{ id?: number }[]> };
+          scripting: {
+            executeScript: (o: { target: { tabId: number }; files: string[] }) => Promise<unknown>;
+          };
+        };
+      }
+    ).chrome;
+    const [tab] = await chromeApi.tabs.query({ url: pageUrl });
+    if (tab?.id !== undefined) {
+      await chromeApi.scripting.executeScript({
+        target: { tabId: tab.id },
+        files: ['/highlighter.js'],
+      });
+    }
+  }, url);
+
+  // Select a sentence and use the floating button.
+  await article.bringToFront();
+  const paragraph = article.getByText(/^Paragraph 3:/);
+  await paragraph.selectText();
+  await paragraph.dispatchEvent('mouseup');
+  await article.getByRole('button', { name: 'Highlight in Hort' }).click();
+  await expect(article.locator('mark')).toHaveCount(1);
+
+  // Saved: the page became a bookmark with the highlight.
+  await expect
+    .poll(async () => {
+      const lookup = (await (
+        await page.request.get(`/api/bookmarks/lookup?url=${encodeURIComponent(url)}`)
+      ).json()) as { bookmark: { id: string } | null };
+      if (!lookup.bookmark) return [];
+      const list = (await (
+        await page.request.get(`/api/bookmarks/${lookup.bookmark.id}/highlights`)
+      ).json()) as { items: { text: string }[] };
+      return list.items.map((h) => h.text);
+    })
+    .toEqual([expect.stringMatching(/^Paragraph 3: archived pages stay readable/)]);
+});
+
 test('extension quick find and address-bar keyword find saved bookmarks', async ({
   page,
   request,

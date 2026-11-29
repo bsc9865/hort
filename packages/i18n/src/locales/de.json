@@ -680,7 +680,8 @@
     "syncNever": "Noch nicht synchronisiert.",
     "syncNow": "Jetzt synchronisieren",
     "syncRunning": "Synchronisiere …",
-    "syncStop": "Sync beenden"
+    "syncStop": "Sync beenden",
+    "highlightPage": "Auf dieser Seite markieren"
   },
   "pwa": {
     "offline": "Du bist offline. Hort zeigt, was geladen ist; Speichern und Suchen brauchen die Verbindung.",

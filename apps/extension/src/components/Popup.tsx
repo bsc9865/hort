@@ -28,6 +28,8 @@ export interface PopupDeps {
   requestTabsPermission: () => Promise<boolean>;
   /** Opens the addresses as tabs of a new window (no extra permission needed). */
   openWindow: (urls: string[]) => void;
+  /** Starts highlighting on the current page (ADR 0071); optional where scripting is missing. */
+  highlightPage?: () => Promise<void>;
 }
 
 interface Loaded {
@@ -148,6 +150,17 @@ export function Popup({ deps }: { deps: PopupDeps }) {
       ) : (
         <>
           {state.kind === 'ready' ? <SaveForm data={state.data} deps={deps} /> : null}
+          {state.kind === 'ready' && deps.highlightPage ? (
+            <button
+              type="button"
+              onClick={() => {
+                void deps.highlightPage?.().then(deps.close);
+              }}
+              className="self-start rounded-md border border-border px-3 py-1.5 text-sm font-medium hover:bg-surface"
+            >
+              {t('extension.highlightPage')}
+            </button>
+          ) : null}
           {connection ? (
             <div className="flex flex-col gap-1 border-t border-border pt-3">
               <button

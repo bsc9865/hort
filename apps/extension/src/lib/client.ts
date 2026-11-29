@@ -200,6 +200,29 @@ export class HortClient {
     return items;
   }
 
+  /** Texts of a bookmark's highlights (ADR 0071). */
+  async highlightTexts(bookmarkId: string): Promise<string[]> {
+    const { items } = await this.request(
+      'GET',
+      `/bookmarks/${encodeURIComponent(bookmarkId)}/highlights`,
+      z.object({ items: z.array(z.object({ text: z.string() })) }),
+    );
+    return items.map((item) => item.text);
+  }
+
+  /** Saves a highlight made on the live page; the reader view anchors it by its context. */
+  async addHighlight(
+    bookmarkId: string,
+    highlight: { text: string; prefix: string; suffix: string },
+  ): Promise<void> {
+    await this.request('POST', `/bookmarks/${encodeURIComponent(bookmarkId)}/highlights`, null, {
+      ...highlight,
+      position: 0,
+      color: 'yellow',
+      note: '',
+    });
+  }
+
   /** Adds bookmarks to a collection (bulk, undoable on the server). */
   async addToCollection(ids: string[], collectionId: string): Promise<void> {
     if (ids.length === 0) return;

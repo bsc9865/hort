@@ -10,6 +10,7 @@ import {
   toSuggestions,
 } from '../lib/quick-find.js';
 import { runSync } from '../lib/bookmark-sync.js';
+import { highlightMessageSchema, type HighlightReply } from '../lib/page-highlight.js';
 import { browserBookmarks } from '../lib/browser-deps.js';
 import { loadConnection, loadSyncConfig, saveSyncConfig } from '../lib/settings.js';
 
@@ -115,6 +116,35 @@ export default defineBackground(() => {
     bookmarksApi.onChanged.addListener(soon);
     bookmarksApi.onMoved.addListener(soon);
   }
+
+  // Highlights made on the live page (ADR 0071): the injected script asks the worker, which
+  // holds the connection. Unsaved pages are saved first.
+  // eslint-disable-next-line @typescript-eslint/no-misused-promises -- a returned promise is the reply.
+  browser.runtime.onMessage.addListener((raw: unknown, sender) => {
+    const parsed = highlightMessageSchema.safeParse(raw);
+    if (!parsed.success || !sender.tab) return undefined;
+    const message = parsed.data;
+    return (async (): Promise<HighlightReply> => {
+      const connection = await loadConnection();
+      if (!connection) return { ok: false, error: 'Not connected' };
+      const client = new HortClient(connection);
+      try {
+        let bookmark = await client.lookup(message.url);
+        if (message.type === 'hort-highlights') {
+          return { ok: true, texts: bookmark ? await client.highlightTexts(bookmark.id) : [] };
+        }
+        bookmark ??= await client.createBookmark({
+          url: message.url,
+          title: message.title,
+          source: 'extension',
+        });
+        await client.addHighlight(bookmark.id, message);
+        return { ok: true, texts: [message.text] };
+      } catch (error) {
+        return { ok: false, error: error instanceof Error ? error.message : String(error) };
+      }
+    })();
+  });
 
   browser.commands.onCommand.addListener((command) => {
     if (command !== QUICK_FIND_COMMAND) return;

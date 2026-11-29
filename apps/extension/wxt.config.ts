@@ -23,7 +23,9 @@ export default defineConfig({
   manifestVersion: 3,
   outDir: e2eOrigin ? `.output/e2e${variant}` : `.output${newTab ? '/newtab' : ''}`,
   // The plain variant leaves the new-tab entrypoint out.
-  ...(newTab ? {} : { filterEntrypoints: ['popup', 'options', 'background', 'quickfind'] }),
+  ...(newTab
+    ? {}
+    : { filterEntrypoints: ['popup', 'options', 'background', 'quickfind', 'highlighter'] }),
   zip: {
     artifactTemplate: `hort-extension${variant}-{{version}}-{{browser}}.zip`,
     sourcesTemplate: 'hort-extension-{{version}}-sources.zip',
@@ -44,11 +46,19 @@ export default defineConfig({
     // tabs (optional): addresses of all tabs, asked for on first use of "Save all tabs".
     // bookmarks (optional): asked for when the browser sync is turned on (ADR 0070).
     // alarms: the periodic browser sync, without a permission warning.
-    permissions: ['activeTab', 'storage', 'alarms', ...(e2eOrigin ? ['tabs', 'bookmarks'] : [])],
+    // scripting: the highlighter, injected into the current tab only on a click (activeTab).
+    permissions: [
+      'activeTab',
+      'storage',
+      'alarms',
+      'scripting',
+      ...(e2eOrigin ? ['tabs', 'bookmarks'] : []),
+    ],
     optional_permissions: e2eOrigin ? [] : ['tabs', 'bookmarks'],
     // Access to your Hort server only, requested at runtime for exactly its address.
     optional_host_permissions: ['http://*/*', 'https://*/*'],
-    ...(e2eOrigin ? { host_permissions: [`${e2eOrigin}/*`] } : {}),
+    // E2E: also the fixture site, where the highlighter is tested (ADR 0071).
+    ...(e2eOrigin ? { host_permissions: [`${e2eOrigin}/*`, 'http://127.0.0.1:4174/*'] } : {}),
     commands: {
       _execute_action: {
         suggested_key: { default: 'Alt+Shift+S' },

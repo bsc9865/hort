@@ -42,6 +42,14 @@ export const popupDeps: PopupDeps = {
     return tabs.flatMap((tab) => (tab.url ? [{ url: tab.url, title: tab.title ?? '' }] : []));
   },
   requestTabsPermission: () => browser.permissions.request({ permissions: ['tabs'] }),
+  highlightPage: async () => {
+    const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+    if (tab?.id === undefined) return;
+    await browser.scripting.executeScript({
+      target: { tabId: tab.id },
+      files: ['/highlighter.js'],
+    });
+  },
   openWindow: (urls) => {
     void browser.windows.create({ url: urls, focused: true });
   },
