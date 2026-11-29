@@ -3,6 +3,7 @@ import { eq, inboxTokens, instanceSettings, users, type Db, type DbExecutor } fr
 import { defineJob, enqueueJob } from '@hort/jobs';
 import { BATCH_MAX, type InboxSettings, type UpdateInboxSettings } from '@hort/shared';
 import { ImapFlow } from 'imapflow';
+import { parseHTML } from 'linkedom';
 import { z } from 'zod';
 import { archivesOnSave, enqueueArchive } from '../archive/service.js';
 import { createBookmarksBatch } from '../bookmarks/batch.js';
@@ -97,11 +98,8 @@ export function inboxAddress(db: Db, userId: string, rotate = false): string | n
   if (!inboxEnabled(db) || !match) return null;
   let token = db.select().from(inboxTokens).where(eq(inboxTokens.userId, userId)).get()?.token;
   if (!token || rotate) {
-    token =
-      randomBytes(9)
-        .toString('base64url')
-        .toLowerCase()
-        .replace(/[^a-z0-9]/g, '') || 'x';
+    // 96 bits, lower case only: mail addresses are case-insensitive.
+    token = randomBytes(12).toString('hex');
     db.insert(inboxTokens)
       .values({ userId, token })
       .onConflictDoUpdate({ target: inboxTokens.userId, set: { token, createdAt: new Date() } })
@@ -125,6 +123,27 @@ export function tokenFromRecipients(recipients: string[], address: string): stri
   return null;
 }
 
+/**
+ * Link targets and text of an HTML mail, parsed (not matched with patterns, which can be slowed
+ * down to a crawl by crafted mails).
+ */
+function htmlLinkText(html: string): string {
+  const { document } = parseHTML(
+    `<!DOCTYPE html><html><body>${html.slice(0, 1024 * 1024)}</body></html>`,
+  ) as unknown as {
+    document: {
+      querySelectorAll: (
+        selector: string,
+      ) => Iterable<{ getAttribute: (name: string) => string | null; remove: () => void }>;
+      body: { textContent: string | null } | null;
+    };
+  };
+  // Styles and scripts are no text (and would turn tracking-pixel URLs into bookmarks).
+  for (const element of [...document.querySelectorAll('style, script, head')]) element.remove();
+  const hrefs = [...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href') ?? '');
+  return `${hrefs.join(' ')} ${document.body?.textContent ?? ''}`;
+}
+
 const URL_PATTERN = /\bhttps?:\/\/[^\s<>"'()]+[^\s<>"'().,;:!?]/gi;
 
 /**
@@ -135,13 +154,7 @@ export function linksFromMail(mail: { subject: string; text: string; html: strin
   urls: string[];
   title: string | null;
 } {
-  const source =
-    mail.text.trim() !== ''
-      ? mail.text
-      : mail.html
-          .replace(/<a\s[^>]*href="([^"]+)"[^>]*>/gi, ' $1 ')
-          .replace(/<[^>]+>/g, ' ')
-          .replace(/&amp;/g, '&');
+  const source = mail.text.trim() !== '' ? mail.text : htmlLinkText(mail.html);
   const urls = [...new Set(source.match(URL_PATTERN) ?? [])].slice(0, LINKS_PER_MAIL);
   const subject = mail.subject.replace(/^\s*(fwd?|wg|aw|re):\s*/i, '').trim();
   const title =

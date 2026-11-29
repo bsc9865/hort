@@ -222,3 +222,19 @@ describe('saving by e-mail', () => {
     });
   });
 });
+
+describe('links from HTML mails', () => {
+  it('reads link targets and text, skips styles, and stays fast on crafted HTML', async () => {
+    const { linksFromMail } = await import('../mail/inbox.js');
+    const html =
+      '<style>.x{background:url(https://tracker.example/pixel)}</style>' +
+      '<p>See <a href="https://one.example/a?x=1&amp;y=2">this</a> and https://two.example/b.</p>';
+    expect(linksFromMail({ subject: 'Hi', text: '', html }).urls).toEqual([
+      'https://one.example/a?x=1&y=2',
+      'https://two.example/b',
+    ]);
+    const started = performance.now();
+    linksFromMail({ subject: '', text: '', html: '<a '.repeat(100_000) });
+    expect(performance.now() - started).toBeLessThan(2000);
+  });
+});
