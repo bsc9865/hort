@@ -1,5 +1,6 @@
 import { and, eq, floccusFiles } from '@hort/db';
 import { Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
 import type { AppEnv } from '../app.js';
 import { tokenAllows } from '../auth/middleware.js';
 import { validateApiToken } from '../auth/api-tokens.js';
@@ -11,6 +12,8 @@ import { readXbel, writeXbel, XbelError } from './xbel.js';
 const XBEL_MAX_BYTES = 20 * 1024 * 1024;
 /** Largest helper file (Floccus' lock file). */
 const SMALL_FILE_MAX = 16 * 1024;
+/** Floccus writes one lock file; a few more are tolerated. */
+const SMALL_FILES_MAX = 20;
 
 const unauthorized = () =>
   new Response('Authentication required', {
@@ -25,6 +28,17 @@ const unauthorized = () =>
  */
 export function floccusRoutes() {
   const router = new Hono<AppEnv>();
+
+  // Before reading anything: the bookmarks file may be large, helper files are tiny.
+  router.use(
+    '*',
+    bodyLimit({
+      maxSize: XBEL_MAX_BYTES,
+      onError: () => {
+        throw new AppError('FILE_TOO_LARGE', 'File too large');
+      },
+    }),
+  );
 
   router.use('*', async (c, next) => {
     const header = c.req.header('authorization') ?? '';
@@ -95,6 +109,14 @@ export function floccusRoutes() {
     if (method === 'PUT') {
       const content = await c.req.text();
       if (content.length > SMALL_FILE_MAX) throw new AppError('FILE_TOO_LARGE', 'File too large');
+      const count = db
+        .select({ name: floccusFiles.name })
+        .from(floccusFiles)
+        .where(eq(floccusFiles.userId, user.id))
+        .all();
+      if (count.length >= SMALL_FILES_MAX && !count.some((file) => file.name === name)) {
+        throw new AppError('CONFLICT', 'Too many helper files');
+      }
       db.insert(floccusFiles)
         .values({ userId: user.id, name, content })
         .onConflictDoUpdate({

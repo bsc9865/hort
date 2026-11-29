@@ -129,5 +129,13 @@ describe('Floccus (WebDAV XBEL)', () => {
     expect(await (await writer.get('bookmarks.xbel.lock')).text()).toBe('locked');
     expect((await writer.del('bookmarks.xbel.lock')).status).toBe(204);
     expect((await writer.get('bookmarks.xbel.lock')).status).toBe(404);
+
+    // Helper files stay few and small.
+    for (let i = 0; i < 20; i += 1) {
+      expect((await writer.put('x', `extra-${String(i)}`)).status).toBe(201);
+    }
+    expect((await writer.put('x', 'one-too-many')).status).toBe(409);
+    expect((await writer.put('updated', 'extra-0')).status).toBe(201);
+    expect((await writer.put('x'.repeat(20_000), 'extra-1')).status).toBe(413);
   });
 });
