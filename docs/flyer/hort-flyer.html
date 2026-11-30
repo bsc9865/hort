@@ -188,9 +188,11 @@
   }
   .hero-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    gap: 3rem;
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+  .hero h1 {
+    max-width: 20ch;
   }
   .hero h1 {
     font-size: clamp(2.3rem, 5.4vw, 3.9rem);
@@ -244,121 +246,94 @@
     color: var(--hero-muted);
   }
 
-  /* cockpit miniature: tabs → groups → links, as in the app */
-  .mock {
-    background: #fafaf9;
-    color: #1c1917;
-    border-radius: 14px;
-    box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+  /* real screenshots in a quiet browser frame */
+  .shot {
+    margin: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
     overflow: hidden;
-    font-size: 0.78rem;
-  }
-  .mock-bar {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.55rem 0.75rem;
-    border-bottom: 1px solid #e7e5e4;
-    background: #fff;
-  }
-  .mock-search {
-    flex: 1;
-    min-width: 0;
-    border: 1px solid #d6d3d1;
-    border-radius: 6px;
-    padding: 0.3rem 0.55rem;
-    color: #57534e;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .mock-search b {
-    color: #b45309;
-    font-weight: 500;
-  }
-  .kbd {
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    border: 1px solid #d6d3d1;
-    border-bottom-width: 2px;
-    border-radius: 4px;
-    padding: 0 0.3rem;
-    color: #57534e;
-    background: #fff;
-  }
-  .mock-tabs {
-    display: flex;
-    gap: 0.3rem;
-    padding: 0.55rem 0.75rem 0;
-    overflow: hidden;
-  }
-  .mock-tab {
-    padding: 0.3rem 0.65rem;
-    border-radius: 6px 6px 0 0;
-    background: #e7e5e4;
-    color: #57534e;
-    white-space: nowrap;
-  }
-  .mock-tab.on {
-    background: #b45309;
-    color: #fff;
-    font-weight: 600;
-  }
-  .mock-cols {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.55rem;
-    padding: 0.75rem;
-    border-top: 3px solid #b45309;
-  }
-  .mock-group {
-    background: #fff;
-    border: 1px solid #e7e5e4;
-    border-radius: 8px;
-    padding: 0.5rem;
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
     min-width: 0;
   }
-  .mock-group h4 {
-    margin: 0 0 0.15rem;
-    font: 700 0.74rem var(--font-body);
+  .shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+  }
+  .hero-shot {
+    border-color: #3a3431;
+    box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+  }
+  .shot-bar {
     display: flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 6px;
+    padding: 0.5rem 0.75rem;
+    background: #292524;
+    border-bottom: 1px solid #3a3431;
   }
-  .dot {
-    width: 8px;
-    height: 8px;
+  .shot-bar i {
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
-    flex: none;
+    background: #57534e;
   }
-  .mock-link {
+  .shot-bar span {
+    margin-left: 0.6rem;
+    font: 500 0.72rem var(--font-mono);
+    color: #a8a29e;
+    background: #1c1917;
+    border-radius: 6px;
+    padding: 0.15rem 0.6rem;
+  }
+  .gallery-band {
+    border-top: 1px solid var(--line);
+  }
+  .gallery {
+    display: grid;
+    grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+    grid-template-areas:
+      'library phone'
+      'reader search';
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .g-library {
+    grid-area: library;
+  }
+  .g-phone {
+    grid-area: phone;
+    max-width: 320px;
+    justify-self: center;
+    border-radius: 28px;
+    border-width: 6px;
+    border-color: #292524;
+  }
+  .g-reader {
+    grid-area: reader;
+  }
+  .g-search {
+    grid-area: search;
+  }
+  .shot figcaption {
+    padding: 0.8rem 1rem 0.9rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
     display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    color: #292524;
+    flex-direction: column;
+    gap: 0.15rem;
   }
-  .fav {
-    width: 12px;
-    height: 12px;
-    border-radius: 3px;
-    flex: none;
+  .shot figcaption b {
+    color: var(--fg);
+    font-family: var(--font-display);
+    font-size: 0.98rem;
   }
-  .badge-mini {
-    font-size: 0.62rem;
-    padding: 0 0.3rem;
-    border-radius: 4px;
-    background: #fdf1e2;
-    color: #92400e;
-    margin-left: auto;
-    flex: none;
+  .g-phone figcaption {
+    background: var(--surface);
   }
 
   /* ---------- sections ---------- */
@@ -647,22 +622,12 @@
     .facts {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .mock-cols {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .mock-cols .mock-group:nth-child(3) {
-      display: none;
+    .gallery {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'library' 'reader' 'search' 'phone';
     }
     section {
       padding-block: 3rem;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .mock {
-      transition: transform 0.4s ease;
-    }
-    .mock:hover {
-      transform: translateY(-3px);
     }
   }
 </style>
@@ -718,83 +683,25 @@
         </p>
       </div>
 
-      <div class="mock" aria-hidden="true">
-        <div class="mock-bar">
-          <div class="mock-search">
-            <b>tag:</b><span class="de">rezept</span><span class="en">recipe</span> <b>is:</b>unread
-            <b>site:</b>example.org
-          </div>
-          <span class="kbd">Ctrl K</span>
+      <figure class="shot hero-shot">
+        <div class="shot-bar" aria-hidden="true">
+          <i></i><i></i><i></i><span>hort.example.org</span>
         </div>
-        <div class="mock-tabs">
-          <span class="mock-tab on"
-            ><span class="de">Täglich</span><span class="en">Daily</span></span
-          ><span class="mock-tab"><span class="de">Arbeit</span><span class="en">Work</span></span
-          ><span class="mock-tab"
-            ><span class="de">Lernen</span><span class="en">Learning</span></span
-          ><span class="mock-tab"
-            ><span class="de">Familie</span><span class="en">Family</span></span
-          ><span class="mock-tab">Tools</span>
-        </div>
-        <div class="mock-cols">
-          <div class="mock-group">
-            <h4>
-              <span class="dot" style="background: var(--g-blue)"></span
-              ><span class="de">Nachrichten</span><span class="en">News</span>
-            </h4>
-            <span class="mock-link"
-              ><span class="fav" style="background: #1d4ed8"></span
-              ><span class="de">Lokalzeitung</span><span class="en">Local paper</span></span
-            >
-            <span class="mock-link"
-              ><span class="fav" style="background: #0f766e"></span><span class="de">Tech-News</span
-              ><span class="en">Tech news</span></span
-            >
-            <span class="mock-link"
-              ><span class="fav" style="background: #ea580c"></span><span class="de">Wetter</span
-              ><span class="en">Weather</span></span
-            >
-            <span class="mock-link"
-              ><span class="fav" style="background: #6d28d9"></span><span class="de">Fahrplan</span
-              ><span class="en">Timetable</span></span
-            >
-          </div>
-          <div class="mock-group">
-            <h4><span class="dot" style="background: var(--g-teal)"></span>Mail &amp; Cloud</h4>
-            <span class="mock-link"
-              ><span class="fav" style="background: #0891b2"></span>Nextcloud</span
-            >
-            <span class="mock-link"
-              ><span class="fav" style="background: #16a34a"></span>Webmail</span
-            >
-            <span class="mock-link"
-              ><span class="fav" style="background: #9333ea"></span><span class="de">Kalender</span
-              ><span class="en">Calendar</span><span class="badge-mini">5×</span></span
-            >
-          </div>
-          <div class="mock-group">
-            <h4>
-              <span class="dot" style="background: var(--g-pink)"></span
-              ><span class="de">Später lesen</span><span class="en">Read later</span>
-            </h4>
-            <span class="mock-link"
-              ><span class="fav" style="background: #be123c"></span
-              ><span class="de">Langer Artikel</span><span class="en">Long read</span
-              ><span class="badge-mini"
-                ><span class="de">Archiv</span><span class="en">Archived</span></span
-              ></span
-            >
-            <span class="mock-link"
-              ><span class="fav" style="background: #ca8a04"></span
-              ><span class="de">Sauerteig-Guide</span><span class="en">Sourdough guide</span></span
-            >
-            <span class="mock-link"
-              ><span class="fav" style="background: #475569"></span><span class="de">Rust-Buch</span
-              ><span class="en">Rust book</span></span
-            >
-          </div>
-        </div>
-      </div>
+        <img
+          class="de"
+          src="img/de-cockpit.jpg"
+          width="2000"
+          height="850"
+          alt="Das Hort-Cockpit mit den Tabs Täglich, Arbeit, Familie und Gruppen wie Nachrichten, Mail &amp; Kalender und Später lesen"
+        />
+        <img
+          class="en"
+          src="img/en-cockpit.jpg"
+          width="2000"
+          height="850"
+          alt="The Hort cockpit with the tabs Daily, Work, Family and groups such as News, Mail &amp; calendar and Read later"
+        />
+      </figure>
     </div>
 
     <div class="facts">
@@ -923,6 +830,122 @@
             <li>Address bar and hotkey in the browser</li>
           </ul>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="gallery-band">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">
+          <span class="de">So sieht Hort aus</span><span class="en">See it in action</span>
+        </p>
+        <h2>
+          <span class="de">Echte Bildschirme, keine Entwürfe.</span
+          ><span class="en">Real screens, not mock-ups.</span>
+        </h2>
+        <p>
+          <span class="de">Aufgenommen mit Hort 1.0 und Beispieldaten.</span
+          ><span class="en">Captured with Hort 1.0 and sample data.</span>
+        </p>
+      </div>
+      <div class="gallery">
+        <figure class="shot g-library">
+          <img
+            class="de"
+            src="img/de-library.jpg"
+            width="2000"
+            height="1250"
+            loading="lazy"
+            alt="Bibliothek in der Kartenansicht: Sammlung Kochen mit Vorschaubildern, Tags und Archiv-Hinweisen"
+          />
+          <img
+            class="en"
+            src="img/en-library.jpg"
+            width="2000"
+            height="1250"
+            loading="lazy"
+            alt="Library in card view: the Cooking collection with preview images, tags and archive badges"
+          />
+          <figcaption>
+            <b><span class="de">Bibliothek</span><span class="en">Library</span></b>
+            <span class="de">Sammlungen, Tags, Vorschaubilder und archivierte Kopien.</span>
+            <span class="en">Collections, tags, preview images and archived copies.</span>
+          </figcaption>
+        </figure>
+        <figure class="shot g-phone">
+          <img
+            class="de"
+            src="img/de-phone.jpg"
+            width="924"
+            height="2000"
+            loading="lazy"
+            alt="Das Cockpit auf dem Smartphone im dunklen Farbschema mit Navigation unten"
+          />
+          <img
+            class="en"
+            src="img/en-phone.jpg"
+            width="924"
+            height="2000"
+            loading="lazy"
+            alt="The cockpit on a phone in the dark theme with navigation at the bottom"
+          />
+          <figcaption>
+            <b><span class="de">Smartphone</span><span class="en">Phone</span></b>
+            <span class="de">Als App installierbar, auch dunkel.</span>
+            <span class="en">Installable as an app, dark mode too.</span>
+          </figcaption>
+        </figure>
+        <figure class="shot g-reader">
+          <img
+            class="de"
+            src="img/de-reader.jpg"
+            width="2000"
+            height="1250"
+            loading="lazy"
+            alt="Leseansicht eines archivierten Artikels über Sauerteig mit gelben, grünen und blauen Markierungen"
+          />
+          <img
+            class="en"
+            src="img/en-reader.jpg"
+            width="2000"
+            height="1250"
+            loading="lazy"
+            alt="Reader view of an archived article about sourdough with yellow, green and blue highlights"
+          />
+          <figcaption>
+            <b><span class="de">Leseansicht</span><span class="en">Reader view</span></b>
+            <span class="de">Ohne Werbung, mit Markierungen in Farbe.</span>
+            <span class="en">No ads, with highlights in color.</span>
+          </figcaption>
+        </figure>
+        <figure class="shot g-search">
+          <img
+            class="de"
+            src="img/de-search.jpg"
+            width="2000"
+            height="1250"
+            loading="lazy"
+            alt="Suche nach tag:rezept is:unread mit drei Treffern"
+          />
+          <img
+            class="en"
+            src="img/en-search.jpg"
+            width="2000"
+            height="1250"
+            loading="lazy"
+            alt="Search for tag:recipe is:unread with three matches"
+          />
+          <figcaption>
+            <b><span class="de">Suche</span><span class="en">Search</span></b>
+            <span class="de"
+              ><code>tag:rezept is:unread</code> – Operatoren und Filter kombinieren.</span
+            >
+            <span class="en"
+              ><code>tag:recipe is:unread</code> – combine operators and filters.</span
+            >
+          </figcaption>
+        </figure>
       </div>
     </div>
   </section>
