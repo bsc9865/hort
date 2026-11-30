@@ -1,0 +1,332 @@
+# Hort administrator guide
+
+This guide is for the person who installs and runs a Hort server – for themselves, a family or a
+team. Using Hort is covered in the [user guide](user-guide.md).
+
+---
+
+## Contents
+
+1. [What you need](#1-what-you-need)
+2. [Installation](#2-installation)
+3. [HTTPS and your own domain](#3-https-and-your-own-domain)
+4. [Configuration reference](#4-configuration-reference)
+5. [Users and access](#5-users-and-access)
+6. [E-mail: password reset, digests, save by e-mail](#6-e-mail-password-reset-digests-save-by-e-mail)
+7. [Archiving and fetching pages](#7-archiving-and-fetching-pages)
+8. [AI (optional)](#8-ai-optional)
+9. [Backups and restore](#9-backups-and-restore)
+10. [Updates](#10-updates)
+11. [Integrations](#11-integrations)
+12. [Security checklist](#12-security-checklist)
+13. [Monitoring and troubleshooting](#13-monitoring-and-troubleshooting)
+
+---
+
+## 1. What you need
+
+- A computer that runs **Docker with Compose**: a Linux server or VPS, a NAS (Synology, QNAP,
+  Unraid …), a Raspberry Pi 4/5 (64-bit) or any desktop. The image is built for amd64 and arm64.
+- **Memory**: about 150 MB for Hort itself; archiving starts a headless browser for a few
+  seconds per page (plan 1 GB RAM in total; 2 GB if several people save a lot at once).
+- **Disk**: without archiving the database stays small (a few MB per thousand bookmarks). With
+  archiving, plan roughly 1–3 MB per page (copy, screenshot, searchable text); uploads count
+  fully. These are rough values – check `docker system df -v` after a few weeks.
+- No other services: the database (SQLite), search, job queue and archiver are built in. E-mail
+  and AI are optional and use servers you already have.
+
+---
+
+## 2. Installation
+
+### With Docker Compose
+
+```sh
+git clone https://github.com/bsc9865/hort.git
+cd hort
+docker compose up -d
+```
+
+Open `http://<server>:3000` and create the first account – **it becomes the administrator**.
+Registration closes automatically afterwards; further people join with invite links (see
+[section 5](#5-users-and-access)).
+
+From the first release on, a ready-made image exists: in `docker-compose.yml` replace
+`build: .` with `image: ghcr.io/bsc9865/hort:1` (stays on version 1.x) and start with
+`docker compose up -d`.
+
+### Where your data lives
+
+Everything is in one Docker volume, `hort-data`, mounted at `/data`:
+
+| Path            | Content                                        |
+| --------------- | ---------------------------------------------- |
+| `/data/hort.db` | the database (all users, bookmarks, settings)  |
+| `/data/archive` | archived page copies, screenshots, PDFs        |
+| `/data/assets`  | cached favicons and preview images             |
+| `/data/uploads` | uploaded files (images, PDFs, other files)     |
+| `/data/backups` | automatic backups, if the local folder is used |
+
+The container runs as an unprivileged user with a read-only file system; it writes only to
+`/data` and `/tmp`.
+
+---
+
+## 3. HTTPS and your own domain
+
+For use outside your home network (and for installing Hort as an app on phones) Hort needs
+HTTPS. Put a reverse proxy in front that handles certificates, forward to port 3000 and set:
+
+```sh
+PUBLIC_URL=https://hort.example.org
+TRUST_PROXY=true   # only if the proxy sets X-Forwarded-* headers
+```
+
+Put these in a `.env` file next to `docker-compose.yml`, then `docker compose up -d`.
+
+**Caddy** (automatic Let's Encrypt certificates):
+
+```
+hort.example.org {
+  reverse_proxy localhost:3000
+}
+```
+
+**nginx** (excerpt):
+
+```nginx
+server {
+  server_name hort.example.org;
+  client_max_body_size 30m;   # uploads (25 MB by default) plus overhead
+  location / {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+}
+```
+
+Traefik and others work the same way. Only reachable at home? A VPN such as WireGuard or
+Tailscale avoids opening Hort to the internet at all.
+
+---
+
+## 4. Configuration reference
+
+All settings are environment variables (in `docker-compose.yml` or `.env`). Most settings that
+concern people – e-mail, AI, backups, registration – are made in the web app instead.
+
+| Variable                 | Default            | Purpose                                                                                        |
+| ------------------------ | ------------------ | ---------------------------------------------------------------------------------------------- |
+| `HORT_PORT`              | `3000`             | Port on the host.                                                                              |
+| `PUBLIC_URL`             | –                  | Public address, e.g. `https://hort.example.org`. Needed for secure cookies and links in mails. |
+| `TRUST_PROXY`            | `false`            | Trust `X-Forwarded-*` from your reverse proxy (client IPs for rate limits, HTTPS detection).   |
+| `TZ`                     | `UTC`              | Time zone for scheduled backups and digests, e.g. `Europe/Berlin`.                             |
+| `ARCHIVE`                | `true`             | Archive pages with the bundled headless Chromium. `false` turns archiving off.                 |
+| `LINK_CHECK`             | `true`             | Check saved links for dead pages in the background.                                            |
+| `ALLOW_PRIVATE_NETWORKS` | `false`            | Allow fetching pages in private networks (home-lab wiki, NAS). Off protects against SSRF.      |
+| `AI_DISABLED`            | `false`            | `true` removes all AI features and their interface for good.                                   |
+| `UPLOAD_MAX_MB`          | `25`               | Largest file upload in MB.                                                                     |
+| `WAYBACK_API_URL`        | archive.org        | Wayback Machine lookup endpoint (only used if people opt in).                                  |
+| `DATA_DIR`               | `/data`            | Data directory inside the container.                                                           |
+| `PORT` / `HOST`          | `3000` / `0.0.0.0` | Port and bind address inside the container.                                                    |
+
+---
+
+## 5. Users and access
+
+**Settings → Users** (administrators only):
+
+- **Registration**: open ("anyone who knows the address can register") or closed. Closed is the
+  default after the first account.
+- **Invite links**: choose the role (user or admin) and how many days the link is valid. Each
+  link works once and also while registration is closed. Copy it right away – it is shown only
+  once – and send it to the person.
+- **Roles**: users manage their own data; admins additionally manage users and the
+  instance-wide settings (e-mail, AI, backups, mailbox).
+- **Password reset link**: for someone who forgot their password (single use, time-limited).
+  With e-mail set up, people can also use "Forgot your password?" themselves.
+- **Delete** an account with all its data (cannot be undone).
+
+Every account is separate: libraries are private unless people share collections with each
+other.
+
+### Two-factor sign-in
+
+People turn it on themselves (**Settings → Two-factor sign-in**). If someone lost both phone and
+recovery codes, turn it off for their account:
+
+```sh
+docker compose exec hort node dist/scripts/reset-two-factor.js person@example.org
+```
+
+---
+
+## 6. E-mail: password reset, digests, save by e-mail
+
+All optional.
+
+### Sending (SMTP)
+
+**Settings → E-mail (for everyone on this instance)**: SMTP server, port, encryption, user name,
+password and sender (e.g. `Hort <hort@example.org>`), then **Send me a test mail**. This enables
+"Forgot your password?" and the daily or weekly digests people choose under **Settings →
+Notifications**. Set `PUBLIC_URL`, otherwise links in mails cannot point to your server.
+
+### Saving by e-mail (IMAP)
+
+**Settings → Save by e-mail (mailbox)**: a mailbox Hort checks every few minutes – IMAP server,
+TLS, user name, password, folder and the **mailbox address** without "+" (e.g.
+`hort@example.org`). Each person then gets a secret address like `hort+3f9c…@example.org`
+under **Settings → Save by e-mail**; links in mails sent to it are saved to their library.
+Your mail provider must deliver "plus addresses" to the mailbox (most do). Use a mailbox only
+for Hort: processed mails are marked as read.
+
+---
+
+## 7. Archiving and fetching pages
+
+- The image contains a headless Chromium; it only runs while a page is archived. `ARCHIVE=false`
+  turns archiving off (people then keep links without copies).
+- Each person decides in **Settings → Archive** whether new bookmarks are archived, whether a
+  PDF is made, and which domains are never archived; pages asking not to be archived
+  (`noarchive`) can be skipped.
+- Hort fetches titles, icons and pages **on the server**, never from people's browsers. For
+  safety it refuses addresses in private networks; set `ALLOW_PRIVATE_NETWORKS=true` if people
+  save intranet pages.
+- Requests have timeouts and size limits; the dead link checker spreads its work over time.
+- **Wayback Machine**: people can opt in to look up dead links there; nothing is sent to
+  archive.org otherwise.
+
+---
+
+## 8. AI (optional)
+
+AI is off until you switch it on, and every feature only makes suggestions. Recommended: a
+local model server such as [Ollama](https://ollama.com) next to Hort, so no data leaves your
+server. Any OpenAI-compatible service works with your own key.
+
+1. Run Ollama (e.g. as a second service in `docker-compose.yml`) and pull the models, e.g.
+   `nomic-embed-text` for search and a small chat model for tags and summaries.
+2. **Settings → AI (for everyone on this instance)**: provider, address (e.g.
+   `http://ollama:11434`), API key if needed, models → **Test connection** → **Switch AI on**.
+3. People can turn single features off for themselves.
+
+`AI_DISABLED=true` removes all AI permanently. Details: [AI guide](ai.md).
+
+---
+
+## 9. Backups and restore
+
+### Automatic backups
+
+**Settings → Automatic backups**: daily or weekly at a chosen time (server time zone `TZ`),
+keep the last N, destination:
+
+- a **folder** in the container (default: `/data/backups` – inside the same volume, so also copy
+  it elsewhere),
+- **WebDAV** (Nextcloud, NAS),
+- **S3-compatible** storage (AWS, MinIO, Garage, Backblaze …).
+
+Each backup is one ZIP with a consistent copy of the database, one JSON export per user and the
+uploaded files. **Archived pages and cached images are not included** (they can be large) – for
+those, back up the whole volume (below) from time to time, or let people archive again.
+
+### Backing up the whole volume
+
+```sh
+docker compose stop hort
+docker run --rm -v hort_hort-data:/data -v "$PWD":/backup debian:trixie-slim \
+  tar czf /backup/hort-data-$(date +%F).tar.gz -C /data .
+docker compose start hort
+```
+
+(The volume name is `<folder>_hort-data`; `docker volume ls` shows it.)
+
+### Restore
+
+- **Whole server from a backup ZIP**: stop Hort, put `hort.db` from the ZIP into the volume
+  (delete `hort.db-wal` and `hort.db-shm` there), copy the ZIP's `uploads` folder to
+  `/data/uploads`, start Hort. Step by step: [backup guide](backup.md).
+- **Whole server from a volume archive**: stop Hort, unpack the archive into an empty volume,
+  start Hort.
+- **One person**: they sign in (on any Hort server) and import `exports/<email>.json` under
+  **Settings → Import**. Uploaded files are only linked again when the account already has them
+  (a security measure); copy them back with a whole-server restore if needed.
+
+Test a restore once on a second machine – a backup that was never restored is a hope, not a
+backup.
+
+---
+
+## 10. Updates
+
+Database migrations run automatically on start; your data stays in the volume.
+
+With the ready-made image:
+
+```sh
+docker compose pull && docker compose up -d
+```
+
+When building from source:
+
+```sh
+git pull && docker compose up -d --build
+```
+
+Read the [changelog](../CHANGELOG.md) before a new major version (2.0, 3.0 …). Make a backup
+before updating; going back to an older version after a migration is not supported.
+
+---
+
+## 11. Integrations
+
+- **API**: everything the web app does is available as a REST API with an OpenAPI reference at
+  `/api-docs` on your server. People create **API tokens** (read or write) in their settings.
+  See [API guide](api.md).
+- **Webhooks**: per person, for bookmark created/updated/deleted ([webhooks](webhooks.md)).
+- **MCP**: AI assistants (Claude, ChatGPT and others) can search and add bookmarks with a token
+  ([MCP guide](mcp.md)).
+- **Floccus**: browser bookmark sync across browsers via Hort's WebDAV endpoint `/dav/`
+  ([Floccus guide](floccus.md)).
+- **RSS** feeds of collections and **public share links**.
+- **Browser extension** for Chrome, Edge and Firefox ([extension guide](extension.md)).
+
+---
+
+## 12. Security checklist
+
+- [ ] Run Hort behind HTTPS (`PUBLIC_URL` set) or only inside a VPN.
+- [ ] Keep registration closed; invite people with links.
+- [ ] Ask admins to turn on two-factor sign-in.
+- [ ] Set up automatic backups to a second place (WebDAV or S3), and test a restore.
+- [ ] Keep `ALLOW_PRIVATE_NETWORKS=false` unless people need intranet pages.
+- [ ] Update regularly (`docker compose pull && docker compose up -d`).
+- [ ] Use a dedicated mailbox for "save by e-mail".
+
+Built in: passwords hashed with Argon2id, rate limits on sign-in, password reset and public
+links, scoped and revocable API tokens, a strict Content Security Policy, request size limits,
+protection against server-side request forgery, no third-party requests from browsers, no
+telemetry. Report security issues as described in [SECURITY.md](../SECURITY.md).
+
+---
+
+## 13. Monitoring and troubleshooting
+
+- **Health**: `GET /api/health` returns `{"status":"ok","version":"…"}`; the container has a
+  built-in health check (`docker compose ps` shows "healthy").
+- **Logs**: `docker compose logs -f hort` (JSON lines; failed background jobs are logged with
+  their type).
+
+| Problem                                   | Likely cause and fix                                                                                         |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Signing in fails behind a proxy           | `PUBLIC_URL` does not match the address in the browser, or `TRUST_PROXY` is missing.                         |
+| "Install app" is missing                  | The page is not served over HTTPS (localhost is the exception).                                              |
+| Pages are not archived                    | `ARCHIVE=false`, the site blocks automated browsers, or too little memory; see the logs.                     |
+| Intranet pages show "address not allowed" | Set `ALLOW_PRIVATE_NETWORKS=true`.                                                                           |
+| No mails arrive                           | Check **Send me a test mail**; SMTP port/encryption; sender address allowed by your provider.                |
+| Save by e-mail does nothing               | Mailbox settings, plus addresses not delivered by the provider, or mails sent to the wrong secret address.   |
+| Uploads fail with "too large"             | `UPLOAD_MAX_MB`, and `client_max_body_size` in nginx.                                                        |
+| AI test fails                             | The address must be reachable from the Hort container (e.g. `http://ollama:11434` in the same compose file). |

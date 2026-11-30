@@ -1,0 +1,475 @@
+# Hort user guide
+
+This guide is for everyone who uses Hort day to day. Setting up and running a Hort server is
+covered in the [administrator guide](admin-guide.md).
+
+Hort brings four tools together:
+
+| Area        | What it is for                                                                      |
+| ----------- | ----------------------------------------------------------------------------------- |
+| **Cockpit** | Your start page: the links you use every day, in tabs, groups and columns.          |
+| **Library** | Everything you ever saved – with tags, collections, notes, search and the catalog.  |
+| **Archive** | A permanent copy of every page, a clean reader view, highlights.                    |
+| **Finder**  | One search for everything, from the web app, the browser's address bar or a hotkey. |
+
+Everything works with the keyboard; press <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd>
+on a Mac) anywhere to open the command palette.
+
+---
+
+## Contents
+
+1. [First steps](#1-first-steps)
+2. [Saving things](#2-saving-things)
+3. [The cockpit](#3-the-cockpit)
+4. [The library](#4-the-library)
+5. [Finding things](#5-finding-things)
+6. [Archive, reader and highlights](#6-archive-reader-and-highlights)
+7. [Keeping the library alive](#7-keeping-the-library-alive)
+8. [Rules: automatic tidying](#8-rules-automatic-tidying)
+9. [Sharing](#9-sharing)
+10. [AI features (optional)](#10-ai-features-optional)
+11. [The browser extension](#11-the-browser-extension)
+12. [On your phone and offline](#12-on-your-phone-and-offline)
+13. [Your data: import and export](#13-your-data-import-and-export)
+14. [Account and security](#14-account-and-security)
+15. [Keyboard shortcuts](#15-keyboard-shortcuts)
+16. [Questions and answers](#16-questions-and-answers)
+
+---
+
+## 1. First steps
+
+### Signing in
+
+Open the address of your Hort (your administrator gives it to you, e.g.
+`https://hort.example.org`). Sign in with e-mail and password, or create your account with the
+invite link you received. On the very first start of a new server, the first account created
+becomes the administrator.
+
+Forgot your password? Use **Forgot your password?** on the sign-in page (when your server can
+send e-mail), or ask your administrator for a reset link.
+
+### Language, theme and look
+
+**Settings** (top right, or <kbd>Ctrl</kbd>+<kbd>K</kbd> → "Go to settings"):
+
+- **Language**: English or German.
+- **Theme**: light, dark or following your system.
+- **Appearance**: accent color and more contrast; advanced users can add their own CSS
+  (**Custom CSS**; add `?nocss` to the address if something breaks).
+
+### Import what you already have
+
+Coming from your browser, Bookmark Ninja, Raindrop, Pocket, Pinboard, Linkwarden, Karakeep or
+another tool? **Settings → Import** takes their export file – see
+[section 13](#13-your-data-import-and-export). Folders become collections, tags and notes are
+kept, duplicates are merged.
+
+---
+
+## 2. Saving things
+
+### In the web app
+
+Press <kbd>N</kbd> or the **Add** button. Choose what to save:
+
+- **Link** – paste the address. Title, description, icon and preview image are fetched by the
+  server in the background; you can add tags, a note (Markdown), collections and a cockpit
+  group right away. If the address is already saved, Hort tells you instead of saving it twice.
+- **Note** – a title and Markdown text without a web address.
+- **File** – images, PDFs and other files (up to 25 MB unless your administrator changed it).
+  The text of PDFs becomes searchable; images get their main color measured, so
+  `color:blue` finds them.
+
+### With the browser extension
+
+The most comfortable way on a computer: click the Hort icon (or press
+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>) on any page and save it with tags, note and
+target. Details in [section 11](#11-the-browser-extension).
+
+### With the bookmarklet
+
+For browsers without the extension: **Settings → Bookmarklet** shows a button to drag into your
+bookmarks bar. Clicking it on any page opens a small save window.
+
+### From your phone
+
+- **Android**: install Hort as an app (see [section 12](#12-on-your-phone-and-offline)), then
+  use **Share → Hort** in any app.
+- **iPhone and iPad**: set up the "Save to Hort" Shortcut once, then use **Share → Save to
+  Hort**: [iOS Shortcut guide](ios-shortcut.md).
+
+### By e-mail
+
+If your administrator set up a mailbox, **Settings → Save by e-mail** shows your personal
+address. Forward or send any mail to it: every link in the mail is saved (the subject becomes
+the title when there is exactly one link). **New address** makes the old one stop working.
+
+---
+
+## 3. The cockpit
+
+The cockpit is your start page (the first page after signing in, and optionally your browser's
+new-tab page). It is made of **tabs** → **groups** → **links**. Links in the cockpit are your
+library bookmarks, not copies: change a title in one place and it changes everywhere.
+
+### Building your cockpit
+
+- **New tab** – name, color and 1 to 6 columns.
+- **New group** inside a tab – name, color and column.
+- **Add link** in a group – paste an address or pick one already saved.
+- Starting from an import? **Create from collections** turns collections into tabs,
+  sub-collections into groups and their bookmarks into links. Your collections stay unchanged.
+
+### Arranging
+
+- **Drag and drop** links within and between groups, groups between columns, and tabs in the
+  tab bar. Drop a link on another tab to move it there.
+- Without a mouse: each link, group and tab has **Move** controls (up/down, other group,
+  position) in its edit dialog.
+- **Order of links** per group: manual or alphabetical.
+- Colors for tabs, groups and single links.
+
+### Using it
+
+- Click a link to open it (Hort counts the visit if you allow it, see
+  [section 7](#7-keeping-the-library-alive)).
+- Press <kbd>F</kbd> to filter: type a few letters, <kbd>Enter</kbd> opens the first match,
+  <kbd>Esc</kbd> clears. Matches in other tabs are shown with a jump link.
+- Many tabs? The tab bar scrolls; **All tabs** lists them with a search.
+
+Deleting a tab or group never deletes bookmarks – they stay in your library.
+
+---
+
+## 4. The library
+
+**Library** shows everything you saved, newest first. Switch between **list** and **cards**
+(with preview images) under **Layout**.
+
+### Views
+
+- **Library** – your active bookmarks.
+- **Catalog** – a quiet place for links you rarely need but want to keep. They do not clutter
+  the library or the cockpit, but search still finds them. One click moves a bookmark into the
+  catalog and back (**Back to cockpit** restores its cockpit places).
+- **Trash** – deleted bookmarks, restorable; emptied automatically after the number of days you
+  choose in **Settings → Trash**.
+
+### Editing a bookmark
+
+Open its menu and choose **Edit**: title, address, description, note (Markdown with preview),
+tags, collections, read state (Unread / Reading / Read), pinned, reminder date. The detail area
+also shows its cockpit places, archive state, link check result and highlights.
+
+### Tags
+
+- Type a tag and pick from the suggestions; new tags are created as you go.
+- Tags can be **nested** (a tag inside another tag) and have colors; `tag:dev` also finds the
+  bookmarks of its child tags.
+- **Tags** page (<kbd>Ctrl</kbd>+<kbd>K</kbd> → "Manage tags"): rename, nest, color, **merge**
+  two tags into one, delete – with undo.
+
+### Collections
+
+Collections are folders that can be nested and – unlike folders – a bookmark can be in several
+of them. Create them in the sidebar, give them an icon and a color, and drag bookmarks onto
+them. **Smart lists** are collections defined by a search (e.g. `tag:recipe is:unread`) and
+fill themselves.
+
+### Doing many things at once
+
+**Select** above any list, tick bookmarks (Shift+click for a range) and then add, remove or
+replace tags, move them to a collection, send them to the catalog or the trash. Every bulk
+change can be **undone** from the message that follows.
+
+### Duplicates
+
+<kbd>Ctrl</kbd>+<kbd>K</kbd> → "Find duplicates" lists bookmarks with the same address (even
+when written differently, e.g. with tracking parameters). **Merge** keeps one and combines tags,
+notes and collections of all.
+
+### Dead links
+
+Hort checks your links in the background (you can switch it off in **Settings → Dead links**).
+Broken links get a badge; for those, Hort offers the **archived copy** – and, if you allow it,
+a copy from the Wayback Machine. Links that moved elsewhere show the new address with **Use new
+address**. "Show broken links" lists them all.
+
+### Reminders
+
+Give a bookmark a **reminder date** and it resurfaces on that day under **Rediscover** (and in
+your e-mail digest if you chose one).
+
+---
+
+## 5. Finding things
+
+### The search box
+
+Press <kbd>/</kbd> to jump to the search box. Hort searches titles, addresses, descriptions,
+notes, tags – and the full text of archived pages and uploaded PDFs. The beginning of a word is
+enough (`typ` finds "TypeScript"); umlauts and accents do not matter.
+
+Narrow it down with **operators** (combine as many as you like; put a `-` in front to exclude):
+
+| Operator                                | Finds                                                 |
+| --------------------------------------- | ----------------------------------------------------- |
+| `"exact phrase"`                        | the words in this order                               |
+| `-word`                                 | without this word                                     |
+| `tag:dev` · `tag:"mail client"`         | with this tag (and its sub-tags)                      |
+| `in:Work` · `in:"Work / Tools"`         | in this collection (and its sub-collections)          |
+| `site:github.com`                       | from this site, including subdomains                  |
+| `url:docs`                              | with this part in the address                         |
+| `is:unread` · `is:read` · `is:pinned`   | by read state, pinned                                 |
+| `is:catalog` · `is:trashed`             | in the catalog / in the trash                         |
+| `is:broken` · `is:redirect`             | dead or moved links                                   |
+| `is:archived`                           | with an archived copy                                 |
+| `is:reminder` · `is:due`                | with a reminder / whose reminder date has come        |
+| `is:watched` · `is:changed`             | watched pages / pages that changed                    |
+| `type:note` · `type:pdf` · `type:image` | by type (link, note, image, pdf, file)                |
+| `after:2024-01-01` · `before:30d`       | saved after/before a date or a time ago               |
+| `opened:30d` · `-opened:6m` · `opens:5` | opened recently / not for 6 months / at least 5 times |
+| `is:unopened`                           | never opened                                          |
+| `archive:only` · `archive:no`           | words only in archived page text / only elsewhere     |
+| `color:blue` (German: `farbe:blau`)     | images by their main color                            |
+| `source:email`                          | saved by e-mail (also `extension`, `import`, `api` …) |
+
+The full list: [search syntax](search.md). If your administrator switched on AI, search also
+understands meaning ("articles about sleeping better" finds pages that never use those words),
+and **Similar** on any bookmark finds related ones.
+
+### Command palette
+
+<kbd>Ctrl</kbd>+<kbd>K</kbd> opens a box for everything: go to any page, open a collection or
+cockpit tab, find a bookmark and open it, change theme or language, run actions.
+
+### From the browser
+
+With the extension:
+
+- type `hort` and a space in the address bar, then your search;
+- or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> for a quick-find window.
+
+---
+
+## 6. Archive, reader and highlights
+
+### The archive
+
+Hort keeps a copy of every page you save (if you leave **Settings → Archive → Archive new
+bookmarks automatically** on): the complete page as one file, a **reader view**, a
+**screenshot** and optionally a **PDF**. Open it with **Archive** on a bookmark. When the
+original disappears, your copy stays. You can exclude domains (e.g. your bank) and let pages
+that ask not to be archived be skipped.
+
+### Reader view
+
+**Read** opens the article without ads and clutter. Choose font, size (<kbd>+</kbd> /
+<kbd>-</kbd>), width and color theme. Hort remembers where you stopped and marks the article as
+read when you reach the end.
+
+### Highlights
+
+Select text in the reader and pick a color; add a note to a highlight if you like. Press
+<kbd>H</kbd> to see the highlights of the article. All highlights of all articles are on the
+**Highlights** page, searchable.
+
+With the extension you can also highlight **directly on the live page** – see
+[section 11](#11-the-browser-extension).
+
+### Review highlights
+
+**Review highlights** shows your highlights again at growing intervals (spaced repetition), so
+what you marked stays in your memory. Rate each card by how well you remembered it.
+
+### Page changes
+
+Turn on **Watch the page for changes** for a bookmark and Hort compares the page regularly.
+Changed pages get a badge and appear under **Rediscover → Changed pages**, with the changes
+shown side by side.
+
+---
+
+## 7. Keeping the library alive
+
+Bookmark collections tend to become graveyards. Hort helps against that – always as
+suggestions, nothing changes without you.
+
+- **Usage** (**Settings → Usage**): Hort can count when you open a bookmark (stored only on
+  your server). You can turn this off.
+- **Tidy up**: bookmarks you use often are suggested for the cockpit; those not opened for
+  months are suggested for the catalog.
+- **Rediscover**: due reminders, the next 7 days, **On this day** (what you saved on this date
+  in earlier years), random finds and changed pages.
+- **Tidy up tags and collections**: finds similar tags to merge, unused tags, empty
+  collections and addresses saved more than once, and proposes fixes you can accept one by one
+  (with undo).
+- **E-mail digest** (**Settings → Notifications**, if your server sends e-mail): a daily or
+  weekly mail with due reminders and rediscoveries.
+
+---
+
+## 8. Rules: automatic tidying
+
+**Rules** (<kbd>Ctrl</kbd>+<kbd>K</kbd> → "Open rules") do routine work for you:
+
+- **When**: on save, or on a schedule.
+- **If**: a search query – any of the operators from [section 5](#5-finding-things), e.g.
+  `site:github.com`, `url:recipe`, `"release notes"`, `source:email`, `type:pdf`.
+- **Then** (up to ten actions): add or remove tags, add to or move to a collection, add to a
+  cockpit group, archive the page, move to the catalog, mark as read, pin.
+
+The **preview** shows which bookmarks a rule would affect before you save it. **Run now**
+applies it to existing bookmarks – with undo. Examples: [rules guide](rules.md).
+
+---
+
+## 9. Sharing
+
+- **Public link** for a collection or a cockpit tab: read-only, optionally with a password and
+  an expiry date. Manage all links under **Settings → Shared links**.
+- **Share with people** (in a collection's edit dialog) for other accounts on the same server:
+  viewers read; editors also add, change and remove; admins also manage the people. Shared
+  collections appear under **Shared with me**.
+- **RSS feed** for a collection or smart list, to follow it in any feed reader.
+
+---
+
+## 10. AI features (optional)
+
+AI is off unless your administrator switched it on – and even then it only **suggests**; you
+decide. It runs on a model your administrator chose, often entirely on your own server.
+
+- **Semantic search** and **Similar**: search by meaning.
+- **Suggested tags** on new bookmarks: accept or reject with one click. Hort learns from your
+  decisions.
+- **Summary** of an archived article, on request.
+- **Ask your library**: ask a question in your own words; the answer cites the bookmarks it is
+  based on.
+- **Sort into collections**: proposals where bookmarks without a collection could go.
+
+Turn any of these off for yourself under **Settings → AI features**.
+
+---
+
+## 11. The browser extension
+
+Available for Chrome, Edge and Firefox (installation: [extension guide](extension.md)). On first
+use, enter your Hort address and an API token (**Settings → API tokens → New token**).
+
+| Feature                     | How                                                                                                          |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Save the current page       | Toolbar icon or <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>; tags, note, collection, cockpit group, catalog |
+| "Already saved"             | The popup shows it and lets you edit the existing bookmark instead                                           |
+| Save all tabs of a window   | **Save all tabs**, optionally into a new collection                                                          |
+| Restore a session           | Opens all bookmarks of a collection as tabs in a new window                                                  |
+| Quick find                  | `hort` + space in the address bar, or <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>                           |
+| Highlight on the page       | **Highlight on this page**, select text, **Highlight in Hort**                                               |
+| Sync with browser bookmarks | Options page: keeps one browser folder and one collection the same                                           |
+| Cockpit as new tab          | Install the "Hort – cockpit new tab" variant                                                                 |
+
+**Sync with browser bookmarks**: new bookmarks go to the other side; one deleted in the browser
+only leaves the collection (it stays in Hort); one removed from the collection disappears from
+the browser folder. Runs every 15 minutes and after changes. To sync your whole bookmark tree
+across browsers, use [Floccus](floccus.md).
+
+---
+
+## 12. On your phone and offline
+
+Hort adapts to small screens (navigation at the bottom, large touch targets).
+
+- **Install as an app**: **Settings → App → Install** (Android, Chrome, Edge), or in Safari
+  **Share → Add to Home Screen** (iPhone, iPad).
+- **Read offline**: **Settings → Read offline** keeps your pinned and unread articles (up to 100) on this device. Without a connection, open **Read articles kept offline** or go to
+  `/offline`. They are deleted when you sign out.
+
+---
+
+## 13. Your data: import and export
+
+Your data belongs to you – you can take all of it with you at any time.
+
+### Import (Settings → Import)
+
+Hort recognizes the format by itself:
+
+| From                                     | File                                                |
+| ---------------------------------------- | --------------------------------------------------- |
+| Chrome, Firefox, Safari, Edge            | exported bookmarks (HTML)                           |
+| Bookmark Ninja and most other tools      | HTML export                                         |
+| Raindrop.io                              | CSV                                                 |
+| Pocket                                   | CSV/ZIP or HTML                                     |
+| Pinboard, Linkwarden, Karakeep, Omnivore | JSON (Omnivore also ZIP)                            |
+| Instapaper                               | CSV                                                 |
+| X/Twitter, Reddit, YouTube (Takeout)     | archive files (bookmarks, saved posts, Watch later) |
+| Hacker News                              | **Fetch favorites** with your user name             |
+| Hort                                     | JSON export (complete restore)                      |
+
+Importing twice does not create duplicates. Details: [import guide](import.md).
+
+### Export (Settings → Export)
+
+- **HTML** – for any browser or bookmark tool.
+- **JSON** – everything Hort knows (tags, collections, cockpit, notes, highlights, rules …);
+  the complete backup of your account.
+- **CSV** – for spreadsheets.
+- **Markdown** and **Obsidian** – one note per bookmark, with highlights.
+
+---
+
+## 14. Account and security
+
+- **Two-factor sign-in** (**Settings → Two-factor sign-in**): a 6-digit code from an
+  authenticator app after the password. Keep the ten recovery codes somewhere safe.
+- **API tokens** (**Settings → API tokens**): for the extension, scripts, Floccus and AI
+  assistants (MCP). Give each its own token, choose **Read only** or **Read and write**, and revoke it when
+  no longer needed.
+- **Webhooks**: notify other services when bookmarks are created, changed or deleted.
+- Hort loads nothing from third parties in your browser: icons and previews are fetched by your
+  server.
+
+---
+
+## 15. Keyboard shortcuts
+
+| Keys                                         | Where                   | Action                     |
+| -------------------------------------------- | ----------------------- | -------------------------- |
+| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd>  | everywhere              | command palette            |
+| <kbd>/</kbd>                                 | everywhere              | jump to search             |
+| <kbd>N</kbd>                                 | everywhere              | add bookmark, note or file |
+| <kbd>F</kbd>                                 | cockpit                 | filter links               |
+| <kbd>Enter</kbd> / <kbd>Esc</kbd>            | cockpit filter          | open first match / clear   |
+| <kbd>H</kbd>                                 | reader                  | show highlights            |
+| <kbd>+</kbd> / <kbd>-</kbd>                  | reader                  | larger / smaller text      |
+| <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | browser (extension)     | save the current page      |
+| <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> | browser (extension)     | quick find                 |
+| `hort` + space                               | address bar (extension) | search Hort                |
+
+Every button and dialog can be reached with <kbd>Tab</kbd>, <kbd>Enter</kbd> and the arrow keys.
+
+---
+
+## 16. Questions and answers
+
+**Does deleting a cockpit tab delete my bookmarks?** No. Tabs and groups only arrange
+bookmarks; they stay in the library.
+
+**What is the difference between catalog and trash?** The catalog keeps links you want but
+rarely use; the trash is for links you want to get rid of and is emptied automatically.
+
+**A page was not archived.** Some pages block automated visits or ask not to be archived. Try
+**Archive again**; if it keeps failing, the reader view and screenshot may be unavailable for
+that site.
+
+**Why is the title empty right after saving?** The server fetches title and preview in the
+background; they appear within seconds.
+
+**Can others see my bookmarks?** Only what you share. The app shows administrators accounts,
+not libraries – but whoever runs the server can technically reach the database and the
+backups, so use a Hort run by someone you trust (or run your own).
+
+**How do I get everything out?** **Settings → Export → JSON** (complete) or HTML (for other
+tools).

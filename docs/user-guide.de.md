@@ -1,0 +1,495 @@
+# Hort – Benutzerhandbuch
+
+Dieses Handbuch ist für alle, die Hort im Alltag nutzen. Wie man einen Hort-Server einrichtet
+und betreibt, steht im [Administrationshandbuch](admin-guide.de.md).
+_English version: [user-guide.md](user-guide.md)._
+
+Hort vereint vier Werkzeuge:
+
+| Bereich        | Wofür                                                                                         |
+| -------------- | --------------------------------------------------------------------------------------------- |
+| **Cockpit**    | Deine Startseite: die Links, die du täglich brauchst, in Tabs, Gruppen und Spalten.           |
+| **Bibliothek** | Alles, was du je gespeichert hast – mit Tags, Sammlungen, Notizen, Suche und Katalog.         |
+| **Archiv**     | Eine dauerhafte Kopie jeder Seite, eine aufgeräumte Leseansicht, Markierungen.                |
+| **Finder**     | Eine Suche für alles – in der Web-App, in der Adresszeile des Browsers oder per Tastenkürzel. |
+
+Alles lässt sich mit der Tastatur bedienen; <kbd>Strg</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd>
+auf dem Mac) öffnet überall die Befehlspalette.
+
+---
+
+## Inhalt
+
+1. [Erste Schritte](#1-erste-schritte)
+2. [Speichern](#2-speichern)
+3. [Das Cockpit](#3-das-cockpit)
+4. [Die Bibliothek](#4-die-bibliothek)
+5. [Finden](#5-finden)
+6. [Archiv, Leseansicht und Markierungen](#6-archiv-leseansicht-und-markierungen)
+7. [Die Bibliothek lebendig halten](#7-die-bibliothek-lebendig-halten)
+8. [Regeln: automatisch aufräumen](#8-regeln-automatisch-aufräumen)
+9. [Teilen](#9-teilen)
+10. [KI-Funktionen (optional)](#10-ki-funktionen-optional)
+11. [Die Browser-Erweiterung](#11-die-browser-erweiterung)
+12. [Auf dem Smartphone und offline](#12-auf-dem-smartphone-und-offline)
+13. [Deine Daten: Import und Export](#13-deine-daten-import-und-export)
+14. [Konto und Sicherheit](#14-konto-und-sicherheit)
+15. [Tastenkürzel](#15-tastenkürzel)
+16. [Fragen und Antworten](#16-fragen-und-antworten)
+
+---
+
+## 1. Erste Schritte
+
+### Anmelden
+
+Öffne die Adresse deines Hort (du bekommst sie von deinem Administrator, z. B.
+`https://hort.example.org`). Melde dich mit E-Mail und Passwort an oder lege dein Konto über den
+Einladungslink an, den du bekommen hast. Beim allerersten Start eines neuen Servers wird das
+erste Konto zum Administrator.
+
+Passwort vergessen? Nutze **Passwort vergessen?** auf der Anmeldeseite (wenn dein Server
+E-Mails versenden kann) oder bitte deinen Administrator um einen Link zum Zurücksetzen.
+
+### Sprache, Farbschema und Aussehen
+
+**Einstellungen** (oben rechts, oder <kbd>Strg</kbd>+<kbd>K</kbd> → „Zu den Einstellungen“):
+
+- **Sprache**: Deutsch oder Englisch.
+- **Farbschema**: hell, dunkel oder wie das System.
+- **Aussehen**: Akzentfarbe und **Mehr Kontrast**; Fortgeschrittene können eigenes CSS
+  hinterlegen (**Eigenes CSS**; geht etwas schief, hilft `?nocss` an der Adresse).
+
+### Übernehmen, was du schon hast
+
+Du kommst vom Browser, von Bookmark Ninja, Raindrop, Pocket, Pinboard, Linkwarden, Karakeep
+oder einem anderen Werkzeug? **Einstellungen → Import** nimmt deren Exportdatei – siehe
+[Abschnitt 13](#13-deine-daten-import-und-export). Ordner werden zu Sammlungen, Tags und
+Notizen bleiben erhalten, Duplikate werden zusammengeführt.
+
+---
+
+## 2. Speichern
+
+### In der Web-App
+
+Drücke <kbd>N</kbd> oder **Hinzufügen**. Wähle, was du speichern willst:
+
+- **Link** – Adresse einfügen. Titel, Beschreibung, Symbol und Vorschaubild holt der Server im
+  Hintergrund; Tags, eine Notiz (Markdown), Sammlungen und eine Cockpit-Gruppe kannst du gleich
+  mitgeben. Ist die Adresse schon gespeichert, sagt Hort dir das, statt sie doppelt anzulegen.
+- **Notiz** – Titel und Markdown-Text ohne Web-Adresse.
+- **Datei** – Bilder, PDFs und andere Dateien (bis 25 MB, sofern dein Administrator nichts
+  anderes eingestellt hat). Der Text von PDFs wird durchsuchbar; bei Bildern wird die
+  Hauptfarbe gemessen, sodass `farbe:blau` sie findet.
+
+### Mit der Browser-Erweiterung
+
+Am Computer der bequemste Weg: Auf jeder Seite das Hort-Symbol anklicken (oder
+<kbd>Alt</kbd>+<kbd>Umschalt</kbd>+<kbd>S</kbd>) und mit Tags, Notiz und Ziel speichern.
+Einzelheiten in [Abschnitt 11](#11-die-browser-erweiterung).
+
+### Mit dem Bookmarklet
+
+Für Browser ohne Erweiterung: **Einstellungen → Bookmarklet** zeigt einen Knopf, den du in die
+Lesezeichenleiste ziehst. Ein Klick darauf öffnet auf jeder Seite ein kleines Speicherfenster.
+
+### Vom Smartphone
+
+- **Android**: Hort als App installieren (siehe [Abschnitt 12](#12-auf-dem-smartphone-und-offline)),
+  dann in jeder App **Teilen → Hort**.
+- **iPhone und iPad**: einmal den Kurzbefehl „In Hort sichern“ einrichten, dann **Teilen → In
+  Hort sichern**: [Anleitung iOS-Kurzbefehl](ios-shortcut.md) (englisch).
+
+### Per E-Mail
+
+Hat dein Administrator ein Postfach eingerichtet, zeigt **Einstellungen → Speichern per E-Mail**
+deine persönliche Adresse. Leite eine Mail dorthin weiter oder schreibe an sie: Jeder Link in
+der Mail wird gespeichert (bei genau einem Link wird der Betreff zum Titel). **Neue Adresse**
+macht die alte unwirksam.
+
+---
+
+## 3. Das Cockpit
+
+Das Cockpit ist deine Startseite (die erste Seite nach dem Anmelden und auf Wunsch die
+Neuer-Tab-Seite deines Browsers). Es besteht aus **Tabs** → **Gruppen** → **Links**. Links im
+Cockpit sind deine Lesezeichen aus der Bibliothek, keine Kopien: Änderst du an einer Stelle
+den Titel, ändert er sich überall.
+
+### Das Cockpit aufbauen
+
+- **Neuer Tab** – Name, Farbe und 1 bis 6 Spalten.
+- **Neue Gruppe** in einem Tab – Name, Farbe und Spalte.
+- **Link hinzufügen** in einer Gruppe – Adresse einfügen oder ein schon gespeichertes
+  Lesezeichen wählen.
+- Frisch importiert? **Aus Sammlungen übernehmen** macht aus Sammlungen Tabs, aus
+  Untersammlungen Gruppen und aus deren Lesezeichen Links. Deine Sammlungen bleiben unverändert.
+
+### Anordnen
+
+- **Ziehen und Ablegen**: Links innerhalb und zwischen Gruppen, Gruppen zwischen Spalten, Tabs
+  in der Tab-Leiste. Ein Link, den du auf einen anderen Tab ziehst, landet dort.
+- Ohne Maus: Jeder Link, jede Gruppe und jeder Tab hat im Bearbeiten-Dialog **Verschieben**
+  (hoch/runter, andere Gruppe, Position).
+- **Reihenfolge der Links** je Gruppe: manuell oder alphabetisch.
+- Farben für Tabs, Gruppen und einzelne Links.
+
+### Benutzen
+
+- Ein Klick öffnet den Link (Hort zählt den Besuch, wenn du das erlaubst, siehe
+  [Abschnitt 7](#7-die-bibliothek-lebendig-halten)).
+- <kbd>F</kbd> filtert: ein paar Buchstaben tippen, <kbd>Enter</kbd> öffnet den ersten Treffer,
+  <kbd>Esc</kbd> leert den Filter. Treffer in anderen Tabs erscheinen mit einem Sprunglink.
+- Viele Tabs? Die Tab-Leiste scrollt; **Alle Tabs** listet sie mit Suche auf.
+
+Einen Tab oder eine Gruppe zu löschen löscht nie Lesezeichen – sie bleiben in der Bibliothek.
+
+---
+
+## 4. Die Bibliothek
+
+Die **Bibliothek** zeigt alles, was du gespeichert hast, das Neueste zuerst. Unter
+**Darstellung** wechselst du zwischen **Liste** und **Karten** (mit Vorschaubildern).
+
+### Ansichten
+
+- **Bibliothek** – deine aktiven Lesezeichen.
+- **Katalog** – ein ruhiger Ort für Links, die du selten brauchst, aber behalten willst. Sie
+  stören weder in der Bibliothek noch im Cockpit, die Suche findet sie trotzdem. Ein Klick
+  verschiebt ein Lesezeichen in den Katalog und zurück (**Zurück ins Cockpit** stellt seine
+  Cockpit-Plätze wieder her).
+- **Papierkorb** – gelöschte Lesezeichen, wiederherstellbar; wird nach der Anzahl Tage geleert,
+  die du unter **Einstellungen → Papierkorb** wählst.
+
+### Ein Lesezeichen bearbeiten
+
+Im Menü des Lesezeichens **Bearbeiten**: Titel, Adresse, Beschreibung, Notiz (Markdown mit
+Vorschau), Tags, Sammlungen, Lesestatus (Ungelesen / In Arbeit / Gelesen), angeheftet,
+Erinnerungsdatum. Der Detailbereich zeigt außerdem Cockpit-Plätze, Archivstatus, Ergebnis der
+Link-Prüfung und Markierungen.
+
+### Tags
+
+- Tag eintippen und aus den Vorschlägen wählen; neue Tags entstehen dabei automatisch.
+- Tags lassen sich **verschachteln** (ein Tag in einem anderen) und einfärben; `tag:dev` findet
+  auch die Lesezeichen der Unter-Tags.
+- Seite **Tags** (<kbd>Strg</kbd>+<kbd>K</kbd> → „Tags verwalten“): umbenennen, verschachteln,
+  einfärben, zwei Tags **zusammenführen**, löschen – mit Rückgängig.
+
+### Sammlungen
+
+Sammlungen sind Ordner, die sich verschachteln lassen – und anders als Ordner kann ein
+Lesezeichen in mehreren davon liegen. Leg sie in der Seitenleiste an, gib ihnen Symbol und
+Farbe und zieh Lesezeichen hinein. **Smart Lists** sind Sammlungen, die durch eine Suche
+festgelegt sind (z. B. `tag:rezept is:unread`) und sich selbst füllen.
+
+### Vieles auf einmal
+
+**Auswählen** über jeder Liste, Lesezeichen anhaken (Umschalt+Klick für einen Bereich) und dann
+Tags hinzufügen, entfernen oder ersetzen, in eine Sammlung verschieben, in den Katalog oder den
+Papierkorb legen. Jede Mehrfachänderung lässt sich in der folgenden Meldung **rückgängig**
+machen.
+
+### Duplikate
+
+<kbd>Strg</kbd>+<kbd>K</kbd> → „Duplikate finden“ listet Lesezeichen mit derselben Adresse
+(auch wenn sie unterschiedlich geschrieben ist, z. B. mit Tracking-Parametern).
+**Zusammenführen** behält eines und vereint Tags, Notizen und Sammlungen aller.
+
+### Tote Links
+
+Hort prüft deine Links im Hintergrund (abschaltbar unter **Einstellungen → Tote Links**).
+Kaputte Links bekommen ein Abzeichen; für sie bietet Hort die **archivierte Kopie** an – und,
+wenn du es erlaubst, eine Kopie aus der Wayback Machine. Links, die umgezogen sind, zeigen die
+neue Adresse mit **Neue Adresse übernehmen**. „Kaputte Links anzeigen“ listet alle.
+
+### Erinnerungen
+
+Gib einem Lesezeichen ein **Erinnerungsdatum**, und es taucht an diesem Tag unter
+**Wiederentdecken** wieder auf (und in deiner E-Mail-Zusammenfassung, wenn du eine gewählt hast).
+
+---
+
+## 5. Finden
+
+### Das Suchfeld
+
+<kbd>/</kbd> springt ins Suchfeld. Hort durchsucht Titel, Adressen, Beschreibungen, Notizen,
+Tags – und den Volltext archivierter Seiten und hochgeladener PDFs. Der Wortanfang genügt
+(`typ` findet „TypeScript“); Umlaute und Akzente spielen keine Rolle.
+
+Mit **Operatoren** grenzt du ein (beliebig kombinierbar; ein `-` davor schließt aus):
+
+| Operator                                | Findet                                                       |
+| --------------------------------------- | ------------------------------------------------------------ |
+| `"genaue Wortfolge"`                    | die Wörter in dieser Reihenfolge                             |
+| `-wort`                                 | ohne dieses Wort                                             |
+| `tag:dev` · `tag:"mail client"`         | mit diesem Tag (und seinen Unter-Tags)                       |
+| `in:Arbeit` · `in:"Arbeit / Tools"`     | in dieser Sammlung (und ihren Untersammlungen)               |
+| `site:github.com`                       | von dieser Website, inklusive Subdomains                     |
+| `url:docs`                              | mit diesem Teil in der Adresse                               |
+| `is:unread` · `is:read` · `is:pinned`   | nach Lesestatus, angeheftet                                  |
+| `is:catalog` · `is:trashed`             | im Katalog / im Papierkorb                                   |
+| `is:broken` · `is:redirect`             | tote oder umgezogene Links                                   |
+| `is:archived`                           | mit archivierter Kopie                                       |
+| `is:reminder` · `is:due`                | mit Erinnerung / Erinnerungsdatum erreicht                   |
+| `is:watched` · `is:changed`             | überwachte / geänderte Seiten                                |
+| `type:note` · `type:pdf` · `type:image` | nach Art (link, note, image, pdf, file)                      |
+| `after:2024-01-01` · `before:30d`       | gespeichert nach/vor einem Datum oder vor einer Zeitspanne   |
+| `opened:30d` · `-opened:6m` · `opens:5` | kürzlich geöffnet / seit 6 Monaten nicht / mindestens 5-mal  |
+| `is:unopened`                           | nie geöffnet                                                 |
+| `archive:only` · `archive:no`           | Wörter nur im Text archivierter Seiten / nur woanders        |
+| `farbe:blau` (englisch: `color:blue`)   | Bilder nach ihrer Hauptfarbe                                 |
+| `source:email`                          | per E-Mail gespeichert (auch `extension`, `import`, `api` …) |
+
+Die vollständige Liste: [Suchsyntax](search.md) (englisch). Hat dein Administrator die KI
+eingeschaltet, versteht die Suche auch die Bedeutung („Artikel über besseren Schlaf“ findet
+Seiten, die diese Wörter nie benutzen), und **Ähnliche** an jedem Lesezeichen findet verwandte.
+
+### Befehlspalette
+
+<kbd>Strg</kbd>+<kbd>K</kbd> öffnet ein Feld für alles: zu jeder Seite springen, eine Sammlung
+oder einen Cockpit-Tab öffnen, ein Lesezeichen finden und öffnen, Farbschema oder Sprache
+wechseln, Aktionen ausführen.
+
+### Aus dem Browser
+
+Mit der Erweiterung:
+
+- in der Adresszeile `hort` und ein Leerzeichen tippen, dann den Suchbegriff;
+- oder <kbd>Alt</kbd>+<kbd>Umschalt</kbd>+<kbd>F</kbd> für ein Schnellsuche-Fenster.
+
+---
+
+## 6. Archiv, Leseansicht und Markierungen
+
+### Das Archiv
+
+Hort bewahrt eine Kopie jeder gespeicherten Seite auf (wenn **Einstellungen → Archiv → Neue
+Lesezeichen automatisch archivieren** an ist): die komplette Seite als eine Datei, eine
+**Leseansicht**, einen **Screenshot** und auf Wunsch ein **PDF**. Du öffnest sie mit **Archiv**
+am Lesezeichen. Verschwindet das Original, bleibt deine Kopie. Du kannst Domains ausnehmen
+(z. B. deine Bank) und Seiten überspringen lassen, die nicht archiviert werden wollen.
+
+### Leseansicht
+
+**Lesen** öffnet den Artikel ohne Werbung und Ablenkung. Wähle Schrift, Größe (<kbd>+</kbd> /
+<kbd>-</kbd>), Breite und Farbschema. Hort merkt sich, wo du aufgehört hast, und markiert den
+Artikel als gelesen, wenn du das Ende erreichst.
+
+### Markierungen
+
+Text in der Leseansicht auswählen und eine Farbe wählen; auf Wunsch eine Notiz dazu schreiben.
+<kbd>H</kbd> zeigt die Markierungen des Artikels. Alle Markierungen aller Artikel stehen auf der
+Seite **Markierungen**, durchsuchbar.
+
+Mit der Erweiterung markierst du auch **direkt auf der Originalseite** – siehe
+[Abschnitt 11](#11-die-browser-erweiterung).
+
+### Markierungen wiederholen
+
+**Markierungen wiederholen** zeigt dir deine Markierungen in wachsenden Abständen erneut
+(Spaced Repetition), damit hängen bleibt, was du markiert hast. Bewerte jede Karte danach, wie
+gut du dich erinnert hast.
+
+### Seitenänderungen
+
+Schalte **Seite auf Änderungen überwachen** für ein Lesezeichen ein, und Hort vergleicht die
+Seite regelmäßig. Geänderte Seiten bekommen ein Abzeichen und erscheinen unter
+**Wiederentdecken → Geänderte Seiten**, mit den Änderungen nebeneinander.
+
+---
+
+## 7. Die Bibliothek lebendig halten
+
+Lesezeichensammlungen werden gern zum Friedhof. Hort hilft dagegen – immer als Vorschlag,
+nichts ändert sich ohne dich.
+
+- **Nutzung** (**Einstellungen → Nutzung**): Hort kann zählen, wann du ein Lesezeichen öffnest
+  (nur auf deinem Server gespeichert). Abschaltbar.
+- **Aufräumen**: Oft genutzte Lesezeichen werden fürs Cockpit vorgeschlagen, seit Monaten nicht
+  geöffnete für den Katalog.
+- **Wiederentdecken**: fällige Erinnerungen, die nächsten 7 Tage, **An diesem Tag** (was du an
+  diesem Datum in früheren Jahren gespeichert hast), Zufallsfunde und geänderte Seiten.
+- **Tags und Sammlungen aufräumen**: findet ähnliche Tags zum Zusammenführen, unbenutzte Tags,
+  leere Sammlungen und mehrfach gespeicherte Adressen und schlägt Lösungen vor, die du einzeln
+  annimmst (mit Rückgängig).
+- **Zusammenfassung per E-Mail** (**Einstellungen → Benachrichtigungen**, wenn dein Server
+  E-Mails versendet): täglich oder wöchentlich fällige Erinnerungen und Wiederentdecktes.
+
+---
+
+## 8. Regeln: automatisch aufräumen
+
+**Regeln** (<kbd>Strg</kbd>+<kbd>K</kbd> → „Regeln öffnen“) erledigen Routinearbeit für dich:
+
+- **Wann**: beim Speichern oder nach Zeitplan.
+- **Wenn**: eine Suchanfrage – alle Operatoren aus [Abschnitt 5](#5-finden), z. B.
+  `site:github.com`, `url:rezept`, `"release notes"`, `source:email`, `type:pdf`.
+- **Dann** (bis zu zehn Aktionen): Tags hinzufügen oder entfernen, zu einer Sammlung hinzufügen
+  oder in sie verschieben, zu einer Cockpit-Gruppe hinzufügen, die Seite archivieren, in den
+  Katalog verschieben, als gelesen markieren, anheften.
+
+Die **Vorschau** zeigt vor dem Speichern, welche Lesezeichen eine Regel treffen würde.
+**Jetzt ausführen** wendet sie auf vorhandene Lesezeichen an – mit Rückgängig. Beispiele:
+[Regeln](rules.md) (englisch).
+
+---
+
+## 9. Teilen
+
+- **Öffentlicher Link** für eine Sammlung oder einen Cockpit-Tab: nur lesend, wahlweise mit
+  Passwort und Ablaufdatum. Alle Links verwaltest du unter **Einstellungen → Geteilte Links**.
+- **Mit Personen teilen** (im Bearbeiten-Dialog einer Sammlung) für andere Konten auf demselben
+  Server: Betrachter lesen; Bearbeiter fügen außerdem hinzu, ändern und entfernen; Admins
+  verwalten zusätzlich die Personen. Geteilte Sammlungen erscheinen unter **Geteilt mit mir**.
+- **RSS-Feed** für eine Sammlung oder Smart List, um ihr in jedem Feedreader zu folgen.
+
+---
+
+## 10. KI-Funktionen (optional)
+
+KI ist aus, solange dein Administrator sie nicht einschaltet – und selbst dann **schlägt sie nur
+vor**; du entscheidest. Sie läuft mit einem Modell, das dein Administrator gewählt hat, oft
+vollständig auf deinem eigenen Server.
+
+- **Semantische Suche** und **Ähnliche**: Suche nach Bedeutung.
+- **Vorgeschlagene Tags** bei neuen Lesezeichen: mit einem Klick annehmen oder ablehnen. Hort
+  lernt aus deinen Entscheidungen.
+- **Zusammenfassung** eines archivierten Artikels, auf Knopfdruck.
+- **Frag deine Bibliothek**: Stell eine Frage in deinen Worten; die Antwort nennt die
+  Lesezeichen, auf denen sie beruht.
+- **Einsortieren (KI)**: Vorschläge, wohin Lesezeichen ohne Sammlung gehören könnten.
+
+Jede dieser Funktionen kannst du für dich unter **Einstellungen → KI-Funktionen** abschalten.
+
+---
+
+## 11. Die Browser-Erweiterung
+
+Für Chrome, Edge und Firefox (Installation: [Erweiterung](extension.md), englisch). Beim ersten
+Start gibst du deine Hort-Adresse und ein API-Token ein (**Einstellungen → API-Tokens → Token
+erstellen**).
+
+| Funktion                                | So geht's                                                                                                                       |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Aktuelle Seite speichern                | Symbol in der Symbolleiste oder <kbd>Alt</kbd>+<kbd>Umschalt</kbd>+<kbd>S</kbd>; Tags, Notiz, Sammlung, Cockpit-Gruppe, Katalog |
+| „Schon gespeichert“                     | Das Popup zeigt es und lässt dich stattdessen das vorhandene Lesezeichen bearbeiten                                             |
+| Alle Tabs eines Fensters speichern      | **Alle Tabs speichern**, wahlweise in eine neue Sammlung                                                                        |
+| Sitzung wiederherstellen                | Öffnet alle Lesezeichen einer Sammlung als Tabs in einem neuen Fenster                                                          |
+| Schnellsuche                            | `hort` + Leerzeichen in der Adresszeile, oder <kbd>Alt</kbd>+<kbd>Umschalt</kbd>+<kbd>F</kbd>                                   |
+| Auf der Seite markieren                 | **Auf dieser Seite markieren**, Text auswählen, **In Hort markieren**                                                           |
+| Mit Browser-Lesezeichen synchronisieren | Optionsseite: hält einen Browser-Ordner und eine Sammlung gleich                                                                |
+| Cockpit als neuer Tab                   | Variante „Hort – cockpit new tab“ installieren                                                                                  |
+
+**Mit Browser-Lesezeichen synchronisieren**: Neue Lesezeichen kommen auf die andere Seite; ein
+im Browser gelöschtes verlässt nur die Sammlung (es bleibt in Hort); eines, das du aus der
+Sammlung entfernst, verschwindet aus dem Browser-Ordner. Läuft alle 15 Minuten und nach
+Änderungen. Für den ganzen Lesezeichenbaum über mehrere Browser hinweg nimm
+[Floccus](floccus.md) (englisch).
+
+---
+
+## 12. Auf dem Smartphone und offline
+
+Hort passt sich kleinen Bildschirmen an (Navigation unten, große Schaltflächen).
+
+- **Als App installieren**: **Einstellungen → App → App installieren** (Android, Chrome, Edge)
+  oder in Safari **Teilen → Zum Home-Bildschirm** (iPhone, iPad).
+- **Offline lesen**: **Einstellungen → Offline lesen** bewahrt deine angehefteten und
+  ungelesenen Artikel (bis zu 100) auf diesem Gerät auf. Ohne Verbindung öffnest du
+  **Offline gespeicherte Artikel lesen** oder gehst auf `/offline`. Beim Abmelden werden sie
+  gelöscht.
+
+---
+
+## 13. Deine Daten: Import und Export
+
+Deine Daten gehören dir – du kannst sie jederzeit vollständig mitnehmen.
+
+### Import (Einstellungen → Import)
+
+Hort erkennt das Format selbst:
+
+| Von                                      | Datei                                                                |
+| ---------------------------------------- | -------------------------------------------------------------------- |
+| Chrome, Firefox, Safari, Edge            | exportierte Lesezeichen (HTML)                                       |
+| Bookmark Ninja und die meisten Werkzeuge | HTML-Export                                                          |
+| Raindrop.io                              | CSV                                                                  |
+| Pocket                                   | CSV/ZIP oder HTML                                                    |
+| Pinboard, Linkwarden, Karakeep, Omnivore | JSON (Omnivore auch ZIP)                                             |
+| Instapaper                               | CSV                                                                  |
+| X/Twitter, Reddit, YouTube (Takeout)     | Archivdateien (Lesezeichen, gespeicherte Beiträge, „Später ansehen“) |
+| Hacker News                              | **Favoriten holen** mit deinem Benutzernamen                         |
+| Hort                                     | JSON-Export (vollständige Wiederherstellung)                         |
+
+Zweimal importieren erzeugt keine Duplikate. Einzelheiten: [Import](import.md) (englisch).
+
+### Export (Einstellungen → Export)
+
+- **HTML** – für jeden Browser und jedes Lesezeichen-Werkzeug.
+- **JSON** – alles, was Hort weiß (Tags, Sammlungen, Cockpit, Notizen, Markierungen, Regeln …);
+  das vollständige Backup deines Kontos.
+- **CSV** – für Tabellenkalkulationen.
+- **Markdown** und **Obsidian** – eine Notiz je Lesezeichen, mit Markierungen.
+
+---
+
+## 14. Konto und Sicherheit
+
+- **Zwei-Faktor-Anmeldung** (**Einstellungen → Zwei-Faktor-Anmeldung**): ein 6-stelliger Code
+  aus einer Authenticator-App nach dem Passwort. Bewahre die zehn Wiederherstellungscodes
+  sicher auf.
+- **API-Tokens** (**Einstellungen → API-Tokens**): für die Erweiterung, Skripte, Floccus und
+  KI-Assistenten (MCP). Gib jedem ein eigenes Token, wähle **Nur lesen** oder **Lesen und schreiben**, und
+  widerrufe es, wenn es nicht mehr gebraucht wird.
+- **Webhooks**: benachrichtigen andere Dienste, wenn Lesezeichen angelegt, geändert oder
+  gelöscht werden.
+- Hort lädt in deinem Browser nichts von Dritten: Symbole und Vorschauen holt dein Server.
+
+---
+
+## 15. Tastenkürzel
+
+| Tasten                                          | Wo                        | Aktion                                   |
+| ----------------------------------------------- | ------------------------- | ---------------------------------------- |
+| <kbd>Strg</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd>     | überall                   | Befehlspalette                           |
+| <kbd>/</kbd>                                    | überall                   | zur Suche                                |
+| <kbd>N</kbd>                                    | überall                   | Lesezeichen, Notiz oder Datei hinzufügen |
+| <kbd>F</kbd>                                    | Cockpit                   | Links filtern                            |
+| <kbd>Enter</kbd> / <kbd>Esc</kbd>               | Cockpit-Filter            | ersten Treffer öffnen / leeren           |
+| <kbd>H</kbd>                                    | Leseansicht               | Markierungen anzeigen                    |
+| <kbd>+</kbd> / <kbd>-</kbd>                     | Leseansicht               | Text größer / kleiner                    |
+| <kbd>Alt</kbd>+<kbd>Umschalt</kbd>+<kbd>S</kbd> | Browser (Erweiterung)     | aktuelle Seite speichern                 |
+| <kbd>Alt</kbd>+<kbd>Umschalt</kbd>+<kbd>F</kbd> | Browser (Erweiterung)     | Schnellsuche                             |
+| `hort` + Leerzeichen                            | Adresszeile (Erweiterung) | in Hort suchen                           |
+
+Jede Schaltfläche und jeder Dialog ist mit <kbd>Tab</kbd>, <kbd>Enter</kbd> und den Pfeiltasten
+erreichbar.
+
+---
+
+## 16. Fragen und Antworten
+
+**Löscht das Löschen eines Cockpit-Tabs meine Lesezeichen?** Nein. Tabs und Gruppen ordnen
+Lesezeichen nur an; sie bleiben in der Bibliothek.
+
+**Was ist der Unterschied zwischen Katalog und Papierkorb?** Der Katalog bewahrt Links auf, die
+du behalten, aber selten nutzen willst; der Papierkorb ist für Links, die weg sollen, und wird
+automatisch geleert.
+
+**Eine Seite wurde nicht archiviert.** Manche Seiten blockieren automatische Besuche oder
+wollen nicht archiviert werden. Versuch **Neu archivieren**; scheitert es weiter, sind
+Leseansicht und Screenshot für diese Website womöglich nicht verfügbar.
+
+**Warum ist der Titel direkt nach dem Speichern leer?** Der Server holt Titel und Vorschau im
+Hintergrund; sie erscheinen nach wenigen Sekunden.
+
+**Können andere meine Lesezeichen sehen?** Nur, was du teilst. Die App zeigt Administratoren
+Konten, keine Bibliotheken – wer den Server betreibt, kommt technisch aber an Datenbank und
+Backups heran. Nutze also einen Hort, dessen Betreiber du vertraust (oder betreibe deinen
+eigenen).
+
+**Wie bekomme ich alles heraus?** **Einstellungen → Export → JSON** (vollständig) oder HTML
+(für andere Werkzeuge).
