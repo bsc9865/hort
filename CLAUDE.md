@@ -100,6 +100,8 @@ Schema changes always go through a Drizzle migration. Never edit applied migrati
 
 **Communication:** The maintainer speaks German. Talk to him in German. Code, comments, commit messages, docs in `docs/` and the README are in English (international project). UI strings exist in both `de` and `en`.
 
+**Bilingual guides:** the user guide and the administrator guide exist in English and German (`docs/user-guide.md` + `docs/user-guide.de.md`, `docs/admin-guide.md` + `docs/admin-guide.de.md`). Every change to one language goes into the other in the same commit, with the UI labels exactly as in `packages/i18n` (`en.json` / `de.json`). When a feature changes what users see or do, update both guides. CI runs `node scripts/check-doc-translations.mjs`, which compares headings, tables, code blocks, keys and links of each pair.
+
 **Workflow for every feature:**
 
 1. Look up the feature in `docs/ROADMAP.md` (phase, acceptance criteria). If it is not there, ask before building.

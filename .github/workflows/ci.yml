@@ -54,6 +54,9 @@ jobs:
             exit 1
           fi
 
+      - name: Translated guides match the English originals
+        run: node scripts/check-doc-translations.mjs
+
       - name: All packages share one version
         run: node scripts/version.mjs --check "$(node -p "require('./package.json').version")"
 
