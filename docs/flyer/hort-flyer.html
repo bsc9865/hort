@@ -1,0 +1,1490 @@
+<title>Hort Produktflyer</title>
+<meta name="claude:viewport-fit-sides" content="cover" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+/>
+<style>
+  /* Layout: a brochure in bands – brand hero with a live-looking cockpit, four pillars,
+     differentiators, an honest comparison table, audiences and a three-line start. */
+  :root {
+    --bg: #fafaf9;
+    --surface: #ffffff;
+    --sunken: #f1efed;
+    --fg: #1c1917;
+    --muted: #57534e;
+    --line: #e2dfdc;
+    --accent: #b45309;
+    --accent-soft: #fdf1e2;
+    --accent-fg: #ffffff;
+    --hero-bg: #1c1917;
+    --hero-fg: #f5f5f4;
+    --hero-muted: #c9c4bf;
+    --yes: #15803d;
+    --part: #b45309;
+    --no: #a8a29e;
+    --g-blue: #2563eb;
+    --g-teal: #0d9488;
+    --g-pink: #db2777;
+    --g-amber: #d97706;
+    --font-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+    --font-body: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      --bg: #0c0a09;
+      --surface: #1c1917;
+      --sunken: #151210;
+      --fg: #f5f5f4;
+      --muted: #a8a29e;
+      --line: #383330;
+      --accent: #f59e0b;
+      --accent-soft: #2a1d0b;
+      --accent-fg: #1c1917;
+      --hero-bg: #151210;
+      --hero-fg: #f5f5f4;
+      --hero-muted: #b7b0a9;
+      --yes: #4ade80;
+      --part: #fbbf24;
+      --no: #6b635d;
+      --g-blue: #60a5fa;
+      --g-teal: #2dd4bf;
+      --g-pink: #f472b6;
+      --g-amber: #fbbf24;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme='dark'] {
+    --bg: #0c0a09;
+    --surface: #1c1917;
+    --sunken: #151210;
+    --fg: #f5f5f4;
+    --muted: #a8a29e;
+    --line: #383330;
+    --accent: #f59e0b;
+    --accent-soft: #2a1d0b;
+    --accent-fg: #1c1917;
+    --hero-bg: #151210;
+    --hero-fg: #f5f5f4;
+    --hero-muted: #b7b0a9;
+    --yes: #4ade80;
+    --part: #fbbf24;
+    --no: #6b635d;
+    --g-blue: #60a5fa;
+    --g-teal: #2dd4bf;
+    --g-pink: #f472b6;
+    --g-amber: #fbbf24;
+    color-scheme: dark;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  :root:not([data-lang='en']) .en,
+  :root[data-lang='en'] .de {
+    display: none !important;
+  }
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  h2 {
+    font-size: clamp(1.6rem, 3.2vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.15;
+  }
+  h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+  p {
+    margin: 0;
+  }
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  code,
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+  }
+  a {
+    color: var(--accent);
+  }
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* ---------- hero ---------- */
+  .hero {
+    background: var(--hero-bg);
+    color: var(--hero-fg);
+    margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+    padding-top: calc(env(safe-area-inset-top, 0px) + 1.25rem);
+    padding-bottom: 3.5rem;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2.75rem;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.35rem;
+  }
+  .brand svg {
+    width: 34px;
+    height: 34px;
+    flex: none;
+  }
+  .lang {
+    display: inline-flex;
+    border: 1px solid #57534e;
+    border-radius: 999px;
+    padding: 3px;
+  }
+  .lang button {
+    font: 600 0.8rem var(--font-body);
+    color: var(--hero-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+    padding: 0.35rem 0.8rem;
+    cursor: pointer;
+  }
+  .lang button[aria-pressed='true'] {
+    background: #f59e0b;
+    color: #1c1917;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 3rem;
+    align-items: center;
+  }
+  .hero h1 {
+    font-size: clamp(2.3rem, 5.4vw, 3.9rem);
+    font-weight: 800;
+    line-height: 1.02;
+    margin: 0.6rem 0 1.1rem;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: #f59e0b;
+  }
+  .hero .lead {
+    font-size: 1.12rem;
+    color: var(--hero-muted);
+    max-width: 34rem;
+  }
+  .hero .eyebrow {
+    color: #f59e0b;
+  }
+  .etym {
+    margin-top: 1.25rem;
+    font-size: 0.9rem;
+    color: var(--hero-muted);
+    border-left: 2px solid #f59e0b;
+    padding-left: 0.8rem;
+    max-width: 32rem;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    background: #3a3431;
+    border: 1px solid #3a3431;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 2.5rem;
+  }
+  .fact {
+    background: var(--hero-bg);
+    padding: 0.9rem 1rem;
+  }
+  .fact b {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    color: #f59e0b;
+    font-variant-numeric: tabular-nums;
+  }
+  .fact span {
+    font-size: 0.82rem;
+    color: var(--hero-muted);
+  }
+
+  /* cockpit miniature: tabs → groups → links, as in the app */
+  .mock {
+    background: #fafaf9;
+    color: #1c1917;
+    border-radius: 14px;
+    box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+    overflow: hidden;
+    font-size: 0.78rem;
+  }
+  .mock-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid #e7e5e4;
+    background: #fff;
+  }
+  .mock-search {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid #d6d3d1;
+    border-radius: 6px;
+    padding: 0.3rem 0.55rem;
+    color: #57534e;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mock-search b {
+    color: #b45309;
+    font-weight: 500;
+  }
+  .kbd {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    border: 1px solid #d6d3d1;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 0 0.3rem;
+    color: #57534e;
+    background: #fff;
+  }
+  .mock-tabs {
+    display: flex;
+    gap: 0.3rem;
+    padding: 0.55rem 0.75rem 0;
+    overflow: hidden;
+  }
+  .mock-tab {
+    padding: 0.3rem 0.65rem;
+    border-radius: 6px 6px 0 0;
+    background: #e7e5e4;
+    color: #57534e;
+    white-space: nowrap;
+  }
+  .mock-tab.on {
+    background: #b45309;
+    color: #fff;
+    font-weight: 600;
+  }
+  .mock-cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+    padding: 0.75rem;
+    border-top: 3px solid #b45309;
+  }
+  .mock-group {
+    background: #fff;
+    border: 1px solid #e7e5e4;
+    border-radius: 8px;
+    padding: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
+  }
+  .mock-group h4 {
+    margin: 0 0 0.15rem;
+    font: 700 0.74rem var(--font-body);
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex: none;
+  }
+  .mock-link {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #292524;
+  }
+  .fav {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    flex: none;
+  }
+  .badge-mini {
+    font-size: 0.62rem;
+    padding: 0 0.3rem;
+    border-radius: 4px;
+    background: #fdf1e2;
+    color: #92400e;
+    margin-left: auto;
+    flex: none;
+  }
+
+  /* ---------- sections ---------- */
+  section {
+    padding-block: 4rem;
+  }
+  .section-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: 44rem;
+    margin-bottom: 2.25rem;
+  }
+  .section-head p {
+    color: var(--muted);
+    font-size: 1.05rem;
+  }
+
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .pillar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding-top: 1rem;
+    border-top: 3px solid var(--accent);
+    min-width: 0;
+  }
+  .pillar .tag {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .pillar ul {
+    margin: 0;
+    padding-left: 1.05rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.93rem;
+  }
+
+  .band {
+    background: var(--sunken);
+    border-block: 1px solid var(--line);
+  }
+  .diff {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .diff article {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 1.2rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .diff article p {
+    color: var(--muted);
+    font-size: 0.93rem;
+  }
+  .diff .icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+  }
+  .diff .icon svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .ops {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .ops code {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 0.2rem 0.5rem;
+    color: var(--fg);
+  }
+
+  /* comparison */
+  .table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 720px;
+    font-size: 0.92rem;
+  }
+  th,
+  td {
+    padding: 0.7rem 0.9rem;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+  }
+  th:first-child,
+  td:first-child {
+    text-align: left;
+  }
+  thead th {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.95rem;
+    background: var(--sunken);
+  }
+  thead th.hort,
+  td.hort {
+    background: var(--accent-soft);
+  }
+  thead th.hort {
+    color: var(--accent);
+  }
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .y,
+  .p,
+  .n {
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+  .y {
+    color: var(--yes);
+  }
+  .p {
+    color: var(--part);
+  }
+  .n {
+    color: var(--no);
+  }
+  td small {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin-top: 0.9rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .note {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 0.6rem;
+    max-width: 60rem;
+  }
+
+  .audience {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .audience div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+  .audience p {
+    color: var(--muted);
+    font-size: 0.93rem;
+  }
+
+  .start {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 2.5rem;
+    align-items: start;
+  }
+  .steps {
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    counter-reset: step;
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: 0.75rem;
+    counter-increment: step;
+  }
+  .steps li::before {
+    content: counter(step);
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-family: var(--font-display);
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+  .terminal {
+    background: #1c1917;
+    color: #e7e5e4;
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.8;
+    overflow-x: auto;
+    border: 1px solid #383330;
+  }
+  .terminal .c {
+    color: #a8a29e;
+  }
+  .terminal .pr {
+    color: #f59e0b;
+    user-select: none;
+  }
+  .principles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+  .principles span {
+    font-size: 0.82rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.25rem 0.7rem;
+    background: var(--surface);
+  }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding-block: 2rem 3rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  footer .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  @media (max-width: 900px) {
+    .hero-grid,
+    .start {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+    .pillars,
+    .audience {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .diff {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 560px) {
+    .pillars,
+    .audience,
+    .diff {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .mock-cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .mock-cols .mock-group:nth-child(3) {
+      display: none;
+    }
+    section {
+      padding-block: 3rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .mock {
+      transition: transform 0.4s ease;
+    }
+    .mock:hover {
+      transform: translateY(-3px);
+    }
+  }
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#b45309" />
+          <path
+            d="M9 8v16M23 8v16M9 16h14"
+            stroke="#fff"
+            stroke-width="3.2"
+            stroke-linecap="round"
+          />
+        </svg>
+        Hort
+      </div>
+      <div class="lang" role="group" aria-label="Sprache / Language">
+        <button type="button" id="lang-de" data-set-lang="de" aria-pressed="true">Deutsch</button>
+        <button type="button" id="lang-en" data-set-lang="en" aria-pressed="false">English</button>
+      </div>
+    </div>
+
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow">
+          <span class="de">Der selbst gehostete Lesezeichen-Manager</span
+          ><span class="en">The self-hosted bookmark manager</span>
+        </p>
+        <h1>
+          <span class="de">Alles, was du je gespeichert hast. <em>Gefunden.</em></span
+          ><span class="en">Everything you ever saved. <em>Found.</em></span>
+        </h1>
+        <p class="lead">
+          <span class="de"
+            >Hort vereint Startseite, Bibliothek, Seitenarchiv und Suche in einem Werkzeug – frei,
+            quelloffen und auf deinem eigenen Server. Deine Daten bleiben deine.</span
+          ><span class="en"
+            >Hort brings start page, library, page archive and search together in one tool – free,
+            open source and on your own server. Your data stays yours.</span
+          >
+        </p>
+        <p class="etym">
+          <span class="de"
+            ><b>Hort</b> – ein Schatz und ein sicherer Zufluchtsort. Im Englischen klingt
+            <i>hoard</i> mit: der Vorrat, den man anlegt.</span
+          ><span class="en"
+            ><b>Hort</b> is German for a treasure and a safe refuge – and it echoes the English
+            <i>hoard</i>.</span
+          >
+        </p>
+      </div>
+
+      <div class="mock" aria-hidden="true">
+        <div class="mock-bar">
+          <div class="mock-search">
+            <b>tag:</b><span class="de">rezept</span><span class="en">recipe</span> <b>is:</b>unread
+            <b>site:</b>example.org
+          </div>
+          <span class="kbd">Ctrl K</span>
+        </div>
+        <div class="mock-tabs">
+          <span class="mock-tab on"
+            ><span class="de">Täglich</span><span class="en">Daily</span></span
+          ><span class="mock-tab"><span class="de">Arbeit</span><span class="en">Work</span></span
+          ><span class="mock-tab"
+            ><span class="de">Lernen</span><span class="en">Learning</span></span
+          ><span class="mock-tab"
+            ><span class="de">Familie</span><span class="en">Family</span></span
+          ><span class="mock-tab">Tools</span>
+        </div>
+        <div class="mock-cols">
+          <div class="mock-group">
+            <h4>
+              <span class="dot" style="background: var(--g-blue)"></span
+              ><span class="de">Nachrichten</span><span class="en">News</span>
+            </h4>
+            <span class="mock-link"
+              ><span class="fav" style="background: #1d4ed8"></span
+              ><span class="de">Lokalzeitung</span><span class="en">Local paper</span></span
+            >
+            <span class="mock-link"
+              ><span class="fav" style="background: #0f766e"></span><span class="de">Tech-News</span
+              ><span class="en">Tech news</span></span
+            >
+            <span class="mock-link"
+              ><span class="fav" style="background: #ea580c"></span><span class="de">Wetter</span
+              ><span class="en">Weather</span></span
+            >
+            <span class="mock-link"
+              ><span class="fav" style="background: #6d28d9"></span><span class="de">Fahrplan</span
+              ><span class="en">Timetable</span></span
+            >
+          </div>
+          <div class="mock-group">
+            <h4><span class="dot" style="background: var(--g-teal)"></span>Mail &amp; Cloud</h4>
+            <span class="mock-link"
+              ><span class="fav" style="background: #0891b2"></span>Nextcloud</span
+            >
+            <span class="mock-link"
+              ><span class="fav" style="background: #16a34a"></span>Webmail</span
+            >
+            <span class="mock-link"
+              ><span class="fav" style="background: #9333ea"></span><span class="de">Kalender</span
+              ><span class="en">Calendar</span><span class="badge-mini">5×</span></span
+            >
+          </div>
+          <div class="mock-group">
+            <h4>
+              <span class="dot" style="background: var(--g-pink)"></span
+              ><span class="de">Später lesen</span><span class="en">Read later</span>
+            </h4>
+            <span class="mock-link"
+              ><span class="fav" style="background: #be123c"></span
+              ><span class="de">Langer Artikel</span><span class="en">Long read</span
+              ><span class="badge-mini"
+                ><span class="de">Archiv</span><span class="en">Archived</span></span
+              ></span
+            >
+            <span class="mock-link"
+              ><span class="fav" style="background: #ca8a04"></span
+              ><span class="de">Sauerteig-Guide</span><span class="en">Sourdough guide</span></span
+            >
+            <span class="mock-link"
+              ><span class="fav" style="background: #475569"></span><span class="de">Rust-Buch</span
+              ><span class="en">Rust book</span></span
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="facts">
+      <div class="fact">
+        <b>4 → 1</b
+        ><span><span class="de">Werkzeuge in einem</span><span class="en">tools in one</span></span>
+      </div>
+      <div class="fact">
+        <b>0 €</b
+        ><span
+          ><span class="de">keine Bezahlstufen, kein Tracking</span
+          ><span class="en">no paid tiers, no tracking</span></span
+        >
+      </div>
+      <div class="fact">
+        <b>&lt;100 ms</b
+        ><span
+          ><span class="de">Suche über 10.000 Lesezeichen</span
+          ><span class="en">search across 10,000 bookmarks</span></span
+        >
+      </div>
+      <div class="fact">
+        <b>1</b
+        ><span
+          ><span class="de">Befehl: <code>docker compose up</code></span
+          ><span class="en">command: <code>docker compose up</code></span></span
+        >
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">
+          <span class="de">Vier Werkzeuge, ein Ort</span
+          ><span class="en">Four tools, one place</span>
+        </p>
+        <h2>
+          <span class="de">Was heute vier Programme braucht, kann Hort allein.</span
+          ><span class="en">What takes four apps today, Hort does on its own.</span>
+        </h2>
+      </div>
+      <div class="pillars">
+        <div class="pillar">
+          <span class="tag">01 · Cockpit</span>
+          <h3><span class="de">Deine Startseite</span><span class="en">Your start page</span></h3>
+          <ul class="de">
+            <li>Tabs → Gruppen → Links, 1–6 Spalten</li>
+            <li>Farben, Ziehen und Ablegen, Tastatur-Alternative</li>
+            <li>Filter mit <span class="mono">F</span>, Enter öffnet</li>
+            <li>Als Neuer-Tab-Seite im Browser</li>
+          </ul>
+          <ul class="en">
+            <li>Tabs → groups → links, 1–6 columns</li>
+            <li>Colors, drag and drop, keyboard alternative</li>
+            <li>Filter with <span class="mono">F</span>, Enter opens</li>
+            <li>As your browser's new-tab page</li>
+          </ul>
+        </div>
+        <div class="pillar">
+          <span class="tag"
+            >02 · <span class="de">Bibliothek</span><span class="en">Library</span></span
+          >
+          <h3>
+            <span class="de">Alles an seinem Platz</span
+            ><span class="en">Everything in its place</span>
+          </h3>
+          <ul class="de">
+            <li>Tags (verschachtelt), Sammlungen, Notizen in Markdown</li>
+            <li>Katalog für Selten-Gebrauchtes, Smart Lists</li>
+            <li>Notizen, Bilder, PDFs, Dateien</li>
+            <li>Mehrfachaktionen mit Rückgängig</li>
+          </ul>
+          <ul class="en">
+            <li>Nested tags, collections, Markdown notes</li>
+            <li>A catalog for rarely used links, smart lists</li>
+            <li>Notes, images, PDFs, files</li>
+            <li>Bulk changes with undo</li>
+          </ul>
+        </div>
+        <div class="pillar">
+          <span class="tag"
+            >03 · <span class="de">Archiv</span><span class="en">Archive</span></span
+          >
+          <h3>
+            <span class="de">Keine toten Links mehr</span><span class="en">No more dead links</span>
+          </h3>
+          <ul class="de">
+            <li>Kopie jeder Seite: HTML, Screenshot, PDF</li>
+            <li>Leseansicht mit Markierungen und Notizen</li>
+            <li>Tote Links → archivierte Kopie</li>
+            <li>Seitenänderungen erkennen</li>
+          </ul>
+          <ul class="en">
+            <li>A copy of every page: HTML, screenshot, PDF</li>
+            <li>Reader view with highlights and notes</li>
+            <li>Dead link → archived copy</li>
+            <li>Page change detection</li>
+          </ul>
+        </div>
+        <div class="pillar">
+          <span class="tag">04 · Finder</span>
+          <h3>
+            <span class="de">Eine Suche für alles</span
+            ><span class="en">One search for everything</span>
+          </h3>
+          <ul class="de">
+            <li>Volltext, auch in Archiv und PDFs</li>
+            <li>
+              Operatoren wie <span class="mono">tag:</span> <span class="mono">site:</span>
+              <span class="mono">is:</span>
+            </li>
+            <li>Befehlspalette <span class="mono">Strg K</span></li>
+            <li>Adresszeile und Tastenkürzel im Browser</li>
+          </ul>
+          <ul class="en">
+            <li>Full text, also in archives and PDFs</li>
+            <li>
+              Operators like <span class="mono">tag:</span> <span class="mono">site:</span>
+              <span class="mono">is:</span>
+            </li>
+            <li>Command palette <span class="mono">Ctrl K</span></li>
+            <li>Address bar and hotkey in the browser</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">
+          <span class="de">Was Hort besonders macht</span
+          ><span class="en">What sets Hort apart</span>
+        </p>
+        <h2>
+          <span class="de">Kein Lesezeichen-Friedhof. Kein Abo. Kein Lock-in.</span
+          ><span class="en">No bookmark graveyard. No subscription. No lock-in.</span>
+        </h2>
+      </div>
+      <div class="diff">
+        <article>
+          <span class="icon"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M12 7v5l3 2" /></svg
+          ></span>
+          <h3><span class="de">Wiederentdecken</span><span class="en">Rediscover</span></h3>
+          <p class="de">
+            Erinnerungen, „An diesem Tag“, Zufallsfunde, Aufräum-Vorschläge nach Nutzung und Spaced
+            Repetition für deine Markierungen.
+          </p>
+          <p class="en">
+            Reminders, “On this day”, random finds, usage-based tidy-up suggestions and spaced
+            repetition for your highlights.
+          </p>
+        </article>
+        <article>
+          <span class="icon"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z" />
+              <path d="M9 12l2 2 4-4" /></svg
+          ></span>
+          <h3>
+            <span class="de">Deine Daten, dein Server</span
+            ><span class="en">Your data, your server</span>
+          </h3>
+          <p class="de">
+            Export jederzeit als HTML, JSON, CSV, Markdown, Obsidian. Keine Telemetrie, keine
+            Anfragen an Dritte aus dem Browser.
+          </p>
+          <p class="en">
+            Export any time as HTML, JSON, CSV, Markdown, Obsidian. No telemetry, no third-party
+            requests from the browser.
+          </p>
+        </article>
+        <article>
+          <span class="icon"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="4" y="4" width="16" height="16" rx="3" />
+              <path d="M9 9h6v6H9z" />
+              <path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2" /></svg
+          ></span>
+          <h3>
+            <span class="de">KI, wenn du willst – lokal</span
+            ><span class="en">AI if you want it – locally</span>
+          </h3>
+          <p class="de">
+            Aus, bis du sie einschaltest. Läuft mit Ollama auf deinem Server. Schlägt Tags vor,
+            fasst zusammen, beantwortet Fragen – du entscheidest.
+          </p>
+          <p class="en">
+            Off until you switch it on. Runs on your server with Ollama. Suggests tags, summarizes,
+            answers questions – you decide.
+          </p>
+        </article>
+        <article>
+          <span class="icon"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="7" y="2" width="10" height="20" rx="2" />
+              <path d="M11 18h2" /></svg
+          ></span>
+          <h3>
+            <span class="de">Überall speichern</span><span class="en">Save from anywhere</span>
+          </h3>
+          <p class="de">
+            Erweiterung für Chrome, Edge, Firefox · Android-Teilen · iOS-Kurzbefehl · per E-Mail ·
+            Bookmarklet · offline lesen.
+          </p>
+          <p class="en">
+            Extension for Chrome, Edge, Firefox · Android share · iOS Shortcut · by e-mail ·
+            bookmarklet · offline reading.
+          </p>
+        </article>
+        <article>
+          <span class="icon"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 7h16M4 12h10M4 17h7" />
+              <path d="M17 15l2 2 3-4" /></svg
+          ></span>
+          <h3>
+            <span class="de">Regeln, die mitdenken</span
+            ><span class="en">Rules that think along</span>
+          </h3>
+          <p class="de">
+            Beim Speichern oder nach Zeitplan: taggen, einsortieren, ins Cockpit legen. Mit Vorschau
+            und Rückgängig.
+          </p>
+          <p class="en">
+            On save or on a schedule: tag, file, add to the cockpit. With preview and undo.
+          </p>
+        </article>
+        <article>
+          <span class="icon"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="6" cy="12" r="2.5" />
+              <circle cx="18" cy="6" r="2.5" />
+              <circle cx="18" cy="18" r="2.5" />
+              <path d="M8.2 11l7.6-3.8M8.2 13l7.6 3.8" /></svg
+          ></span>
+          <h3><span class="de">Offen für alles</span><span class="en">Open to everything</span></h3>
+          <p class="de">
+            REST-API mit OpenAPI, Webhooks, MCP für KI-Assistenten, Floccus-Sync, RSS, Freigaben für
+            Familie und Team.
+          </p>
+          <p class="en">
+            REST API with OpenAPI, webhooks, MCP for AI assistants, Floccus sync, RSS, sharing with
+            family and team.
+          </p>
+        </article>
+      </div>
+      <div class="ops" aria-label="Beispiele für Suchoperatoren / Search operator examples">
+        <code>tag:rezept</code><code>in:"Arbeit / Tools"</code><code>site:github.com</code
+        ><code>is:broken</code><code>-opened:6m</code><code>archive:only</code
+        ><code>farbe:blau</code><code>after:2025-01-01</code>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">
+          <span class="de">Im Vergleich</span><span class="en">How it compares</span>
+        </p>
+        <h2>
+          <span class="de">Was andere aufteilen oder verkaufen, ist bei Hort dabei.</span
+          ><span class="en">What others split up or charge for comes with Hort.</span>
+        </h2>
+        <p>
+          <span class="de">Ehrlich gezeigt – auch dort, wo andere vorn liegen.</span
+          ><span class="en">Shown honestly – including where others are ahead.</span>
+        </p>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="cmp-caption">
+        <table>
+          <caption
+            id="cmp-caption"
+            style="
+              caption-side: bottom;
+              text-align: left;
+              padding: 0.6rem 0.9rem;
+              font-size: 0.78rem;
+              color: var(--muted);
+            "
+          >
+            <span class="de">Funktionsvergleich, Stand November 2026</span
+            ><span class="en">Feature comparison, as of November 2026</span>
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col"><span class="de">Funktion</span><span class="en">Feature</span></th>
+              <th scope="col" class="hort">Hort</th>
+              <th scope="col">Raindrop.io</th>
+              <th scope="col">Linkwarden</th>
+              <th scope="col">Karakeep</th>
+              <th scope="col">Bookmark Ninja</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">
+                <span class="de">Open Source</span><span class="en">Open source</span>
+              </th>
+              <td class="hort y">✓</td>
+              <td class="n">–</td>
+              <td class="y">✓</td>
+              <td class="y">✓</td>
+              <td class="n">–</td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <span class="de">Selbst hosten</span><span class="en">Self-hosting</span>
+              </th>
+              <td class="hort y">✓</td>
+              <td class="n">–</td>
+              <td class="y">✓</td>
+              <td class="y">✓</td>
+              <td class="n">–</td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <span class="de">Alle Funktionen ohne Bezahlplan</span
+                ><span class="en">All features without a paid plan</span>
+              </th>
+              <td class="hort y">✓</td>
+              <td class="p">
+                ◐<small
+                  ><span class="de">Pro ca. 28 $/Jahr</span
+                  ><span class="en">Pro approx. $28/yr</span></small
+                >
+              </td>
+              <td class="y">
+                ✓<small
+                  ><span class="de">selbst gehostet</span><span class="en">self-hosted</span></small
+                >
+              </td>
+              <td class="y">✓</td>
+              <td class="n">
+                –<small
+                  ><span class="de">ca. 2 $/Monat</span><span class="en">approx. $2/mo</span></small
+                >
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <span class="de">Visuelle Startseite (Tabs, Gruppen, Spalten)</span
+                ><span class="en">Visual start page (tabs, groups, columns)</span>
+              </th>
+              <td class="hort y">✓</td>
+              <td class="n">–</td>
+              <td class="n">–</td>
+              <td class="n">–</td>
+              <td class="y">✓</td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <span class="de">Dauerhafte Kopie jeder Seite</span
+                ><span class="en">Permanent copy of every page</span>
+              </th>
+              <td class="hort y">✓</td>
+              <td class="p">◐<small>Pro</small></td>
+              <td class="y">✓</td>
+              <td class="y">✓</td>
+              <td class="n">–</td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <span class="de">Volltextsuche im Seiteninhalt</span
+                ><span class="en">Full-text search of page content</span>
+              </th>
+              <td class="hort y">✓</td>
+              <td class="p">◐<small>Pro</small></td>
+              <td class="y">✓</td>
+              <td class="y">✓</td>
+              <td class="n">–</td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <span class="de">Markierungen</span><span class="en">Highlights</span>
+              </th>
+              <td class="hort y">✓</td>
+              <td class="y">✓</td>
+              <td class="y">✓</td>
+              <td class="y">✓</td>
+              <td class="n">–</td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <span class="de">KI optional, auch lokal</span
+                ><span class="en">AI optional, also local</span>
+              </th>
+              <td class="hort y">✓</td>
+              <td class="p">
+                ◐<small><span class="de">Cloud, Pro</span><span class="en">cloud, Pro</span></small>
+              </td>
+              <td class="y">✓</td>
+              <td class="y">✓</td>
+              <td class="n">–</td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <span class="de">Wiederentdecken &amp; Aufräum-Vorschläge nach Nutzung</span
+                ><span class="en">Rediscovery &amp; usage-based tidy-up</span>
+              </th>
+              <td class="hort y">✓</td>
+              <td class="n">–</td>
+              <td class="n">–</td>
+              <td class="n">–</td>
+              <td class="n">–</td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <span class="de">Native Smartphone-Apps</span
+                ><span class="en">Native phone apps</span>
+              </th>
+              <td class="hort p">
+                ◐<small
+                  ><span class="de">installierbare Web-App</span
+                  ><span class="en">installable web app</span></small
+                >
+              </td>
+              <td class="y">✓</td>
+              <td class="y">✓</td>
+              <td class="y">✓</td>
+              <td class="n">–</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="legend">
+        <span
+          ><b class="y">✓</b> <span class="de">enthalten</span
+          ><span class="en">included</span></span
+        >
+        <span
+          ><b class="p">◐</b> <span class="de">eingeschränkt oder nur im Bezahlplan</span
+          ><span class="en">limited or paid plan only</span></span
+        >
+        <span
+          ><b class="n">–</b> <span class="de">nicht enthalten oder nicht bekannt</span
+          ><span class="en">not included or not known</span></span
+        >
+      </div>
+      <p class="note">
+        <span class="de"
+          >Nach öffentlich verfügbaren Angaben der Anbieter und unabhängiger Übersichten, Stand
+          November 2026, ohne Gewähr. Preise gerundet und je nach Region verschieden. Hort ist
+          Version 1.0 vor dem ersten Release.</span
+        ><span class="en"
+          >Based on publicly available vendor information and independent reviews, as of November
+          2026, without guarantee. Prices rounded and vary by region. Hort is version 1.0 ahead of
+          its first release.</span
+        >
+      </p>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow"><span class="de">Für wen</span><span class="en">Who it is for</span></p>
+        <h2>
+          <span class="de">Für dich allein – oder für alle, die dir wichtig sind.</span
+          ><span class="en">For you alone – or for everyone who matters to you.</span>
+        </h2>
+      </div>
+      <div class="audience">
+        <div>
+          <h3><span class="de">Viel-Leser</span><span class="en">Heavy readers</span></h3>
+          <p class="de">
+            Später lesen ohne Werbung, Markierungen, die hängen bleiben, und Artikel, die nicht
+            verschwinden.
+          </p>
+          <p class="en">
+            Read later without ads, highlights that stick, and articles that do not disappear.
+          </p>
+        </div>
+        <div>
+          <h3><span class="de">Wissensarbeiter</span><span class="en">Knowledge workers</span></h3>
+          <p class="de">
+            Recherche, Quellen und Werkzeuge an einem Ort – mit Suche, die auch den Inhalt kennt.
+          </p>
+          <p class="en">
+            Research, sources and tools in one place – with search that knows the content too.
+          </p>
+        </div>
+        <div>
+          <h3>
+            <span class="de">Familien &amp; Teams</span><span class="en">Families &amp; teams</span>
+          </h3>
+          <p class="de">
+            Eigene Konten, geteilte Sammlungen mit Rollen, öffentliche Links mit Passwort und
+            Ablaufdatum.
+          </p>
+          <p class="en">
+            Separate accounts, shared collections with roles, public links with password and expiry.
+          </p>
+        </div>
+        <div>
+          <h3><span class="de">Selbst-Hoster</span><span class="en">Self-hosters</span></h3>
+          <p class="de">
+            Ein Container, eine Datenbankdatei, keine Zusatzdienste. Läuft auf NAS, Raspberry Pi und
+            VPS.
+          </p>
+          <p class="en">
+            One container, one database file, no extra services. Runs on a NAS, Raspberry Pi or VPS.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap start">
+      <div>
+        <p class="eyebrow">
+          <span class="de">In fünf Minuten startklar</span
+          ><span class="en">Ready in five minutes</span>
+        </p>
+        <h2 style="margin-top: 0.5rem">
+          <span class="de">Drei Zeilen, und dein Hort läuft.</span
+          ><span class="en">Three lines and your Hort is running.</span>
+        </h2>
+        <ol class="steps">
+          <li>
+            <p class="de">
+              Mit Docker Compose starten – Datenbank, Suche und Archiv sind schon drin.
+            </p>
+            <p class="en">Start with Docker Compose – database, search and archive are built in.</p>
+          </li>
+          <li>
+            <p class="de">
+              Erstes Konto anlegen: Es wird Administrator. Weitere Personen kommen per
+              Einladungslink.
+            </p>
+            <p class="en">
+              Create the first account: it becomes the administrator. Others join with an invite
+              link.
+            </p>
+          </li>
+          <li>
+            <p class="de">
+              Alte Lesezeichen importieren – aus dem Browser, Bookmark Ninja, Raindrop, Pocket und
+              vielen mehr.
+            </p>
+            <p class="en">
+              Import your bookmarks – from the browser, Bookmark Ninja, Raindrop, Pocket and many
+              more.
+            </p>
+          </li>
+        </ol>
+        <div class="principles">
+          <span>AGPL-3.0</span>
+          <span
+            ><span class="de">Deutsch &amp; Englisch</span
+            ><span class="en">German &amp; English</span></span
+          >
+          <span
+            ><span class="de">Tastatur &amp; barrierearm (WCAG 2.2 AA)</span
+            ><span class="en">Keyboard &amp; accessible (WCAG 2.2 AA)</span></span
+          >
+          <span
+            ><span class="de">Zwei-Faktor-Anmeldung</span
+            ><span class="en">Two-factor sign-in</span></span
+          >
+          <span
+            ><span class="de">Automatische Backups</span
+            ><span class="en">Automatic backups</span></span
+          >
+        </div>
+      </div>
+      <div class="terminal" aria-label="Installation">
+        <div><span class="pr">$ </span>git clone https://github.com/bsc9865/hort.git</div>
+        <div><span class="pr">$ </span>cd hort</div>
+        <div><span class="pr">$ </span>docker compose up -d</div>
+        <div class="c">
+          <span class="de"># → http://localhost:3000 öffnen, Konto anlegen</span
+          ><span class="en"># → open http://localhost:3000, create your account</span>
+        </div>
+        <div class="c">&nbsp;</div>
+        <div class="c">
+          <span class="de"># Handbücher: docs/user-guide.de.md · docs/admin-guide.de.md</span
+          ><span class="en"># Guides: docs/user-guide.md · docs/admin-guide.md</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span
+      ><b>Hort</b> · <span class="de">frei, quelloffen, selbst gehostet</span
+      ><span class="en">free, open source, self-hosted</span></span
+    >
+    <span
+      ><span class="de">Keine Werbung · keine Telemetrie · kein Tracking</span
+      ><span class="en">No ads · no telemetry · no tracking</span></span
+    >
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    function apply(lang) {
+      root.dataset.lang = lang;
+      root.lang = lang;
+      document.querySelectorAll('[data-set-lang]').forEach(function (button) {
+        button.setAttribute('aria-pressed', String(button.dataset.setLang === lang));
+      });
+    }
+    function fromHash() {
+      var hash = location.hash.replace('#', '');
+      return hash === 'de' || hash === 'en' ? hash : null;
+    }
+    var start = fromHash();
+    if (!start) {
+      var langs = navigator.languages || [navigator.language || 'de'];
+      start =
+        String(langs[0] || 'de')
+          .toLowerCase()
+          .indexOf('de') === 0
+          ? 'de'
+          : 'en';
+    }
+    apply(start);
+    document.querySelectorAll('[data-set-lang]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        apply(button.dataset.setLang);
+        history.replaceState(null, '', '#' + button.dataset.setLang);
+      });
+    });
+    window.addEventListener('hashchange', function () {
+      var lang = fromHash();
+      if (lang) apply(lang);
+    });
+  })();
+</script>

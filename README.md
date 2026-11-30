@@ -20,6 +20,8 @@ what today takes four separate tools:
 - **User guide**: [English](docs/user-guide.md) · [Deutsch](docs/user-guide.de.md)
 - **Administrator guide** (installation, operation): [English](docs/admin-guide.md) ·
   [Deutsch](docs/admin-guide.de.md)
+- **Product overview** with a comparison to other tools (bilingual page):
+  [docs/flyer/hort-flyer.html](docs/flyer/hort-flyer.html)
 
 ## Principles
 
