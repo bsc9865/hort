@@ -7,6 +7,7 @@
 | ----------------------------- | ------------------------------------------------------------------------------ |
 | `hort.db`                     | the complete SQLite database (all users, settings, search index), consistent   |
 | `exports/<email>.json`        | one [JSON export](export-format.md) per user – importable on any Hort instance |
+| `uploads/…`                   | the uploaded files (images, PDFs, other files)                                 |
 | `manifest.json`, `README.txt` | Hort version, time, restore notes                                              |
 
 Archived page copies (`/data/archive`) and favicons/previews (`/data/assets`) are **not**
@@ -42,11 +43,16 @@ network are allowed (it is an administrator setting).
 
 ```sh
 docker compose stop hort
-unzip hort-backup-….zip hort.db
+unzip hort-backup-….zip 'hort.db' 'uploads/*'
 docker run --rm -v hort_hort-data:/data -v "$PWD":/backup debian:trixie-slim \
-  sh -c 'rm -f /data/hort.db-wal /data/hort.db-shm && cp /backup/hort.db /data/hort.db && chown 1000:1000 /data/hort.db'
+  sh -c 'rm -f /data/hort.db-wal /data/hort.db-shm && cp /backup/hort.db /data/hort.db \
+    && mkdir -p /data/uploads && cp -r /backup/uploads/. /data/uploads/ \
+    && chown -R 1000:1000 /data/hort.db /data/uploads'
 docker compose start hort
 ```
 
+(Skip the uploads part if the backup has no `uploads` folder.)
+
 **One account**: sign in on any Hort instance and import `exports/<email>.json` under
-**Settings → Import**.
+**Settings → Import**. Uploaded files are linked again only if that account already has them
+(a security measure, ADR 0078); restore the whole instance to get them back.

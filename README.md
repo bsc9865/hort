@@ -15,6 +15,12 @@ what today takes four separate tools:
 > cockpit with tabs, groups and links – also in one click from imported folders. See the
 > [roadmap](docs/ROADMAP.md).
 
+## Guides
+
+- **User guide**: [English](docs/user-guide.md) · [Deutsch](docs/user-guide.de.md)
+- **Administrator guide** (installation, operation): [English](docs/admin-guide.md) ·
+  [Deutsch](docs/admin-guide.de.md)
+
 ## Principles
 
 - **Free and open source** – AGPL-3.0, no paid tiers, no telemetry, no tracking.
@@ -97,14 +103,14 @@ database snapshot plus a JSON export per user, as one ZIP – to a local folder,
 (Nextcloud, NAS) or S3-compatible storage, and keeps the last N. Details and restoring:
 [docs/backup.md](docs/backup.md).
 
-Everything lives in the `hort-data` volume (`/data/hort.db`, plus archived pages and images).
-For a manual copy of the whole volume, stop the container briefly (on shutdown the database is
-checkpointed into a single file):
+Everything lives in the `hort-data` volume (`/data/hort.db`, plus archived pages, images and
+uploads). For a manual copy of the whole volume, stop the container briefly (on shutdown the
+database is checkpointed into a single file):
 
 ```sh
 docker compose stop hort
-docker run --rm -v hort_hort-data:/data -v "$PWD":/backup debian:bookworm-slim \
-  cp /data/hort.db /backup/hort-$(date +%F).db
+docker run --rm -v hort_hort-data:/data -v "$PWD":/backup debian:trixie-slim \
+  tar czf /backup/hort-data-$(date +%F).tar.gz -C /data .
 docker compose start hort
 ```
 
