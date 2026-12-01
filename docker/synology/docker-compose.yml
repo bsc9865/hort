@@ -1,0 +1,39 @@
+# Hort on a Synology NAS (DSM 7.2, Container Manager) – home network and VPN.
+# Guide: docs/admin-guide.md, section "Synology NAS" (German: docs/admin-guide.de.md).
+#
+# Before the first start:
+#   1. Create the folder /volume1/docker/hort (File Station).
+#   2. Make it writable for the container user (uid 1000), once, e.g. with
+#      Control Panel → Task Scheduler → Create → Triggered task → User-defined script,
+#      user "root", event "Boot-up", run it once manually:
+#        chown -R 1000:1000 /volume1/docker/hort
+#   3. Private image only: sign in to ghcr.io once (see the guide).
+services:
+  hort:
+    image: ghcr.io/bsc9865/hort:1 # stays on version 1.x; update: pull the image again
+    container_name: hort
+    restart: unless-stopped
+    init: true # reaps the headless browser used for archiving
+    ports:
+      - '3000:3000' # http://<NAS-IP>:3000 – change the left number if 3000 is taken
+    environment:
+      TZ: Europe/Berlin # time zone for scheduled backups and digests
+      # Leave empty while you open Hort by IP or VPN address; set it when you use HTTPS with
+      # a name, e.g. https://hort.example.org (then also TRUST_PROXY=true behind DSM's proxy).
+      PUBLIC_URL: ''
+      TRUST_PROXY: 'false'
+      UPLOAD_MAX_MB: '25'
+      # Uncomment to save pages of devices in your home network (router, wiki, NAS apps):
+      # ALLOW_PRIVATE_NETWORKS: 'true'
+    volumes:
+      - /volume1/docker/hort:/data # database, archive, uploads, backups
+    # The NAS has 2 GB of memory: Hort needs about 150 MB, archiving briefly up to ~600 MB.
+    mem_limit: 1g
+    # Hardening: the app only writes to /data.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

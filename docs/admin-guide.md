@@ -55,6 +55,31 @@ From the first release on, a ready-made image exists: in `docker-compose.yml` re
 `build: .` with `image: ghcr.io/bsc9865/hort:1` (stays on version 1.x) and start with
 `docker compose up -d`.
 
+### Synology NAS
+
+Tested setup: DSM 7.2 with **Container Manager**, home network plus VPN. A ready file:
+[`docker/synology/docker-compose.yml`](../docker/synology/docker-compose.yml).
+
+1. In **File Station**, create the folder `/volume1/docker/hort`.
+2. Make it writable for the container user (uid 1000) once: **Control Panel → Task Scheduler →
+   Create → Triggered task → User-defined script**, user `root`, with
+   `chown -R 1000:1000 /volume1/docker/hort`; save and **Run** it once.
+3. As long as the image is private, sign in to the GitHub Container Registry once: create a
+   GitHub token (classic) with the scope `read:packages`, then run a second task as `root`:
+   `echo <token> | docker login ghcr.io -u <GitHub user> --password-stdin`. Delete that task
+   afterwards – it contains the token.
+4. **Container Manager → Project → Create**: name `hort`, path `/volume1/docker/hort`, source
+   "Create docker-compose.yml", paste the file, finish. Open `http://<NAS-IP>:3000` and create
+   the first account.
+5. Updates: **Container Manager → Image** → `ghcr.io/bsc9865/hort` → **Update** (or pull the
+   tag `1` again in **Registry**), then **Project → hort → Action → Build** to restart with it.
+   Your data stays in the folder; migrations run on start.
+
+Backups: turn on **Settings → Automatic backups** in Hort (folder `/data/backups`, i.e.
+`/volume1/docker/hort/backups`) and include `/volume1/docker/hort` in **Hyper Backup**. The
+backup ZIPs are consistent even while Hort runs. With the usual 2 GB of memory the file limits
+Hort to 1 GB; that is enough including archiving.
+
 ### Where your data lives
 
 Everything is in one Docker volume, `hort-data`, mounted at `/data`:

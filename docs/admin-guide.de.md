@@ -59,6 +59,32 @@ Ab dem ersten Release gibt es ein fertiges Image: In `docker-compose.yml` `build
 `image: ghcr.io/bsc9865/hort:1` ersetzen (bleibt auf Version 1.x) und mit
 `docker compose up -d` starten.
 
+### Synology NAS
+
+Erprobtes Setup: DSM 7.2 mit **Container Manager**, Heimnetz plus VPN. Eine fertige Datei:
+[`docker/synology/docker-compose.yml`](../docker/synology/docker-compose.yml).
+
+1. In der **File Station** den Ordner `/volume1/docker/hort` anlegen.
+2. Ihn einmalig für den Container-Nutzer (UID 1000) beschreibbar machen: **Systemsteuerung →
+   Aufgabenplaner → Erstellen → Ausgelöste Aufgabe → Benutzerdefiniertes Skript**, Benutzer
+   `root`, mit `chown -R 1000:1000 /volume1/docker/hort`; speichern und einmal **Ausführen**.
+3. Solange das Image privat ist, einmal bei der GitHub Container Registry anmelden: ein
+   GitHub-Token (classic) mit dem Scope `read:packages` erstellen, dann eine zweite Aufgabe als
+   `root` ausführen: `echo <Token> | docker login ghcr.io -u <GitHub-Nutzer> --password-stdin`.
+   Diese Aufgabe danach löschen – sie enthält das Token.
+4. **Container Manager → Projekt → Erstellen**: Name `hort`, Pfad `/volume1/docker/hort`, Quelle
+   „docker-compose.yml erstellen“, Datei einfügen, fertigstellen. `http://<NAS-IP>:3000` öffnen
+   und das erste Konto anlegen.
+5. Updates: **Container Manager → Image** → `ghcr.io/bsc9865/hort` → **Aktualisieren** (oder den
+   Tag `1` in der **Registrierung** erneut herunterladen), dann **Projekt → hort → Aktion →
+   Erstellen**, um damit neu zu starten. Deine Daten bleiben im Ordner; Migrationen laufen beim
+   Start.
+
+Backups: In Hort **Einstellungen → Automatische Backups** einschalten (Ordner `/data/backups`,
+also `/volume1/docker/hort/backups`) und `/volume1/docker/hort` in **Hyper Backup** aufnehmen.
+Die Backup-ZIPs sind auch bei laufendem Hort konsistent. Bei den üblichen 2 GB Arbeitsspeicher
+begrenzt die Datei Hort auf 1 GB; das reicht auch fürs Archivieren.
+
 ### Wo deine Daten liegen
 
 Alles steckt in einem Docker-Volume, `hort-data`, eingehängt unter `/data`:
