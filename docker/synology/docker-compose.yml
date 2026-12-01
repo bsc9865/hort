@@ -1,12 +1,13 @@
-# Hort on a Synology NAS (DSM 7.2, Container Manager) – home network and VPN.
+# Hort on a Synology NAS (DSM 7.2, Container Manager) – home network and VPN, plain http.
+# With HTTPS: docker-compose.https.yml next to this file.
 # Guide: docs/admin-guide.md, section "Synology NAS" (German: docs/admin-guide.de.md).
 #
 # Before the first start:
-#   1. Create the folder /volume1/docker/hort (File Station).
+#   1. Create the folder /volume1/docker/hort/data (File Station).
 #   2. Make it writable for the container user (uid 1000), once, e.g. with
 #      Control Panel → Task Scheduler → Create → Triggered task → User-defined script,
 #      user "root", event "Boot-up", run it once manually:
-#        chown -R 1000:1000 /volume1/docker/hort
+#        chown -R 1000:1000 /volume1/docker/hort/data
 #   3. Private image only: sign in to ghcr.io once (see the guide).
 services:
   hort:
@@ -26,7 +27,7 @@ services:
       # Uncomment to save pages of devices in your home network (router, wiki, NAS apps):
       # ALLOW_PRIVATE_NETWORKS: 'true'
     volumes:
-      - /volume1/docker/hort:/data # database, archive, uploads, backups
+      - /volume1/docker/hort/data:/data # database, archive, uploads, backups
     # The NAS has 2 GB of memory: Hort needs about 150 MB, archiving briefly up to ~600 MB.
     mem_limit: 1g
     # Hardening: the app only writes to /data.

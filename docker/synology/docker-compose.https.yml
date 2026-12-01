@@ -1,0 +1,69 @@
+# Hort with HTTPS on a Synology NAS – home network and FRITZ!Box VPN, nothing open to the internet.
+# Guide: docs/admin-guide.md, section "HTTPS on the Synology" (German: docs/admin-guide.de.md).
+#
+# How it works: a free deSEC name (e.g. hort.yourname.dedyn.io) points to the NAS's address in
+# your home network. Caddy gets a real Let's Encrypt certificate for it through deSEC's DNS
+# (no open ports) and renews it on its own. DSM's web server keeps port 443, so Hort is at
+# https://hort.yourname.dedyn.io:8443.
+#
+# Before the first start:
+#   1. Folders /volume1/docker/hort/data and /volume1/docker/hort/caddy (File Station).
+#   2. Once, as root (Task Scheduler): chown -R 1000:1000 /volume1/docker/hort/data
+#   3. Private image only: docker login ghcr.io once (see the guide).
+#   4. Fill in HORT_DOMAIN and DESEC_TOKEN below (twice the same domain: also in PUBLIC_URL).
+services:
+  hort:
+    image: ghcr.io/bsc9865/hort:1
+    container_name: hort
+    restart: unless-stopped
+    init: true
+    # No published port: only Caddy talks to Hort.
+    environment:
+      TZ: Europe/Berlin
+      PUBLIC_URL: https://hort.yourname.dedyn.io:8443 # ← your name, with :8443
+      TRUST_PROXY: 'true'
+      UPLOAD_MAX_MB: '25'
+    volumes:
+      - /volume1/docker/hort/data:/data
+    mem_limit: 1g
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  caddy:
+    # Caddy with the deSEC module, built once on the NAS (a few minutes on the first start).
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM caddy:2-builder AS builder
+        RUN xcaddy build --with github.com/caddy-dns/desec
+        FROM caddy:2
+        COPY --from=builder /usr/bin/caddy /usr/bin/caddy
+        RUN printf '%s\n' \
+          '{$$HORT_DOMAIN} {' \
+          '  tls {' \
+          '    dns desec {' \
+          '      token {$$DESEC_TOKEN}' \
+          '    }' \
+          '    propagation_timeout 10m' \
+          '    resolvers 9.9.9.9 1.1.1.1' \
+          '  }' \
+          '  reverse_proxy hort:3000' \
+          '}' > /etc/caddy/Caddyfile
+    image: hort-caddy:local
+    container_name: hort-caddy
+    restart: unless-stopped
+    depends_on:
+      - hort
+    ports:
+      - '8443:443'
+    environment:
+      HORT_DOMAIN: hort.yourname.dedyn.io # ← your name, without https:// and port
+      DESEC_TOKEN: 'paste-your-desec-token-here' # ← token from desec.io
+    volumes:
+      - /volume1/docker/hort/caddy:/data # certificates
+    mem_limit: 128m

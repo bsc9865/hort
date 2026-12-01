@@ -60,10 +60,10 @@ From the first release on, a ready-made image exists: in `docker-compose.yml` re
 Tested setup: DSM 7.2 with **Container Manager**, home network plus VPN. A ready file:
 [`docker/synology/docker-compose.yml`](../docker/synology/docker-compose.yml).
 
-1. In **File Station**, create the folder `/volume1/docker/hort`.
+1. In **File Station**, create the folder `/volume1/docker/hort/data`.
 2. Make it writable for the container user (uid 1000) once: **Control Panel → Task Scheduler →
    Create → Triggered task → User-defined script**, user `root`, with
-   `chown -R 1000:1000 /volume1/docker/hort`; save and **Run** it once.
+   `chown -R 1000:1000 /volume1/docker/hort/data`; save and **Run** it once.
 3. As long as the image is private, sign in to the GitHub Container Registry once: create a
    GitHub token (classic) with the scope `read:packages`, then run a second task as `root`:
    `echo <token> | docker login ghcr.io -u <GitHub user> --password-stdin`. Delete that task
@@ -76,9 +76,35 @@ Tested setup: DSM 7.2 with **Container Manager**, home network plus VPN. A ready
    Your data stays in the folder; migrations run on start.
 
 Backups: turn on **Settings → Automatic backups** in Hort (folder `/data/backups`, i.e.
-`/volume1/docker/hort/backups`) and include `/volume1/docker/hort` in **Hyper Backup**. The
+`/volume1/docker/hort/data/backups`) and include `/volume1/docker/hort` in **Hyper Backup**. The
 backup ZIPs are consistent even while Hort runs. With the usual 2 GB of memory the file limits
 Hort to 1 GB; that is enough including archiving.
+
+### HTTPS on the Synology (home network and VPN)
+
+Without HTTPS, Hort works but cannot be installed as an app or keep articles offline. A real
+certificate for the home network, without opening any port and without a domain of your own:
+[`docker/synology/docker-compose.https.yml`](../docker/synology/docker-compose.https.yml).
+
+1. **Fixed address for the NAS** – FRITZ!Box: **Home Network → Network → (the NAS) → Edit →
+   Always assign this network device the same IPv4 address**.
+2. **A free name at [deSEC](https://desec.io)** (non-profit DNS host in Berlin): register,
+   create a dynDNS domain such as `yourname.dedyn.io`, add a record: subname `hort`, type `A`,
+   value = the NAS's address (e.g. `192.168.178.20`). Create an **API token**.
+3. **FRITZ!Box exception** – the FRITZ!Box blocks public names that point into the home network
+   (DNS rebind protection): **Home Network → Network → Network Settings → DNS rebind
+   protection**, add `hort.yourname.dedyn.io`. Check on a computer: `nslookup
+hort.yourname.dedyn.io` shows the NAS address.
+4. Folders `/volume1/docker/hort/data` and `/volume1/docker/hort/caddy`; the `chown` task for
+   `data` as above.
+5. In the file, replace `hort.yourname.dedyn.io` (twice) and the token, then create the project
+   as above. The first start builds the small Caddy web server (a few minutes); it then gets
+   the certificate through deSEC and renews it itself.
+6. Open `https://hort.yourname.dedyn.io:8443` (DSM's own web server keeps port 443).
+
+On the go through the FRITZ!Box VPN the same address works, because VPN devices ask the
+FRITZ!Box for names. The name and the private address are public (DNS, certificate logs);
+neither gives access to anything – Hort stays reachable only at home and through the VPN.
 
 ### Where your data lives
 
