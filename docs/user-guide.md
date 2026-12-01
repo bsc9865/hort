@@ -47,6 +47,10 @@ Open the address of your Hort (your administrator gives it to you, e.g.
 invite link you received. On the very first start of a new server, the first account created
 becomes the administrator.
 
+If your company uses single sign-on, the sign-in page shows a button such as **Sign in with
+Company account**: it takes you to your company sign-in and back. Use the same button on an
+invite link to join.
+
 Forgot your password? Use **Forgot your password?** on the sign-in page (when your server can
 send e-mail), or ask your administrator for a reset link.
 

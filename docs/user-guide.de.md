@@ -48,6 +48,10 @@ auf dem Mac) öffnet überall die Befehlspalette.
 Einladungslink an, den du bekommen hast. Beim allerersten Start eines neuen Servers wird das
 erste Konto zum Administrator.
 
+Nutzt deine Firma Single Sign-on, zeigt die Anmeldeseite einen Knopf wie **Mit Firmenkonto
+anmelden**: Er führt dich zur Firmenanmeldung und wieder zurück. Mit demselben Knopf auf einem
+Einladungslink trittst du bei.
+
 Passwort vergessen? Nutze **Passwort vergessen?** auf der Anmeldeseite (wenn dein Server
 E-Mails versenden kann) oder bitte deinen Administrator um einen Link zum Zurücksetzen.
 

@@ -160,6 +160,41 @@ Web-App ein.
 Jedes Konto ist getrennt: Bibliotheken sind privat, solange Personen keine Sammlungen
 miteinander teilen.
 
+### Single Sign-on (OpenID Connect)
+
+Personen können sich mit ihrem Firmenkonto anmelden – Microsoft Entra ID, Keycloak, Authentik,
+Google Workspace oder jeder andere OpenID-Connect-Anbieter.
+
+1. Beim Anbieter eine App registrieren („Web“ / vertraulicher Client) mit der Weiterleitungsadresse,
+   die Hort unter **Einstellungen → Single Sign-on (OpenID Connect)** anzeigt, z. B.
+   `https://hort.example.org/api/auth/oidc/callback`. Die Scopes `openid email profile` erlauben.
+2. In Hort **Issuer-URL**, **Client-ID** und **Client-Secret** eintragen (bei einem öffentlichen
+   Client das Secret leer lassen – Hort nutzt immer PKCE), eine **Beschriftung des Knopfs** wie
+   „Firmenkonto“, Single Sign-on einschalten, speichern und **Verbindung testen**.
+
+   | Anbieter        | Issuer-URL                                           |
+   | --------------- | ---------------------------------------------------- |
+   | Microsoft Entra | `https://login.microsoftonline.com/<Tenant-ID>/v2.0` |
+   | Keycloak        | `https://sso.example.org/realms/<Realm>`             |
+   | Authentik       | `https://auth.example.org/application/o/<App-Slug>/` |
+   | Google          | `https://accounts.google.com`                        |
+
+**Wer hineinkommt:** Single Sign-on legt von sich aus keine Konten an. Es meldet Personen an, die
+schon ein Hort-Konto mit derselben (bestätigten) E-Mail-Adresse haben, und Personen, die einen
+**Einladungslink** öffnen und dort den Anmeldeknopf wählen – das legt ihr Konto an. Danach ist das
+Konto mit der Identität der Person beim Anbieter verknüpft, eine geänderte E-Mail-Adresse spielt
+keine Rolle. Wer das Unternehmen verlässt, entfernst du auch in Hort (**Einstellungen → Nutzer**).
+
+**Nur Single Sign-on:** Mit diesem Schalter bleiben Passwörter, Registrierung und „Passwort
+vergessen?“ nur Administratoren – als Notzugang, falls der Anbieter ausfällt. Anmeldungen über
+den Anbieter überspringen Horts eigenen zweiten Faktor; nutzt stattdessen die
+Mehrfaktor-Anmeldung eures Anbieters.
+
+Der Anbieter darf in eurem Netz liegen und einfaches `http` nutzen (beides nur für diese
+Adresse erlaubt). Microsoft Entra sendet keinen `email_verified`-Claim; Hort akzeptiert dann den
+`email`-Claim. Achte darauf, dass Personen ihre E-Mail-Adresse im Verzeichnis nicht selbst
+ändern können.
+
 ### Zwei-Faktor-Anmeldung
 
 Personen schalten sie selbst ein (**Einstellungen → Zwei-Faktor-Anmeldung**). Hat jemand
@@ -315,7 +350,7 @@ Update ein Backup; zurück auf eine ältere Version nach einer Migration wird ni
 ## 12. Sicherheits-Checkliste
 
 - [ ] Hort hinter HTTPS betreiben (`PUBLIC_URL` gesetzt) oder nur im VPN.
-- [ ] Registrierung geschlossen lassen; Personen per Link einladen.
+- [ ] Registrierung geschlossen lassen; Personen per Link einladen – oder Single Sign-on nutzen.
 - [ ] Admins bitten, die Zwei-Faktor-Anmeldung einzuschalten.
 - [ ] Automatische Backups an einen zweiten Ort (WebDAV oder S3) einrichten und eine
       Wiederherstellung testen.

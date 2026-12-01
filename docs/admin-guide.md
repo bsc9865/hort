@@ -152,6 +152,39 @@ concern people – e-mail, AI, backups, registration – are made in the web app
 Every account is separate: libraries are private unless people share collections with each
 other.
 
+### Single sign-on (OpenID Connect)
+
+People can sign in with their company account – Microsoft Entra ID, Keycloak, Authentik, Google
+Workspace or any other OpenID Connect provider.
+
+1. At the provider, register an app ("web" / confidential client) with the redirect address
+   Hort shows under **Settings → Single sign-on (OpenID Connect)**, e.g.
+   `https://hort.example.org/api/auth/oidc/callback`. Allow the scopes `openid email profile`.
+2. In Hort, enter the **issuer URL**, **client ID** and **client secret** (leave the secret empty
+   for a public client – Hort always uses PKCE), a **button text** such as "Company account",
+   turn single sign-on on, save and **Test connection**.
+
+   | Provider        | Issuer URL                                           |
+   | --------------- | ---------------------------------------------------- |
+   | Microsoft Entra | `https://login.microsoftonline.com/<tenant ID>/v2.0` |
+   | Keycloak        | `https://sso.example.org/realms/<realm>`             |
+   | Authentik       | `https://auth.example.org/application/o/<app slug>/` |
+   | Google          | `https://accounts.google.com`                        |
+
+**Who gets in:** single sign-on creates no accounts on its own. It signs in people who already
+have a Hort account with the same (verified) e-mail address, and people who open an **invite
+link** and choose the sign-in button there – that creates their account. From then on the
+account is linked to the person's identity at the provider, so a changed e-mail address does not
+matter. Remove people who leave in Hort (**Settings → Users**) as well.
+
+**Single sign-on only:** with this switch, passwords, registration and "Forgot your password?"
+remain for administrators only – their emergency access if the provider fails. Sign-ins through
+the provider skip Hort's own two-factor step; use your provider's multi-factor sign-in instead.
+
+The provider may be inside your network and use plain `http` (both are allowed for this
+address only). Microsoft Entra sends no `email_verified` claim; Hort accepts the `email` claim
+then, so make sure people cannot set their own e-mail address in your directory.
+
 ### Two-factor sign-in
 
 People turn it on themselves (**Settings → Two-factor sign-in**). If someone lost both phone and
@@ -299,7 +332,7 @@ before updating; going back to an older version after a migration is not support
 ## 12. Security checklist
 
 - [ ] Run Hort behind HTTPS (`PUBLIC_URL` set) or only inside a VPN.
-- [ ] Keep registration closed; invite people with links.
+- [ ] Keep registration closed; invite people with links – or use single sign-on.
 - [ ] Ask admins to turn on two-factor sign-in.
 - [ ] Set up automatic backups to a second place (WebDAV or S3), and test a restore.
 - [ ] Keep `ALLOW_PRIVATE_NETWORKS=false` unless people need intranet pages.
