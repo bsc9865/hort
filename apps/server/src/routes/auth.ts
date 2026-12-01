@@ -28,6 +28,7 @@ import { toApiUser } from '../auth/users.js';
 import { findLink, resetEmail, resetPassword, useLink } from '../admin/users.js';
 import { AppError } from '../errors.js';
 import { mailEnabled } from '../mail/settings.js';
+import { loadSharingSettings } from '../sharing/settings.js';
 import { loadOidcSettings, oidcEnabled, passwordsRestricted } from '../auth/oidc.js';
 import { json, jsonError, security } from './openapi.js';
 
@@ -205,6 +206,7 @@ export function authRoutes() {
         mailEnabled: mailEnabled(db),
         ssoLabel: oidcEnabled(db) ? loadOidcSettings(db).buttonLabel || 'SSO' : null,
         ssoOnly: oidcEnabled(db) && loadOidcSettings(db).ssoOnly,
+        ...loadSharingSettings(db),
       },
       200,
     );

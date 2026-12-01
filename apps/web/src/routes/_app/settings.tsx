@@ -11,6 +11,7 @@ import { WebhooksSection } from '../../components/WebhooksSection.js';
 import { BookmarkletSection } from '../../components/BookmarkletSection.js';
 import { InstallSection } from '../../components/InstallSection.js';
 import { SsoAdminSection } from '../../components/SsoSection.js';
+import { SharingAdminSection } from '../../components/SharingAdminSection.js';
 import { OfflineSection } from '../../components/OfflineSection.js';
 import { SharedLinksSection } from '../../components/SharedLinksSection.js';
 import { ExportSection } from '../../components/ExportSection.js';
@@ -85,6 +86,7 @@ function SettingsPage() {
       {user?.role === 'admin' ? <AiAdminSection /> : null}
       {user?.role === 'admin' ? <MailAdminSection /> : null}
       {user?.role === 'admin' ? <SsoAdminSection /> : null}
+      {user?.role === 'admin' ? <SharingAdminSection /> : null}
       {user?.role === 'admin' ? <InboxAdminSection /> : null}
       <section
         aria-labelledby="account"

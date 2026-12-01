@@ -18,6 +18,7 @@ import {
   newShareToken,
   ownsTarget,
 } from '../shares/service.js';
+import { loadSharingSettings } from '../sharing/settings.js';
 import { json, jsonBody, jsonError, security } from './openapi.js';
 
 const idParam = z.object({
@@ -97,6 +98,9 @@ export function shareRoutes() {
   router.openapi(createShareRoute, async (c) => {
     const user = requireUser(c);
     const { db } = c.var.deps;
+    if (!loadSharingSettings(db).publicLinks) {
+      throw new AppError('SHARING_DISABLED', 'Public links are turned off on this instance');
+    }
     const body = c.req.valid('json');
     if (!ownsTarget(db, user.id, body.kind, body.targetId)) {
       throw new AppError('VALIDATION_FAILED', 'Unknown collection or tab', [

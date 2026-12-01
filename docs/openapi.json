@@ -47,6 +47,98 @@
           "version"
         ]
       },
+      "SharingSettings": {
+        "type": "object",
+        "properties": {
+          "publicLinks": {
+            "type": "boolean"
+          },
+          "publicFeeds": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "publicLinks",
+          "publicFeeds"
+        ]
+      },
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "VALIDATION_FAILED",
+                  "UNAUTHORIZED",
+                  "FORBIDDEN",
+                  "NOT_FOUND",
+                  "CONFLICT",
+                  "RATE_LIMITED",
+                  "INTERNAL",
+                  "INVALID_CREDENTIALS",
+                  "EMAIL_TAKEN",
+                  "REGISTRATION_CLOSED",
+                  "FETCH_FAILED",
+                  "URL_NOT_ALLOWED",
+                  "FILE_TOO_LARGE",
+                  "INVALID_IMPORT_FILE",
+                  "PASSWORD_REQUIRED",
+                  "LINK_CHECK_DISABLED",
+                  "INVALID_TWO_FACTOR_CODE",
+                  "TWO_FACTOR_EXPIRED",
+                  "LINK_INVALID",
+                  "AI_UNAVAILABLE",
+                  "AI_PROVIDER_FAILED",
+                  "REQUEST_TOO_LARGE",
+                  "SSO_REQUIRED",
+                  "SHARING_DISABLED"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "issues": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "code"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
       "OidcSettings": {
         "type": "object",
         "properties": {
@@ -98,82 +190,6 @@
           "ssoOnly",
           "hasClientSecret",
           "redirectUri"
-        ]
-      },
-      "ApiError": {
-        "type": "object",
-        "properties": {
-          "error": {
-            "type": "object",
-            "properties": {
-              "code": {
-                "type": "string",
-                "enum": [
-                  "VALIDATION_FAILED",
-                  "UNAUTHORIZED",
-                  "FORBIDDEN",
-                  "NOT_FOUND",
-                  "CONFLICT",
-                  "RATE_LIMITED",
-                  "INTERNAL",
-                  "INVALID_CREDENTIALS",
-                  "EMAIL_TAKEN",
-                  "REGISTRATION_CLOSED",
-                  "FETCH_FAILED",
-                  "URL_NOT_ALLOWED",
-                  "FILE_TOO_LARGE",
-                  "INVALID_IMPORT_FILE",
-                  "PASSWORD_REQUIRED",
-                  "LINK_CHECK_DISABLED",
-                  "INVALID_TWO_FACTOR_CODE",
-                  "TWO_FACTOR_EXPIRED",
-                  "LINK_INVALID",
-                  "AI_UNAVAILABLE",
-                  "AI_PROVIDER_FAILED",
-                  "REQUEST_TOO_LARGE",
-                  "SSO_REQUIRED"
-                ]
-              },
-              "message": {
-                "type": "string"
-              },
-              "issues": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "path": {
-                      "type": "array",
-                      "items": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "number"
-                          }
-                        ]
-                      }
-                    },
-                    "code": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "path",
-                    "code"
-                  ]
-                }
-              }
-            },
-            "required": [
-              "code",
-              "message"
-            ]
-          }
-        },
-        "required": [
-          "error"
         ]
       },
       "UpdateOidcSettings": {
@@ -277,6 +293,14 @@
           "ssoOnly": {
             "type": "boolean",
             "default": false
+          },
+          "publicLinks": {
+            "type": "boolean",
+            "default": true
+          },
+          "publicFeeds": {
+            "type": "boolean",
+            "default": true
           }
         },
         "required": [
@@ -7113,6 +7137,112 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/sharing": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Public links and feeds",
+        "description": "Whether people may share collections and cockpit tabs by public link, and publish RSS feeds (ADR 0082).",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The settings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only administrators, only with a browser session (FORBIDDEN).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Allow or forbid public links and feeds",
+        "description": "Switched off, no new links or feeds can be made and existing ones answer 404 – they are kept and work again when switched back on.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SharingSettings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The new settings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only administrators, only with a browser session (FORBIDDEN).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }

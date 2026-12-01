@@ -71,7 +71,8 @@
     "AI_UNAVAILABLE": "Diese KI-Funktion ist nicht verfügbar.",
     "AI_PROVIDER_FAILED": "Der Modell-Server ist nicht erreichbar oder hat keine brauchbare Antwort gegeben.",
     "REQUEST_TOO_LARGE": "Die Anfrage ist zu groß.",
-    "SSO_REQUIRED": "Dieses Konto meldet sich über Single Sign-on an. Nutze den Knopf für die Firmenanmeldung."
+    "SSO_REQUIRED": "Dieses Konto meldet sich über Single Sign-on an. Nutze den Knopf für die Firmenanmeldung.",
+    "SHARING_DISABLED": "Dein Administrator hat öffentliche Links bzw. Feeds auf diesem Server abgeschaltet."
   },
   "validation": {
     "required": "Dieses Feld ist erforderlich.",
@@ -1884,5 +1885,14 @@
       "invite_invalid": "Der Einladungslink ist ungültig, abgelaufen oder schon benutzt.",
       "disabled": "Single Sign-on ist ausgeschaltet."
     }
+  },
+  "sharing": {
+    "adminTitle": "Öffentliche Links und Feeds",
+    "adminIntro": "Legt fest, ob Personen Sammlungen und Cockpit-Tabs per öffentlichem Link teilen und RSS-Feeds veröffentlichen dürfen. Ausgeschaltet funktionieren bestehende Links und Feeds nicht mehr, bleiben aber erhalten und gehen beim Wiedereinschalten wieder.",
+    "publicLinks": "Öffentliche Links erlauben",
+    "publicFeeds": "RSS-Feeds erlauben",
+    "saved": "Gespeichert.",
+    "linksOff": "Dein Administrator hat öffentliche Links auf diesem Server abgeschaltet. Bestehende Links funktionieren gerade nicht; du kannst sie hier widerrufen.",
+    "feedsOff": "Dein Administrator hat RSS-Feeds auf diesem Server abgeschaltet."
   }
 }

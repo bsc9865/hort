@@ -35,3 +35,4 @@ export * from './review.js';
 export * from './mail.js';
 export * from './color.js';
 export * from './sso.js';
+export * from './sharing.js';

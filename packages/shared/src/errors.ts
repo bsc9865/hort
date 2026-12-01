@@ -41,6 +41,8 @@ export const ERROR_CODES = [
   'REQUEST_TOO_LARGE',
   /** This account signs in with single sign-on; passwords are turned off for it. */
   'SSO_REQUIRED',
+  /** The administrator turned public links or feeds off for this instance. */
+  'SHARING_DISABLED',
 ] as const;
 
 export const errorCodeSchema = z.enum(ERROR_CODES);
@@ -71,6 +73,7 @@ export const ERROR_HTTP_STATUS = {
   AI_PROVIDER_FAILED: 502,
   REQUEST_TOO_LARGE: 413,
   SSO_REQUIRED: 403,
+  SHARING_DISABLED: 403,
 } as const satisfies Record<ErrorCode, number>;
 
 export const fieldIssueSchema = z.object({

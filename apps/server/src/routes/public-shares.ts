@@ -18,6 +18,7 @@ import {
   verifyAccessGrant,
 } from '../shares/service.js';
 import { sendAsset } from './assets.js';
+import { loadSharingSettings } from '../sharing/settings.js';
 import { json, jsonBody, jsonError } from './openapi.js';
 
 const MINUTE = 60 * 1000;
@@ -97,7 +98,8 @@ export function publicShareRoutes() {
     const { db } = c.var.deps;
     const { token } = c.req.valid('param');
     const { access } = c.req.valid('query');
-    const share = findActiveShare(db, token);
+    // Switched off by the administrator (ADR 0082): as if the link did not exist.
+    const share = loadSharingSettings(db).publicLinks ? findActiveShare(db, token) : undefined;
     if (!share) throw new AppError('NOT_FOUND', 'Link not found');
     if (!verifyAccessGrant(db, share, access)) {
       throw new AppError('PASSWORD_REQUIRED', 'This link is password protected');
@@ -118,7 +120,8 @@ export function publicShareRoutes() {
     const { db } = c.var.deps;
     const { token } = c.req.valid('param');
     enforceLimit(c, unlockLimiter, `${clientIp(c)}:${token}`);
-    const share = findActiveShare(db, token);
+    // Switched off by the administrator (ADR 0082): as if the link did not exist.
+    const share = loadSharingSettings(db).publicLinks ? findActiveShare(db, token) : undefined;
     if (!share) throw new AppError('NOT_FOUND', 'Link not found');
     if (
       share.passwordHash !== null &&
@@ -134,7 +137,8 @@ export function publicShareRoutes() {
     enforceLimit(c, viewLimiter, clientIp(c));
     const { db } = c.var.deps;
     const { token, id } = c.req.valid('param');
-    const share = findActiveShare(db, token);
+    // Switched off by the administrator (ADR 0082): as if the link did not exist.
+    const share = loadSharingSettings(db).publicLinks ? findActiveShare(db, token) : undefined;
     if (
       !share ||
       !verifyAccessGrant(db, share, c.req.valid('query').access) ||

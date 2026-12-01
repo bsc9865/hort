@@ -21,6 +21,8 @@ describe('GET /api/auth/status', () => {
       mailEnabled: false,
       ssoLabel: null,
       ssoOnly: false,
+      publicLinks: true,
+      publicFeeds: true,
     });
     await client.post('/api/auth/register', ada);
     expect(authStatusSchema.parse(await (await client.get('/api/auth/status')).json())).toEqual({
@@ -29,6 +31,8 @@ describe('GET /api/auth/status', () => {
       mailEnabled: false,
       ssoLabel: null,
       ssoOnly: false,
+      publicLinks: true,
+      publicFeeds: true,
     });
   });
 });

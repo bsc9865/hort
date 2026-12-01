@@ -101,3 +101,34 @@ test('password-protected tab share', async ({ page, browser }) => {
   const section = page.getByRole('region', { name: 'Shared links' });
   await expect(section.getByText(/Cockpit tab: Shared Tab/)).toBeVisible();
 });
+
+test('administrators can turn public links off and on again', async ({ page, browser }) => {
+  const { id } = (await (
+    await page.request.post('/api/collections', { data: { name: 'Switch Test' } })
+  ).json()) as { id: string };
+  const { token } = (await (
+    await page.request.post('/api/shares', { data: { kind: 'collection', targetId: id } })
+  ).json()) as { token: string };
+
+  await page.goto('/settings');
+  const section = page.getByRole('region', { name: 'Public links and feeds' });
+  try {
+    await section.getByLabel('Allow public links').uncheck();
+    await expect(page.getByText('Saved.')).toBeVisible();
+
+    await page.goto(`/library?collection=${id}`);
+    await page.getByRole('button', { name: 'Share: Switch Test' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Share “Switch Test”' });
+    await expect(dialog.getByRole('status')).toContainText('turned public links off');
+    await expect(dialog.getByRole('button', { name: 'Create link' })).toBeHidden();
+
+    const guest = await visitor(browser);
+    await guest.page.goto(`/s/${token}`);
+    await expect(guest.page.getByRole('heading', { name: 'Link not found' })).toBeVisible();
+    await guest.context.close();
+  } finally {
+    await page.request.put('/api/admin/sharing', {
+      data: { publicLinks: true, publicFeeds: true },
+    });
+  }
+});

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../api/client.js';
 import { Button } from './Button.js';
 import { ErrorAlert } from './ErrorAlert.js';
+import { authStatusQuery } from '../api/auth.js';
 import { useToast } from './Toast.js';
 
 const path = (id: string) => ({ params: { path: { id } } });
@@ -42,6 +43,8 @@ export function FeedManager({ collectionId }: { collectionId: string }) {
   const enable = () => unwrap(api.PUT('/collections/{id}/feed', path(collectionId)));
   const disable = () => unwrap(api.DELETE('/collections/{id}/feed', path(collectionId)));
   const url = feed.data?.url ?? null;
+  // Turned off by the administrator (ADR 0082): no new feeds.
+  const feedsAllowed = useQuery(authStatusQuery).data?.publicFeeds ?? true;
   const fetched = feed.data?.lastFetchedAt;
 
   return (
@@ -104,6 +107,10 @@ export function FeedManager({ collectionId }: { collectionId: string }) {
             </Button>
           </div>
         </>
+      ) : feed.data && !feedsAllowed ? (
+        <p role="status" className="rounded-md border border-border bg-bg p-3">
+          {t('sharing.feedsOff')}
+        </p>
       ) : feed.data ? (
         <Button
           className="self-start"

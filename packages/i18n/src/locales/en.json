@@ -71,7 +71,8 @@
     "AI_UNAVAILABLE": "This AI feature is not available.",
     "AI_PROVIDER_FAILED": "The model server could not be reached or gave no usable answer.",
     "REQUEST_TOO_LARGE": "The request is too large.",
-    "SSO_REQUIRED": "This account signs in with single sign-on. Use the button for your company sign-in."
+    "SSO_REQUIRED": "This account signs in with single sign-on. Use the button for your company sign-in.",
+    "SHARING_DISABLED": "Your administrator turned public links or feeds off on this server."
   },
   "validation": {
     "required": "This field is required.",
@@ -1884,5 +1885,14 @@
       "invite_invalid": "The invite link is invalid, expired or already used.",
       "disabled": "Single sign-on is turned off."
     }
+  },
+  "sharing": {
+    "adminTitle": "Public links and feeds",
+    "adminIntro": "Whether people may share collections and cockpit tabs by public link and publish RSS feeds. Switched off, existing links and feeds stop working but are kept, and work again when switched back on.",
+    "publicLinks": "Allow public links",
+    "publicFeeds": "Allow RSS feeds",
+    "saved": "Saved.",
+    "linksOff": "Your administrator turned public links off on this server. Existing links do not work right now; you can revoke them here.",
+    "feedsOff": "Your administrator turned RSS feeds off on this server."
   }
 }

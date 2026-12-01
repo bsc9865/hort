@@ -43,6 +43,7 @@ import type { MiddlewareHandler } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { except } from 'hono/combine';
 import { oidcRoutes } from './routes/oidc.js';
+import { adminSharingRoutes } from './routes/admin-sharing.js';
 import { mountWebApp } from './static.js';
 
 export interface AppDeps {
@@ -152,6 +153,7 @@ export function createApp(deps: AppDeps) {
   api.use('*', originCheck, sessionMiddleware);
 
   api.route('/', healthRoutes(version));
+  api.route('/', adminSharingRoutes());
   api.route('/', oidcRoutes());
   api.route('/', authRoutes());
   api.route('/', bookmarkRoutes());

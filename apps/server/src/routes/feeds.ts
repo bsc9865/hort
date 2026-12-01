@@ -23,6 +23,7 @@ import { loadCollectionTree } from '../bookmarks/collections.js';
 import { loadRelations } from '../bookmarks/relations.js';
 import { AppError } from '../errors.js';
 import { matchingBookmarkIds } from '../search/execute.js';
+import { loadSharingSettings } from '../sharing/settings.js';
 import { json, jsonError, security } from './openapi.js';
 
 const MINUTE = 60 * 1000;
@@ -149,6 +150,9 @@ export function feedRoutes() {
   router.openapi(enableRoute, (c) => {
     const user = requireUser(c);
     const { db } = c.var.deps;
+    if (!loadSharingSettings(db).publicFeeds) {
+      throw new AppError('SHARING_DISABLED', 'Feeds are turned off on this instance');
+    }
     const collection = ownCollection(db, user.id, c.req.valid('param').id);
     const token = randomBytes(24).toString('base64url');
     const row = db
@@ -179,7 +183,9 @@ export function feedRoutes() {
     const collection = feed
       ? db.select().from(collections).where(eq(collections.id, feed.collectionId)).get()
       : undefined;
-    if (!feed || !collection) throw new AppError('NOT_FOUND', 'Feed not found');
+    if (!feed || !collection || !loadSharingSettings(db).publicFeeds) {
+      throw new AppError('NOT_FOUND', 'Feed not found');
+    }
     db.update(feeds).set({ lastFetchedAt: new Date() }).where(eq(feeds.id, feed.id)).run();
 
     const ids = feedBookmarkIds(db, feed.userId, collection.id, collection.smartQuery);

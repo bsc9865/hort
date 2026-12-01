@@ -6,6 +6,7 @@ import { shareApi, shareKeys, shareUrl, targetSharesQuery } from '../api/shares.
 import { Button } from './Button.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { TextField } from './TextField.js';
+import { authStatusQuery } from '../api/auth.js';
 import { useToast } from './Toast.js';
 
 const EXPIRY_CHOICES = [0, 1, 7, 30, 90] as const;
@@ -23,6 +24,8 @@ export function ShareManager({ kind, targetId, targetName }: ShareManagerProps) 
   const toast = useToast();
   const id = useId();
   const existing = useQuery(targetSharesQuery(kind, targetId));
+  // Turned off by the administrator (ADR 0082): existing links can still be revoked.
+  const linksAllowed = useQuery(authStatusQuery).data?.publicLinks ?? true;
   const [password, setPassword] = useState('');
   const [passwordError, setPasswordError] = useState<string>();
   const [expiry, setExpiry] = useState(0);
@@ -58,7 +61,12 @@ export function ShareManager({ kind, targetId, targetName }: ShareManagerProps) 
   return (
     <div className="flex flex-col gap-5">
       <p className="text-sm text-muted">{t('shares.intro')}</p>
-      <form noValidate onSubmit={onSubmit} className="flex flex-col gap-3">
+      {linksAllowed ? null : (
+        <p role="status" className="rounded-md border border-border bg-bg p-3 text-sm">
+          {t('sharing.linksOff')}
+        </p>
+      )}
+      <form noValidate onSubmit={onSubmit} className="flex flex-col gap-3" hidden={!linksAllowed}>
         <ErrorAlert error={create.error} />
         <TextField
           label={t('shares.password')}

@@ -40,6 +40,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/sharing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Public links and feeds
+         * @description Whether people may share collections and cockpit tabs by public link, and publish RSS feeds (ADR 0082).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The settings. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SharingSettings"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Only administrators, only with a browser session (FORBIDDEN). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        /**
+         * Allow or forbid public links and feeds
+         * @description Switched off, no new links or feeds can be made and existing ones answer 404 – they are kept and work again when switched back on.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SharingSettings"];
+                };
+            };
+            responses: {
+                /** @description The new settings. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SharingSettings"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Only administrators, only with a browser session (FORBIDDEN). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/oidc/login": {
         parameters: {
             query?: never;
@@ -9486,6 +9588,21 @@ export interface components {
             status: "ok";
             version: string;
         };
+        SharingSettings: {
+            publicLinks: boolean;
+            publicFeeds: boolean;
+        };
+        ApiError: {
+            error: {
+                /** @enum {string} */
+                code: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL" | "INVALID_CREDENTIALS" | "EMAIL_TAKEN" | "REGISTRATION_CLOSED" | "FETCH_FAILED" | "URL_NOT_ALLOWED" | "FILE_TOO_LARGE" | "INVALID_IMPORT_FILE" | "PASSWORD_REQUIRED" | "LINK_CHECK_DISABLED" | "INVALID_TWO_FACTOR_CODE" | "TWO_FACTOR_EXPIRED" | "LINK_INVALID" | "AI_UNAVAILABLE" | "AI_PROVIDER_FAILED" | "REQUEST_TOO_LARGE" | "SSO_REQUIRED" | "SHARING_DISABLED";
+                message: string;
+                issues?: {
+                    path: (string | number)[];
+                    code: string;
+                }[];
+            };
+        };
         OidcSettings: {
             enabled: boolean;
             issuer: string | "";
@@ -9495,17 +9612,6 @@ export interface components {
             ssoOnly: boolean;
             hasClientSecret: boolean;
             redirectUri: string;
-        };
-        ApiError: {
-            error: {
-                /** @enum {string} */
-                code: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL" | "INVALID_CREDENTIALS" | "EMAIL_TAKEN" | "REGISTRATION_CLOSED" | "FETCH_FAILED" | "URL_NOT_ALLOWED" | "FILE_TOO_LARGE" | "INVALID_IMPORT_FILE" | "PASSWORD_REQUIRED" | "LINK_CHECK_DISABLED" | "INVALID_TWO_FACTOR_CODE" | "TWO_FACTOR_EXPIRED" | "LINK_INVALID" | "AI_UNAVAILABLE" | "AI_PROVIDER_FAILED" | "REQUEST_TOO_LARGE" | "SSO_REQUIRED";
-                message: string;
-                issues?: {
-                    path: (string | number)[];
-                    code: string;
-                }[];
-            };
         };
         UpdateOidcSettings: {
             enabled: boolean;
@@ -9530,6 +9636,10 @@ export interface components {
             ssoLabel: string | null;
             /** @default false */
             ssoOnly: boolean;
+            /** @default true */
+            publicLinks: boolean;
+            /** @default true */
+            publicFeeds: boolean;
         };
         AuthResponse: {
             user: components["schemas"]["User"];

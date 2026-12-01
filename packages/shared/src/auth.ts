@@ -65,6 +65,9 @@ export const authStatusSchema = z
     ssoLabel: z.union([z.string(), z.null()]).default(null),
     /** Password sign-in only for administrators. */
     ssoOnly: z.boolean().default(false),
+    /** Public links and RSS feeds allowed on this instance (ADR 0082). */
+    publicLinks: z.boolean().default(true),
+    publicFeeds: z.boolean().default(true),
   })
   .meta({ id: 'AuthStatus' });
 export type AuthStatus = z.infer<typeof authStatusSchema>;
