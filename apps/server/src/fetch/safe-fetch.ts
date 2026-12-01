@@ -1,10 +1,12 @@
 import { lookup as dnsLookup, type LookupAddress } from 'node:dns';
 import http, { type IncomingHttpHeaders, type IncomingMessage } from 'node:http';
 import https from 'node:https';
-import { isIP, type LookupFunction } from 'node:net';
+import { isIP, Socket, type LookupFunction } from 'node:net';
+import tls from 'node:tls';
 import type { Readable } from 'node:stream';
 import { createBrotliDecompress, createGunzip, createInflate } from 'node:zlib';
 import { isBlockedAddress } from './ip.js';
+import { connectThrough, proxiedTargetAllowed, proxyAuthorization, proxyFor } from './proxy.js';
 
 export const USER_AGENT =
   'Mozilla/5.0 (compatible; Hort/0.1; +https://github.com/bsc9865/hort) bookmark preview';
@@ -181,7 +183,7 @@ function guardedLookup(isAllowed: (address: string) => boolean): LookupFunction 
   };
 }
 
-function request(
+async function request(
   url: URL,
   isAllowed: (address: string) => boolean,
   signal: AbortSignal,
@@ -191,27 +193,69 @@ function request(
   const accept = options.accept ?? 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8';
   const host = url.hostname.replace(/^\[|\]$/g, '');
   if (isIP(host) && !isAllowed(host)) {
-    return Promise.reject(new UrlNotAllowedError(`${host} is a blocked address`));
+    throw new UrlNotAllowedError(`${host} is a blocked address`);
   }
-  const client = url.protocol === 'https:' ? https : http;
+  const headers = {
+    'user-agent': USER_AGENT,
+    accept,
+    'accept-encoding': 'gzip, deflate, br',
+    'accept-language': 'en;q=0.9, de;q=0.8, *;q=0.5',
+    ...(options.body ? { 'content-length': String(options.body.length) } : {}),
+    ...options.headers,
+  };
+  const proxy = proxyFor(url);
+  if (proxy && !(await proxiedTargetAllowed(host, isAllowed))) {
+    throw new UrlNotAllowedError(`${host} resolves to a blocked address`);
+  }
   return new Promise((resolve, reject) => {
-    const req = client.request(
-      url,
-      {
-        method,
-        signal,
-        lookup: guardedLookup(isAllowed),
-        headers: {
-          'user-agent': USER_AGENT,
-          accept,
-          'accept-encoding': 'gzip, deflate, br',
-          'accept-language': 'en;q=0.9, de;q=0.8, *;q=0.5',
-          ...(options.body ? { 'content-length': String(options.body.length) } : {}),
-          ...options.headers,
+    let req: http.ClientRequest;
+    if (!proxy) {
+      const client = url.protocol === 'https:' ? https : http;
+      req = client.request(
+        url,
+        // agent: false – Node's own env proxy (NODE_USE_ENV_PROXY) must not take over here.
+        { method, signal, agent: false, lookup: guardedLookup(isAllowed), headers },
+        resolve,
+      );
+    } else if (url.protocol === 'https:') {
+      // HTTPS through a CONNECT tunnel; TLS is end to end with the target.
+      const port = url.port === '' ? 443 : Number(url.port);
+      req = https.request(
+        url,
+        {
+          method,
+          signal,
+          headers,
+          // No agent: Node then uses createConnection (with agent: false it would not).
+          createConnection: (_options, done) => {
+            connectThrough(proxy, host, port, signal).then(
+              (socket) => {
+                done(null, tls.connect({ socket, ...(isIP(host) ? {} : { servername: host }) }));
+              },
+              (error: unknown) => {
+                done(error instanceof Error ? error : new Error(String(error)), new Socket());
+              },
+            );
+            return undefined;
+          },
         },
-      },
-      resolve,
-    );
+        resolve,
+      );
+    } else {
+      // Plain HTTP: the proxy gets the absolute URL.
+      req = http.request(
+        {
+          host: proxy.hostname.replace(/^\[|\]$/g, ''),
+          port: proxy.port === '' ? 80 : Number(proxy.port),
+          method,
+          path: url.href,
+          signal,
+          agent: false,
+          headers: { ...headers, host: url.host, ...proxyAuthorization(proxy) },
+        },
+        resolve,
+      );
+    }
     req.on('error', reject);
     req.end(options.body);
   });

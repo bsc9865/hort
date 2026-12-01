@@ -57,6 +57,9 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends chromium-headless-shell fonts-liberation fonts-dejavu-core fonts-noto-color-emoji \
  && rm -rf /var/lib/apt/lists/*
 ENV CHROMIUM_PATH=/usr/bin/chromium-headless-shell
+# An outgoing proxy from HTTPS_PROXY / HTTP_PROXY / NO_PROXY (ADR 0081): Hort routes page
+# fetching and archiving itself; this makes Node's fetch (AI server, single sign-on) use it too.
+ENV NODE_USE_ENV_PROXY=1
 
 WORKDIR /app
 COPY --from=build --chown=root:root /out /app

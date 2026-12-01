@@ -2,6 +2,12 @@ import { lookup } from 'node:dns/promises';
 import http, { type IncomingMessage, type ServerResponse } from 'node:http';
 import { isIP, connect, type AddressInfo, type Socket } from 'node:net';
 import type { Duplex } from 'node:stream';
+import {
+  connectThrough,
+  proxiedTargetAllowed,
+  proxyAuthorization,
+  proxyFor,
+} from '../fetch/proxy.js';
 
 /** Hop-by-hop and proxy headers that must not be forwarded. */
 const HOP_HEADERS = new Set([
@@ -105,11 +111,41 @@ export class SsrfProxy {
       client.end('HTTP/1.1 400 Bad Request\r\n\r\n');
       return;
     }
+    const bare = host.replace(/^\[|\]$/g, '');
+    // Through the company's outgoing proxy, if there is one (ADR 0081).
+    const outgoing = proxyFor(
+      new URL(`https://${isIP(bare) === 6 ? `[${bare}]` : bare}:${String(port)}`),
+    );
+    if (outgoing) {
+      if (!(await proxiedTargetAllowed(bare, this.isAllowed))) {
+        this.blocked.add(bare);
+        client.end('HTTP/1.1 403 Forbidden\r\n\r\n');
+        return;
+      }
+      let tunnel: Socket;
+      try {
+        tunnel = await connectThrough(outgoing, bare, port);
+      } catch {
+        client.end('HTTP/1.1 502 Bad Gateway\r\n\r\n');
+        return;
+      }
+      this.sockets.add(tunnel);
+      tunnel.on('close', () => {
+        this.sockets.delete(tunnel);
+        client.destroy();
+      });
+      tunnel.on('error', () => client.destroy());
+      client.write('HTTP/1.1 200 Connection Established\r\n\r\n');
+      if (head.length > 0) tunnel.write(head);
+      tunnel.pipe(client);
+      client.pipe(tunnel);
+      return;
+    }
     let address: string;
     try {
       address = await resolveAllowed(host, this.isAllowed);
     } catch {
-      this.blocked.add(host.replace(/^\[|\]$/g, ''));
+      this.blocked.add(bare);
       client.end('HTTP/1.1 403 Forbidden\r\n\r\n');
       return;
     }
@@ -142,11 +178,18 @@ export class SsrfProxy {
       res.writeHead(400).end();
       return;
     }
-    let address: string;
+    const bare = url.hostname.replace(/^\[|\]$/g, '');
+    const outgoing = proxyFor(url);
+    let address = '';
     try {
-      address = await resolveAllowed(url.hostname, this.isAllowed);
+      if (outgoing) {
+        if (!(await proxiedTargetAllowed(bare, this.isAllowed)))
+          throw new BlockedAddressError(bare);
+      } else {
+        address = await resolveAllowed(url.hostname, this.isAllowed);
+      }
     } catch {
-      this.blocked.add(url.hostname.replace(/^\[|\]$/g, ''));
+      this.blocked.add(bare);
       res.writeHead(403).end();
       return;
     }
@@ -156,13 +199,25 @@ export class SsrfProxy {
     }
     headers.host = url.host;
     const upstream = http.request(
-      {
-        host: address,
-        port: url.port === '' ? 80 : Number(url.port),
-        method: req.method,
-        path: `${url.pathname}${url.search}`,
-        headers,
-      },
+      outgoing
+        ? {
+            // The company's proxy gets the absolute URL (ADR 0081).
+            host: outgoing.hostname.replace(/^\[|\]$/g, ''),
+            port: outgoing.port === '' ? 80 : Number(outgoing.port),
+            method: req.method,
+            path: url.href,
+            headers: { ...headers, ...proxyAuthorization(outgoing) },
+            agent: false,
+          }
+        : {
+            host: address,
+            port: url.port === '' ? 80 : Number(url.port),
+            method: req.method,
+            path: `${url.pathname}${url.search}`,
+            headers,
+            // Node's own env proxy (NODE_USE_ENV_PROXY) must not take over here.
+            agent: false,
+          },
       (response) => {
         const out: Record<string, string | string[]> = {};
         for (const [name, value] of Object.entries(response.headers)) {

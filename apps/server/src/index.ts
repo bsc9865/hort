@@ -18,6 +18,7 @@ import { enqueueDueRules } from './rules/job.js';
 import { enqueueWatchPages } from './watch/job.js';
 import { enqueueMailDigest } from './mail/digest.js';
 import { enqueueInbox } from './mail/inbox.js';
+import { proxySettings } from './fetch/proxy.js';
 import { emitBookmarkEvent, snapshotForDelete } from './webhooks/service.js';
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
@@ -34,6 +35,15 @@ function main() {
     logger.error('Search index triggers are missing; search results may be outdated');
   }
   logger.info('Database ready', { path: databasePath });
+  const proxy = proxySettings();
+  if (proxy.https ?? proxy.http) {
+    // Without credentials in the log.
+    logger.info('Outgoing proxy', {
+      https: proxy.https?.host ?? null,
+      http: proxy.http?.host ?? null,
+      noProxy: proxy.noProxy,
+    });
+  }
 
   const services = createServices(config, database.db, logger);
   const app = createApp({ config, db: database.db, version, logger, services });
