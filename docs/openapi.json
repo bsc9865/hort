@@ -47,6 +47,209 @@
           "version"
         ]
       },
+      "OidcSettings": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "issuer": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uri"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  ""
+                ]
+              }
+            ]
+          },
+          "clientId": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "buttonLabel": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "scopes": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "ssoOnly": {
+            "type": "boolean"
+          },
+          "hasClientSecret": {
+            "type": "boolean"
+          },
+          "redirectUri": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled",
+          "issuer",
+          "clientId",
+          "buttonLabel",
+          "scopes",
+          "ssoOnly",
+          "hasClientSecret",
+          "redirectUri"
+        ]
+      },
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "VALIDATION_FAILED",
+                  "UNAUTHORIZED",
+                  "FORBIDDEN",
+                  "NOT_FOUND",
+                  "CONFLICT",
+                  "RATE_LIMITED",
+                  "INTERNAL",
+                  "INVALID_CREDENTIALS",
+                  "EMAIL_TAKEN",
+                  "REGISTRATION_CLOSED",
+                  "FETCH_FAILED",
+                  "URL_NOT_ALLOWED",
+                  "FILE_TOO_LARGE",
+                  "INVALID_IMPORT_FILE",
+                  "PASSWORD_REQUIRED",
+                  "LINK_CHECK_DISABLED",
+                  "INVALID_TWO_FACTOR_CODE",
+                  "TWO_FACTOR_EXPIRED",
+                  "LINK_INVALID",
+                  "AI_UNAVAILABLE",
+                  "AI_PROVIDER_FAILED",
+                  "REQUEST_TOO_LARGE",
+                  "SSO_REQUIRED"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "issues": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "code"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "UpdateOidcSettings": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "issuer": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uri"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  ""
+                ]
+              }
+            ]
+          },
+          "clientId": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "buttonLabel": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "scopes": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "ssoOnly": {
+            "type": "boolean"
+          },
+          "clientSecret": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "enabled",
+          "issuer",
+          "clientId",
+          "buttonLabel",
+          "scopes",
+          "ssoOnly"
+        ]
+      },
+      "OidcTestResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "issuer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "error",
+          "issuer"
+        ]
+      },
       "AuthStatus": {
         "type": "object",
         "properties": {
@@ -57,6 +260,21 @@
             "type": "boolean"
           },
           "mailEnabled": {
+            "type": "boolean",
+            "default": false
+          },
+          "ssoLabel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "ssoOnly": {
             "type": "boolean",
             "default": false
           }
@@ -113,81 +331,6 @@
           "role",
           "locale",
           "createdAt"
-        ]
-      },
-      "ApiError": {
-        "type": "object",
-        "properties": {
-          "error": {
-            "type": "object",
-            "properties": {
-              "code": {
-                "type": "string",
-                "enum": [
-                  "VALIDATION_FAILED",
-                  "UNAUTHORIZED",
-                  "FORBIDDEN",
-                  "NOT_FOUND",
-                  "CONFLICT",
-                  "RATE_LIMITED",
-                  "INTERNAL",
-                  "INVALID_CREDENTIALS",
-                  "EMAIL_TAKEN",
-                  "REGISTRATION_CLOSED",
-                  "FETCH_FAILED",
-                  "URL_NOT_ALLOWED",
-                  "FILE_TOO_LARGE",
-                  "INVALID_IMPORT_FILE",
-                  "PASSWORD_REQUIRED",
-                  "LINK_CHECK_DISABLED",
-                  "INVALID_TWO_FACTOR_CODE",
-                  "TWO_FACTOR_EXPIRED",
-                  "LINK_INVALID",
-                  "AI_UNAVAILABLE",
-                  "AI_PROVIDER_FAILED",
-                  "REQUEST_TOO_LARGE"
-                ]
-              },
-              "message": {
-                "type": "string"
-              },
-              "issues": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "path": {
-                      "type": "array",
-                      "items": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "number"
-                          }
-                        ]
-                      }
-                    },
-                    "code": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "path",
-                    "code"
-                  ]
-                }
-              }
-            },
-            "required": [
-              "code",
-              "message"
-            ]
-          }
-        },
-        "required": [
-          "error"
         ]
       },
       "RegisterRequest": {
@@ -6970,6 +7113,219 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/oidc/login": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Sign in with single sign-on",
+        "description": "Starts the OpenID Connect sign-in (ADR 0080): redirects to the identity provider. `redirect` is the Hort page to return to; `invite` an invite token, which lets a new account be created for the signed-in address.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 2000
+            },
+            "required": false,
+            "name": "redirect",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "invite",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirect (to the identity provider, back into Hort, or to the sign-in page with `?sso=<reason>`)."
+          }
+        }
+      }
+    },
+    "/auth/oidc/callback": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Return from the identity provider",
+        "description": "Where the identity provider sends the browser back (register this address there). Signs in the account linked to the identity, or the account with the verified e-mail address.",
+        "responses": {
+          "302": {
+            "description": "Redirect (to the identity provider, back into Hort, or to the sign-in page with `?sso=<reason>`)."
+          }
+        }
+      }
+    },
+    "/admin/oidc": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Single sign-on (OpenID Connect) settings",
+        "description": "The client secret is never returned, only whether it is set. `redirectUri` is the address to register at the identity provider.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The settings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OidcSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only administrators, only with a browser session (FORBIDDEN).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Change the single sign-on settings",
+        "description": "Omitted `clientSecret` keeps the stored one, an empty string removes it (public client with PKCE). `ssoOnly` turns password sign-in off for everyone but administrators.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOidcSettings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The new settings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OidcSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, or issuer/client ID missing to switch on (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only administrators, only with a browser session (FORBIDDEN).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/oidc/test": {
+      "post": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Test the identity provider",
+        "description": "Fetches the provider metadata with the saved settings (also when switched off).",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Whether it worked, and why not.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OidcTestResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only administrators, only with a browser session (FORBIDDEN).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }

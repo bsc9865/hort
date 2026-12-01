@@ -40,6 +40,251 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/oidc/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sign in with single sign-on
+         * @description Starts the OpenID Connect sign-in (ADR 0080): redirects to the identity provider. `redirect` is the Hort page to return to; `invite` an invite token, which lets a new account be created for the signed-in address.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    redirect?: string;
+                    invite?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Redirect (to the identity provider, back into Hort, or to the sign-in page with `?sso=<reason>`). */
+                302: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/oidc/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Return from the identity provider
+         * @description Where the identity provider sends the browser back (register this address there). Signs in the account linked to the identity, or the account with the verified e-mail address.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Redirect (to the identity provider, back into Hort, or to the sign-in page with `?sso=<reason>`). */
+                302: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/oidc": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Single sign-on (OpenID Connect) settings
+         * @description The client secret is never returned, only whether it is set. `redirectUri` is the address to register at the identity provider.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The settings. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OidcSettings"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Only administrators, only with a browser session (FORBIDDEN). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        /**
+         * Change the single sign-on settings
+         * @description Omitted `clientSecret` keeps the stored one, an empty string removes it (public client with PKCE). `ssoOnly` turns password sign-in off for everyone but administrators.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateOidcSettings"];
+                };
+            };
+            responses: {
+                /** @description The new settings. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OidcSettings"];
+                    };
+                };
+                /** @description Invalid input, or issuer/client ID missing to switch on (VALIDATION_FAILED). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Only administrators, only with a browser session (FORBIDDEN). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/oidc/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Test the identity provider
+         * @description Fetches the provider metadata with the saved settings (also when switched off).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Whether it worked, and why not. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OidcTestResult"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Only administrators, only with a browser session (FORBIDDEN). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/status": {
         parameters: {
             query?: never;
@@ -9241,11 +9486,50 @@ export interface components {
             status: "ok";
             version: string;
         };
+        OidcSettings: {
+            enabled: boolean;
+            issuer: string | "";
+            clientId: string;
+            buttonLabel: string;
+            scopes: string;
+            ssoOnly: boolean;
+            hasClientSecret: boolean;
+            redirectUri: string;
+        };
+        ApiError: {
+            error: {
+                /** @enum {string} */
+                code: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL" | "INVALID_CREDENTIALS" | "EMAIL_TAKEN" | "REGISTRATION_CLOSED" | "FETCH_FAILED" | "URL_NOT_ALLOWED" | "FILE_TOO_LARGE" | "INVALID_IMPORT_FILE" | "PASSWORD_REQUIRED" | "LINK_CHECK_DISABLED" | "INVALID_TWO_FACTOR_CODE" | "TWO_FACTOR_EXPIRED" | "LINK_INVALID" | "AI_UNAVAILABLE" | "AI_PROVIDER_FAILED" | "REQUEST_TOO_LARGE" | "SSO_REQUIRED";
+                message: string;
+                issues?: {
+                    path: (string | number)[];
+                    code: string;
+                }[];
+            };
+        };
+        UpdateOidcSettings: {
+            enabled: boolean;
+            issuer: string | "";
+            clientId: string;
+            buttonLabel: string;
+            scopes: string;
+            ssoOnly: boolean;
+            clientSecret?: string;
+        };
+        OidcTestResult: {
+            ok: boolean;
+            error: string | null;
+            issuer: string | null;
+        };
         AuthStatus: {
             setupRequired: boolean;
             registrationOpen: boolean;
             /** @default false */
             mailEnabled: boolean;
+            /** @default null */
+            ssoLabel: string | null;
+            /** @default false */
+            ssoOnly: boolean;
         };
         AuthResponse: {
             user: components["schemas"]["User"];
@@ -9260,17 +9544,6 @@ export interface components {
             locale: "de" | "en";
             /** Format: date-time */
             createdAt: string;
-        };
-        ApiError: {
-            error: {
-                /** @enum {string} */
-                code: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL" | "INVALID_CREDENTIALS" | "EMAIL_TAKEN" | "REGISTRATION_CLOSED" | "FETCH_FAILED" | "URL_NOT_ALLOWED" | "FILE_TOO_LARGE" | "INVALID_IMPORT_FILE" | "PASSWORD_REQUIRED" | "LINK_CHECK_DISABLED" | "INVALID_TWO_FACTOR_CODE" | "TWO_FACTOR_EXPIRED" | "LINK_INVALID" | "AI_UNAVAILABLE" | "AI_PROVIDER_FAILED" | "REQUEST_TOO_LARGE";
-                message: string;
-                issues?: {
-                    path: (string | number)[];
-                    code: string;
-                }[];
-            };
         };
         RegisterRequest: {
             email: string;

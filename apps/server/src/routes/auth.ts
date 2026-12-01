@@ -28,6 +28,7 @@ import { toApiUser } from '../auth/users.js';
 import { findLink, resetEmail, resetPassword, useLink } from '../admin/users.js';
 import { AppError } from '../errors.js';
 import { mailEnabled } from '../mail/settings.js';
+import { loadOidcSettings, oidcEnabled, passwordsRestricted } from '../auth/oidc.js';
 import { json, jsonError, security } from './openapi.js';
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
@@ -202,6 +203,8 @@ export function authRoutes() {
         setupRequired: !hasUsers(db),
         registrationOpen: isRegistrationOpen(db),
         mailEnabled: mailEnabled(db),
+        ssoLabel: oidcEnabled(db) ? loadOidcSettings(db).buttonLabel || 'SSO' : null,
+        ssoOnly: oidcEnabled(db) && loadOidcSettings(db).ssoOnly,
       },
       200,
     );
@@ -233,6 +236,10 @@ export function authRoutes() {
           throw new AppError('LINK_INVALID', 'The invite link is invalid or expired');
         }
         if (!first && !invite && !isRegistrationOpen(tx)) throw new AppError('REGISTRATION_CLOSED');
+        // With "only single sign-on", new accounts come through the provider (invite + SSO).
+        if (!first && passwordsRestricted(tx, invite?.role ?? 'user')) {
+          throw new AppError('SSO_REQUIRED');
+        }
         const created = tx
           .insert(users)
           .values({
@@ -270,6 +277,8 @@ export function authRoutes() {
       ? await verifyPassword(user.passwordHash, password)
       : await verifyAgainstDummy(password);
     if (!user || !valid) throw new AppError('INVALID_CREDENTIALS');
+    // "Only single sign-on": administrators keep their password as emergency access.
+    if (passwordsRestricted(db, user.role)) throw new AppError('SSO_REQUIRED');
 
     loginLimiter.reset(limitKey);
     if (isTwoFactorEnabled(user)) {

@@ -70,7 +70,8 @@
     "LINK_INVALID": "This link is invalid, was used already or has expired. Ask the administrator for a new one.",
     "AI_UNAVAILABLE": "This AI feature is not available.",
     "AI_PROVIDER_FAILED": "The model server could not be reached or gave no usable answer.",
-    "REQUEST_TOO_LARGE": "The request is too large."
+    "REQUEST_TOO_LARGE": "The request is too large.",
+    "SSO_REQUIRED": "This account signs in with single sign-on. Use the button for your company sign-in."
   },
   "validation": {
     "required": "This field is required.",
@@ -1846,5 +1847,42 @@
     "pinned": "pinned",
     "backToHort": "To Hort",
     "readOffline": "Read articles kept offline"
+  },
+  "sso": {
+    "button": "Sign in with {{label}}",
+    "or": "or",
+    "adminPassword": "Sign in with a password (administrators only)",
+    "inviteHint": "Sign in with your company account to join.",
+    "adminTitle": "Single sign-on (OpenID Connect)",
+    "adminIntro": "Sign-in through your identity provider, e.g. Microsoft Entra ID, Keycloak, Authentik or Google Workspace. Only people who already have a Hort account with the same e-mail address, or who use an invite link, can sign in.",
+    "redirectUri": "Redirect address",
+    "redirectUriHint": "Register this address as the app's redirect URI at the identity provider.",
+    "copy": "Copy",
+    "copied": "Address copied.",
+    "enabled": "Turn single sign-on on",
+    "issuer": "Issuer URL",
+    "issuerHint": "e.g. https://login.microsoftonline.com/<tenant ID>/v2.0 or https://sso.example.com/realms/company",
+    "clientId": "Client ID",
+    "clientSecret": "Client secret",
+    "secretStored": "A secret is stored. Leave empty to keep it.",
+    "secretHint": "Leave empty for a public client (PKCE).",
+    "buttonLabel": "Button text",
+    "buttonLabelPlaceholder": "e.g. Company account",
+    "scopes": "Scopes",
+    "scopesHint": "In addition to “openid”; Hort needs the e-mail address.",
+    "ssoOnly": "Single sign-on only",
+    "ssoOnlyHint": "Password sign-in, registration and “Forgot your password?” then remain only for administrators – as emergency access if the identity provider fails.",
+    "save": "Save",
+    "saved": "Single sign-on settings saved.",
+    "test": "Test connection",
+    "testOk": "Connection works: {{issuer}}",
+    "testFailed": "Connection failed: {{error}}",
+    "errors": {
+      "failed": "Signing in with single sign-on did not work. Try again or contact your administrator.",
+      "no_account": "There is no Hort account for this e-mail address. Ask your administrator for an invite.",
+      "unverified": "The identity provider did not send a verified e-mail address.",
+      "invite_invalid": "The invite link is invalid, expired or already used.",
+      "disabled": "Single sign-on is turned off."
+    }
   }
 }

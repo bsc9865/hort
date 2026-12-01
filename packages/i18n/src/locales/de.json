@@ -70,7 +70,8 @@
     "LINK_INVALID": "Dieser Link ist ungültig, wurde schon benutzt oder ist abgelaufen. Bitte den Administrator um einen neuen.",
     "AI_UNAVAILABLE": "Diese KI-Funktion ist nicht verfügbar.",
     "AI_PROVIDER_FAILED": "Der Modell-Server ist nicht erreichbar oder hat keine brauchbare Antwort gegeben.",
-    "REQUEST_TOO_LARGE": "Die Anfrage ist zu groß."
+    "REQUEST_TOO_LARGE": "Die Anfrage ist zu groß.",
+    "SSO_REQUIRED": "Dieses Konto meldet sich über Single Sign-on an. Nutze den Knopf für die Firmenanmeldung."
   },
   "validation": {
     "required": "Dieses Feld ist erforderlich.",
@@ -1846,5 +1847,42 @@
     "pinned": "angeheftet",
     "backToHort": "Zu Hort",
     "readOffline": "Offline gespeicherte Artikel lesen"
+  },
+  "sso": {
+    "button": "Mit {{label}} anmelden",
+    "or": "oder",
+    "adminPassword": "Mit Passwort anmelden (nur Administratoren)",
+    "inviteHint": "Melde dich mit deinem Firmenkonto an, um beizutreten.",
+    "adminTitle": "Single Sign-on (OpenID Connect)",
+    "adminIntro": "Anmeldung über euren Identity Provider, z. B. Microsoft Entra ID, Keycloak, Authentik oder Google Workspace. Es melden sich nur Personen an, die schon ein Hort-Konto mit derselben E-Mail-Adresse haben oder einen Einladungslink nutzen.",
+    "redirectUri": "Weiterleitungsadresse",
+    "redirectUriHint": "Trage diese Adresse beim Identity Provider als Redirect-URI der App ein.",
+    "copy": "Kopieren",
+    "copied": "Adresse kopiert.",
+    "enabled": "Single Sign-on einschalten",
+    "issuer": "Issuer-URL",
+    "issuerHint": "z. B. https://login.microsoftonline.com/<Tenant-ID>/v2.0 oder https://sso.firma.de/realms/firma",
+    "clientId": "Client-ID",
+    "clientSecret": "Client-Secret",
+    "secretStored": "Ein Secret ist gespeichert. Leer lassen, um es zu behalten.",
+    "secretHint": "Leer lassen für einen öffentlichen Client (PKCE).",
+    "buttonLabel": "Beschriftung des Knopfs",
+    "buttonLabelPlaceholder": "z. B. Firmenkonto",
+    "scopes": "Scopes",
+    "scopesHint": "Zusätzlich zu „openid“; Hort braucht die E-Mail-Adresse.",
+    "ssoOnly": "Nur Single Sign-on",
+    "ssoOnlyHint": "Passwort-Anmeldung, Registrierung und „Passwort vergessen“ gibt es dann nur noch für Administratoren – als Notzugang, falls der Identity Provider ausfällt.",
+    "save": "Speichern",
+    "saved": "Single-Sign-on-Einstellungen gespeichert.",
+    "test": "Verbindung testen",
+    "testOk": "Verbindung klappt: {{issuer}}",
+    "testFailed": "Verbindung fehlgeschlagen: {{error}}",
+    "errors": {
+      "failed": "Die Anmeldung über Single Sign-on hat nicht geklappt. Versuch es noch einmal oder wende dich an deinen Administrator.",
+      "no_account": "Für diese E-Mail-Adresse gibt es kein Hort-Konto. Bitte deinen Administrator um eine Einladung.",
+      "unverified": "Der Identity Provider hat keine bestätigte E-Mail-Adresse übermittelt.",
+      "invite_invalid": "Der Einladungslink ist ungültig, abgelaufen oder schon benutzt.",
+      "disabled": "Single Sign-on ist ausgeschaltet."
+    }
   }
 }

@@ -23,6 +23,7 @@ import {
   toApiInboxSettings,
 } from '../mail/inbox.js';
 import { MailError } from '../mail/mailer.js';
+import { passwordsRestricted } from '../auth/oidc.js';
 import { resetMail, testMail } from '../mail/messages.js';
 import {
   loadMailSettings,
@@ -179,7 +180,8 @@ export function mailRoutes() {
     enforceLimit(c, forgotByEmail, email);
     if (!mailEnabled(db)) return c.body(null, 202);
     const user = db.select().from(users).where(eq(users.email, email)).get();
-    if (user) {
+    // Accounts that sign in only with single sign-on get no reset mail (same answer).
+    if (user && !passwordsRestricted(db, user.role)) {
       const link = createResetLink(db, user.id, user.id);
       const origin = c.var.deps.config.publicOrigin ?? expectedOrigin(c);
       try {
