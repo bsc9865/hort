@@ -6,7 +6,7 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
-## [1.0.0] – unreleased
+## [1.0.0] – 2026-12-01
 
 The first release: a self-hosted bookmark manager that combines a cockpit, a library, an
 archive and a finder.
