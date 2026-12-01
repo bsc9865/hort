@@ -117,20 +117,22 @@ Tailscale avoids opening Hort to the internet at all.
 All settings are environment variables (in `docker-compose.yml` or `.env`). Most settings that
 concern people – e-mail, AI, backups, registration – are made in the web app instead.
 
-| Variable                 | Default            | Purpose                                                                                        |
-| ------------------------ | ------------------ | ---------------------------------------------------------------------------------------------- |
-| `HORT_PORT`              | `3000`             | Port on the host.                                                                              |
-| `PUBLIC_URL`             | –                  | Public address, e.g. `https://hort.example.org`. Needed for secure cookies and links in mails. |
-| `TRUST_PROXY`            | `false`            | Trust `X-Forwarded-*` from your reverse proxy (client IPs for rate limits, HTTPS detection).   |
-| `TZ`                     | `UTC`              | Time zone for scheduled backups and digests, e.g. `Europe/Berlin`.                             |
-| `ARCHIVE`                | `true`             | Archive pages with the bundled headless Chromium. `false` turns archiving off.                 |
-| `LINK_CHECK`             | `true`             | Check saved links for dead pages in the background.                                            |
-| `ALLOW_PRIVATE_NETWORKS` | `false`            | Allow fetching pages in private networks (home-lab wiki, NAS). Off protects against SSRF.      |
-| `AI_DISABLED`            | `false`            | `true` removes all AI features and their interface for good.                                   |
-| `UPLOAD_MAX_MB`          | `25`               | Largest file upload in MB.                                                                     |
-| `WAYBACK_API_URL`        | archive.org        | Wayback Machine lookup endpoint (only used if people opt in).                                  |
-| `DATA_DIR`               | `/data`            | Data directory inside the container.                                                           |
-| `PORT` / `HOST`          | `3000` / `0.0.0.0` | Port and bind address inside the container.                                                    |
+| Variable                     | Default            | Purpose                                                                                                                                                                                                     |
+| ---------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `HORT_PORT`                  | `3000`             | Port on the host.                                                                                                                                                                                           |
+| `PUBLIC_URL`                 | –                  | Public address, e.g. `https://hort.example.org`. Needed for secure cookies and links in mails.                                                                                                              |
+| `TRUST_PROXY`                | `false`            | Trust `X-Forwarded-*` from your reverse proxy (client IPs for rate limits, HTTPS detection).                                                                                                                |
+| `TZ`                         | `UTC`              | Time zone for scheduled backups and digests, e.g. `Europe/Berlin`.                                                                                                                                          |
+| `ARCHIVE`                    | `true`             | Archive pages with the bundled headless Chromium. `false` turns archiving off.                                                                                                                              |
+| `LINK_CHECK`                 | `true`             | Check saved links for dead pages in the background.                                                                                                                                                         |
+| `ALLOW_PRIVATE_NETWORKS`     | `false`            | Allow fetching pages in private networks (home-lab wiki, NAS). Off protects against SSRF.                                                                                                                   |
+| `AI_DISABLED`                | `false`            | `true` removes all AI features and their interface for good.                                                                                                                                                |
+| `UPLOAD_MAX_MB`              | `25`               | Largest file upload in MB.                                                                                                                                                                                  |
+| `HTTPS_PROXY` / `HTTP_PROXY` | –                  | Outgoing proxy, e.g. `http://proxy.example.org:3128` (credentials as `http://user:pass@…`). Used for page fetching, archiving, link checks, webhooks and – through Node – the AI server and single sign-on. |
+| `NO_PROXY`                   | –                  | Hosts reached directly, comma-separated: names, `.domain` suffixes, IPs (e.g. `.example.org,10.0.0.5`).                                                                                                     |
+| `WAYBACK_API_URL`            | archive.org        | Wayback Machine lookup endpoint (only used if people opt in).                                                                                                                                               |
+| `DATA_DIR`                   | `/data`            | Data directory inside the container.                                                                                                                                                                        |
+| `PORT` / `HOST`              | `3000` / `0.0.0.0` | Port and bind address inside the container.                                                                                                                                                                 |
 
 ---
 
@@ -353,13 +355,14 @@ telemetry. Report security issues as described in [SECURITY.md](../SECURITY.md).
 - **Logs**: `docker compose logs -f hort` (JSON lines; failed background jobs are logged with
   their type).
 
-| Problem                                   | Likely cause and fix                                                                                         |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Signing in fails behind a proxy           | `PUBLIC_URL` does not match the address in the browser, or `TRUST_PROXY` is missing.                         |
-| "Install app" is missing                  | The page is not served over HTTPS (localhost is the exception).                                              |
-| Pages are not archived                    | `ARCHIVE=false`, the site blocks automated browsers, or too little memory; see the logs.                     |
-| Intranet pages show "address not allowed" | Set `ALLOW_PRIVATE_NETWORKS=true`.                                                                           |
-| No mails arrive                           | Check **Send me a test mail**; SMTP port/encryption; sender address allowed by your provider.                |
-| Save by e-mail does nothing               | Mailbox settings, plus addresses not delivered by the provider, or mails sent to the wrong secret address.   |
-| Uploads fail with "too large"             | `UPLOAD_MAX_MB`, and `client_max_body_size` in nginx.                                                        |
-| AI test fails                             | The address must be reachable from the Hort container (e.g. `http://ollama:11434` in the same compose file). |
+| Problem                                         | Likely cause and fix                                                                                           |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Signing in fails behind a proxy                 | `PUBLIC_URL` does not match the address in the browser, or `TRUST_PROXY` is missing.                           |
+| "Install app" is missing                        | The page is not served over HTTPS (localhost is the exception).                                                |
+| Pages are not archived                          | `ARCHIVE=false`, the site blocks automated browsers, or too little memory; see the logs.                       |
+| Intranet pages show "address not allowed"       | Set `ALLOW_PRIVATE_NETWORKS=true`.                                                                             |
+| No mails arrive                                 | Check **Send me a test mail**; SMTP port/encryption; sender address allowed by your provider.                  |
+| Save by e-mail does nothing                     | Mailbox settings, plus addresses not delivered by the provider, or mails sent to the wrong secret address.     |
+| Uploads fail with "too large"                   | `UPLOAD_MAX_MB`, and `client_max_body_size` in nginx.                                                          |
+| Pages are not fetched behind a company firewall | Set `HTTPS_PROXY` / `HTTP_PROXY` (and `NO_PROXY` for internal hosts); the log shows "Outgoing proxy" at start. |
+| AI test fails                                   | The address must be reachable from the Hort container (e.g. `http://ollama:11434` in the same compose file).   |

@@ -162,7 +162,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 **Company use** (added 2026-12-01 at the maintainer's request)
 
 - [x] P4 Single sign-on with OpenID Connect (Entra ID, Keycloak, Authentik …); accounts only from invites or existing addresses; "SSO only" with admin password fallback (ADR 0080)
-- [ ] P4 Outgoing HTTP(S) proxy for page fetching, archiving and link checks
+- [x] P4 Outgoing HTTP(S) proxy for page fetching, archiving and link checks – HTTPS_PROXY / HTTP_PROXY / NO_PROXY (ADR 0081)
 - [ ] P4 Administrator switch to turn off public share links
 
 ---

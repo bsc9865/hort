@@ -124,20 +124,22 @@ Alle Einstellungen sind Umgebungsvariablen (in `docker-compose.yml` oder `.env`)
 was Personen betrifft – E-Mail, KI, Backups, Registrierung –, stellst du stattdessen in der
 Web-App ein.
 
-| Variable                 | Standard           | Zweck                                                                                                |
-| ------------------------ | ------------------ | ---------------------------------------------------------------------------------------------------- |
-| `HORT_PORT`              | `3000`             | Port auf dem Host.                                                                                   |
-| `PUBLIC_URL`             | –                  | Öffentliche Adresse, z. B. `https://hort.example.org`. Nötig für sichere Cookies und Links in Mails. |
-| `TRUST_PROXY`            | `false`            | `X-Forwarded-*` vom Reverse Proxy vertrauen (Client-IPs für Rate Limits, HTTPS-Erkennung).           |
-| `TZ`                     | `UTC`              | Zeitzone für geplante Backups und Zusammenfassungen, z. B. `Europe/Berlin`.                          |
-| `ARCHIVE`                | `true`             | Seiten mit dem mitgelieferten Headless-Chromium archivieren. `false` schaltet es ab.                 |
-| `LINK_CHECK`             | `true`             | Gespeicherte Links im Hintergrund auf tote Seiten prüfen.                                            |
-| `ALLOW_PRIVATE_NETWORKS` | `false`            | Abruf von Seiten in privaten Netzen erlauben (Homelab-Wiki, NAS). Aus schützt vor SSRF.              |
-| `AI_DISABLED`            | `false`            | `true` entfernt alle KI-Funktionen samt Oberfläche endgültig.                                        |
-| `UPLOAD_MAX_MB`          | `25`               | Größter Datei-Upload in MB.                                                                          |
-| `WAYBACK_API_URL`        | archive.org        | Abfrage-Endpunkt der Wayback Machine (nur genutzt, wenn Personen es einschalten).                    |
-| `DATA_DIR`               | `/data`            | Datenverzeichnis im Container.                                                                       |
-| `PORT` / `HOST`          | `3000` / `0.0.0.0` | Port und Bind-Adresse im Container.                                                                  |
+| Variable                     | Standard           | Zweck                                                                                                                                                                                                                        |
+| ---------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `HORT_PORT`                  | `3000`             | Port auf dem Host.                                                                                                                                                                                                           |
+| `PUBLIC_URL`                 | –                  | Öffentliche Adresse, z. B. `https://hort.example.org`. Nötig für sichere Cookies und Links in Mails.                                                                                                                         |
+| `TRUST_PROXY`                | `false`            | `X-Forwarded-*` vom Reverse Proxy vertrauen (Client-IPs für Rate Limits, HTTPS-Erkennung).                                                                                                                                   |
+| `TZ`                         | `UTC`              | Zeitzone für geplante Backups und Zusammenfassungen, z. B. `Europe/Berlin`.                                                                                                                                                  |
+| `ARCHIVE`                    | `true`             | Seiten mit dem mitgelieferten Headless-Chromium archivieren. `false` schaltet es ab.                                                                                                                                         |
+| `LINK_CHECK`                 | `true`             | Gespeicherte Links im Hintergrund auf tote Seiten prüfen.                                                                                                                                                                    |
+| `ALLOW_PRIVATE_NETWORKS`     | `false`            | Abruf von Seiten in privaten Netzen erlauben (Homelab-Wiki, NAS). Aus schützt vor SSRF.                                                                                                                                      |
+| `AI_DISABLED`                | `false`            | `true` entfernt alle KI-Funktionen samt Oberfläche endgültig.                                                                                                                                                                |
+| `UPLOAD_MAX_MB`              | `25`               | Größter Datei-Upload in MB.                                                                                                                                                                                                  |
+| `HTTPS_PROXY` / `HTTP_PROXY` | –                  | Proxy für ausgehende Verbindungen, z. B. `http://proxy.example.org:3128` (Zugangsdaten als `http://nutzer:pass@…`). Gilt für Seitenabruf, Archiv, Link-Prüfung, Webhooks und – über Node – für KI-Server und Single Sign-on. |
+| `NO_PROXY`                   | –                  | Direkt erreichte Hosts, kommagetrennt: Namen, `.domain`-Endungen, IPs (z. B. `.example.org,10.0.0.5`).                                                                                                                       |
+| `WAYBACK_API_URL`            | archive.org        | Abfrage-Endpunkt der Wayback Machine (nur genutzt, wenn Personen es einschalten).                                                                                                                                            |
+| `DATA_DIR`                   | `/data`            | Datenverzeichnis im Container.                                                                                                                                                                                               |
+| `PORT` / `HOST`              | `3000` / `0.0.0.0` | Port und Bind-Adresse im Container.                                                                                                                                                                                          |
 
 ---
 
@@ -373,13 +375,14 @@ Dritte aus dem Browser, keine Telemetrie. Sicherheitslücken meldest du wie in
 - **Logs**: `docker compose logs -f hort` (JSON-Zeilen; fehlgeschlagene Hintergrundjobs werden
   mit ihrem Typ protokolliert).
 
-| Problem                                       | Wahrscheinliche Ursache und Lösung                                                                                |
-| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Anmeldung scheitert hinter einem Proxy        | `PUBLIC_URL` passt nicht zur Adresse im Browser, oder `TRUST_PROXY` fehlt.                                        |
-| „App installieren“ fehlt                      | Die Seite kommt nicht über HTTPS (Ausnahme: localhost).                                                           |
-| Seiten werden nicht archiviert                | `ARCHIVE=false`, die Website blockiert automatische Browser, oder zu wenig Speicher; siehe Logs.                  |
-| Intranetseiten zeigen „Adresse nicht erlaubt“ | `ALLOW_PRIVATE_NETWORKS=true` setzen.                                                                             |
-| Es kommen keine Mails an                      | **Testmail an mich** prüfen; SMTP-Port/Verschlüsselung; Absenderadresse beim Anbieter erlaubt.                    |
-| Speichern per E-Mail tut nichts               | Postfach-Einstellungen, Anbieter stellt Plus-Adressen nicht zu, oder Mails an die falsche geheime Adresse.        |
-| Uploads scheitern mit „zu groß“               | `UPLOAD_MAX_MB`, und `client_max_body_size` in nginx.                                                             |
-| KI-Test schlägt fehl                          | Die Adresse muss vom Hort-Container aus erreichbar sein (z. B. `http://ollama:11434` in derselben Compose-Datei). |
+| Problem                                                    | Wahrscheinliche Ursache und Lösung                                                                                 |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Anmeldung scheitert hinter einem Proxy                     | `PUBLIC_URL` passt nicht zur Adresse im Browser, oder `TRUST_PROXY` fehlt.                                         |
+| „App installieren“ fehlt                                   | Die Seite kommt nicht über HTTPS (Ausnahme: localhost).                                                            |
+| Seiten werden nicht archiviert                             | `ARCHIVE=false`, die Website blockiert automatische Browser, oder zu wenig Speicher; siehe Logs.                   |
+| Intranetseiten zeigen „Adresse nicht erlaubt“              | `ALLOW_PRIVATE_NETWORKS=true` setzen.                                                                              |
+| Es kommen keine Mails an                                   | **Testmail an mich** prüfen; SMTP-Port/Verschlüsselung; Absenderadresse beim Anbieter erlaubt.                     |
+| Speichern per E-Mail tut nichts                            | Postfach-Einstellungen, Anbieter stellt Plus-Adressen nicht zu, oder Mails an die falsche geheime Adresse.         |
+| Uploads scheitern mit „zu groß“                            | `UPLOAD_MAX_MB`, und `client_max_body_size` in nginx.                                                              |
+| Hinter einer Firmen-Firewall werden keine Seiten abgerufen | `HTTPS_PROXY` / `HTTP_PROXY` setzen (und `NO_PROXY` für interne Hosts); das Log zeigt beim Start „Outgoing proxy“. |
+| KI-Test schlägt fehl                                       | Die Adresse muss vom Hort-Container aus erreichbar sein (z. B. `http://ollama:11434` in derselben Compose-Datei).  |
