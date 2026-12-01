@@ -187,6 +187,14 @@ The provider may be inside your network and use plain `http` (both are allowed f
 address only). Microsoft Entra sends no `email_verified` claim; Hort accepts the `email` claim
 then, so make sure people cannot set their own e-mail address in your directory.
 
+### Public links and feeds
+
+People can share collections and cockpit tabs by **public link** and publish **RSS feeds** – both
+reachable without signing in. **Settings → Public links and feeds** turns either off for the
+whole server, e.g. when Hort holds internal information. Existing links and feeds then answer
+"not found" but are kept; switched back on, they work again. Inside a LAN or VPN, "public"
+still only means everyone who can reach the server.
+
 ### Two-factor sign-in
 
 People turn it on themselves (**Settings → Two-factor sign-in**). If someone lost both phone and
@@ -340,6 +348,7 @@ before updating; going back to an older version after a migration is not support
 - [ ] Keep `ALLOW_PRIVATE_NETWORKS=false` unless people need intranet pages.
 - [ ] Update regularly (`docker compose pull && docker compose up -d`).
 - [ ] Use a dedicated mailbox for "save by e-mail".
+- [ ] Decide whether public links and feeds are allowed (**Settings → Public links and feeds**).
 
 Built in: passwords hashed with Argon2id, rate limits on sign-in, password reset and public
 links, scoped and revocable API tokens, a strict Content Security Policy, request size limits,

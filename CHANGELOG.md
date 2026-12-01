@@ -62,6 +62,7 @@ archive and a finder.
 - Installable app (PWA) with optional offline reading of pinned and unread articles.
 - Single sign-on with OpenID Connect (Entra ID, Keycloak, Authentik and others).
 - Outgoing HTTP(S) proxy for networks that only allow web access through a proxy.
+- Administrators can turn public links and RSS feeds off for the whole server.
 - Two-factor sign-in (TOTP), password reset by e-mail, themes and custom CSS, German and
   English interface.
 - One Docker image (amd64 and arm64), SQLite in one data volume.

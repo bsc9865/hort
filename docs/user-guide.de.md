@@ -349,6 +349,8 @@ Die **Vorschau** zeigt vor dem Speichern, welche Lesezeichen eine Regel treffen 
   Server: Betrachter lesen; Bearbeiter fügen außerdem hinzu, ändern und entfernen; Admins
   verwalten zusätzlich die Personen. Geteilte Sammlungen erscheinen unter **Geteilt mit mir**.
 - **RSS-Feed** für eine Sammlung oder Smart List, um ihr in jedem Feedreader zu folgen.
+- Dein Administrator kann öffentliche Links und Feeds für den ganzen Server abschalten; der
+  Teilen-Dialog weist dann darauf hin.
 
 ---
 

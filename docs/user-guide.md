@@ -338,6 +338,8 @@ applies it to existing bookmarks – with undo. Examples: [rules guide](rules.md
   viewers read; editors also add, change and remove; admins also manage the people. Shared
   collections appear under **Shared with me**.
 - **RSS feed** for a collection or smart list, to follow it in any feed reader.
+- Your administrator can turn public links and feeds off for the whole server; the share
+  dialog then says so.
 
 ---
 

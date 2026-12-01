@@ -197,6 +197,15 @@ Adresse erlaubt). Microsoft Entra sendet keinen `email_verified`-Claim; Hort akz
 `email`-Claim. Achte darauf, dass Personen ihre E-Mail-Adresse im Verzeichnis nicht selbst
 ändern können.
 
+### Öffentliche Links und Feeds
+
+Personen können Sammlungen und Cockpit-Tabs per **öffentlichem Link** teilen und **RSS-Feeds**
+veröffentlichen – beides ohne Anmeldung erreichbar. **Einstellungen → Öffentliche Links und
+Feeds** schaltet beides für den ganzen Server ab, z. B. wenn Hort interne Informationen enthält.
+Bestehende Links und Feeds antworten dann mit „nicht gefunden“, bleiben aber erhalten und
+funktionieren nach dem Wiedereinschalten wieder. Im LAN oder VPN heißt „öffentlich“ ohnehin nur:
+alle, die den Server erreichen.
+
 ### Zwei-Faktor-Anmeldung
 
 Personen schalten sie selbst ein (**Einstellungen → Zwei-Faktor-Anmeldung**). Hat jemand
@@ -359,6 +368,8 @@ Update ein Backup; zurück auf eine ältere Version nach einer Migration wird ni
 - [ ] `ALLOW_PRIVATE_NETWORKS=false` lassen, solange niemand Intranetseiten braucht.
 - [ ] Regelmäßig aktualisieren (`docker compose pull && docker compose up -d`).
 - [ ] Für „Speichern per E-Mail“ ein eigenes Postfach nutzen.
+- [ ] Entscheiden, ob öffentliche Links und Feeds erlaubt sind (**Einstellungen → Öffentliche
+      Links und Feeds**).
 
 Eingebaut: Passwörter mit Argon2id gehasht, Rate Limits für Anmeldung, Passwort-Reset und
 öffentliche Links, API-Tokens mit Zugriffsstufen und widerrufbar, eine strenge Content Security
