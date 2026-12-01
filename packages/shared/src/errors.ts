@@ -39,6 +39,8 @@ export const ERROR_CODES = [
   'AI_PROVIDER_FAILED',
   /** The request body is larger than the server accepts. */
   'REQUEST_TOO_LARGE',
+  /** This account signs in with single sign-on; passwords are turned off for it. */
+  'SSO_REQUIRED',
 ] as const;
 
 export const errorCodeSchema = z.enum(ERROR_CODES);
@@ -68,6 +70,7 @@ export const ERROR_HTTP_STATUS = {
   AI_UNAVAILABLE: 409,
   AI_PROVIDER_FAILED: 502,
   REQUEST_TOO_LARGE: 413,
+  SSO_REQUIRED: 403,
 } as const satisfies Record<ErrorCode, number>;
 
 export const fieldIssueSchema = z.object({

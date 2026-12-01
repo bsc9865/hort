@@ -120,6 +120,23 @@ export const invites = sqliteTable(
   ],
 );
 
+/** Single sign-on identities linked to an account (ADR 0080): issuer + subject, never reused. */
+export const userIdentities = sqliteTable(
+  'user_identities',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    issuer: text('issuer').notNull(),
+    subject: text('subject').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.issuer, t.subject] }),
+    index('user_identities_user_idx').on(t.userId),
+  ],
+);
+
 /** One-time recovery codes for 2FA, stored as SHA-256 hashes (ADR 0038). */
 export const recoveryCodes = sqliteTable(
   'recovery_codes',

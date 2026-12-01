@@ -61,6 +61,10 @@ export const authStatusSchema = z
     registrationOpen: z.boolean(),
     /** E-mail is set up: "Forgot password?" works (ADR 0065). */
     mailEnabled: z.boolean().default(false),
+    /** Single sign-on (ADR 0080): the button text, or null when it is off. */
+    ssoLabel: z.union([z.string(), z.null()]).default(null),
+    /** Password sign-in only for administrators. */
+    ssoOnly: z.boolean().default(false),
   })
   .meta({ id: 'AuthStatus' });
 export type AuthStatus = z.infer<typeof authStatusSchema>;
