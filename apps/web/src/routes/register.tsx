@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { authKeys, authStatusQuery, checkInvite, meQuery } from '../api/auth.js';
 import { AuthCard } from '../components/AuthCard.js';
 import { RegisterForm } from '../components/RegisterForm.js';
+import { OrDivider, SsoButton } from '../components/SsoButton.js';
 
 export const Route = createFileRoute('/register')({
   validateSearch: (search): { invite?: string } =>
@@ -40,14 +41,24 @@ function RegisterPage() {
       <AuthCard title={t('invite.title')}>
         {inviteValid ? (
           <>
-            <p className="mb-4 text-sm text-muted">{t('invite.hint')}</p>
-            <RegisterForm
-              invite={invite}
-              onSuccess={(user) => {
-                queryClient.setQueryData(authKeys.me, user);
-                void navigate({ to: '/' });
-              }}
-            />
+            <p className="mb-4 text-sm text-muted">
+              {status.ssoOnly ? t('sso.inviteHint') : t('invite.hint')}
+            </p>
+            {status.ssoLabel ? (
+              <>
+                <SsoButton label={status.ssoLabel} invite={invite} />
+                {status.ssoOnly ? null : <OrDivider />}
+              </>
+            ) : null}
+            {status.ssoOnly ? null : (
+              <RegisterForm
+                invite={invite}
+                onSuccess={(user) => {
+                  queryClient.setQueryData(authKeys.me, user);
+                  void navigate({ to: '/' });
+                }}
+              />
+            )}
           </>
         ) : (
           <p role="status" className="text-sm">

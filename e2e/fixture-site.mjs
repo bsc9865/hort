@@ -1,6 +1,7 @@
 // Tiny website that the E2E tests bookmark (title, Open Graph image, favicon).
 import { createServer } from 'node:http';
 import { createServer as createTcpServer } from 'node:net';
+import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto';
 
 const PORT = Number(process.env.FIXTURE_PORT ?? 4174);
 const PNG = Buffer.from(
@@ -99,8 +100,117 @@ createTcpServer((socket) => {
 /** Webhook deliveries received at /webhook, readable at /webhook-log (newest last). */
 const webhookLog = [];
 
+/** A tiny OpenID Connect provider for the single sign-on test (ADR 0080). */
+const OIDC = `http://127.0.0.1:${String(PORT)}/oidc`;
+const OIDC_CLIENT = { id: 'hort-e2e', secret: 'e2e-secret' };
+const oidcKeys = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const oidcCodes = new Map();
+const b64url = (data) => Buffer.from(data).toString('base64url');
+const escapeHtml = (value) =>
+  String(value).replace(/[&<>"]/g, (c) => `&#${String(c.charCodeAt(0))};`);
+function oidc(req, res, path, url) {
+  const json = (status, body) =>
+    res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
+  if (path === '/oidc/.well-known/openid-configuration') {
+    return json(200, {
+      issuer: OIDC,
+      authorization_endpoint: `${OIDC}/authorize`,
+      token_endpoint: `${OIDC}/token`,
+      jwks_uri: `${OIDC}/jwks`,
+      response_types_supported: ['code'],
+      subject_types_supported: ['public'],
+      id_token_signing_alg_values_supported: ['RS256'],
+      code_challenge_methods_supported: ['S256'],
+      token_endpoint_auth_methods_supported: ['client_secret_basic', 'client_secret_post'],
+    });
+  }
+  if (path === '/oidc/jwks') {
+    return json(200, {
+      keys: [
+        { ...oidcKeys.publicKey.export({ format: 'jwk' }), kid: 'e2e', alg: 'RS256', use: 'sig' },
+      ],
+    });
+  }
+  // The provider's sign-in page: one field, the e-mail address of the person.
+  if (path === '/oidc/authorize' && req.method === 'GET') {
+    const hidden = [...url.searchParams]
+      .map(([k, v]) => `<input type="hidden" name="${escapeHtml(k)}" value="${escapeHtml(v)}">`)
+      .join('');
+    return res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(`<!doctype html>
+<html lang="en"><head><title>Company sign-in</title></head><body><main>
+<h1>Company sign-in</h1><form method="post" action="/oidc/authorize">${hidden}
+<label>Work e-mail <input name="login" type="email" required></label>
+<button type="submit">Continue</button></form></main></body></html>`);
+  }
+  if (path === '/oidc/authorize' && req.method === 'POST') {
+    let body = '';
+    req.on('data', (chunk) => (body += chunk));
+    req.on('end', () => {
+      const form = new URLSearchParams(body);
+      const code = b64url(randomBytes(16));
+      const email = (form.get('login') ?? '').trim().toLowerCase();
+      oidcCodes.set(code, {
+        email,
+        nonce: form.get('nonce') ?? '',
+        challenge: form.get('code_challenge') ?? '',
+        redirectUri: form.get('redirect_uri') ?? '',
+      });
+      const back = new URL(form.get('redirect_uri') ?? '');
+      back.searchParams.set('code', code);
+      back.searchParams.set('state', form.get('state') ?? '');
+      res.writeHead(302, { location: back.href }).end();
+    });
+    return;
+  }
+  if (path === '/oidc/token' && req.method === 'POST') {
+    let body = '';
+    req.on('data', (chunk) => (body += chunk));
+    req.on('end', () => {
+      const form = new URLSearchParams(body);
+      const basic = req.headers.authorization?.replace(/^Basic /, '');
+      const [id, secret] = basic
+        ? Buffer.from(basic, 'base64').toString().split(':').map(decodeURIComponent)
+        : [form.get('client_id'), form.get('client_secret')];
+      if (id !== OIDC_CLIENT.id || secret !== OIDC_CLIENT.secret)
+        return json(401, { error: 'invalid_client' });
+      const grant = oidcCodes.get(form.get('code') ?? '');
+      oidcCodes.delete(form.get('code') ?? '');
+      const verifier = form.get('code_verifier') ?? '';
+      if (b64url(createHash('sha256').update(verifier).digest()) !== grant?.challenge) {
+        return json(400, { error: 'invalid_grant' });
+      }
+      const now = Math.floor(Date.now() / 1000);
+      const header = b64url(JSON.stringify({ alg: 'RS256', kid: 'e2e', typ: 'JWT' }));
+      const payload = b64url(
+        JSON.stringify({
+          iss: OIDC,
+          aud: OIDC_CLIENT.id,
+          iat: now,
+          exp: now + 300,
+          nonce: grant.nonce,
+          sub: `user-${grant.email}`,
+          email: grant.email,
+          email_verified: true,
+        }),
+      );
+      const signature = b64url(
+        sign('RSA-SHA256', Buffer.from(`${header}.${payload}`), oidcKeys.privateKey),
+      );
+      json(200, {
+        access_token: b64url(randomBytes(16)),
+        token_type: 'Bearer',
+        expires_in: 300,
+        id_token: `${header}.${payload}.${signature}`,
+      });
+    });
+    return;
+  }
+  json(404, { error: 'not_found' });
+}
+
 createServer((req, res) => {
   const path = new URL(req.url ?? '/', 'http://x').pathname;
+  if (path.startsWith('/oidc/')) return oidc(req, res, path, new URL(req.url ?? '/', 'http://x'));
   if (path === '/webhook' && req.method === 'POST') {
     let body = '';
     req.on('data', (chunk) => (body += chunk));

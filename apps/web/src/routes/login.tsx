@@ -6,9 +6,16 @@ import { AuthCard } from '../components/AuthCard.js';
 import { LoginForm } from '../components/LoginForm.js';
 import { changeLocale } from '../i18n.js';
 import { redirectSearchSchema, safeRedirect } from '../lib/redirect.js';
+import { OrDivider, SsoButton } from '../components/SsoButton.js';
+import { ssoErrorSchema } from '@hort/shared';
+
+const loginSearchSchema = redirectSearchSchema.extend({
+  /** Why a single sign-on attempt came back here (ADR 0080). */
+  sso: ssoErrorSchema.optional().catch(undefined),
+});
 
 export const Route = createFileRoute('/login')({
-  validateSearch: redirectSearchSchema,
+  validateSearch: loginSearchSchema,
   beforeLoad: async ({ context, search }) => {
     if (await context.queryClient.query({ ...meQuery, staleTime: 'static' })) {
       throw redirect({ to: safeRedirect(search.redirect) });
@@ -26,16 +33,37 @@ function LoginPage() {
   const search = Route.useSearch();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const passwordForm = (
+    <LoginForm
+      onSuccess={(user) => {
+        queryClient.setQueryData(authKeys.me, user);
+        void changeLocale(user.locale);
+        void navigate({ to: safeRedirect(search.redirect) });
+      }}
+    />
+  );
 
   return (
     <AuthCard title={t('auth.loginTitle')}>
-      <LoginForm
-        onSuccess={(user) => {
-          queryClient.setQueryData(authKeys.me, user);
-          void changeLocale(user.locale);
-          void navigate({ to: safeRedirect(search.redirect) });
-        }}
-      />
+      {search.sso ? (
+        <p role="alert" className="mb-4 rounded-md border border-danger bg-danger-bg p-3 text-sm">
+          {t(`sso.errors.${search.sso}`)}
+        </p>
+      ) : null}
+      {status.ssoLabel ? (
+        <>
+          <SsoButton label={status.ssoLabel} redirect={search.redirect} />
+          {status.ssoOnly ? null : <OrDivider />}
+        </>
+      ) : null}
+      {status.ssoOnly ? (
+        <details className="mt-4 text-sm">
+          <summary className="cursor-pointer text-muted">{t('sso.adminPassword')}</summary>
+          <div className="mt-3">{passwordForm}</div>
+        </details>
+      ) : (
+        passwordForm
+      )}
       {status.mailEnabled ? (
         <p className="mt-4 text-center text-sm">
           <Link to="/forgot-password" className="text-accent underline">
