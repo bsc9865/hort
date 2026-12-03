@@ -1,6 +1,7 @@
 import { apiErrorSchema, type ErrorCode, type FieldIssue } from '@hort/shared';
 import createClient from 'openapi-fetch';
 import type { paths } from './schema.gen.js';
+import { reportUnreachable } from '../lib/desktop.js';
 
 /** Error codes the UI can show: every API code plus client-side network failures. */
 export type UiErrorCode = ErrorCode | 'NETWORK';
@@ -40,6 +41,12 @@ export async function unwrap<T>(request: FetchResult<T>): Promise<T> {
   }
   const { data, error, response } = result;
   if (response.ok) return data as T;
+  // The desktop app answers itself when it cannot reach the server (ADR 0083).
+  const desktopReason = response.headers.get('x-hort-desktop');
+  if (desktopReason !== null) {
+    if (desktopReason === 'offline') reportUnreachable();
+    throw new ApiRequestError('NETWORK', response.status);
+  }
 
   const parsed = apiErrorSchema.safeParse(error);
   if (parsed.success) {

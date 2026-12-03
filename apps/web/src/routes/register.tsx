@@ -5,11 +5,13 @@ import { authKeys, authStatusQuery, checkInvite, meQuery } from '../api/auth.js'
 import { AuthCard } from '../components/AuthCard.js';
 import { RegisterForm } from '../components/RegisterForm.js';
 import { OrDivider, SsoButton } from '../components/SsoButton.js';
+import { desktopNeedsServer } from '../lib/desktop.js';
 
 export const Route = createFileRoute('/register')({
   validateSearch: (search): { invite?: string } =>
     typeof search.invite === 'string' && search.invite !== '' ? { invite: search.invite } : {},
   beforeLoad: async ({ context, search }) => {
+    if (await desktopNeedsServer()) throw redirect({ to: '/connect' });
     if (await context.queryClient.query({ ...meQuery, staleTime: 'static' }))
       throw redirect({ to: '/' });
     // Always fetch fresh: the first registration closes it for everyone else.

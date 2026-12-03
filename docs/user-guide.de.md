@@ -31,7 +31,7 @@ auf dem Mac) öffnet überall die Befehlspalette.
 9. [Teilen](#9-teilen)
 10. [KI-Funktionen (optional)](#10-ki-funktionen-optional)
 11. [Die Browser-Erweiterung](#11-die-browser-erweiterung)
-12. [Auf dem Smartphone und offline](#12-auf-dem-smartphone-und-offline)
+12. [Apps: Smartphone, Computer und offline](#12-apps-smartphone-computer-und-offline)
 13. [Deine Daten: Import und Export](#13-deine-daten-import-und-export)
 14. [Konto und Sicherheit](#14-konto-und-sicherheit)
 15. [Tastenkürzel](#15-tastenkürzel)
@@ -100,7 +100,7 @@ Lesezeichenleiste ziehst. Ein Klick darauf öffnet auf jeder Seite ein kleines S
 
 ### Vom Smartphone
 
-- **Android**: Hort als App installieren (siehe [Abschnitt 12](#12-auf-dem-smartphone-und-offline)),
+- **Android**: Hort als App installieren (siehe [Abschnitt 12](#12-apps-smartphone-computer-und-offline)),
   dann in jeder App **Teilen → Hort**.
 - **iPhone und iPad**: einmal den Kurzbefehl „In Hort sichern“ einrichten, dann **Teilen → In
   Hort sichern**: [Anleitung iOS-Kurzbefehl](ios-shortcut.md) (englisch).
@@ -397,7 +397,7 @@ Sammlung entfernst, verschwindet aus dem Browser-Ordner. Läuft alle 15 Minuten 
 
 ---
 
-## 12. Auf dem Smartphone und offline
+## 12. Apps: Smartphone, Computer und offline
 
 Hort passt sich kleinen Bildschirmen an (Navigation unten, große Schaltflächen).
 
@@ -407,6 +407,38 @@ Hort passt sich kleinen Bildschirmen an (Navigation unten, große Schaltflächen
   ungelesenen Artikel (bis zu 100) auf diesem Gerät auf. Ohne Verbindung öffnest du
   **Offline gespeicherte Artikel lesen** oder gehst auf `/offline`. Beim Abmelden werden sie
   gelöscht.
+
+### Desktop-App (Windows, macOS, Linux)
+
+Die Desktop-App zeigt deinen Hort in einem eigenen Fenster und bringt ein Tastenkürzel mit, das
+von überall ein Lesezeichen findet. Deine Lesezeichen bleiben auf deinem Server; die App behält
+nur eine Kopie dessen, was du geladen hast.
+
+- **Installieren**: Wo du sie herunterlädst, sagt dir dein Administrator – eine `.dmg` für
+  macOS, eine `.msi` oder `.exe` für Windows, ein `.AppImage` oder `.deb` für Linux. Die Pakete
+  sind noch nicht signiert: Auf dem Mac öffnest du Hort beim ersten Mal per Rechtsklick →
+  **Öffnen**, unter Windows wählst du **Weitere Informationen → Trotzdem ausführen**.
+- **Verbinden**: Beim ersten Start gibst du die Adresse deines Hort-Servers ein – die, die du
+  auch im Browser öffnest – und klickst auf **Verbinden**. Dann meldest du dich mit deinem
+  Passwort an oder klickst auf **Mit dem Browser anmelden**: Dein Browser öffnet Hort, du
+  klickst dort auf **Verbinden**, und die App ist angemeldet. Das klappt auch mit der
+  Firmenanmeldung (Single Sign-on).
+- **Schnellsuche**: <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>Leertaste</kbd>
+  (<kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>Leertaste</kbd> auf dem Mac) öffnet aus jedem Programm ein
+  kleines Suchfenster. Es zeigt sofort deine Cockpit-Links und durchsucht beim Tippen die
+  Bibliothek. <kbd>↑</kbd>/<kbd>↓</kbd> wählen aus, <kbd>Enter</kbd> öffnet den Link im
+  Browser, <kbd>Alt</kbd>+<kbd>Enter</kbd> zeigt die Suche in Hort, <kbd>Esc</kbd> schließt.
+  Das Tastenkürzel änderst du unter **Einstellungen → Desktop-App**.
+- **Im Hintergrund**: Schließt du das Fenster, bleibt Hort in der Menüleiste (macOS) bzw. im
+  Infobereich (Windows, Linux), und das Tastenkürzel funktioniert weiter. Das Menü dort bietet
+  **Hort öffnen**, **Schnellsuche**, **Bei Anmeldung starten** und **Hort beenden**.
+- **Ohne Verbindung**: Die App zeigt den zuletzt geladenen Stand – Cockpit, Listen, geöffnete
+  Artikel – mit einem Hinweis und macht von selbst weiter, sobald der Server wieder antwortet.
+  Änderungen brauchen vorerst die Verbindung.
+- Links zu anderen Seiten öffnen sich in deinem normalen Browser; Exporte und andere Downloads
+  landen in deinem Download-Ordner.
+- **Anderer Server**: **Einstellungen → Desktop-App → Server wechseln** (auch auf der
+  Anmeldeseite).
 
 ---
 
@@ -458,18 +490,19 @@ Zweimal importieren erzeugt keine Duplikate. Einzelheiten: [Import](import.md) (
 
 ## 15. Tastenkürzel
 
-| Tasten                                          | Wo                        | Aktion                                   |
-| ----------------------------------------------- | ------------------------- | ---------------------------------------- |
-| <kbd>Strg</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd>     | überall                   | Befehlspalette                           |
-| <kbd>/</kbd>                                    | überall                   | zur Suche                                |
-| <kbd>N</kbd>                                    | überall                   | Lesezeichen, Notiz oder Datei hinzufügen |
-| <kbd>F</kbd>                                    | Cockpit                   | Links filtern                            |
-| <kbd>Enter</kbd> / <kbd>Esc</kbd>               | Cockpit-Filter            | ersten Treffer öffnen / leeren           |
-| <kbd>H</kbd>                                    | Leseansicht               | Markierungen anzeigen                    |
-| <kbd>+</kbd> / <kbd>-</kbd>                     | Leseansicht               | Text größer / kleiner                    |
-| <kbd>Alt</kbd>+<kbd>Umschalt</kbd>+<kbd>S</kbd> | Browser (Erweiterung)     | aktuelle Seite speichern                 |
-| <kbd>Alt</kbd>+<kbd>Umschalt</kbd>+<kbd>F</kbd> | Browser (Erweiterung)     | Schnellsuche                             |
-| `hort` + Leerzeichen                            | Adresszeile (Erweiterung) | in Hort suchen                           |
+| Tasten                                                   | Wo                        | Aktion                                   |
+| -------------------------------------------------------- | ------------------------- | ---------------------------------------- |
+| <kbd>Strg</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd>              | überall                   | Befehlspalette                           |
+| <kbd>/</kbd>                                             | überall                   | zur Suche                                |
+| <kbd>N</kbd>                                             | überall                   | Lesezeichen, Notiz oder Datei hinzufügen |
+| <kbd>F</kbd>                                             | Cockpit                   | Links filtern                            |
+| <kbd>Enter</kbd> / <kbd>Esc</kbd>                        | Cockpit-Filter            | ersten Treffer öffnen / leeren           |
+| <kbd>H</kbd>                                             | Leseansicht               | Markierungen anzeigen                    |
+| <kbd>+</kbd> / <kbd>-</kbd>                              | Leseansicht               | Text größer / kleiner                    |
+| <kbd>Alt</kbd>+<kbd>Umschalt</kbd>+<kbd>S</kbd>          | Browser (Erweiterung)     | aktuelle Seite speichern                 |
+| <kbd>Alt</kbd>+<kbd>Umschalt</kbd>+<kbd>F</kbd>          | Browser (Erweiterung)     | Schnellsuche                             |
+| <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>Leertaste</kbd> | überall (Desktop-App)     | Schnellsuche                             |
+| `hort` + Leerzeichen                                     | Adresszeile (Erweiterung) | in Hort suchen                           |
 
 Jede Schaltfläche und jeder Dialog ist mit <kbd>Tab</kbd>, <kbd>Enter</kbd> und den Pfeiltasten
 erreichbar.

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isDesktop } from './desktop.js';
 
 /**
  * Offline reading (ADR 0079): on request, per device, the reader view of pinned and unread
@@ -43,7 +44,8 @@ const storage = {
   },
 };
 
-export const offlineSupported = () => typeof caches !== 'undefined';
+// The desktop app keeps everything it loaded instead (ADR 0083).
+export const offlineSupported = () => typeof caches !== 'undefined' && !isDesktop;
 export const offlineEnabled = () => storage.get(ENABLED_KEY) === '1';
 
 export function setOfflineEnabled(on: boolean) {

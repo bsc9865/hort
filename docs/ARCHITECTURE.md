@@ -22,6 +22,7 @@ The web app is just one API client; everything it does goes through the document
 | `apps/server`        | `@hort/server`    | Hono app: routes, auth, middleware, static serving, startup                                                                      |
 | `apps/web`           | `@hort/web`       | React SPA (Vite, TanStack Router + Query, Tailwind CSS)                                                                          |
 | `apps/extension`     | `@hort/extension` | Browser extension, WXT, Manifest V3 ([ADR 0023](adr/0023-browser-extension-and-bookmarklet.md))                                  |
+| `apps/desktop`       | `@hort/desktop`   | Desktop app, Tauri v2 (Rust): bundles the web app, proxies `/api` with the session ([ADR 0083](adr/0083-desktop-app.md))         |
 | `packages/shared`    | `@hort/shared`    | Zod schemas, types and constants shared by server and clients                                                                    |
 | `packages/i18n`      | `@hort/i18n`      | `en`/`de` message catalogs, locale resolution                                                                                    |
 | `packages/db`        | `@hort/db`        | Drizzle schema, migrations (`drizzle/`), connection, UUIDv7                                                                      |
@@ -63,6 +64,8 @@ random session tokens in an `httpOnly` cookie (only the SHA-256 hash is stored),
 sliding sessions, first user becomes admin, origin check against CSRF, in-memory rate limits.
 Public read-only share links use their own unauthenticated routes under `/api/public/`
 ([ADR 0025](adr/0025-public-share-links.md)).
+The desktop app keeps a normal session in Rust and signs in through the browser with a one-time
+code (`/connect-app`, `POST /api/auth/app-grants`, [ADR 0083](adr/0083-desktop-app.md)).
 Scripts and the extension use API tokens (`Authorization: Bearer`, scopes `read`/`write`,
 hashed, revocable; [ADR 0022](adr/0022-api-tokens.md), [docs/api.md](api.md)).
 

@@ -14,10 +14,12 @@ import { CommandPalette } from '../components/CommandPalette.js';
 import { CustomCssLoader } from '../components/AppearanceOptions.js';
 import { refreshOfflineIfDue } from '../lib/offline.js';
 import { useLogout } from '../lib/use-logout.js';
+import { desktopNeedsServer } from '../lib/desktop.js';
 
 /** Layout for all signed-in pages; redirects to the login page when there is no session. */
 export const Route = createFileRoute('/_app')({
   beforeLoad: async ({ context, location }) => {
+    if (await desktopNeedsServer()) throw redirect({ to: '/connect' });
     const user = await context.queryClient.query({ ...meQuery, staleTime: 'static' });
     if (!user) throw redirect({ to: '/login', search: { redirect: location.href } });
   },

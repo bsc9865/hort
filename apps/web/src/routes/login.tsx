@@ -7,7 +7,10 @@ import { LoginForm } from '../components/LoginForm.js';
 import { changeLocale } from '../i18n.js';
 import { redirectSearchSchema, safeRedirect } from '../lib/redirect.js';
 import { OrDivider, SsoButton } from '../components/SsoButton.js';
-import { ssoErrorSchema } from '@hort/shared';
+import { ssoErrorSchema, type User } from '@hort/shared';
+import { BrowserSignIn } from '../components/BrowserSignIn.js';
+import { desktopInfo, desktopNeedsServer, isDesktop } from '../lib/desktop.js';
+import { hostname } from '../lib/url.js';
 
 const loginSearchSchema = redirectSearchSchema.extend({
   /** Why a single sign-on attempt came back here (ADR 0080). */
@@ -17,31 +20,30 @@ const loginSearchSchema = redirectSearchSchema.extend({
 export const Route = createFileRoute('/login')({
   validateSearch: loginSearchSchema,
   beforeLoad: async ({ context, search }) => {
+    if (await desktopNeedsServer()) throw redirect({ to: '/connect' });
     if (await context.queryClient.query({ ...meQuery, staleTime: 'static' })) {
       throw redirect({ to: safeRedirect(search.redirect) });
     }
     const status = await context.queryClient.query({ ...authStatusQuery, staleTime: 'static' });
     if (status.setupRequired) throw redirect({ to: '/register' });
-    return { status };
+    const server = isDesktop ? (await desktopInfo()).serverUrl : null;
+    return { status, server };
   },
   component: LoginPage,
 });
 
 function LoginPage() {
   const { t } = useTranslation();
-  const { status } = Route.useRouteContext();
+  const { status, server } = Route.useRouteContext();
   const search = Route.useSearch();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const passwordForm = (
-    <LoginForm
-      onSuccess={(user) => {
-        queryClient.setQueryData(authKeys.me, user);
-        void changeLocale(user.locale);
-        void navigate({ to: safeRedirect(search.redirect) });
-      }}
-    />
-  );
+  const signedIn = (user: User) => {
+    queryClient.setQueryData(authKeys.me, user);
+    void changeLocale(user.locale);
+    void navigate({ to: safeRedirect(search.redirect) });
+  };
+  const passwordForm = <LoginForm onSuccess={signedIn} />;
 
   return (
     <AuthCard title={t('auth.loginTitle')}>
@@ -50,7 +52,20 @@ function LoginPage() {
           {t(`sso.errors.${search.sso}`)}
         </p>
       ) : null}
-      {status.ssoLabel ? (
+      {isDesktop ? (
+        // The provider's pages run in the browser; the app gets the session from there.
+        <>
+          <BrowserSignIn
+            label={
+              status.ssoLabel
+                ? t('sso.button', { label: status.ssoLabel })
+                : t('desktop.signIn.button')
+            }
+            onSignedIn={signedIn}
+          />
+          {status.ssoOnly ? null : <OrDivider />}
+        </>
+      ) : status.ssoLabel ? (
         <>
           <SsoButton label={status.ssoLabel} redirect={search.redirect} />
           {status.ssoOnly ? null : <OrDivider />}
@@ -76,6 +91,14 @@ function LoginPage() {
           {t('auth.noAccount')}{' '}
           <Link to="/register" className="text-accent underline">
             {t('auth.register')}
+          </Link>
+        </p>
+      ) : null}
+      {server ? (
+        <p className="mt-4 text-center text-sm text-muted">
+          {t('desktop.connect.current', { server: hostname(server) })}{' '}
+          <Link to="/connect" className="text-accent underline">
+            {t('desktop.connect.change')}
           </Link>
         </p>
       ) : null}

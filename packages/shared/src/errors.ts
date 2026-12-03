@@ -43,6 +43,8 @@ export const ERROR_CODES = [
   'SSO_REQUIRED',
   /** The administrator turned public links or feeds off for this instance. */
   'SHARING_DISABLED',
+  /** An app sign-in code is unknown, used, expired or does not match its verifier. */
+  'APP_GRANT_INVALID',
 ] as const;
 
 export const errorCodeSchema = z.enum(ERROR_CODES);
@@ -74,6 +76,7 @@ export const ERROR_HTTP_STATUS = {
   REQUEST_TOO_LARGE: 413,
   SSO_REQUIRED: 403,
   SHARING_DISABLED: 403,
+  APP_GRANT_INVALID: 400,
 } as const satisfies Record<ErrorCode, number>;
 
 export const fieldIssueSchema = z.object({

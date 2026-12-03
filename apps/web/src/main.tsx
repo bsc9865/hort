@@ -7,10 +7,16 @@ import { registerServiceWorker } from './lib/pwa.js';
 import { applyTheme, watchSystemTheme } from './lib/theme.js';
 import { routeTree } from './routeTree.gen.js';
 import { applyAppearance } from './lib/appearance.js';
+import { isDesktop } from './lib/desktop.js';
 import './styles.css';
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
+  defaultOptions: {
+    queries: { retry: 1, refetchOnWindowFocus: false },
+    // Desktop app: a change made while the server is out of reach fails right away instead of
+    // waiting unseen (writing offline comes with sync, ADR 0083).
+    ...(isDesktop ? { mutations: { networkMode: 'always' as const } } : {}),
+  },
 });
 
 const router = createRouter({
@@ -30,8 +36,14 @@ applyTheme();
 applyAppearance();
 watchSystemTheme();
 // Production only: the dev server has no service worker (and must never cache dev modules).
-if (import.meta.env.PROD) registerServiceWorker();
+// The desktop app has its own cache instead (ADR 0083).
+if (import.meta.env.PROD && !isDesktop) registerServiceWorker();
 await initI18n();
+if (isDesktop) {
+  const { connectDesktop, restoreDesktopCache } = await import('./lib/desktop-start.js');
+  await restoreDesktopCache(queryClient);
+  connectDesktop(queryClient, router);
+}
 
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('Missing #root element');

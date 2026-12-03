@@ -32,3 +32,7 @@ e2e/.data/
 
 # Local scratch files (e.g. private bookmark exports for testing) – never commit
 temp/
+
+# Desktop app (Tauri / Rust) build output
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/

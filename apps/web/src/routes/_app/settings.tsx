@@ -10,6 +10,7 @@ import { BackupSection } from '../../components/BackupSection.js';
 import { WebhooksSection } from '../../components/WebhooksSection.js';
 import { BookmarkletSection } from '../../components/BookmarkletSection.js';
 import { InstallSection } from '../../components/InstallSection.js';
+import { DesktopSection } from '../../components/DesktopSection.js';
 import { SsoAdminSection } from '../../components/SsoSection.js';
 import { SharingAdminSection } from '../../components/SharingAdminSection.js';
 import { OfflineSection } from '../../components/OfflineSection.js';
@@ -52,6 +53,7 @@ function SettingsPage() {
         <LanguageSwitcher />
         <CustomCssEditor />
       </section>
+      <DesktopSection />
       <InstallSection />
       <OfflineSection />
       <ImportSection />

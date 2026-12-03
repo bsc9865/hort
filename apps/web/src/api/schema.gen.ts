@@ -387,6 +387,137 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/app-grants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Let an app on this computer sign in as you
+         * @description Called by the "connect the app" page after the user confirmed (ADR 0083). Returns the loopback address (`http://127.0.0.1:<port>/callback`) with a one-time code that the app exchanges within five minutes. Needs a browser session.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AppGrantRequest"];
+                };
+            };
+            responses: {
+                /** @description Where to send the browser. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AppGrantResponse"];
+                    };
+                };
+                /** @description Invalid input (VALIDATION_FAILED). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not with an API token (FORBIDDEN). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/app-grants/exchange": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Exchange an app sign-in code for a session
+         * @description The app sends the one-time code and its PKCE verifier; the answer sets the session cookie like a sign-in.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AppGrantExchange"];
+                };
+            };
+            responses: {
+                /** @description Signed in; the session cookie is set. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AuthResponse"];
+                    };
+                };
+                /** @description Unknown, used or expired code, or wrong verifier (APP_GRANT_INVALID). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Too many attempts (RATE_LIMITED). */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/status": {
         parameters: {
             query?: never;
@@ -9595,7 +9726,7 @@ export interface components {
         ApiError: {
             error: {
                 /** @enum {string} */
-                code: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL" | "INVALID_CREDENTIALS" | "EMAIL_TAKEN" | "REGISTRATION_CLOSED" | "FETCH_FAILED" | "URL_NOT_ALLOWED" | "FILE_TOO_LARGE" | "INVALID_IMPORT_FILE" | "PASSWORD_REQUIRED" | "LINK_CHECK_DISABLED" | "INVALID_TWO_FACTOR_CODE" | "TWO_FACTOR_EXPIRED" | "LINK_INVALID" | "AI_UNAVAILABLE" | "AI_PROVIDER_FAILED" | "REQUEST_TOO_LARGE" | "SSO_REQUIRED" | "SHARING_DISABLED";
+                code: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL" | "INVALID_CREDENTIALS" | "EMAIL_TAKEN" | "REGISTRATION_CLOSED" | "FETCH_FAILED" | "URL_NOT_ALLOWED" | "FILE_TOO_LARGE" | "INVALID_IMPORT_FILE" | "PASSWORD_REQUIRED" | "LINK_CHECK_DISABLED" | "INVALID_TWO_FACTOR_CODE" | "TWO_FACTOR_EXPIRED" | "LINK_INVALID" | "AI_UNAVAILABLE" | "AI_PROVIDER_FAILED" | "REQUEST_TOO_LARGE" | "SSO_REQUIRED" | "SHARING_DISABLED" | "APP_GRANT_INVALID";
                 message: string;
                 issues?: {
                     path: (string | number)[];
@@ -9627,19 +9758,14 @@ export interface components {
             error: string | null;
             issuer: string | null;
         };
-        AuthStatus: {
-            setupRequired: boolean;
-            registrationOpen: boolean;
-            /** @default false */
-            mailEnabled: boolean;
-            /** @default null */
-            ssoLabel: string | null;
-            /** @default false */
-            ssoOnly: boolean;
-            /** @default true */
-            publicLinks: boolean;
-            /** @default true */
-            publicFeeds: boolean;
+        AppGrantResponse: {
+            redirect: string;
+        };
+        AppGrantRequest: {
+            port: number;
+            challenge: string;
+            state: string;
+            name: string;
         };
         AuthResponse: {
             user: components["schemas"]["User"];
@@ -9654,6 +9780,24 @@ export interface components {
             locale: "de" | "en";
             /** Format: date-time */
             createdAt: string;
+        };
+        AppGrantExchange: {
+            code: string;
+            verifier: string;
+        };
+        AuthStatus: {
+            setupRequired: boolean;
+            registrationOpen: boolean;
+            /** @default false */
+            mailEnabled: boolean;
+            /** @default null */
+            ssoLabel: string | null;
+            /** @default false */
+            ssoOnly: boolean;
+            /** @default true */
+            publicLinks: boolean;
+            /** @default true */
+            publicFeeds: boolean;
         };
         RegisterRequest: {
             email: string;

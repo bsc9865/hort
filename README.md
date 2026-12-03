@@ -146,6 +146,13 @@ cockpit group in one step, saves all tabs of a window at once, finds bookmarks f
 bar (type `hort` and a space) or with <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>, and – in its
 "cockpit new tab" variant – shows your cockpit on every new tab: [docs/extension.md](docs/extension.md).
 
+## Desktop app
+
+The desktop app for Windows, macOS and Linux shows your Hort in its own window, finds bookmarks
+from any program with <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd>, lives in
+the tray and still shows your data when the server is out of reach. Packages are attached to
+each release (unsigned for now); see the user guide, section 12.
+
 ## On your phone
 
 Hort works on phones and installs as an app (PWA): open it in the browser, then **Settings →

@@ -1,6 +1,6 @@
 # 0076 – Assessment: desktop app wrapper with global hotkey
 
-- Status: proposed (not implemented)
+- Status: superseded by [ADR 0083](0083-desktop-app.md) (built with Tauri, unsigned at first)
 - Date: 2026-11-29
 
 ## Context

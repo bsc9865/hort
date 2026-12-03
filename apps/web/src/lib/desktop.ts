@@ -1,0 +1,228 @@
+import { onlineManager } from '@tanstack/react-query';
+import { useSyncExternalStore } from 'react';
+
+/**
+ * Glue for the desktop app (ADR 0083). The app bundles this web app and passes `/api` on to
+ * the user's server, so almost everything works unchanged; this module covers what differs:
+ * the app's own commands, the server being unreachable, and the hotkey format.
+ */
+export const isDesktop = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+
+async function call<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+  const { invoke } = await import('@tauri-apps/api/core');
+  return invoke<T>(command, args);
+}
+
+export interface DesktopInfo {
+  serverUrl: string | null;
+  shortcut: string;
+  defaultShortcut: string;
+  autostart: boolean;
+  version: string;
+}
+
+/** Why the server could not be set (the app checks `/api/health` first). */
+export type ServerError = 'invalid' | 'unreachable' | 'not_hort';
+
+export interface TrayLabels {
+  open: string;
+  quickFind: string;
+  autostart: string;
+  quit: string;
+}
+
+export const desktop = {
+  info: () => call<DesktopInfo>('desktop_info'),
+  /** Resolves to the server's origin; rejects with a {@link ServerError}. */
+  setServer: (url: string) => call<string>('set_server', { url }),
+  /** `null` restores the default; rejects with `invalid` or `taken`. */
+  setShortcut: (shortcut: string | null) => call<string>('set_shortcut', { shortcut }),
+  setAutostart: (enabled: boolean) => call<boolean>('set_autostart', { enabled }),
+  setLabels: (labels: TrayLabels) => call<null>('set_labels', { labels }),
+  hideQuick: () => call<null>('hide_quick'),
+  showInMain: (path: string) => call<null>('show_in_main', { path }),
+  openExternal: (url: string) => call<null>('open_external', { url }),
+  browserSignIn: (args: { challenge: string; state: string; name: string; page: string }) =>
+    call<{ code: string; state: string }>('browser_sign_in', args),
+  storage: {
+    getItem: (key: string) => call<string | null>('cache_get', { key }),
+    setItem: async (key: string, value: string) => {
+      await call<null>('cache_set', { key, value });
+    },
+    removeItem: async (key: string) => {
+      await call<null>('cache_remove', { key });
+    },
+  },
+  async listen(event: string, handler: (payload: unknown) => void): Promise<() => void> {
+    const { listen } = await import('@tauri-apps/api/event');
+    return listen(event, (e) => {
+      handler(e.payload);
+    });
+  },
+};
+
+let info: Promise<DesktopInfo> | null = null;
+/** The app's settings, read once per page load (`refresh` after changing them). */
+export function desktopInfo(refresh = false): Promise<DesktopInfo> {
+  if (!info || refresh) info = desktop.info();
+  return info;
+}
+
+// ---- server reachability --------------------------------------------------------------------
+
+let reachable = true;
+const listeners = new Set<() => void>();
+
+function setReachable(next: boolean) {
+  if (reachable === next) return;
+  reachable = next;
+  // Paused instead of failing: queries keep showing the last data and resume on their own.
+  onlineManager.setOnline(next);
+  for (const listener of listeners) listener();
+}
+
+/**
+ * The app could not reach the server: show the stored state. The app checks for the server
+ * itself and sends `hort://reachable` when it answers again (see {@link watchReachability}).
+ */
+export function reportUnreachable(): void {
+  setReachable(false);
+}
+
+export function watchReachability(): void {
+  void desktop.listen('hort://reachable', () => {
+    setReachable(true);
+  });
+}
+
+export function useServerReachable(): boolean {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    () => reachable,
+  );
+}
+
+// ---- hotkeys ------------------------------------------------------------------------------
+
+const KEY_NAMES: Record<string, string> = {
+  Space: 'Space',
+  Enter: 'Enter',
+  Tab: 'Tab',
+  Backspace: 'Backspace',
+  Delete: 'Delete',
+  Insert: 'Insert',
+  Home: 'Home',
+  End: 'End',
+  PageUp: 'PageUp',
+  PageDown: 'PageDown',
+  ArrowUp: 'Up',
+  ArrowDown: 'Down',
+  ArrowLeft: 'Left',
+  ArrowRight: 'Right',
+  Minus: '-',
+  Equal: '=',
+  Comma: ',',
+  Period: '.',
+  Slash: '/',
+  Semicolon: ';',
+  Quote: "'",
+  BracketLeft: '[',
+  BracketRight: ']',
+  Backslash: '\\',
+  Backquote: '`',
+};
+
+interface KeyLike {
+  code: string;
+  metaKey: boolean;
+  ctrlKey: boolean;
+  altKey: boolean;
+  shiftKey: boolean;
+}
+
+/**
+ * Turns a key press into the app's hotkey format (`CommandOrControl+Shift+Space`), or null
+ * while only modifiers are held. Letters and digits need a modifier; F-keys may stand alone.
+ */
+export function acceleratorFromEvent(event: KeyLike, apple: boolean): string | null {
+  let key: string | undefined;
+  if (/^Key[A-Z]$/.test(event.code)) key = event.code.slice(3);
+  else if (/^Digit[0-9]$/.test(event.code)) key = event.code.slice(5);
+  else if (/^F([1-9]|1[0-9]|2[0-4])$/.test(event.code)) key = event.code;
+  else key = KEY_NAMES[event.code];
+  if (!key) return null;
+  const modifiers: string[] = [];
+  // The platform's main modifier is written the portable way.
+  const main = apple ? event.metaKey : event.ctrlKey;
+  if (main) modifiers.push('CommandOrControl');
+  if (apple && event.ctrlKey) modifiers.push('Control');
+  if (!apple && event.metaKey) modifiers.push('Super');
+  if (event.altKey) modifiers.push('Alt');
+  if (event.shiftKey) modifiers.push('Shift');
+  if (modifiers.length === 0 && !key.startsWith('F')) return null;
+  return [...modifiers, key].join('+');
+}
+
+const APPLE_SYMBOLS: Record<string, string> = {
+  CommandOrControl: '⌘',
+  Command: '⌘',
+  Control: '⌃',
+  Alt: '⌥',
+  Shift: '⇧',
+};
+/**
+ * Shows a hotkey the platform's way: `⌘⇧Space` on Apple, `Ctrl+Shift+Space` elsewhere (`ctrl`
+ * is the translated name of the key, e.g. "Strg").
+ */
+export function formatAccelerator(accelerator: string, apple: boolean, ctrl = 'Ctrl'): string {
+  const names: Record<string, string> = { CommandOrControl: ctrl, Control: ctrl, Super: 'Win' };
+  const parts = accelerator.split('+');
+  return apple
+    ? parts.map((part) => APPLE_SYMBOLS[part] ?? part).join('')
+    : parts.map((part) => names[part] ?? part).join('+');
+}
+
+// ---- browser sign-in ----------------------------------------------------------------------
+
+const randomToken = () => {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return base64url(bytes);
+};
+
+function base64url(bytes: Uint8Array): string {
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/** A PKCE pair (RFC 7636) and a state value for signing in through the browser. */
+export async function pkcePair(): Promise<{ verifier: string; challenge: string; state: string }> {
+  const verifier = randomToken();
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+  return { verifier, challenge: base64url(new Uint8Array(digest)), state: randomToken() };
+}
+
+/** The page the browser shows after handing the sign-in to the app. */
+export function signedInPage(title: string, text: string): string {
+  const escape = (value: string) =>
+    value.replace(/[&<>"']/g, (c) => `&#${String(c.charCodeAt(0))};`);
+  return `<!doctype html><html><head><meta charset="utf-8"><title>${escape(title)}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0 1rem;color:#1f2937;background:#f9fafb}
+@media (prefers-color-scheme:dark){body{color:#e5e7eb;background:#111827}}main{max-width:28rem;text-align:center}</style>
+</head><body><main><h1>${escape(title)}</h1><p>${escape(text)}</p></main></body></html>`;
+}
+
+export function deviceName(): string {
+  const agent = navigator.userAgent;
+  const os = agent.includes('Mac') ? 'macOS' : agent.includes('Win') ? 'Windows' : 'Linux';
+  return `Hort Desktop (${os})`;
+}
+
+/** Desktop app without a server yet: everything but the setup page waits for one. */
+export async function desktopNeedsServer(): Promise<boolean> {
+  return isDesktop && !(await desktopInfo()).serverUrl;
+}

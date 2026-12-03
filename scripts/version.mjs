@@ -38,4 +38,29 @@ for (const path of manifests) {
     console.log(`${path}: ${wanted}`);
   }
 }
+
+// The desktop app (ADR 0083): Cargo.toml and its lock file carry the version too; the Tauri
+// config reads it from Cargo.toml.
+const cargoFiles = [
+  [
+    'apps/desktop/src-tauri/Cargo.toml',
+    /(\[package\]\nname = "hort-desktop"\nversion = ")([^"]*)(")/,
+  ],
+  ['apps/desktop/src-tauri/Cargo.lock', /(name = "hort-desktop"\nversion = ")([^"]*)(")/],
+];
+for (const [path, pattern] of cargoFiles) {
+  const file = join(root, path);
+  if (!existsSync(file)) continue;
+  const text = readFileSync(file, 'utf8');
+  const current = pattern.exec(text)?.[2];
+  if (check) {
+    if (current !== wanted) {
+      console.error(`${path}: ${String(current)} (expected ${wanted})`);
+      wrong += 1;
+    }
+  } else if (current !== wanted) {
+    writeFileSync(file, text.replace(pattern, `$1${wanted}$3`));
+    console.log(`${path}: ${wanted}`);
+  }
+}
 if (check && wrong > 0) process.exit(1);

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { install, isIos, isStandalone, usePwa } from '../lib/pwa.js';
 import { Button } from './Button.js';
+import { isDesktop } from '../lib/desktop.js';
 
 /** Settings section: install Hort as an app (button where the browser offers it, else a hint). */
 export function InstallSection() {
@@ -9,6 +10,7 @@ export function InstallSection() {
   const { canInstall } = usePwa();
   // Environment checks once per mount; render stays pure.
   const [env] = useState(() => ({ standalone: isStandalone(), ios: isIos() }));
+  if (isDesktop) return null;
   const text = env.standalone
     ? t('pwa.installed')
     : canInstall

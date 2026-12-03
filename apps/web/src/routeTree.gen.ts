@@ -11,9 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as ApiDocsRouteImport } from './routes/api-docs'
+import { Route as ConnectRouteImport } from './routes/connect'
+import { Route as ConnectAppRouteImport } from './routes/connect-app'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as OfflineRouteImport } from './routes/offline'
+import { Route as QuickRouteImport } from './routes/quick'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SaveRouteImport } from './routes/save'
@@ -43,6 +46,16 @@ const ApiDocsRoute = ApiDocsRouteImport.update({
   path: '/api-docs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConnectRoute = ConnectRouteImport.update({
+  id: '/connect',
+  path: '/connect',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConnectAppRoute = ConnectAppRouteImport.update({
+  id: '/connect-app',
+  path: '/connect-app',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
@@ -56,6 +69,11 @@ const LoginRoute = LoginRouteImport.update({
 const OfflineRoute = OfflineRouteImport.update({
   id: '/offline',
   path: '/offline',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuickRoute = QuickRouteImport.update({
+  id: '/quick',
+  path: '/quick',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RegisterRoute = RegisterRouteImport.update({
@@ -157,9 +175,12 @@ const AppSharedCollectionIdRoute = AppSharedCollectionIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/api-docs': typeof ApiDocsRoute
+  '/connect': typeof ConnectRoute
+  '/connect-app': typeof ConnectAppRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/offline': typeof OfflineRoute
+  '/quick': typeof QuickRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/save': typeof SaveRoute
@@ -181,9 +202,12 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/api-docs': typeof ApiDocsRoute
+  '/connect': typeof ConnectRoute
+  '/connect-app': typeof ConnectAppRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/offline': typeof OfflineRoute
+  '/quick': typeof QuickRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/save': typeof SaveRoute
@@ -208,9 +232,12 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/api-docs': typeof ApiDocsRoute
+  '/connect': typeof ConnectRoute
+  '/connect-app': typeof ConnectAppRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/offline': typeof OfflineRoute
+  '/quick': typeof QuickRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/save': typeof SaveRoute
@@ -236,9 +263,12 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/api-docs'
+    | '/connect'
+    | '/connect-app'
     | '/forgot-password'
     | '/login'
     | '/offline'
+    | '/quick'
     | '/register'
     | '/reset-password'
     | '/save'
@@ -260,9 +290,12 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/api-docs'
+    | '/connect'
+    | '/connect-app'
     | '/forgot-password'
     | '/login'
     | '/offline'
+    | '/quick'
     | '/register'
     | '/reset-password'
     | '/save'
@@ -286,9 +319,12 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_app'
     | '/api-docs'
+    | '/connect'
+    | '/connect-app'
     | '/forgot-password'
     | '/login'
     | '/offline'
+    | '/quick'
     | '/register'
     | '/reset-password'
     | '/save'
@@ -313,9 +349,12 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   ApiDocsRoute: typeof ApiDocsRoute
+  ConnectRoute: typeof ConnectRoute
+  ConnectAppRoute: typeof ConnectAppRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   OfflineRoute: typeof OfflineRoute
+  QuickRoute: typeof QuickRoute
   RegisterRoute: typeof RegisterRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SaveRoute: typeof SaveRoute
@@ -339,6 +378,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDocsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/connect': {
+      id: '/connect'
+      path: '/connect'
+      fullPath: '/connect'
+      preLoaderRoute: typeof ConnectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/connect-app': {
+      id: '/connect-app'
+      path: '/connect-app'
+      fullPath: '/connect-app'
+      preLoaderRoute: typeof ConnectAppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/forgot-password': {
       id: '/forgot-password'
       path: '/forgot-password'
@@ -358,6 +411,13 @@ declare module '@tanstack/react-router' {
       path: '/offline'
       fullPath: '/offline'
       preLoaderRoute: typeof OfflineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quick': {
+      id: '/quick'
+      path: '/quick'
+      fullPath: '/quick'
+      preLoaderRoute: typeof QuickRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/register': {
@@ -535,9 +595,12 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   ApiDocsRoute: ApiDocsRoute,
+  ConnectRoute: ConnectRoute,
+  ConnectAppRoute: ConnectAppRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   OfflineRoute: OfflineRoute,
+  QuickRoute: QuickRoute,
   RegisterRoute: RegisterRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SaveRoute: SaveRoute,

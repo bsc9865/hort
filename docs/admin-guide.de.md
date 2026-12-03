@@ -409,6 +409,42 @@ Update ein Backup; zurück auf eine ältere Version nach einer Migration wird ni
 - **RSS**-Feeds von Sammlungen und **öffentliche Links**.
 - **Browser-Erweiterung** für Chrome, Edge und Firefox ([Erweiterung](extension.md)).
 
+### Desktop-App
+
+Die Desktop-App (Windows, macOS, Linux) ist die Web-App im eigenen Fenster, mit einem globalen
+Tastenkürzel für die Schnellsuche und einem Symbol im Infobereich. Sie spricht mit deinem
+Server wie ein Browser und braucht dort nichts Zusätzliches.
+
+- **Pakete**: Jedes GitHub-Release enthält `Hort_<version>_universal.dmg` (macOS, Apple
+  Silicon und Intel), eine `.msi` und eine Setup-`.exe` (Windows) sowie ein `.AppImage` und ein
+  `.deb` (Linux). Gib sie an deine Leute weiter oder baue sie selbst (Rust muss installiert
+  sein):
+
+  ```sh
+  pnpm install && pnpm --filter @hort/desktop exec tauri build
+  ```
+
+- **Noch nicht signiert**: macOS und Windows warnen beim ersten Start (siehe
+  Benutzerhandbuch). Meldet macOS, die App sei beschädigt, entfernst du einmal die
+  Download-Markierung:
+
+  ```sh
+  xattr -dr com.apple.quarantine /Applications/Hort.app
+  ```
+
+- **Netzwerk**: Die App braucht dieselbe Adresse, die im Browser verwendet wird, erreichbar vom
+  jeweiligen Computer (Heimnetz oder VPN). Das Zertifikat muss dem Betriebssystem vertraut
+  sein – ein Let's-Encrypt-Zertifikat ist das; ein selbst signiertes muss in den
+  Zertifikatspeicher des Systems. Die Proxy-Einstellungen des Systems werden verwendet.
+- **Anmeldung über den Browser** nutzt die Seite `/connect-app`: Der Browser gibt einen
+  Einmal-Code an die App auf `127.0.0.1` weiter (nur auf demselben Computer, keine
+  Firewall-Änderung nötig). Das funktioniert mit Passwort, Zwei-Faktor-Anmeldung und Single
+  Sign-on. Jede App bekommt eine eigene Sitzung, die endet, wenn sich die Person in der App
+  abmeldet.
+- **Auf dem Computer gespeichert**: die Server-Adresse, die Sitzung und eine Kopie der
+  geladenen Daten in den Programmordnern des Benutzers (macOS:
+  `~/Library/Application Support/app.hort.desktop` und `~/Library/Caches/app.hort.desktop`).
+
 ---
 
 ## 12. Sicherheits-Checkliste

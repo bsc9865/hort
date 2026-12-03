@@ -72,7 +72,8 @@
     "AI_PROVIDER_FAILED": "Der Modell-Server ist nicht erreichbar oder hat keine brauchbare Antwort gegeben.",
     "REQUEST_TOO_LARGE": "Die Anfrage ist zu groß.",
     "SSO_REQUIRED": "Dieses Konto meldet sich über Single Sign-on an. Nutze den Knopf für die Firmenanmeldung.",
-    "SHARING_DISABLED": "Dein Administrator hat öffentliche Links bzw. Feeds auf diesem Server abgeschaltet."
+    "SHARING_DISABLED": "Dein Administrator hat öffentliche Links bzw. Feeds auf diesem Server abgeschaltet.",
+    "APP_GRANT_INVALID": "Die Anmeldung für die App ist abgelaufen oder wurde schon verwendet. Bitte versuche es erneut."
   },
   "validation": {
     "required": "Dieses Feld ist erforderlich.",
@@ -1894,5 +1895,72 @@
     "saved": "Gespeichert.",
     "linksOff": "Dein Administrator hat öffentliche Links auf diesem Server abgeschaltet. Bestehende Links funktionieren gerade nicht; du kannst sie hier widerrufen.",
     "feedsOff": "Dein Administrator hat RSS-Feeds auf diesem Server abgeschaltet."
+  },
+  "desktop": {
+    "unreachable": "Hort erreicht deinen Server nicht. Du siehst den zuletzt geladenen Stand; Änderungen brauchen die Verbindung.",
+    "tray": {
+      "open": "Hort öffnen",
+      "quickFind": "Schnellsuche",
+      "autostart": "Bei Anmeldung starten",
+      "quit": "Hort beenden"
+    },
+    "connect": {
+      "title": "Mit deinem Hort verbinden",
+      "intro": "Gib die Adresse deines Hort-Servers ein – die, die du auch im Browser öffnest.",
+      "server": "Server-Adresse",
+      "serverHint": "Zum Beispiel https://hort.example.org oder http://192.168.178.20:3000",
+      "checking": "Prüfe…",
+      "submit": "Verbinden",
+      "current": "Server: {{server}}",
+      "change": "Server wechseln",
+      "errors": {
+        "invalid": "Bitte gib eine Webadresse ein, z. B. https://hort.example.org.",
+        "unreachable": "Unter dieser Adresse antwortet niemand. Prüfe die Adresse und ob du im richtigen Netz (oder VPN) bist.",
+        "not_hort": "Dort antwortet ein Server, aber es ist kein Hort."
+      }
+    },
+    "grant": {
+      "title": "App verbinden",
+      "question": "„{{name}}“ möchte sich bei deinem Konto {{email}} anmelden.",
+      "warning": "Bestätige nur, wenn du die Anmeldung gerade selbst in der Hort-App gestartet hast.",
+      "confirm": "Verbinden",
+      "invalid": "Dieser Link ist unvollständig. Starte die Anmeldung in der App neu.",
+      "doneTitle": "App verbunden",
+      "doneText": "Du kannst diesen Tab schließen und zur App zurückkehren."
+    },
+    "signIn": {
+      "button": "Mit dem Browser anmelden",
+      "waiting": "Warte auf den Browser…",
+      "hint": "Dein Browser hat die Anmeldung von Hort geöffnet. Bestätige dort; die App macht dann von selbst weiter.",
+      "failed": "Die Anmeldung über den Browser wurde nicht abgeschlossen. Bitte versuche es erneut.",
+      "pageTitle": "Hort-App verbunden",
+      "pageText": "Du kannst dieses Fenster schließen und zur App zurückkehren."
+    },
+    "quick": {
+      "title": "Schnellsuche",
+      "label": "Lesezeichen finden",
+      "placeholder": "Lesezeichen finden…",
+      "results": "Treffer",
+      "empty": "Nichts gefunden.",
+      "keys": "↵ öffnen · ⌥/Alt+↵ in Hort zeigen · Esc schließen",
+      "signedOut": "Melde dich zuerst im Hort-Fenster an.",
+      "signIn": "Anmeldung öffnen"
+    },
+    "settings": {
+      "title": "Desktop-App",
+      "server": "Server",
+      "shortcut": "Tastenkürzel für die Schnellsuche",
+      "shortcutHint": "Öffnet die Schnellsuche von überall, auch wenn Hort im Hintergrund läuft.",
+      "shortcutChange": "Ändern",
+      "shortcutRecording": "Drück die neuen Tasten… (Esc bricht ab)",
+      "shortcutReset": "Auf Standard zurücksetzen",
+      "shortcutSaved": "Tastenkürzel gespeichert.",
+      "shortcutTaken": "Dieses Tastenkürzel benutzt schon ein anderes Programm.",
+      "shortcutInvalid": "Diese Tastenkombination geht nicht. Nimm mindestens eine Sondertaste dazu.",
+      "autostart": "Hort bei der Anmeldung starten (im Hintergrund)",
+      "autostartFailed": "Der Autostart ließ sich nicht ändern.",
+      "version": "Hort Desktop {{version}}",
+      "ctrlKey": "Strg"
+    }
   }
 }

@@ -152,7 +152,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 ## Phase 4 – Polish & reach
 
 - [ ] P4 Native mobile apps (only if PWA proves insufficient) – assessed in ADR 0075: not yet; offline reading in the PWA first
-- [ ] P4 Desktop app wrapper with global hotkey – assessed in ADR 0076: Tauri when a signed release pipeline exists
+- [x] P4 Desktop app wrapper with global hotkey – Tauri app for Windows, macOS, Linux with quick-find hotkey, tray, read cache and browser sign-in (ADR 0083); unsigned for now. Next: offline writes with sync
 - [ ] P4 Postgres support for large multi-user instances – assessed in ADR 0074: not until SQLite limits are reported
 - [x] P4 More UI languages via community translation platform (e.g. Weblate) – setup and guide (docs/translating.md, ADR 0073); registering the Weblate project is up to the maintainer
 - [x] P4 Themes and custom CSS

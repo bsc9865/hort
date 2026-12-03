@@ -72,7 +72,8 @@
     "AI_PROVIDER_FAILED": "The model server could not be reached or gave no usable answer.",
     "REQUEST_TOO_LARGE": "The request is too large.",
     "SSO_REQUIRED": "This account signs in with single sign-on. Use the button for your company sign-in.",
-    "SHARING_DISABLED": "Your administrator turned public links or feeds off on this server."
+    "SHARING_DISABLED": "Your administrator turned public links or feeds off on this server.",
+    "APP_GRANT_INVALID": "The sign-in for the app expired or was used already. Please try again."
   },
   "validation": {
     "required": "This field is required.",
@@ -1894,5 +1895,72 @@
     "saved": "Saved.",
     "linksOff": "Your administrator turned public links off on this server. Existing links do not work right now; you can revoke them here.",
     "feedsOff": "Your administrator turned RSS feeds off on this server."
+  },
+  "desktop": {
+    "unreachable": "Hort can’t reach your server. You see the data loaded last; changes need the connection.",
+    "tray": {
+      "open": "Open Hort",
+      "quickFind": "Quick find",
+      "autostart": "Start at login",
+      "quit": "Quit Hort"
+    },
+    "connect": {
+      "title": "Connect to your Hort",
+      "intro": "Enter the address of your Hort server – the one you open in the browser.",
+      "server": "Server address",
+      "serverHint": "For example https://hort.example.org or http://192.168.178.20:3000",
+      "checking": "Checking…",
+      "submit": "Connect",
+      "current": "Server: {{server}}",
+      "change": "Change server",
+      "errors": {
+        "invalid": "Please enter a web address, e.g. https://hort.example.org.",
+        "unreachable": "No answer from this address. Check the address and whether you are in the right network (or VPN).",
+        "not_hort": "A server answers there, but it is not Hort."
+      }
+    },
+    "grant": {
+      "title": "Connect the app",
+      "question": "“{{name}}” wants to sign in to your account {{email}}.",
+      "warning": "Only confirm if you just started the sign-in in the Hort app yourself.",
+      "confirm": "Connect",
+      "invalid": "This link is incomplete. Start the sign-in again in the app.",
+      "doneTitle": "App connected",
+      "doneText": "You can close this tab and go back to the app."
+    },
+    "signIn": {
+      "button": "Sign in with the browser",
+      "waiting": "Waiting for the browser…",
+      "hint": "Your browser opened Hort’s sign-in. Confirm there; the app continues by itself.",
+      "failed": "The sign-in through the browser did not finish. Please try again.",
+      "pageTitle": "Hort app connected",
+      "pageText": "You can close this window and go back to the app."
+    },
+    "quick": {
+      "title": "Quick find",
+      "label": "Find a bookmark",
+      "placeholder": "Find a bookmark…",
+      "results": "Results",
+      "empty": "Nothing found.",
+      "keys": "↵ open · ⌥/Alt+↵ show in Hort · Esc close",
+      "signedOut": "Sign in in the Hort window first.",
+      "signIn": "Open sign-in"
+    },
+    "settings": {
+      "title": "Desktop app",
+      "server": "Server",
+      "shortcut": "Quick find hotkey",
+      "shortcutHint": "Opens the quick find from anywhere, even when Hort is in the background.",
+      "shortcutChange": "Change",
+      "shortcutRecording": "Press the new keys… (Esc cancels)",
+      "shortcutReset": "Reset to default",
+      "shortcutSaved": "Hotkey saved.",
+      "shortcutTaken": "This hotkey is already used by another program.",
+      "shortcutInvalid": "This key combination cannot be used. Use at least one modifier key.",
+      "autostart": "Start Hort when I log in (in the background)",
+      "autostartFailed": "Autostart could not be changed.",
+      "version": "Hort Desktop {{version}}",
+      "ctrlKey": "Ctrl"
+    }
   }
 }

@@ -388,6 +388,39 @@ before updating; going back to an older version after a migration is not support
 - **RSS** feeds of collections and **public share links**.
 - **Browser extension** for Chrome, Edge and Firefox ([extension guide](extension.md)).
 
+### Desktop app
+
+The desktop app (Windows, macOS, Linux) is the web app in its own window with a global
+quick-find hotkey and a tray icon; it talks to your server like a browser and needs nothing
+on the server side.
+
+- **Packages**: each GitHub release carries `Hort_<version>_universal.dmg` (macOS, Apple
+  silicon and Intel), an `.msi` and a setup `.exe` (Windows) and an `.AppImage` and `.deb`
+  (Linux). Pass them on to your people, or build them yourself with Rust installed:
+
+  ```sh
+  pnpm install && pnpm --filter @hort/desktop exec tauri build
+  ```
+
+- **Not signed yet**: macOS and Windows warn on the first start (see the user guide). On a
+  Mac, if macOS says the app is damaged, remove the download mark once:
+
+  ```sh
+  xattr -dr com.apple.quarantine /Applications/Hort.app
+  ```
+
+- **Network**: the app needs the same address people use in the browser, reachable from
+  their computer (home network or VPN). A certificate must be trusted by the operating
+  system – a Let's Encrypt certificate is; a self-signed one has to be added to the system's
+  certificate store. The system proxy settings are used.
+- **Sign-in through the browser** uses the page `/connect-app`: the browser hands a one-time
+  code to the app on `127.0.0.1` (only on the same computer, no firewall change needed). It
+  works with passwords, two-factor sign-in and single sign-on. Each app gets its own session,
+  which ends when the person signs out in the app.
+- **Stored on the computer**: the server address, the session and a copy of the loaded data
+  in the user's application folders (macOS: `~/Library/Application Support/app.hort.desktop`
+  and `~/Library/Caches/app.hort.desktop`).
+
 ---
 
 ## 12. Security checklist

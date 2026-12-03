@@ -6,6 +6,15 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Added
+
+- Desktop app for Windows, macOS and Linux (Tauri): your Hort in its own window, a global
+  quick-find hotkey (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd>), tray icon,
+  autostart, sign-in through the browser (works with single sign-on) and the last loaded data
+  when the server is out of reach. Packages are attached to each release; unsigned for now.
+- `POST /api/auth/app-grants` and `POST /api/auth/app-grants/exchange` for signing apps in
+  through the browser.
+
 ## [1.0.0] – 2026-12-01
 
 The first release: a self-hosted bookmark manager that combines a cockpit, a library, an

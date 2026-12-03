@@ -94,7 +94,8 @@
                   "AI_PROVIDER_FAILED",
                   "REQUEST_TOO_LARGE",
                   "SSO_REQUIRED",
-                  "SHARING_DISABLED"
+                  "SHARING_DISABLED",
+                  "APP_GRANT_INVALID"
                 ]
               },
               "message": {
@@ -266,46 +267,48 @@
           "issuer"
         ]
       },
-      "AuthStatus": {
+      "AppGrantResponse": {
         "type": "object",
         "properties": {
-          "setupRequired": {
-            "type": "boolean"
-          },
-          "registrationOpen": {
-            "type": "boolean"
-          },
-          "mailEnabled": {
-            "type": "boolean",
-            "default": false
-          },
-          "ssoLabel": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null
-          },
-          "ssoOnly": {
-            "type": "boolean",
-            "default": false
-          },
-          "publicLinks": {
-            "type": "boolean",
-            "default": true
-          },
-          "publicFeeds": {
-            "type": "boolean",
-            "default": true
+          "redirect": {
+            "type": "string"
           }
         },
         "required": [
-          "setupRequired",
-          "registrationOpen"
+          "redirect"
+        ]
+      },
+      "AppGrantRequest": {
+        "type": "object",
+        "properties": {
+          "port": {
+            "type": "integer",
+            "minimum": 1024,
+            "maximum": 65535
+          },
+          "challenge": {
+            "type": "string",
+            "minLength": 43,
+            "maxLength": 43,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "state": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "port",
+          "challenge",
+          "state",
+          "name"
         ]
       },
       "AuthResponse": {
@@ -355,6 +358,69 @@
           "role",
           "locale",
           "createdAt"
+        ]
+      },
+      "AppGrantExchange": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "verifier": {
+            "type": "string",
+            "minLength": 43,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        },
+        "required": [
+          "code",
+          "verifier"
+        ]
+      },
+      "AuthStatus": {
+        "type": "object",
+        "properties": {
+          "setupRequired": {
+            "type": "boolean"
+          },
+          "registrationOpen": {
+            "type": "boolean"
+          },
+          "mailEnabled": {
+            "type": "boolean",
+            "default": false
+          },
+          "ssoLabel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "ssoOnly": {
+            "type": "boolean",
+            "default": false
+          },
+          "publicLinks": {
+            "type": "boolean",
+            "default": true
+          },
+          "publicFeeds": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "setupRequired",
+          "registrationOpen"
         ]
       },
       "RegisterRequest": {
@@ -7452,6 +7518,123 @@
           },
           "403": {
             "description": "Only administrators, only with a browser session (FORBIDDEN).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/app-grants": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Let an app on this computer sign in as you",
+        "description": "Called by the \"connect the app\" page after the user confirmed (ADR 0083). Returns the loopback address (`http://127.0.0.1:<port>/callback`) with a one-time code that the app exchanges within five minutes. Needs a browser session.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppGrantRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Where to send the browser.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppGrantResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not with an API token (FORBIDDEN).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/app-grants/exchange": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Exchange an app sign-in code for a session",
+        "description": "The app sends the one-time code and its PKCE verifier; the answer sets the session cookie like a sign-in.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppGrantExchange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed in; the session cookie is set.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown, used or expired code, or wrong verifier (APP_GRANT_INVALID).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts (RATE_LIMITED).",
             "content": {
               "application/json": {
                 "schema": {

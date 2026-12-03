@@ -30,7 +30,7 @@ on a Mac) anywhere to open the command palette.
 9. [Sharing](#9-sharing)
 10. [AI features (optional)](#10-ai-features-optional)
 11. [The browser extension](#11-the-browser-extension)
-12. [On your phone and offline](#12-on-your-phone-and-offline)
+12. [Apps: phone, desktop and offline](#12-apps-phone-desktop-and-offline)
 13. [Your data: import and export](#13-your-data-import-and-export)
 14. [Account and security](#14-account-and-security)
 15. [Keyboard shortcuts](#15-keyboard-shortcuts)
@@ -99,7 +99,7 @@ bookmarks bar. Clicking it on any page opens a small save window.
 
 ### From your phone
 
-- **Android**: install Hort as an app (see [section 12](#12-on-your-phone-and-offline)), then
+- **Android**: install Hort as an app (see [section 12](#12-apps-phone-desktop-and-offline)), then
   use **Share → Hort** in any app.
 - **iPhone and iPad**: set up the "Save to Hort" Shortcut once, then use **Share → Save to
   Hort**: [iOS Shortcut guide](ios-shortcut.md).
@@ -383,7 +383,7 @@ across browsers, use [Floccus](floccus.md).
 
 ---
 
-## 12. On your phone and offline
+## 12. Apps: phone, desktop and offline
 
 Hort adapts to small screens (navigation at the bottom, large touch targets).
 
@@ -391,6 +391,35 @@ Hort adapts to small screens (navigation at the bottom, large touch targets).
   **Share → Add to Home Screen** (iPhone, iPad).
 - **Read offline**: **Settings → Read offline** keeps your pinned and unread articles (up to 100) on this device. Without a connection, open **Read articles kept offline** or go to
   `/offline`. They are deleted when you sign out.
+
+### Desktop app (Windows, macOS, Linux)
+
+The desktop app shows your Hort in its own window and adds a hotkey that finds a bookmark from
+anywhere. Your bookmarks stay on your server; the app only keeps a copy of what you loaded.
+
+- **Install**: your administrator tells you where to download it – a `.dmg` for macOS, an
+  `.msi` or `.exe` for Windows, an `.AppImage` or `.deb` for Linux. The packages are not signed
+  yet: on a Mac, open Hort the first time with a right-click → **Open**; on Windows choose
+  **More info → Run anyway**.
+- **Connect**: on the first start, enter the address of your Hort server – the one you open in
+  the browser – and click **Connect**. Then sign in with your password, or click **Sign in
+  with the browser**: your browser opens Hort, you click **Connect** there and the app is
+  signed in. This also works with your company's single sign-on.
+- **Quick find**: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd>
+  (<kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>Space</kbd> on a Mac) opens a small search window from any
+  program. It shows your cockpit links right away and searches the library as you type.
+  <kbd>↑</kbd>/<kbd>↓</kbd> choose, <kbd>Enter</kbd> opens the link in your browser,
+  <kbd>Alt</kbd>+<kbd>Enter</kbd> shows the search in Hort, <kbd>Esc</kbd> closes it. Change
+  the hotkey in **Settings → Desktop app**.
+- **In the background**: closing the window keeps Hort in the menu bar (macOS) or the
+  notification area (Windows, Linux), so the hotkey keeps working. Its menu has **Open Hort**,
+  **Quick find**, **Start at login** and **Quit Hort**.
+- **Without a connection**: the app shows the data it loaded last – cockpit, lists, articles
+  you opened – with a notice, and continues by itself once the server answers again. Changes
+  need the connection for now.
+- Links to other sites open in your normal browser; exports and other downloads go to your
+  Downloads folder.
+- **Another server**: **Settings → Desktop app → Change server** (also on the sign-in page).
 
 ---
 
@@ -441,18 +470,19 @@ Importing twice does not create duplicates. Details: [import guide](import.md).
 
 ## 15. Keyboard shortcuts
 
-| Keys                                         | Where                   | Action                     |
-| -------------------------------------------- | ----------------------- | -------------------------- |
-| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd>  | everywhere              | command palette            |
-| <kbd>/</kbd>                                 | everywhere              | jump to search             |
-| <kbd>N</kbd>                                 | everywhere              | add bookmark, note or file |
-| <kbd>F</kbd>                                 | cockpit                 | filter links               |
-| <kbd>Enter</kbd> / <kbd>Esc</kbd>            | cockpit filter          | open first match / clear   |
-| <kbd>H</kbd>                                 | reader                  | show highlights            |
-| <kbd>+</kbd> / <kbd>-</kbd>                  | reader                  | larger / smaller text      |
-| <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | browser (extension)     | save the current page      |
-| <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> | browser (extension)     | quick find                 |
-| `hort` + space                               | address bar (extension) | search Hort                |
+| Keys                                              | Where                   | Action                     |
+| ------------------------------------------------- | ----------------------- | -------------------------- |
+| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd>       | everywhere              | command palette            |
+| <kbd>/</kbd>                                      | everywhere              | jump to search             |
+| <kbd>N</kbd>                                      | everywhere              | add bookmark, note or file |
+| <kbd>F</kbd>                                      | cockpit                 | filter links               |
+| <kbd>Enter</kbd> / <kbd>Esc</kbd>                 | cockpit filter          | open first match / clear   |
+| <kbd>H</kbd>                                      | reader                  | show highlights            |
+| <kbd>+</kbd> / <kbd>-</kbd>                       | reader                  | larger / smaller text      |
+| <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>      | browser (extension)     | save the current page      |
+| <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>      | browser (extension)     | quick find                 |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> | anywhere (desktop app)  | quick find                 |
+| `hort` + space                                    | address bar (extension) | search Hort                |
 
 Every button and dialog can be reached with <kbd>Tab</kbd>, <kbd>Enter</kbd> and the arrow keys.
 
