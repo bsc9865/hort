@@ -424,9 +424,11 @@ Server wie ein Browser und braucht dort nichts Zusätzliches.
   pnpm install && pnpm --filter @hort/desktop exec tauri build
   ```
 
-- **Noch nicht signiert**: macOS und Windows warnen beim ersten Start (siehe
-  Benutzerhandbuch). Meldet macOS, die App sei beschädigt, entfernst du einmal die
-  Download-Markierung:
+- **Signatur**: Das macOS-Paket ist mit einer Developer ID signiert und von Apple notarisiert,
+  wenn das Release mit den Apple-Secrets gebaut wurde ([Releases](releasing.md), englisch).
+  Die Pakete für Windows und Linux sind noch nicht signiert; Windows warnt beim ersten Start
+  (siehe Benutzerhandbuch). Ein Mac-Build ohne die Secrets ist nur ad hoc signiert – meldet
+  macOS dann, die App sei beschädigt, entfernst du einmal die Download-Markierung:
 
   ```sh
   xattr -dr com.apple.quarantine /Applications/Hort.app

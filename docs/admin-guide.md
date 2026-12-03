@@ -402,8 +402,11 @@ on the server side.
   pnpm install && pnpm --filter @hort/desktop exec tauri build
   ```
 
-- **Not signed yet**: macOS and Windows warn on the first start (see the user guide). On a
-  Mac, if macOS says the app is damaged, remove the download mark once:
+- **Signing**: the macOS package is signed with a Developer ID and notarized by Apple when
+  the release was built with the Apple secrets ([releasing](releasing.md)). The Windows and
+  Linux packages are not signed yet; Windows warns on the first start (see the user guide). A
+  Mac build without the secrets is only signed ad hoc – if macOS then says the app is damaged,
+  remove the download mark once:
 
   ```sh
   xattr -dr com.apple.quarantine /Applications/Hort.app

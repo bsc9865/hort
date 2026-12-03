@@ -398,9 +398,9 @@ The desktop app shows your Hort in its own window and adds a hotkey that finds a
 anywhere. Your bookmarks stay on your server; the app only keeps a copy of what you loaded.
 
 - **Install**: your administrator tells you where to download it – a `.dmg` for macOS, an
-  `.msi` or `.exe` for Windows, an `.AppImage` or `.deb` for Linux. The packages are not signed
-  yet: on a Mac, open Hort the first time with a right-click → **Open**; on Windows choose
-  **More info → Run anyway**.
+  `.msi` or `.exe` for Windows, an `.AppImage` or `.deb` for Linux. On a Mac, drag Hort into
+  Applications and open it as usual. The Windows and Linux packages are not signed yet: on
+  Windows choose **More info → Run anyway** when it warns on the first start.
 - **Connect**: on the first start, enter the address of your Hort server – the one you open in
   the browser – and click **Connect**. Then sign in with your password, or click **Sign in
   with the browser**: your browser opens Hort, you click **Connect** there and the app is

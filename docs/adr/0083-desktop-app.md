@@ -60,7 +60,8 @@ first builds are unsigned (macOS ad hoc), which is acceptable for private and sm
 - One UI for browser, PWA and desktop; desktop-specific code is small (`lib/desktop*.ts`, three
   routes, one settings section).
 - Unsigned builds show warnings on first start; signing (Apple Developer ID, Windows code
-  signing) and auto-update can be added later without changing the architecture.
+  signing) and auto-update can be added later without changing the architecture. macOS
+  signing and notarization: [ADR 0084](0084-macos-signing.md).
 - Big responses are buffered by the protocol handler (no streaming); fine for exports and
   archive copies of normal size.
 - Step 2 (offline writes and sync) adds a change feed on the server and an outbox in the web

@@ -415,9 +415,10 @@ von überall ein Lesezeichen findet. Deine Lesezeichen bleiben auf deinem Server
 nur eine Kopie dessen, was du geladen hast.
 
 - **Installieren**: Wo du sie herunterlädst, sagt dir dein Administrator – eine `.dmg` für
-  macOS, eine `.msi` oder `.exe` für Windows, ein `.AppImage` oder `.deb` für Linux. Die Pakete
-  sind noch nicht signiert: Auf dem Mac öffnest du Hort beim ersten Mal per Rechtsklick →
-  **Öffnen**, unter Windows wählst du **Weitere Informationen → Trotzdem ausführen**.
+  macOS, eine `.msi` oder `.exe` für Windows, ein `.AppImage` oder `.deb` für Linux. Auf dem Mac ziehst du
+  Hort in den Programme-Ordner und öffnest es wie gewohnt. Die Pakete für Windows und Linux
+  sind noch nicht signiert: Warnt Windows beim ersten Start, wählst du **Weitere Informationen
+  → Trotzdem ausführen**.
 - **Verbinden**: Beim ersten Start gibst du die Adresse deines Hort-Servers ein – die, die du
   auch im Browser öffnest – und klickst auf **Verbinden**. Dann meldest du dich mit deinem
   Passwort an oder klickst auf **Mit dem Browser anmelden**: Dein Browser öffnet Hort, du

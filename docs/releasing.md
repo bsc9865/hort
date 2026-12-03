@@ -34,13 +34,61 @@ A tag with a suffix (`v1.1.0-rc.1`) makes a pre-release: its image gets only its
 2. Builds the Docker image for `linux/amd64` and `linux/arm64` with provenance and SBOM and
    pushes it to `ghcr.io/bsc9865/hort` as `1.1.0`, `1.1`, `1` and `latest`; starts it once and
    checks that `/api/health` reports the new version.
-3. Creates the GitHub release with the notes from `CHANGELOG.md` and the extension packages
-   (Chrome/Edge and Firefox, plain and cockpit-new-tab variant).
+3. Builds the desktop app (workflow `desktop.yml`, ADR 0083) on macOS, Windows and Linux; the
+   macOS app is signed with the Developer ID and notarized when the Apple secrets are set
+   (see below), otherwise signed ad hoc.
+4. Creates the GitHub release with the notes from `CHANGELOG.md`, the extension packages
+   (Chrome/Edge and Firefox, plain and cockpit-new-tab variant) and the desktop packages.
 
 ## Once, before the first release
 
 - The image in the GitHub Container Registry is private at first. To let anyone pull it:
   GitHub → your profile → Packages → `hort` → Package settings → Change visibility → Public.
   (A private repository's image can still be pulled after `docker login ghcr.io`.)
+- Signing the macOS app: see the next section.
 - Publishing the extension in the Chrome Web Store and on addons.mozilla.org is done by hand
   with the ZIP files from the release (accounts of the maintainer).
+
+## Signing and notarizing the macOS app
+
+Needs a paid Apple Developer Program membership; only its **Account Holder** can create a
+Developer ID certificate ([ADR 0084](adr/0084-macos-signing.md)). Done once; the certificate is
+valid for five years.
+
+1. **Certificate signing request**: on the Mac, Keychain Access → Certificate Assistant →
+   Request a Certificate From a Certificate Authority → your e-mail address, "Saved to disk".
+2. **Certificate**: [developer.apple.com/account](https://developer.apple.com/account) →
+   Certificates, IDs & Profiles → Certificates → **+** → **Developer ID Application** (profile
+   type G2 Sub-CA) → upload the request → download the `.cer` and double-click it (it lands in
+   the login keychain next to its private key).
+3. **Export**: Keychain Access → login → My Certificates → right-click
+   "Developer ID Application: … (TEAMID)" → Export → `.p12` with a strong password. Then:
+
+   ```sh
+   base64 -i DeveloperID.p12 | pbcopy   # the certificate as one line, in the clipboard
+   security find-identity -v -p codesigning   # shows the exact identity name
+   ```
+
+4. **Notarization key**: [appstoreconnect.apple.com](https://appstoreconnect.apple.com) →
+   Users and Access → Integrations → App Store Connect API → Team Keys → **+**, name "Hort
+   notarization", access **Developer** → download `AuthKey_<KEYID>.p8` (possible only once).
+   Note the **Key ID** and the **Issuer ID** shown above the table.
+5. **Repository secrets** (GitHub → Settings → Secrets and variables → Actions → New
+   repository secret):
+
+   | Secret                       | Value                                                                             |
+   | ---------------------------- | --------------------------------------------------------------------------------- |
+   | `APPLE_CERTIFICATE`          | the base64 line from step 3                                                       |
+   | `APPLE_CERTIFICATE_PASSWORD` | the export password from step 3                                                   |
+   | `APPLE_SIGNING_IDENTITY`     | e.g. `Developer ID Application: Jane Doe (AB12CD34EF)`                            |
+   | `APPLE_API_KEY`              | the Key ID from step 4                                                            |
+   | `APPLE_API_ISSUER`           | the Issuer ID from step 4                                                         |
+   | `APPLE_API_PRIVATE_KEY`      | the whole content of `AuthKey_<KEYID>.p8`, including the `-----BEGIN`/`END` lines |
+
+6. **Try it** without a release: Actions → **Desktop app** → Run workflow. The macOS job ends
+   with Gatekeeper's checks (`spctl`, `stapler validate`); the signed `.dmg` is kept as a
+   workflow artifact for a week.
+
+Then delete the `.p12` and `.p8` files from the Mac's Downloads (the certificate stays in the
+keychain). All six secrets or none: with only some of them the release stops with an error;
+with none the app is signed ad hoc as before.
