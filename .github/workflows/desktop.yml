@@ -22,7 +22,7 @@ jobs:
         include:
           - name: macOS
             os: macos-latest
-            targets: aarch64-apple-darwin,x86_64-apple-darwin
+            targets: aarch64-apple-darwin x86_64-apple-darwin
             args: --target universal-apple-darwin --bundles dmg
             files: apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
           - name: Windows
