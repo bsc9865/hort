@@ -6,6 +6,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+## [1.1.0] – 2026-12-04
+
 ### Added
 
 - Desktop app for Windows, macOS and Linux (Tauri): your Hort in its own window, a global
@@ -16,6 +18,11 @@ changes that break the REST API, the JSON export format or an upgrade without ma
   for now.
 - `POST /api/auth/app-grants` and `POST /api/auth/app-grants/exchange` for signing apps in
   through the browser.
+
+### Documentation
+
+- Setting Hort up on a Synology NAS with Container Manager, and HTTPS there with Caddy and a
+  free deSEC domain name (administrator guide, English and German).
 
 ## [1.0.0] – 2026-12-01
 
@@ -78,5 +85,6 @@ archive and a finder.
   English interface.
 - One Docker image (amd64 and arm64), SQLite in one data volume.
 
-[Unreleased]: https://github.com/bsc9865/hort/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/bsc9865/hort/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/bsc9865/hort/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/bsc9865/hort/releases/tag/v1.0.0
