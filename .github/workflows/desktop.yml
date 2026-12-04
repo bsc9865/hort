@@ -23,23 +23,26 @@ jobs:
           - name: macOS
             os: macos-latest
             targets: aarch64-apple-darwin x86_64-apple-darwin
-            args: --target universal-apple-darwin --bundles dmg
-            files: apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+            # app: the updater package (Hort.app.tar.gz) is made from the app bundle.
+            args: --target universal-apple-darwin --bundles app,dmg
+            files: |
+              apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+              apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/*.tar.gz*
           - name: Windows
             os: windows-latest
             targets: ''
             args: --bundles msi,nsis
             files: |
-              apps/desktop/src-tauri/target/release/bundle/msi/*.msi
-              apps/desktop/src-tauri/target/release/bundle/nsis/*.exe
+              apps/desktop/src-tauri/target/release/bundle/msi/*.msi*
+              apps/desktop/src-tauri/target/release/bundle/nsis/*.exe*
           # 22.04: an older glibc, so the packages also run on older distributions.
           - name: Linux
             os: ubuntu-22.04
             targets: ''
             args: --bundles appimage,deb
             files: |
-              apps/desktop/src-tauri/target/release/bundle/appimage/*.AppImage
-              apps/desktop/src-tauri/target/release/bundle/deb/*.deb
+              apps/desktop/src-tauri/target/release/bundle/appimage/*.AppImage*
+              apps/desktop/src-tauri/target/release/bundle/deb/*.deb*
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -56,6 +59,22 @@ jobs:
           rustup toolchain install stable --profile minimal
           rustup default stable
           if [ -n "${{ matrix.targets }}" ]; then rustup target add ${{ matrix.targets }}; fi
+      # Update packages and their signatures (ADR 0085) need the updater key; without it the
+      # installers are built as before, but a release could not offer them as an update.
+      - name: Updater signing key
+        id: updater
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            echo "config=" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No updater signing key: the packages cannot be offered as an update."
+            # Relative to apps/desktop, where `pnpm --filter … exec` runs (no Windows paths).
+            echo '{"bundle":{"createUpdaterArtifacts":false}}' > apps/desktop/no-updater.json
+            echo "config=--config no-updater.json" >> "$GITHUB_OUTPUT"
+          fi
       # macOS: signed with the Developer ID and notarized by Apple when the secrets are set
       # (ADR 0084, docs/releasing.md), otherwise signed ad hoc. Windows and Linux: unsigned.
       - name: Apple signing secrets
@@ -92,7 +111,10 @@ jobs:
       - name: Build the installers
         if: runner.os != 'macOS' || steps.apple.outputs.sign != 'true'
         shell: bash
-        run: pnpm --filter @hort/desktop exec tauri build ${{ matrix.args }} -- --locked
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: pnpm --filter @hort/desktop exec tauri build ${{ matrix.args }} ${{ steps.updater.outputs.config }} -- --locked
       - name: Build, sign and notarize the macOS app
         if: runner.os == 'macOS' && steps.apple.outputs.sign == 'true'
         shell: bash
@@ -103,8 +125,10 @@ jobs:
           APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
           APPLE_API_KEY_PATH: ${{ steps.apple.outputs.key_path }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
-          pnpm --filter @hort/desktop exec tauri build ${{ matrix.args }} -- --locked
+          pnpm --filter @hort/desktop exec tauri build ${{ matrix.args }} ${{ steps.updater.outputs.config }} -- --locked
           bundle=apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle
           dmg=$(ls "$bundle"/dmg/*.dmg)
           # Tauri signs, notarizes and staples the app; the disk image gets its own ticket

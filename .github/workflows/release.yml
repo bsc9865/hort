@@ -110,7 +110,7 @@ jobs:
           pattern: desktop-*
           path: desktop
           merge-multiple: true
-      - name: Release notes from CHANGELOG.md
+      - name: Release notes and desktop update manifest
         run: |
           version="${GITHUB_REF_NAME#v}"
           awk -v v="$version" '
@@ -118,6 +118,8 @@ jobs:
             found && /^## \[/ { exit }
             found { print }
           ' CHANGELOG.md > notes.md
+          # The update manifest for the desktop app (ADR 0085), with the changes as its notes.
+          node scripts/updater-manifest.mjs desktop "$version" notes.md > latest.json
           printf '\n**Docker image:** `%s:%s`\n' "$IMAGE" "$version" >> notes.md
       - name: Create the release
         env:
@@ -132,4 +134,5 @@ jobs:
             --notes-file notes.md \
             apps/extension/.output/*.zip \
             apps/extension/.output/newtab/hort-extension-newtab-*.zip \
-            "${desktop[@]}"
+            "${desktop[@]}" \
+            latest.json
