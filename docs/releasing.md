@@ -87,7 +87,10 @@ valid for five years.
 
 6. **Try it** without a release: Actions → **Desktop app** → Run workflow. The macOS job ends
    with Gatekeeper's checks (`spctl`, `stapler validate`); the signed `.dmg` is kept as a
-   workflow artifact for a week.
+   workflow artifact for a week. The first notarizations of a new developer account can take
+   longer than the job's hour; Actions → **Notarization status** → Run workflow shows what
+   Apple has done with each submission. Once it says `Accepted`, run the desktop workflow
+   again.
 
 Then delete the `.p12` and `.p8` files from the Mac's Downloads (the certificate stays in the
 keychain). All six secrets or none: with only some of them the release stops with an error;
