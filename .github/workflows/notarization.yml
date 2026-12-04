@@ -1,0 +1,35 @@
+name: Notarization status
+
+# Lists the macOS notarization submissions and their status at Apple (ADR 0084), with Apple's
+# log for the newest one. Started by hand when a notarization takes long, e.g. the first ones
+# of a new developer account; uses the same secrets as the desktop workflow.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  status:
+    name: Notarization status
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - name: Submissions at Apple
+        env:
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_PRIVATE_KEY: ${{ secrets.APPLE_API_PRIVATE_KEY }}
+        run: |
+          key="$RUNNER_TEMP/AuthKey_${APPLE_API_KEY}.p8"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$APPLE_API_PRIVATE_KEY" > "$key"
+          chmod 600 "$key"
+          auth=(--key "$key" --key-id "$APPLE_API_KEY" --issuer "$APPLE_API_ISSUER")
+          xcrun notarytool history "${auth[@]}"
+          latest=$(xcrun notarytool history "${auth[@]}" --output-format json \
+            | python3 -c 'import json,sys; h=json.load(sys.stdin)["history"]; print(h[0]["id"] if h else "")')
+          if [ -n "$latest" ]; then
+            xcrun notarytool info "$latest" "${auth[@]}"
+            xcrun notarytool log "$latest" "${auth[@]}" || echo "No log yet (still in progress)."
+          fi
