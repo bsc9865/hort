@@ -112,11 +112,16 @@ jobs:
           xcrun notarytool submit "$dmg" --key "$APPLE_API_KEY_PATH" \
             --key-id "$APPLE_API_KEY" --issuer "$APPLE_API_ISSUER" --wait
           xcrun stapler staple "$dmg"
-          # Checks as Gatekeeper does them on a downloaded copy.
-          codesign --verify --deep --strict --verbose=2 "$bundle/macos/Hort.app"
-          spctl --assess --type execute --verbose=2 "$bundle/macos/Hort.app"
-          xcrun stapler validate "$bundle/macos/Hort.app"
+          # Checks as Gatekeeper does them, on the disk image and the app inside it (what users
+          # get; the loose .app is not kept when only the dmg is bundled).
+          spctl --assess --type open --context context:primary-signature --verbose=2 "$dmg"
           xcrun stapler validate "$dmg"
+          mnt=$(mktemp -d)
+          hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mnt" > /dev/null
+          trap 'hdiutil detach "$mnt" > /dev/null' EXIT
+          codesign --verify --deep --strict --verbose=2 "$mnt/Hort.app"
+          spctl --assess --type execute --verbose=2 "$mnt/Hort.app"
+          xcrun stapler validate "$mnt/Hort.app"
       - name: Remove the notarization key
         if: always() && steps.apple.outputs.key_path != ''
         shell: bash
