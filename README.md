@@ -151,7 +151,8 @@ bar (type `hort` and a space) or with <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kb
 The desktop app for Windows, macOS and Linux shows your Hort in its own window, finds bookmarks
 from any program with <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd>, lives in
 the tray and still shows your data when the server is out of reach. Packages are attached to
-each release (macOS signed and notarized; Windows and Linux unsigned for now); see the user guide, section 12.
+each release (macOS signed and notarized; Windows and Linux unsigned for now), and the app can
+update itself after asking you; see the user guide, section 12.
 
 ## On your phone
 

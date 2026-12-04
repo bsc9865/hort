@@ -36,16 +36,20 @@ A tag with a suffix (`v1.1.0-rc.1`) makes a pre-release: its image gets only its
    checks that `/api/health` reports the new version.
 3. Builds the desktop app (workflow `desktop.yml`, ADR 0083) on macOS, Windows and Linux; the
    macOS app is signed with the Developer ID and notarized when the Apple secrets are set
-   (see below), otherwise signed ad hoc.
+   (see below), otherwise signed ad hoc. With the updater key (see below) it also builds the
+   signed update packages.
 4. Creates the GitHub release with the notes from `CHANGELOG.md`, the extension packages
-   (Chrome/Edge and Firefox, plain and cockpit-new-tab variant) and the desktop packages.
+   (Chrome/Edge and Firefox, plain and cockpit-new-tab variant), the desktop packages and
+   `latest.json`, the manifest from which installed desktop apps update themselves
+   ([ADR 0085](adr/0085-desktop-auto-update.md)). It stops if a platform's signed update package
+   is missing.
 
 ## Once, before the first release
 
 - The image in the GitHub Container Registry is private at first. To let anyone pull it:
   GitHub → your profile → Packages → `hort` → Package settings → Change visibility → Public.
   (A private repository's image can still be pulled after `docker login ghcr.io`.)
-- Signing the macOS app: see the next section.
+- Signing the macOS app and the desktop updates: see the next sections.
 - Publishing the extension in the Chrome Web Store and on addons.mozilla.org is done by hand
   with the ZIP files from the release (accounts of the maintainer).
 
@@ -95,3 +99,20 @@ valid for five years.
 Then delete the `.p12` and `.p8` files from the Mac's Downloads (the certificate stays in the
 keychain). All six secrets or none: with only some of them the release stops with an error;
 with none the app is signed ad hoc as before.
+
+## Signing the desktop updates
+
+Installed desktop apps only accept updates signed with the project's update key
+([ADR 0085](adr/0085-desktop-auto-update.md)); it is independent of Apple's certificate and
+covers all three platforms. Done once:
+
+```sh
+pnpm --filter @hort/desktop tauri signer generate -w ~/.tauri/hort-updater.key
+gh secret set TAURI_SIGNING_PRIVATE_KEY < ~/.tauri/hort-updater.key
+gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+```
+
+The public key (`~/.tauri/hort-updater.key.pub`) goes into
+`apps/desktop/src-tauri/tauri.conf.json` under `plugins.updater.pubkey`. Keep the private key
+and its password in a password manager as well: without them, installed apps can no longer be
+updated, and a new key only reaches people who reinstall by hand.

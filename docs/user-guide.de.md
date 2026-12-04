@@ -440,6 +440,11 @@ nur eine Kopie dessen, was du geladen hast.
   landen in deinem Download-Ordner.
 - **Anderer Server**: **Einstellungen → Desktop-App → Server wechseln** (auch auf der
   Anmeldeseite).
+- **Updates**: Beim ersten Start fragt die App, ob sie selbst nach neuen Versionen suchen darf.
+  Mit **Ja, automatisch suchen** fragt sie einmal am Tag bei GitHub nach, mit **Nein** gar
+  nicht. Gibt es eine neue Version, klickst du auf **Aktualisieren und neu starten**. Deine
+  Antwort änderst du unter **Einstellungen → Desktop-App → Automatisch nach Updates suchen**,
+  und **Nach Updates suchen** sieht sofort nach.
 
 ---
 

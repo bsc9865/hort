@@ -1,4 +1,4 @@
-//! What the app keeps on disk: the server address and hotkey (settings.json), the session
+//! What the app keeps on disk: the server address, hotkey and update choice (settings.json), the session
 //! (a file only the user can read) and the web app's query cache (ADR 0083).
 
 use serde::{Deserialize, Serialize};
@@ -16,6 +16,9 @@ pub struct Settings {
     pub server_url: Option<String>,
     /// Global quick-find hotkey; `None` means the default.
     pub shortcut: Option<String>,
+    /// Automatic update checks (ADR 0085); `None` until the user has been asked.
+    #[serde(default)]
+    pub update_check: Option<bool>,
 }
 
 impl Settings {

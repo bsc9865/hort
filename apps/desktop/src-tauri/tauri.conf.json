@@ -36,6 +36,17 @@
       "deb": {
         "depends": []
       }
+    },
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEE4RjRGOThDREMxQjUyQjYKUldTMlVodmNqUG4wcUE1NU1WOGVMVkU1eUxoLzZ6Mk5DQUk2NEdTZExYOE1xTHU1S0NXWDR2NUUK",
+      "endpoints": ["https://github.com/bsc9865/hort/releases/latest/download/latest.json"],
+      "requireSignedVersion": true,
+      "windows": {
+        "installMode": "passive"
+      }
     }
   }
 }

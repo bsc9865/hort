@@ -446,6 +446,11 @@ Server wie ein Browser und braucht dort nichts Zusätzliches.
 - **Auf dem Computer gespeichert**: die Server-Adresse, die Sitzung und eine Kopie der
   geladenen Daten in den Programmordnern des Benutzers (macOS:
   `~/Library/Application Support/app.hort.desktop` und `~/Library/Caches/app.hort.desktop`).
+- **Updates** ([ADR 0085](adr/0085-desktop-auto-update.md)): Die App fragt jede Person einmal,
+  ob sie selbst nach neuen Versionen suchen darf; mit Ja liest sie einmal am Tag die
+  Release-Übersicht auf GitHub (ab Version 1.2.0). Updates sind mit dem eigenen Schlüssel des
+  Projekts signiert und werden erst nach einem Klick installiert. Rechner ohne Internetzugang
+  finden einfach kein Update; die Pakete kannst du weiterhin selbst verteilen.
 
 ---
 

@@ -420,6 +420,11 @@ anywhere. Your bookmarks stay on your server; the app only keeps a copy of what 
 - Links to other sites open in your normal browser; exports and other downloads go to your
   Downloads folder.
 - **Another server**: **Settings → Desktop app → Change server** (also on the sign-in page).
+- **Updates**: on the first start the app asks whether it may look for new versions by itself.
+  With **Yes, check automatically** it asks GitHub once a day; with **No** it asks nothing. When
+  there is a new version, click **Update and restart**. You can change your answer under
+  **Settings → Desktop app → Look for updates automatically**, and **Check for updates** looks
+  right away.
 
 ---
 

@@ -6,6 +6,14 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Added
+
+- The desktop app can update itself: on the first start it asks whether it may look for new
+  versions (once a day, on GitHub); a found version is installed with **Update and restart**.
+  Updates are signed, and the app checks the signature and the signed version number before
+  installing. **Settings → Desktop app** has the switch and **Check for updates**. Works from
+  the next version on; 1.1.0 has to be updated by hand once.
+
 ## [1.1.0] – 2026-12-04
 
 ### Added

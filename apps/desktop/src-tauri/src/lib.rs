@@ -5,6 +5,7 @@
 mod loopback;
 mod proxy;
 mod store;
+mod update;
 
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
@@ -290,6 +291,8 @@ struct DesktopInfo {
     default_shortcut: &'static str,
     autostart: bool,
     version: &'static str,
+    /// `None` until the user has answered whether the app may look for updates.
+    update_check: Option<bool>,
 }
 
 #[tauri::command]
@@ -297,10 +300,11 @@ fn desktop_info(app: AppHandle, store: State<'_, Store>) -> DesktopInfo {
     let settings = store.settings();
     DesktopInfo {
         shortcut: settings.shortcut().to_string(),
-        server_url: settings.server_url,
+        server_url: settings.server_url.clone(),
         default_shortcut: DEFAULT_SHORTCUT,
         autostart: app.autolaunch().is_enabled().unwrap_or(false),
         version: env!("CARGO_PKG_VERSION"),
+        update_check: settings.update_check,
     }
 }
 
@@ -502,6 +506,7 @@ pub fn run() {
             Some(vec![HIDDEN_ARG]),
         ))
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, _shortcut, event| {
@@ -514,6 +519,7 @@ pub fn run() {
         .manage(Http(client))
         .manage(Tray::default())
         .manage(proxy::Reachability::default())
+        .manage(update::Pending::default())
         .register_asynchronous_uri_scheme_protocol(SCHEME, move |ctx, request, responder| {
             let app = ctx.app_handle().clone();
             let client = protocol_client.clone();
@@ -531,6 +537,7 @@ pub fn run() {
             }
             let hidden = std::env::args().any(|arg| arg == HIDDEN_ARG);
             create_windows(handle, hidden)?;
+            update::start_background(handle.clone());
             Ok(())
         })
         .invoke_handler(handlers())
@@ -555,6 +562,9 @@ fn handlers() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
         cache_get,
         cache_set,
         cache_remove,
+        update::update_check,
+        update::update_install,
+        update::set_update_check,
     ]
 }
 
@@ -573,6 +583,9 @@ fn handlers() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
         cache_get,
         cache_set,
         cache_remove,
+        update::update_check,
+        update::update_install,
+        update::set_update_check,
     ]
 }
 

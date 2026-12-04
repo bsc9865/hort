@@ -9,6 +9,12 @@ import {
   formatAccelerator,
   isDesktop,
 } from '../lib/desktop.js';
+import {
+  checkForUpdate,
+  installUpdate,
+  setAutoCheck,
+  useDesktopUpdate,
+} from '../lib/desktop-update.js';
 import { isApple } from '../lib/hotkeys.js';
 import { Button } from './Button.js';
 import { useToast } from './Toast.js';
@@ -156,7 +162,56 @@ function DesktopSettings() {
         />
         {t('desktop.settings.autostart')}
       </label>
+      <UpdateSettings />
       <p className="text-xs text-muted">{t('desktop.settings.version', { version })}</p>
     </section>
+  );
+}
+
+/** Automatic update checks and "Check for updates" (ADR 0085). */
+function UpdateSettings() {
+  const { t } = useTranslation();
+  const update = useDesktopUpdate();
+  let status: string | null = null;
+  if (update.error === 'check') status = t('desktop.update.checkFailed');
+  else if (update.error === 'install') status = t('desktop.update.installFailed');
+  else if (update.available)
+    status = t('desktop.update.available', { version: update.available.version });
+  else if (update.upToDate) status = t('desktop.update.upToDate');
+  return (
+    <div className="flex flex-col gap-2 text-sm">
+      <label className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          checked={update.autoCheck === true}
+          onChange={(event) => void setAutoCheck(event.target.checked)}
+        />
+        {t('desktop.update.auto')}
+      </label>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          variant="secondary"
+          disabled={update.checking || update.installing !== false}
+          onClick={() => void checkForUpdate()}
+        >
+          {update.checking ? t('desktop.update.checking') : t('desktop.update.check')}
+        </Button>
+        {update.available && !update.installing ? (
+          <Button onClick={() => void installUpdate()}>{t('desktop.update.install')}</Button>
+        ) : null}
+        {update.installing ? (
+          <span>
+            {update.installing.percent === null
+              ? t('desktop.update.downloadingUnknown')
+              : t('desktop.update.downloading', { percent: update.installing.percent })}
+          </span>
+        ) : null}
+      </div>
+      {status ? (
+        <p role="status" className={update.error ? 'text-danger' : 'text-muted'}>
+          {status}
+        </p>
+      ) : null}
+    </div>
   );
 }

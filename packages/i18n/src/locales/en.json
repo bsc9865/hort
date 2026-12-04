@@ -1961,6 +1961,22 @@
       "autostartFailed": "Autostart could not be changed.",
       "version": "Hort Desktop {{version}}",
       "ctrlKey": "Ctrl"
+    },
+    "update": {
+      "ask": "Should Hort look for new versions of the app by itself? It then asks GitHub once a day for the newest version; GitHub sees your IP address, as with any website.",
+      "askYes": "Yes, check automatically",
+      "askNo": "No",
+      "available": "Hort {{version}} is available.",
+      "install": "Update and restart",
+      "downloading": "Downloading the update… {{percent}} %",
+      "downloadingUnknown": "Downloading the update…",
+      "auto": "Look for updates automatically (asks GitHub once a day)",
+      "check": "Check for updates",
+      "checking": "Checking…",
+      "upToDate": "You have the newest version.",
+      "checkFailed": "Could not look for updates. Check your internet connection and try again.",
+      "installFailed": "The update could not be installed. Try again, or download the new version from the release page.",
+      "releasePage": "Release page"
     }
   }
 }

@@ -19,6 +19,15 @@ export interface DesktopInfo {
   defaultShortcut: string;
   autostart: boolean;
   version: string;
+  /** `null` until the user has answered whether the app may look for updates (ADR 0085). */
+  updateCheck: boolean | null;
+}
+
+/** A newer version of the desktop app (ADR 0085). */
+export interface UpdateInfo {
+  version: string;
+  currentVersion: string;
+  notes: string | null;
 }
 
 /** Why the server could not be set (the app checks `/api/health` first). */
@@ -42,6 +51,11 @@ export const desktop = {
   hideQuick: () => call<null>('hide_quick'),
   showInMain: (path: string) => call<null>('show_in_main', { path }),
   openExternal: (url: string) => call<null>('open_external', { url }),
+  setUpdateCheck: (enabled: boolean) => call<boolean>('set_update_check', { enabled }),
+  /** The newer version, or null when this one is the newest. */
+  checkUpdate: () => call<UpdateInfo | null>('update_check'),
+  /** Installs the update found by the last check and restarts the app. */
+  installUpdate: () => call<null>('update_install'),
   browserSignIn: (args: { challenge: string; state: string; name: string; page: string }) =>
     call<{ code: string; state: string }>('browser_sign_in', args),
   storage: {

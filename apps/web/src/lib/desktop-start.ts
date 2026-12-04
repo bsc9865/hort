@@ -7,6 +7,7 @@ import {
 import i18next from 'i18next';
 import { meQuery } from '../api/auth.js';
 import { desktop, desktopInfo, watchReachability } from './desktop.js';
+import { watchDesktopUpdates } from './desktop-update.js';
 
 /** Cached data older than this is not shown. */
 const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
@@ -64,6 +65,7 @@ export function connectDesktop(queryClient: QueryClient, router: RouterLike): vo
   // Only the main window owns the tray menu.
   if (window.location.pathname !== '/quick') {
     sendLabels();
+    watchDesktopUpdates();
     i18next.on('languageChanged', sendLabels);
   }
   void desktop.listen('hort://navigate', (path) => {
