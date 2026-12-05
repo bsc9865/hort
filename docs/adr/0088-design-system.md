@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-05
-- Builds on [ADR 0059](0059-appearance.md) (accent colors, contrast)
+- Builds on [ADR 0059](0059-themes-and-custom-css.md) (accent colors, contrast)
 
 ## Context
 
