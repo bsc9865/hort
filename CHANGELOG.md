@@ -6,6 +6,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+## [1.4.0] – 2026-12-05
+
 ### Changed
 
 - New, friendlier look: warm paper background, petrol and amber, rounder shapes, larger touch
@@ -13,6 +15,11 @@ changes that break the REST API, the JSON export format or an upgrade without ma
   cockpit greets you and shows something to rediscover next to your groups; the header has an
   account menu with sign-out. Petrol is the new default accent; amber can still be chosen under
   **Settings → Appearance**. Dark mode follows the same design.
+
+### Fixed
+
+- Without a network the desktop app said that saving needs the connection; it now says that
+  changes are kept and sent later.
 
 ## [1.3.1] – 2026-12-05
 
@@ -122,7 +129,8 @@ archive and a finder.
   English interface.
 - One Docker image (amd64 and arm64), SQLite in one data volume.
 
-[Unreleased]: https://github.com/bsc9865/hort/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/bsc9865/hort/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/bsc9865/hort/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/bsc9865/hort/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/bsc9865/hort/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/bsc9865/hort/compare/v1.1.0...v1.2.0
