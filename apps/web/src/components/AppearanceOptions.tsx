@@ -16,6 +16,7 @@ import { ErrorAlert } from './ErrorAlert.js';
 import { useToast } from './Toast.js';
 
 const SWATCH: Record<Accent, string> = {
+  petrol: '#0e7c6b',
   amber: '#d97706',
   blue: '#2563eb',
   green: '#16a34a',

@@ -1,5 +1,13 @@
 import { createHmac } from 'node:crypto';
-import { ADMIN, ensureAdmin, expect, expectNoA11yViolations, login, test } from './fixtures.js';
+import {
+  ADMIN,
+  ensureAdmin,
+  expect,
+  expectNoA11yViolations,
+  login,
+  signOut,
+  test,
+} from './fixtures.js';
 
 // Runs last: two-factor sign-in on the shared admin would break the other specs' login, so
 // every test turns it off again (also when it fails halfway).
@@ -82,7 +90,7 @@ test('turn on two-factor sign-in, sign in with a recovery code, turn it off', as
   await expect(section).toContainText('Two-factor sign-in is on. 10 unused recovery codes left.');
 
   // Signing in now needs the second step.
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signOut(page);
   await page.getByLabel('Email').fill(ADMIN.email);
   await page.getByLabel('Password').fill(ADMIN.password);
   await page.getByRole('button', { name: 'Sign in' }).click();

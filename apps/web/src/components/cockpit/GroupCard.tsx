@@ -5,7 +5,8 @@ import type { DashboardGroup, DashboardItem } from '@hort/shared';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { displayItems } from '../../lib/cockpit-order.js';
-import { PALETTE_BG, PALETTE_BORDER_TOP } from '../../lib/palette.js';
+import { PALETTE_BG } from '../../lib/palette.js';
+import { FaviconTile } from '../FaviconTile.js';
 import { hostname } from '../../lib/url.js';
 import { openTracking } from '../../lib/opens.js';
 import { Button } from '../Button.js';
@@ -72,25 +73,13 @@ function SortableLink({
         draggable={false}
         data-dashboard-link=""
         {...openTracking(bookmark.id)}
-        className="flex items-center gap-2 rounded px-1.5 py-1 text-sm hover:bg-bg"
+        className="flex items-center gap-3 rounded-[0.625rem] px-1.5 py-2 hover:bg-bg"
       >
-        {bookmark.faviconUrl ? (
-          <img
-            src={bookmark.faviconUrl}
-            alt=""
-            draggable={false}
-            className="h-4 w-4 shrink-0"
-            loading="lazy"
-          />
-        ) : (
-          <span
-            aria-hidden="true"
-            className="flex h-4 w-4 shrink-0 items-center justify-center rounded-sm bg-border text-[0.6rem] font-semibold uppercase"
-          >
-            {hostname(bookmark.url).charAt(0)}
-          </span>
-        )}
-        <span className="min-w-0 flex-1 truncate">{title}</span>
+        <FaviconTile url={bookmark.url} faviconUrl={bookmark.faviconUrl} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-medium">{title}</span>
+          <span className="block truncate text-xs text-muted">{hostname(bookmark.url)}</span>
+        </span>
         {item.color ? (
           <span
             aria-hidden="true"
@@ -130,28 +119,39 @@ export function GroupCard({ group, filtering = false, onAddLink, onEdit }: Group
         transform: CSS.Translate.toString(transform),
         transition,
       }}
-      className={`rounded-lg border border-border bg-surface ${
-        group.color ? `border-t-4 ${PALETTE_BORDER_TOP[group.color]}` : ''
-      } ${isDragging ? 'opacity-40' : ''}`}
+      className={`rounded-xl border border-border bg-surface px-3.5 pt-[1.125rem] pb-2 ${
+        isDragging ? 'opacity-40' : ''
+      }`}
     >
-      {/* The heading is the drag handle for the whole group (pointer/touch). */}
-      <h2
-        id={headingId}
+      {/* The heading row is the drag handle for the whole group (pointer/touch). */}
+      <div
         {...listeners}
-        className={`touch-manipulation px-3 pt-2.5 pb-1 text-sm font-semibold ${filtering ? '' : 'cursor-grab active:cursor-grabbing'}`}
+        className={`flex touch-manipulation items-center gap-2.5 px-1.5 pb-2.5 ${filtering ? '' : 'cursor-grab active:cursor-grabbing'}`}
       >
-        {group.name}
-      </h2>
+        <span
+          aria-hidden="true"
+          className={`size-2.5 shrink-0 rounded-full ${group.color ? PALETTE_BG[group.color] : 'bg-palette-slate'}`}
+        />
+        <h2
+          id={headingId}
+          className="min-w-0 flex-1 truncate font-sans text-[0.9375rem] font-semibold tracking-normal"
+        >
+          {group.name}
+        </h2>
+        <span className="text-xs text-muted">
+          {t('cockpit.linkCount', { count: group.items.length })}
+        </span>
+      </div>
       <div
         ref={setDropRef}
-        className={`mx-1.5 rounded ${dropIsOver ? 'bg-bg ring-2 ring-accent' : ''}`}
+        className={`rounded-[0.625rem] ${dropIsOver ? 'bg-bg ring-2 ring-accent' : ''}`}
       >
         <SortableContext
           items={items.map((item) => `item:${item.id}`)}
           strategy={verticalListSortingStrategy}
         >
           {items.length > 0 ? (
-            <ul>
+            <ul className="flex flex-col gap-0.5">
               {items.map((item) => (
                 <SortableLink key={item.id} item={item} groupId={group.id} disabled={filtering} />
               ))}
@@ -161,10 +161,10 @@ export function GroupCard({ group, filtering = false, onAddLink, onEdit }: Group
           )}
         </SortableContext>
       </div>
-      <div className="flex gap-1 px-1.5 py-1.5">
+      <div className="flex gap-1 pt-1.5">
         <Button
           variant="ghost"
-          className="px-2 py-1 text-xs"
+          className="min-h-9 px-2.5 py-1 text-xs"
           aria-label={t('cockpit.addLinkLabel', { group: group.name })}
           onClick={() => {
             onAddLink(group);
@@ -174,7 +174,7 @@ export function GroupCard({ group, filtering = false, onAddLink, onEdit }: Group
         </Button>
         <Button
           variant="ghost"
-          className="px-2 py-1 text-xs"
+          className="min-h-9 px-2.5 py-1 text-xs"
           aria-label={t('cockpit.editGroupLabel', { name: group.name })}
           onClick={() => {
             onEdit(group);

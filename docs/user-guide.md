@@ -60,8 +60,11 @@ send e-mail), or ask your administrator for a reset link.
 
 - **Language**: English or German.
 - **Theme**: light, dark or following your system.
-- **Appearance**: accent color and more contrast; advanced users can add their own CSS
-  (**Custom CSS**; add `?nocss` to the address if something breaks).
+- **Appearance**: accent color (default **Petrol**) and more contrast; advanced users can add
+  their own CSS (**Custom CSS**; add `?nocss` to the address if something breaks).
+
+To sign out, use the round button with your initial at the top right (**Account**); it also
+shows which account you are signed in with.
 
 ### Import what you already have
 

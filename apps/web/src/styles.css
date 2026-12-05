@@ -2,105 +2,196 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Design tokens: light by default, overridden in dark mode. Contrast meets WCAG 2.2 AA. */
+/*
+ * Design tokens (docs/DESIGN.md, ADR 0088): warm paper, petrol as the main color, amber for
+ * rediscovering and highlights. Light by default, overridden in dark mode. Text contrast meets
+ * WCAG 2.2 AA; form fields use the darker --border-field (≥ 3:1 against the surface).
+ */
 :root {
-  --bg: #fafaf9;
+  --bg: #f6f4ef;
   --surface: #ffffff;
-  --fg: #1c1917;
-  --muted: #57534e;
-  --border: #d6d3d1;
-  --accent: #b45309;
+  --surface-muted: #edeae2;
+  --fg: #1d1c1a;
+  --fg-secondary: #4a4740;
+  --muted: #6b675f;
+  --border: #e7e3da;
+  --border-field: #8f8a80;
+  --overlay: rgb(29 28 26 / 0.45);
+  --accent: #0e7c6b;
   --accent-fg: #ffffff;
-  --danger: #b91c1c;
-  --danger-bg: #fef2f2;
-  --focus: #2563eb;
-  /* Cockpit accent palette (decorative stripes and dots; ≥ 3:1 against the surface). */
-  --palette-slate: #64748b;
-  --palette-red: #dc2626;
-  --palette-orange: #ea580c;
-  --palette-amber: #d97706;
-  --palette-green: #16a34a;
-  --palette-teal: #0d9488;
-  --palette-blue: #2563eb;
-  --palette-indigo: #4f46e5;
-  --palette-purple: #9333ea;
-  --palette-pink: #db2777;
+  --accent-soft: #ddf1ec;
+  --accent-ink: #0b5f52;
+  --amber: #f2b33d;
+  --amber-soft: #fdf1d6;
+  --amber-ink: #7a5410;
+  --ai-soft: #ece8fb;
+  --ai-ink: #4c3ba0;
+  --ai-line: #7c6bd6;
+  --warn-soft: #fce6da;
+  --warn-ink: #8a3b12;
+  --info-soft: #e3eef9;
+  --info-ink: #1f4f80;
+  --success: #1f9d55;
+  /* Marked text: search matches (amber, like highlights in the reader). */
+  --highlight: #fbe3a6;
+  --danger: #b42318;
+  --danger-bg: #fdecea;
+  --focus: #1f4f80;
+  /* Cockpit and collection colors: dots and stripes next to a name (decorative). */
+  --palette-slate: #8e887c;
+  --palette-red: #d9534a;
+  --palette-orange: #e86a4a;
+  --palette-amber: #e8a33d;
+  --palette-green: #3e9b5f;
+  --palette-teal: #0e7c6b;
+  --palette-blue: #3b82c4;
+  --palette-indigo: #5b6bd6;
+  --palette-purple: #7c6bd6;
+  --palette-pink: #d9669a;
 }
 
 .dark {
-  --bg: #0c0a09;
-  --surface: #1c1917;
-  --fg: #f5f5f4;
-  --muted: #a8a29e;
-  --border: #44403c;
-  --accent: #f59e0b;
-  --accent-fg: #1c1917;
+  --bg: #151513;
+  --surface: #1f1e1b;
+  --surface-muted: #2a2925;
+  --fg: #f1efea;
+  --fg-secondary: #d4d0c7;
+  --muted: #b5b0a6;
+  --border: #34322d;
+  --border-field: #77736a;
+  --overlay: rgb(0 0 0 / 0.6);
+  --accent: #4fc3ae;
+  --accent-fg: #0b1f1b;
+  --accent-soft: #123b35;
+  --accent-ink: #9ee3d6;
+  --amber: #f2b33d;
+  --amber-soft: #3a2e12;
+  --amber-ink: #f5cf7a;
+  --ai-soft: #2a2545;
+  --ai-ink: #c9bfff;
+  --ai-line: #9d8ff0;
+  --warn-soft: #3d2014;
+  --warn-ink: #f6b394;
+  --info-soft: #182a3d;
+  --info-ink: #a9cbf0;
+  --success: #4ade80;
+  --highlight: #5a4612;
   --danger: #fca5a5;
   --danger-bg: #450a0a;
-  --focus: #60a5fa;
-  --palette-slate: #94a3b8;
-  --palette-red: #f87171;
-  --palette-orange: #fb923c;
-  --palette-amber: #fbbf24;
-  --palette-green: #4ade80;
-  --palette-teal: #2dd4bf;
-  --palette-blue: #60a5fa;
-  --palette-indigo: #818cf8;
-  --palette-purple: #c084fc;
-  --palette-pink: #f472b6;
+  --focus: #a9cbf0;
+  --palette-slate: #a8a397;
+  --palette-red: #f07a72;
+  --palette-orange: #f28c6e;
+  --palette-amber: #f2b33d;
+  --palette-green: #5fc183;
+  --palette-teal: #4fc3ae;
+  --palette-blue: #6aa7e0;
+  --palette-indigo: #8c98f0;
+  --palette-purple: #a796f0;
+  --palette-pink: #ec8db8;
 }
 
 /* Accent colors (ADR 0059): accent text on accent-fg and the other way round meet AA. */
+html[data-accent='amber'] {
+  --accent: #b45309;
+  --accent-fg: #ffffff;
+  --accent-soft: #fdf1d6;
+  --accent-ink: #7a5410;
+}
+html.dark[data-accent='amber'] {
+  --accent: #f59e0b;
+  --accent-fg: #1c1917;
+  --accent-soft: #3a2e12;
+  --accent-ink: #f5cf7a;
+}
 html[data-accent='blue'] {
   --accent: #1d4ed8;
   --accent-fg: #ffffff;
+  --accent-soft: #e3eef9;
+  --accent-ink: #1f4f80;
 }
 html.dark[data-accent='blue'] {
   --accent: #60a5fa;
   --accent-fg: #0c0a09;
+  --accent-soft: #182a3d;
+  --accent-ink: #a9cbf0;
 }
 html[data-accent='green'] {
   --accent: #15803d;
   --accent-fg: #ffffff;
+  --accent-soft: #dcf2e3;
+  --accent-ink: #166534;
 }
 html.dark[data-accent='green'] {
   --accent: #4ade80;
   --accent-fg: #0c0a09;
+  --accent-soft: #12321f;
+  --accent-ink: #9be3b4;
 }
 html[data-accent='purple'] {
   --accent: #7e22ce;
   --accent-fg: #ffffff;
+  --accent-soft: #ece8fb;
+  --accent-ink: #4c3ba0;
 }
 html.dark[data-accent='purple'] {
   --accent: #c084fc;
   --accent-fg: #0c0a09;
+  --accent-soft: #2a2545;
+  --accent-ink: #c9bfff;
 }
 html[data-accent='rose'] {
   --accent: #be123c;
   --accent-fg: #ffffff;
+  --accent-soft: #fce4ea;
+  --accent-ink: #9f1239;
 }
 html.dark[data-accent='rose'] {
   --accent: #fb7185;
   --accent-fg: #0c0a09;
+  --accent-soft: #3d1420;
+  --accent-ink: #fda4b8;
 }
 /* More contrast: darker secondary text and borders (lighter in dark mode). */
 html[data-contrast='more'] {
-  --muted: #292524;
-  --border: #57534e;
+  --muted: #3a3833;
+  --fg-secondary: #2b2925;
+  --border: #8f8a80;
+  --border-field: #5c5850;
 }
 html.dark[data-contrast='more'] {
-  --muted: #e7e5e4;
-  --border: #a8a29e;
+  --muted: #e2ded5;
+  --fg-secondary: #ece9e2;
+  --border: #77736a;
+  --border-field: #a8a397;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
   --color-fg: var(--fg);
+  --color-fg-secondary: var(--fg-secondary);
   --color-muted: var(--muted);
   --color-border: var(--border);
+  --color-border-field: var(--border-field);
+  --color-overlay: var(--overlay);
   --color-accent: var(--accent);
   --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-amber-ink: var(--amber-ink);
+  --color-ai-soft: var(--ai-soft);
+  --color-ai-ink: var(--ai-ink);
+  --color-ai-line: var(--ai-line);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-ink: var(--warn-ink);
+  --color-info-soft: var(--info-soft);
+  --color-info-ink: var(--info-ink);
+  --color-success: var(--success);
+  --color-highlight: var(--highlight);
   --color-danger: var(--danger);
   --color-danger-bg: var(--danger-bg);
   --color-focus: var(--focus);
@@ -114,6 +205,19 @@ html.dark[data-contrast='more'] {
   --color-palette-indigo: var(--palette-indigo);
   --color-palette-purple: var(--palette-purple);
   --color-palette-pink: var(--palette-pink);
+  /* Type (self-hosted, no requests to Google): Inter for text, Bricolage Grotesque for
+     headings, Literata for reading. */
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Inter Variable', system-ui, sans-serif;
+  --font-serif: 'Literata Variable', Georgia, 'Iowan Old Style', serif;
+  /* Generous, friendly rounding: fields and buttons 12 px, cards 20 px. */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.375rem;
+  --shadow-sm: 0 1px 2px rgb(29 28 26 / 0.08);
+  --shadow-lg: 0 24px 64px rgb(29 28 26 / 0.28);
 }
 
 @layer base {
@@ -124,15 +228,16 @@ html.dark[data-contrast='more'] {
     color-scheme: dark;
   }
   body {
-    @apply bg-bg text-fg antialiased;
-    font-family:
-      system-ui,
-      -apple-system,
-      'Segoe UI',
-      Roboto,
-      'Helvetica Neue',
-      Arial,
-      sans-serif;
+    @apply bg-bg font-sans text-fg antialiased;
+  }
+  /* Page and section headings in the display face. */
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  h1 {
+    font-weight: 700;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-focus;
@@ -159,7 +264,7 @@ html.dark[data-contrast='more'] {
   color: var(--reader-fg);
 }
 .reader-light {
-  --reader-bg: #ffffff;
+  --reader-bg: #fbfaf7;
   --reader-fg: #1c1917;
   --reader-muted: #57534e;
   --reader-border: #d6d3d1;
@@ -194,14 +299,10 @@ html.dark[data-contrast='more'] {
   color: var(--reader-muted);
 }
 .reader-serif {
-  font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
+  font-family: var(--font-serif);
 }
 .reader-sans {
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    sans-serif;
+  font-family: var(--font-sans);
 }
 .reader-mono {
   font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
@@ -328,4 +429,15 @@ mark[data-color='purple'],
   color: inherit;
   border-radius: 2px;
   cursor: pointer;
+}
+
+/*
+ * Form fields need a visible edge (WCAG 1.4.11): outside the layers, so it wins over the soft
+ * card border the components share (`border-border`).
+ */
+:is(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea).border-border {
+  border-color: var(--border-field);
+}
+:is(input, select, textarea).border-border[aria-invalid='true'] {
+  border-color: var(--danger);
 }

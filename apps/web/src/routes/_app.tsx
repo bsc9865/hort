@@ -4,7 +4,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { meQuery } from '../api/auth.js';
 import { AddItem } from '../components/AddItem.js';
+import { AccountMenu } from '../components/AccountMenu.js';
 import { Button } from '../components/Button.js';
+import { Logo } from '../components/Logo.js';
 import { Dialog } from '../components/Dialog.js';
 import { SearchBox } from '../components/SearchBox.js';
 import { ToastProvider, useToast } from '../components/Toast.js';
@@ -43,10 +45,11 @@ function AppLayoutWithToasts() {
 
 /** Bottom bar items on small screens (thumb reach); the header nav takes over from md up. */
 const bottomItemClass =
-  'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium text-muted data-[status=active]:text-accent';
+  'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium text-muted data-[status=active]:text-accent-ink';
 
+/** Navigation pills (docs/DESIGN.md): the current page in petrol on a soft tint. */
 const navLinkClass =
-  'rounded-md px-3 py-2 text-sm font-medium text-muted hover:text-fg data-[status=active]:bg-surface data-[status=active]:text-fg';
+  'flex min-h-11 items-center rounded-full px-4 text-sm text-fg-secondary hover:bg-surface-muted data-[status=active]:bg-accent-soft data-[status=active]:font-semibold data-[status=active]:text-accent-ink';
 
 function AppLayout() {
   const { t } = useTranslation();
@@ -74,10 +77,10 @@ function AppLayout() {
   return (
     <div className="min-h-screen">
       {/* Below the iPhone status bar (iPhone app, PWA on the home screen). */}
-      <header className="border-b border-border pt-[env(safe-area-inset-top)]">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2 md:flex-wrap md:gap-4 md:py-3">
-          <Link to="/" className="text-lg font-bold tracking-tight">
-            {t('app.name')}
+      <header className="border-b border-border bg-surface pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto flex max-w-[85rem] items-center gap-3 px-4 py-2 md:flex-wrap md:gap-x-6 md:gap-y-3 md:px-10 md:py-4">
+          <Link to="/" className="rounded-md">
+            <Logo label={t('app.name')} />
           </Link>
           <nav aria-label={t('nav.main')} className="hidden gap-1 md:flex">
             <Link
@@ -97,7 +100,7 @@ function AppLayout() {
           <SearchBox />
           <div className="ml-auto hidden items-center gap-3 md:flex">
             <Button
-              variant="secondary"
+              variant="ghost"
               aria-keyshortcuts="Control+K Meta+K"
               aria-haspopup="dialog"
               onClick={togglePalette}
@@ -105,32 +108,28 @@ function AppLayout() {
               {t('palette.open')}
               <kbd
                 aria-hidden="true"
-                className="ml-2 rounded border border-border px-1 text-xs text-muted"
+                className="rounded-sm border border-border bg-surface px-1.5 text-xs text-muted"
               >
-                {isApple() ? '⌘K' : 'Ctrl K'}
+                {isApple() ? '⌘K' : t('palette.ctrlK')}
               </kbd>
             </Button>
             <Button aria-keyshortcuts="n" title={t('bookmarks.shortcutHint')} onClick={openAdd}>
+              <AddIcon className="size-4" />
               {t('bookmarks.add')}
             </Button>
             {user ? (
-              <span className="hidden text-sm text-muted sm:inline">
-                {t('auth.signedInAs', { email: user.email })}
-              </span>
+              <AccountMenu
+                email={user.email}
+                signingOut={logoutMutation.isPending}
+                onSignOut={() => {
+                  logoutMutation.mutate();
+                }}
+              />
             ) : null}
-            <Button
-              variant="secondary"
-              disabled={logoutMutation.isPending}
-              onClick={() => {
-                logoutMutation.mutate();
-              }}
-            >
-              {t('auth.logout')}
-            </Button>
           </div>
         </div>
       </header>
-      <main id="main" className="mx-auto max-w-6xl px-4 pt-6 pb-28 md:pt-8 md:pb-8">
+      <main id="main" className="mx-auto max-w-[85rem] px-4 pt-6 pb-28 md:px-10 md:pt-8 md:pb-12">
         <Outlet />
       </main>
       <nav

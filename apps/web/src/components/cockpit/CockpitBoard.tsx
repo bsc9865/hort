@@ -77,7 +77,7 @@ function Column({
   return (
     <div
       ref={setNodeRef}
-      className={`flex min-h-24 flex-col gap-4 rounded-lg ${groupOver ? 'bg-surface/60 ring-2 ring-accent ring-offset-4 ring-offset-bg' : ''}`}
+      className={`flex min-h-24 flex-col gap-5 rounded-lg ${groupOver ? 'bg-surface/60 ring-2 ring-accent ring-offset-4 ring-offset-bg' : ''}`}
     >
       {children}
     </div>
@@ -243,7 +243,7 @@ export function CockpitBoard({
         ) : filtering && shown.groups.length === 0 ? (
           noMatches
         ) : (
-          <div className={`grid gap-4 ${GRID_COLUMNS[tab.columns] ?? GRID_COLUMNS[3] ?? ''}`}>
+          <div className={`grid gap-5 ${GRID_COLUMNS[tab.columns] ?? GRID_COLUMNS[3] ?? ''}`}>
             {columnsOf(shown).map((groups, index) => (
               <Column key={`column-${String(index + 1)}`} tabId={tab.id} column={index + 1}>
                 <SortableContext

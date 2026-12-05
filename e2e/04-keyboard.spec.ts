@@ -43,7 +43,7 @@ test('the whole sign-in flow works with the keyboard only', async ({ page }) => 
     await page.keyboard.press('Tab');
     const name = await focusedName(page);
     order.push(name);
-    if (name === 'Sign out') break;
+    if (name === 'Account') break;
   }
   expect(order).toEqual([
     'Skip to content',
@@ -54,9 +54,15 @@ test('the whole sign-in flow works with the keyboard only', async ({ page }) => 
     'Search bookmarks',
     'Commands',
     'Add bookmark',
-    'Sign out',
+    'Account',
   ]);
 
+  // The account menu opens with Enter; signing out is next in the tab order.
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  expect(await focusedName(page)).toBe('Settings');
+  await page.keyboard.press('Tab');
+  expect(await focusedName(page)).toBe('Sign out');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/login$/);
   await expect(page).toHaveTitle('Sign in to Hort – Hort');

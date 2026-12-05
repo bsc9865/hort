@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Hort – Cockpit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F4EF}
+a{color:#1D1C1A;text-decoration:none}a:hover{color:#0E7C6B}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height: 940px; background: #F6F4EF; font-family: Inter, system-ui, sans-serif; color: #1D1C1A; box-sizing: border-box">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; padding: 18px 40px; border-bottom: 1px solid #E7E3DA; background: #FFFFFF">
+    <a href="#" style="display: flex; align-items: center; gap: 10px">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#0E7C6B"></rect><path d="M9 22V10M23 22V10M9 16h14" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"></path><circle cx="16" cy="16" r="2.6" fill="#F2B33D"></circle></svg>
+      <span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.02em">hort</span>
+    </a>
+    <nav aria-label="Hauptnavigation" style="display: flex; gap: 4px; flex-wrap: wrap">
+      <a href="#" style="padding: 10px 16px; border-radius: 999px; background: #DDF1EC; color: #0B5F52; font-weight: 600; font-size: 14px">Cockpit</a>
+      <a href="Library.dc.html" style="padding: 10px 16px; border-radius: 999px; font-size: 14px; color: #4A4740">Bibliothek</a>
+      <a href="Reader.dc.html" style="padding: 10px 16px; border-radius: 999px; font-size: 14px; color: #4A4740">Leseliste</a>
+      <a href="#" style="padding: 10px 16px; border-radius: 999px; font-size: 14px; color: #4A4740">Katalog</a>
+    </nav>
+    <a href="Palette.dc.html" style="flex: 1 1 280px; max-width: 520px; display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 12px; background: #F6F4EF; border: 1px solid #E7E3DA; color: #6B675F; font-size: 14px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <span style="flex: 1">Suchen, öffnen oder Befehl eingeben …</span>
+      <kbd style="font-family: Inter, sans-serif; font-size: 12px; padding: 2px 8px; border-radius: 6px; background: #FFFFFF; border: 1px solid #E7E3DA">Strg K</kbd>
+    </a>
+    <div style="display: flex; align-items: center; gap: 12px; margin-left: auto">
+      <button type="button" style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: #0E7C6B; color: #FFFFFF; font-weight: 600; font-size: 14px; cursor: pointer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Speichern
+      </button>
+      <button type="button" aria-label="Konto" style="width: 44px; height: 44px; border-radius: 999px; border: 0; background: #FDF1D6; color: #7A5410; font-weight: 600; cursor: pointer">S</button>
+    </div>
+  </header>
+
+  <main style="max-width: 1360px; margin: 0 auto; padding: 32px 40px 48px; box-sizing: border-box">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px">
+      <div>
+        <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 36px; letter-spacing: -0.02em">Guten Abend</h1>
+        <p style="margin: 6px 0 0; color: #6B675F; font-size: 15px">3 neue Links seit gestern · 2 Erinnerungen fällig · alles synchron</p>
+      </div>
+      <div role="tablist" aria-label="Cockpit-Tabs" style="display: flex; flex-wrap: wrap; gap: 6px; padding: 5px; border-radius: 14px; background: #EDEAE2">
+        <sc-for list="{{tabs}}" as="tab" hint-placeholder-count="4">
+          <button type="button" role="tab" aria-selected="{{tab.selected}}" onClick="{{tab.pick}}" style="{{tab.style}}">
+            <span style="{{tab.dot}}"></span>{{tab.label}}
+          </button>
+        </sc-for>
+        <button type="button" aria-label="Tab hinzufügen" style="width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: #6B675F; font-size: 20px; cursor: pointer">+</button>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <div style="flex: 999 1 720px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px">
+        <sc-for list="{{groups}}" as="g" hint-placeholder-count="6">
+          <section style="background: #FFFFFF; border: 1px solid #E7E3DA; border-radius: 18px; padding: 18px 14px 12px">
+            <div style="display: flex; align-items: center; gap: 10px; padding: 0 6px 10px">
+              <span style="{{g.dot}}"></span>
+              <h2 style="margin: 0; flex: 1; font-size: 15px; font-weight: 600">{{g.name}}</h2>
+              <span style="font-size: 12px; color: #6B675F">{{g.count}}</span>
+            </div>
+            <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px">
+              <sc-for list="{{g.links}}" as="l" hint-placeholder-count="4">
+                <li>
+                  <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 8px 6px; border-radius: 10px">
+                    <span style="{{l.icon}}">{{l.initial}}</span>
+                    <span style="flex: 1; min-width: 0">
+                      <span style="display: block; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{l.title}}</span>
+                      <span style="display: block; font-size: 12px; color: #6B675F">{{l.domain}}</span>
+                    </span>
+                    <sc-if value="{{l.isNew}}" hint-placeholder-val="{{false}}">
+                      <span style="font-size: 11px; font-weight: 600; color: #0B5F52; background: #DDF1EC; padding: 3px 8px; border-radius: 999px">neu</span>
+                    </sc-if>
+                    <sc-if value="{{l.broken}}" hint-placeholder-val="{{false}}">
+                      <span title="Seite nicht erreichbar – Archivkopie wird geöffnet" style="font-size: 11px; font-weight: 600; color: #8A3B12; background: #FCE6DA; padding: 3px 8px; border-radius: 999px">Archiv</span>
+                    </sc-if>
+                  </a>
+                </li>
+              </sc-for>
+            </ul>
+          </section>
+        </sc-for>
+      </div>
+
+      <aside aria-label="Wiederentdecken" style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 20px">
+        <section style="background: #FDF1D6; border-radius: 18px; padding: 20px">
+          <p style="margin: 0 0 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #7A5410">Heute vor einem Jahr</p>
+          <h2 style="margin: 0 0 6px; font-family: 'Bricolage Grotesque', sans-serif; font-size: 20px; line-height: 1.25">Quad-Antenne für 2 m und 70 cm selbst bauen</h2>
+          <p style="margin: 0 0 14px; font-size: 14px; color: #5C4A26">Gespeichert am 5. Dezember 2025 · 12 Min. Lesezeit</p>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <a href="Reader.dc.html" style="display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 10px; background: #1D1C1A; color: #FFFFFF; font-size: 14px; font-weight: 600">Jetzt lesen</a>
+            <button type="button" style="height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #E2CB95; background: transparent; color: #5C4A26; font-size: 14px; cursor: pointer">Später erinnern</button>
+          </div>
+        </section>
+
+        <section style="background: #FFFFFF; border: 1px solid #E7E3DA; border-radius: 18px; padding: 20px">
+          <h2 style="margin: 0 0 4px; font-size: 15px; font-weight: 600">Aufräum-Vorschläge</h2>
+          <p style="margin: 0 0 14px; font-size: 13px; color: #6B675F">Hort schlägt vor, du entscheidest.</p>
+          <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px">
+            <li style="display: flex; gap: 12px; align-items: flex-start">
+              <span style="flex: none; width: 32px; height: 32px; border-radius: 10px; background: #EDEAE2; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A4740" stroke-width="2" aria-hidden="true"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"></path></svg></span>
+              <span style="flex: 1; font-size: 14px; line-height: 1.4">5 Links seit 8 Monaten nicht geöffnet – <strong style="font-weight: 600">in den Katalog?</strong></span>
+            </li>
+            <li style="display: flex; gap: 12px; align-items: flex-start">
+              <span style="flex: none; width: 32px; height: 32px; border-radius: 10px; background: #DDF1EC; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B5F52" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span>
+              <span style="flex: 1; font-size: 14px; line-height: 1.4">„SatNOGS“ öffnest du täglich – <strong style="font-weight: 600">ins Cockpit „Funk“?</strong></span>
+            </li>
+            <li style="display: flex; gap: 12px; align-items: flex-start">
+              <span style="flex: none; width: 32px; height: 32px; border-radius: 10px; background: #FCE6DA; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A3B12" stroke-width="2" aria-hidden="true"><path d="M8 4h8M9 4v6l-5 9h16l-5-9V4"></path></svg></span>
+              <span style="flex: 1; font-size: 14px; line-height: 1.4">2 Duplikate gefunden – <strong style="font-weight: 600">zusammenführen?</strong></span>
+            </li>
+          </ul>
+          <button type="button" style="margin-top: 16px; width: 100%; height: 44px; border-radius: 12px; border: 1px solid #E7E3DA; background: #F6F4EF; font-size: 14px; font-weight: 600; color: #1D1C1A; cursor: pointer">Alle ansehen</button>
+        </section>
+
+        <p style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; color: #6B675F">
+          <span style="width: 8px; height: 8px; border-radius: 999px; background: #1F9D55"></span>1.284 Links geprüft · 1 defekt, Archivkopie verfügbar
+        </p>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":940}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'funk' }; }
+  renderVals() {
+    const accent = '#0E7C6B';
+    const tints = {
+      teal: ['#DDF1EC', '#0B5F52'], amber: ['#FDF1D6', '#7A5410'], coral: ['#FCE6DA', '#8A3B12'],
+      violet: ['#ECE8FB', '#4C3BA0'], blue: ['#E3EEF9', '#1F4F80'], stone: ['#EDEAE2', '#4A4740']
+    };
+    const dotOf = (c) => 'width: 10px; height: 10px; border-radius: 999px; flex: none; background: ' + c;
+    const tabDefs = [
+      { id: 'alltag', label: 'Alltag', c: '#E8A33D' },
+      { id: 'funk', label: 'Funk', c: '#0E7C6B' },
+      { id: 'projekte', label: 'Projekte', c: '#7C6BD6' },
+      { id: 'lesen', label: 'Lesen', c: '#E86A4A' }
+    ];
+    const tabs = tabDefs.map((t) => {
+      const sel = this.state.tab === t.id;
+      return {
+        label: t.label, selected: sel ? 'true' : 'false',
+        pick: () => this.setState({ tab: t.id }),
+        dot: dotOf(t.c),
+        style: 'display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border: 0; border-radius: 10px; font-size: 14px; cursor: pointer; ' +
+          (sel ? 'background: #FFFFFF; color: #1D1C1A; font-weight: 600; box-shadow: 0 1px 2px rgba(29,28,26,0.08)' : 'background: transparent; color: #4A4740; font-weight: 500')
+      };
+    });
+    const L = (title, domain, tint, extra) => {
+      const t = tints[tint];
+      return Object.assign({
+        title, domain, initial: title.charAt(0).toUpperCase(), isNew: false, broken: false,
+        icon: 'flex: none; width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font-size: 13px; font-weight: 600; background: ' + t[0] + '; color: ' + t[1]
+      }, extra || {});
+    };
+    const groups = [
+      { name: 'Satelliten', c: accent, links: [
+        L('SatNOGS Network', 'network.satnogs.org', 'teal', { isNew: true }),
+        L('AMSAT Live Status', 'amsat.org', 'teal'),
+        L('Heavens-Above', 'heavens-above.com', 'blue'),
+        L('N2YO Satellite Tracker', 'n2yo.com', 'blue')
+      ]},
+      { name: 'Logbuch & QSL', c: '#E8A33D', links: [
+        L('QRZ.com', 'qrz.com', 'amber'),
+        L('Club Log', 'clublog.org', 'amber'),
+        L('LoTW', 'lotw.arrl.org', 'stone'),
+        L('eQSL', 'eqsl.cc', 'stone')
+      ]},
+      { name: 'Ausbreitung', c: '#7C6BD6', links: [
+        L('PSK Reporter', 'pskreporter.info', 'violet'),
+        L('DX Cluster', 'dxwatch.com', 'violet'),
+        L('Solar-Daten', 'hamqsl.com', 'amber', { broken: true })
+      ]},
+      { name: 'Technik & Doku', c: '#E86A4A', links: [
+        L('IC-705 Handbuch', 'icom.de', 'coral'),
+        L('SPID RAS Rotor', 'spid.alpha.pl', 'coral', { isNew: true }),
+        L('Hamlib Doku', 'hamlib.github.io', 'stone'),
+        L('Gpredict', 'gpredict.oz9aec.net', 'teal')
+      ]},
+      { name: 'Foren', c: '#3B82C4', links: [
+        L('Funkamateur Forum', 'funkamateur.de', 'blue'),
+        L('r/amateurradio', 'reddit.com', 'coral'),
+        L('DARC', 'darc.de', 'blue')
+      ]},
+      { name: 'Shops', c: '#8E887C', links: [
+        L('WiMo', 'wimo.com', 'stone'),
+        L('Box73', 'box73.de', 'stone'),
+        L('Reichelt', 'reichelt.de', 'coral')
+      ]}
+    ].map((g) => Object.assign({}, g, { dot: dotOf(g.c), count: g.links.length + ' Links' }));
+    return { tabs, groups };
+  }
+}
+</script>
+</body>
+</html>

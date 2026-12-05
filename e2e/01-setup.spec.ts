@@ -25,7 +25,9 @@ test.describe('first-run setup', () => {
 
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole('heading', { name: 'Cockpit', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Account' }).click();
     await expect(page.getByText(`Signed in as ${ADMIN.email}`)).toBeVisible();
+    await page.keyboard.press('Escape');
     await disableAutoArchive(page.request);
   });
 

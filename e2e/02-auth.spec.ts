@@ -1,4 +1,4 @@
-import { ADMIN, ensureAdmin, expect, login, test } from './fixtures.js';
+import { ADMIN, ensureAdmin, expect, login, signOut, test } from './fixtures.js';
 
 test.beforeEach(async ({ request }) => {
   await ensureAdmin(request);
@@ -35,7 +35,7 @@ test.describe('sign in and out', () => {
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Cockpit', exact: true })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Sign out' }).click();
+    await signOut(page);
     await expect(page).toHaveURL(/\/login$/);
     await page.goto('/');
     await expect(page).toHaveURL(/\/login/);

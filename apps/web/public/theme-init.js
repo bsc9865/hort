@@ -19,7 +19,7 @@
   } catch (e) {
     // Storage unavailable: defaults.
   }
-  if (accent && /^(blue|green|purple|rose)$/.test(accent)) {
+  if (accent && /^(amber|blue|green|purple|rose)$/.test(accent)) {
     document.documentElement.setAttribute('data-accent', accent);
   }
   if (contrast === 'more') document.documentElement.setAttribute('data-contrast', 'more');

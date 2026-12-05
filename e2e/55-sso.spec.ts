@@ -5,6 +5,7 @@ import {
   expectNoA11yViolations,
   login,
   test,
+  signOut,
 } from './fixtures.js';
 
 test('single sign-on: set up, join with an invite, sign in again, unknown people are refused', async ({
@@ -46,14 +47,14 @@ test('single sign-on: set up, join with an invite, sign in again, unknown people
     await expect(guest.getByRole('heading', { name: 'Cockpit', exact: true })).toBeVisible();
 
     // Signing in again finds the linked account.
-    await guest.getByRole('button', { name: 'Sign out' }).click();
+    await signOut(guest);
     await expect(guest).toHaveURL(/\/login/);
     await expectNoA11yViolations(guest);
     await viaProvider(guest, email);
     await expect(guest.getByRole('heading', { name: 'Cockpit', exact: true })).toBeVisible();
 
     // Someone without an account or invite is turned away with a message.
-    await guest.getByRole('button', { name: 'Sign out' }).click();
+    await signOut(guest);
     await viaProvider(guest, 'stranger@example.org');
     await expect(guest.getByRole('alert')).toHaveText(
       'There is no Hort account for this e-mail address. Ask your administrator for an invite.',

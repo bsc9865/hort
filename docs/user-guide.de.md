@@ -61,8 +61,12 @@ E-Mails versenden kann) oder bitte deinen Administrator um einen Link zum Zurüc
 
 - **Sprache**: Deutsch oder Englisch.
 - **Farbschema**: hell, dunkel oder wie das System.
-- **Aussehen**: Akzentfarbe und **Mehr Kontrast**; Fortgeschrittene können eigenes CSS
-  hinterlegen (**Eigenes CSS**; geht etwas schief, hilft `?nocss` an der Adresse).
+- **Aussehen**: Akzentfarbe (Standard **Petrol**) und **Mehr Kontrast**; Fortgeschrittene
+  können eigenes CSS hinterlegen (**Eigenes CSS**; geht etwas schief, hilft `?nocss` an der
+  Adresse).
+
+Abmelden kannst du dich über den runden Knopf mit deinem Anfangsbuchstaben oben rechts
+(**Konto**); dort steht auch, mit welchem Konto du angemeldet bist.
 
 ### Übernehmen, was du schon hast
 

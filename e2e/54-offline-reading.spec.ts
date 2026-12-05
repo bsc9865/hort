@@ -5,6 +5,7 @@ import {
   expectNoA11yViolations,
   login,
   test,
+  signOut,
 } from './fixtures.js';
 
 test('pinned articles can be read offline and are deleted on sign-out', async ({
@@ -58,7 +59,7 @@ test('pinned articles can be read offline and are deleted on sign-out', async ({
 
   await context.setOffline(false);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signOut(page);
   await expect(page).toHaveURL(/\/login/);
   expect(await page.evaluate(() => caches.has('hort-offline-v1'))).toBe(false);
 });

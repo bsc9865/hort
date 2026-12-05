@@ -86,7 +86,7 @@ function Highlighted({ text }: { text: string }) {
       {splitHighlight(text).map((part, index) =>
         part.match ? (
           // Parts have no identity besides their position in this string.
-          <mark key={`${String(index)}-m`} className="rounded-sm bg-accent/25 px-0.5 text-inherit">
+          <mark key={`${String(index)}-m`} className="rounded-sm bg-highlight px-0.5 text-fg">
             {part.text}
           </mark>
         ) : (

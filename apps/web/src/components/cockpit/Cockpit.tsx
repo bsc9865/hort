@@ -12,6 +12,8 @@ import { ErrorAlert } from '../ErrorAlert.js';
 import { ShareManager } from '../ShareManager.js';
 import { useToast } from '../Toast.js';
 import { AddLinkForm } from './AddLinkForm.js';
+import { CockpitAside } from './CockpitAside.js';
+import { CockpitGreeting } from './CockpitGreeting.js';
 import { CockpitBoard } from './CockpitBoard.js';
 import { FromCollectionsForm } from './FromCollectionsForm.js';
 import { GroupForm } from './GroupForm.js';
@@ -222,9 +224,10 @@ export function Cockpit({ selectedTabId, onSelectTab }: CockpitProps) {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         {/* Phones: heading on its own row, the compact actions fit in one row below. */}
-        <h1 className="w-full text-2xl font-semibold md:mr-auto md:w-auto">
-          {t('pages.cockpit.title')}
-        </h1>
+        <div className="w-full md:mr-auto md:w-auto">
+          <h1 className="text-3xl md:text-[2.25rem]">{t('pages.cockpit.title')}</h1>
+          <CockpitGreeting />
+        </div>
         {tab ? (
           <>
             <Button
@@ -299,73 +302,81 @@ export function Cockpit({ selectedTabId, onSelectTab }: CockpitProps) {
         </div>
       ) : null}
 
-      {tab ? (
-        <CockpitBoard
-          tabs={tabs}
-          tab={tab}
-          onSelectTab={onSelectTab}
-          emptyTabText={t('cockpit.emptyTab')}
-          filter={words}
-          noMatches={
-            <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border p-8 text-center">
-              <p className="text-muted">
-                {otherTabs.length > 0
-                  ? t('cockpit.filterNone')
-                  : t('cockpit.filterNoneAnywhere', { q: filter.trim() })}
-              </p>
-              {otherTabs.length > 0 ? (
-                <div className="flex flex-wrap justify-center gap-2">
-                  {otherTabs.map((other) => (
-                    <Button
-                      key={other.id}
-                      variant="secondary"
-                      className="px-3 py-1.5"
-                      onClick={() => {
-                        onSelectTab(other.id);
-                      }}
-                    >
-                      {t('cockpit.filterJump', {
-                        name: other.name,
-                        count: counts.get(other.id) ?? 0,
-                      })}
-                    </Button>
-                  ))}
+      <div className="flex flex-wrap items-start gap-5">
+        <div className="min-w-0 flex-[999_1_40rem]">
+          {tab ? (
+            <CockpitBoard
+              tabs={tabs}
+              tab={tab}
+              onSelectTab={onSelectTab}
+              emptyTabText={t('cockpit.emptyTab')}
+              filter={words}
+              noMatches={
+                <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border p-8 text-center">
+                  <p className="text-muted">
+                    {otherTabs.length > 0
+                      ? t('cockpit.filterNone')
+                      : t('cockpit.filterNoneAnywhere', { q: filter.trim() })}
+                  </p>
+                  {otherTabs.length > 0 ? (
+                    <div className="flex flex-wrap justify-center gap-2">
+                      {otherTabs.map((other) => (
+                        <Button
+                          key={other.id}
+                          variant="secondary"
+                          className="px-3 py-1.5"
+                          onClick={() => {
+                            onSelectTab(other.id);
+                          }}
+                        >
+                          {t('cockpit.filterJump', {
+                            name: other.name,
+                            count: counts.get(other.id) ?? 0,
+                          })}
+                        </Button>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
-              ) : null}
-            </div>
-          }
-          onAddLink={(g) => {
-            setDialog({ kind: 'link-add', groupId: g.id });
-          }}
-          onEditGroup={(g) => {
-            setDialog({ kind: 'group-edit', groupId: g.id });
-          }}
-        />
-      ) : (
-        <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-border p-8 text-center">
-          <h2 className="text-lg font-semibold">{t('cockpit.emptyTitle')}</h2>
-          <p className="max-w-prose text-muted">{t('cockpit.emptyText')}</p>
-          <div className="flex flex-wrap justify-center gap-2">
-            <Button
-              onClick={() => {
-                setDialog({ kind: 'tab-new' });
+              }
+              onAddLink={(g) => {
+                setDialog({ kind: 'link-add', groupId: g.id });
               }}
-            >
-              {t('cockpit.newTab')}
-            </Button>
-            {collections.data && collections.data.length > 0 ? (
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setDialog({ kind: 'from-collections' });
-                }}
-              >
-                {t('cockpit.fromCollections')}
-              </Button>
-            ) : null}
-          </div>
+              onEditGroup={(g) => {
+                setDialog({ kind: 'group-edit', groupId: g.id });
+              }}
+            />
+          ) : (
+            <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-border p-8 text-center">
+              <h2 className="text-lg font-semibold">{t('cockpit.emptyTitle')}</h2>
+              <p className="max-w-prose text-muted">{t('cockpit.emptyText')}</p>
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button
+                  onClick={() => {
+                    setDialog({ kind: 'tab-new' });
+                  }}
+                >
+                  {t('cockpit.newTab')}
+                </Button>
+                {collections.data && collections.data.length > 0 ? (
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      setDialog({ kind: 'from-collections' });
+                    }}
+                  >
+                    {t('cockpit.fromCollections')}
+                  </Button>
+                ) : null}
+              </div>
+            </div>
+          )}
         </div>
-      )}
+        {/* Rediscovering next to the cockpit on wide screens (docs/DESIGN.md). */}
+        <div className="hidden min-w-0 flex-[1_1_18.75rem] lg:block">
+          <CockpitAside />
+        </div>
+      </div>
 
       <Dialog open={dialog !== null} onClose={close} title={dialogTitle}>
         {dialogContent}

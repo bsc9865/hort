@@ -298,7 +298,43 @@
     "allTabs": "Alle Tabs ({{count}})",
     "allTabsFilter": "Tab suchen",
     "allTabsLabel": "Alle Tabs",
-    "noTabs": "Kein Tab gefunden."
+    "noTabs": "Kein Tab gefunden.",
+    "side": {
+      "label": "Wiederentdecken",
+      "onThisDay_one": "Heute vor einem Jahr",
+      "onThisDay_other": "Heute vor {{count}} Jahren",
+      "random": "Wiederentdeckt",
+      "savedOn": "Gespeichert am {{date}}",
+      "open": "Öffnen",
+      "remindLater": "Später erinnern",
+      "reminded": "Ich erinnere dich in einer Woche.",
+      "suggestions": "Aufräum-Vorschläge",
+      "suggestionsHint": "Hort schlägt vor, du entscheidest.",
+      "catalog_one": "1 Link seit {{months}} Monaten nicht geöffnet",
+      "catalog_other": "{{count}} Links seit {{months}} Monaten nicht geöffnet",
+      "catalogAction": "in den Katalog?",
+      "often": "„{{title}}“ öffnest du oft",
+      "oftenAction": "ins Cockpit?",
+      "duplicates_one": "1 Duplikat gefunden",
+      "duplicates_other": "{{count}} Duplikate gefunden",
+      "duplicatesAction": "zusammenführen?",
+      "seeAll": "Alle ansehen",
+      "linkChecks_one": "1 Link geprüft",
+      "linkChecks_other": "{{count}} Links geprüft",
+      "broken_one": "1 defekt",
+      "broken_other": "{{count}} defekt"
+    },
+    "greeting": {
+      "morning": "Guten Morgen",
+      "day": "Hallo",
+      "evening": "Guten Abend",
+      "night": "Gute Nacht",
+      "week": "Diese Woche {{saved}} gespeichert und {{opened}} geöffnet",
+      "due_one": "1 Erinnerung fällig",
+      "due_other": "{{count}} Erinnerungen fällig"
+    },
+    "linkCount_one": "1 Link",
+    "linkCount_other": "{{count}} Links"
   },
   "export": {
     "markdownTitle": "Hort-Export",
@@ -822,7 +858,8 @@
     "goReview": "Markierungen wiederholen",
     "reviewKeywords": "wiederholen lernen spaced repetition karteikarten",
     "goAsk": "Frag deine Bibliothek",
-    "askKeywords": "fragen chat ki antwort suchen"
+    "askKeywords": "fragen chat ki antwort suchen",
+    "ctrlK": "Strg K"
   },
   "bulk": {
     "select": "Auswählen",
@@ -1686,6 +1723,7 @@
   "appearance": {
     "accent": "Akzentfarbe",
     "accents": {
+      "petrol": "Petrol",
       "amber": "Bernstein",
       "blue": "Blau",
       "green": "Grün",
@@ -2029,5 +2067,8 @@
       }
     },
     "offline": "Du bist offline. Du siehst den zuletzt geladenen Stand; deine Änderungen werden aufbewahrt und gesendet, sobald du wieder online bist."
+  },
+  "account": {
+    "menu": "Konto"
   }
 }

@@ -62,6 +62,12 @@ export async function login(page: Page, user = ADMIN): Promise<void> {
   await expect(page.getByRole('heading', { name: 'Cockpit', exact: true })).toBeVisible();
 }
 
+/** Signs out through the account menu of the header (docs/DESIGN.md). */
+export async function signOut(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Account' }).click();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+}
+
 export async function expectNoA11yViolations(page: Page): Promise<void> {
   // Colors measured mid-transition (e.g. a button fading back from its disabled state) would
   // give random contrast failures: wait until running CSS transitions and animations end.

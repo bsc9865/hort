@@ -55,7 +55,22 @@ export function SearchBox() {
   }
 
   return (
-    <form role="search" onSubmit={onSubmit} className="min-w-0 flex-1 md:w-64 md:flex-none">
+    <form
+      role="search"
+      onSubmit={onSubmit}
+      className="relative min-w-0 flex-1 md:max-w-[32.5rem] md:min-w-64"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 left-3.5 size-[1.125rem] -translate-y-1/2 text-muted"
+      >
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
       <label htmlFor="global-search" className="sr-only">
         {t('search.label')}
       </label>
@@ -84,7 +99,7 @@ export function SearchBox() {
           }
         }}
         // 16 px on phones: iOS zooms into smaller inputs on focus.
-        className="w-full rounded-md border border-border bg-surface px-3 py-2 text-base md:py-1.5 md:text-sm"
+        className="min-h-11 w-full rounded-md border border-border bg-bg py-2 pr-3 pl-10 text-base placeholder:text-muted md:text-sm"
       />
     </form>
   );

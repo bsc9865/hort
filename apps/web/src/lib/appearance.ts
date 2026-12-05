@@ -1,7 +1,8 @@
 import { readStorage, writeStorage } from './storage.js';
 
 /** Accent colors (ADR 0059); each meets WCAG 2.2 AA in light and dark mode. */
-export const ACCENTS = ['amber', 'blue', 'green', 'purple', 'rose'] as const;
+/** `petrol` is the default of the design (docs/DESIGN.md); `amber` was the default before. */
+export const ACCENTS = ['petrol', 'amber', 'blue', 'green', 'purple', 'rose'] as const;
 export type Accent = (typeof ACCENTS)[number];
 export const CONTRASTS = ['normal', 'more'] as const;
 export type Contrast = (typeof CONTRASTS)[number];
@@ -12,7 +13,7 @@ export const CONTRAST_STORAGE_KEY = 'hort.contrast';
 
 export function getAccent(): Accent {
   const stored = readStorage(ACCENT_STORAGE_KEY);
-  return (ACCENTS as readonly (string | null)[]).includes(stored) ? (stored as Accent) : 'amber';
+  return (ACCENTS as readonly (string | null)[]).includes(stored) ? (stored as Accent) : 'petrol';
 }
 
 export function getContrast(): Contrast {
@@ -22,7 +23,7 @@ export function getContrast(): Contrast {
 /** Sets the attributes the stylesheet keys its tokens on (`data-accent`, `data-contrast`). */
 export function applyAppearance(accent: Accent = getAccent(), contrast: Contrast = getContrast()) {
   const root = document.documentElement;
-  if (accent === 'amber') root.removeAttribute('data-accent');
+  if (accent === 'petrol') root.removeAttribute('data-accent');
   else root.setAttribute('data-accent', accent);
   if (contrast === 'more') root.setAttribute('data-contrast', 'more');
   else root.removeAttribute('data-contrast');

@@ -8,3 +8,4 @@ docs/openapi.json
 e2e/files/
 apps/desktop/src-tauri/target/
 apps/desktop/src-tauri/gen/
+docs/design/

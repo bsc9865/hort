@@ -53,9 +53,9 @@ function TabButton({ tab, selected, matches, onSelect, onKeyDown, registerRef }:
         onSelect(tab.id);
       }}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={`flex shrink-0 touch-manipulation items-center gap-2 rounded-t border-b-2 px-3 py-2 text-sm font-medium whitespace-nowrap ${
-        selected ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'
-      } ${isDragging ? 'opacity-40' : ''} ${linkOver ? 'bg-surface ring-2 ring-accent' : ''}`}
+      className={`flex min-h-10 shrink-0 touch-manipulation items-center gap-2 rounded-[0.625rem] px-4 text-sm whitespace-nowrap ${
+        selected ? 'bg-surface font-semibold text-fg shadow-sm' : 'text-fg-secondary hover:text-fg'
+      } ${isDragging ? 'opacity-40' : ''} ${linkOver ? 'ring-2 ring-accent' : ''}`}
     >
       {tab.color ? (
         <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${PALETTE_BG[tab.color]}`} />
@@ -255,7 +255,7 @@ export function TabBar({ tabs, selectedId, onSelect, matchCounts }: TabBarProps)
   };
 
   return (
-    <div className="flex items-end gap-1 border-b border-border">
+    <div className="mb-5 flex w-fit max-w-full items-center gap-1.5 rounded-[0.875rem] bg-surface-muted p-1.5">
       <SortableContext
         items={tabs.map((tab) => `tab:${tab.id}`)}
         strategy={horizontalListSortingStrategy}
@@ -264,7 +264,7 @@ export function TabBar({ tabs, selectedId, onSelect, matchCounts }: TabBarProps)
           ref={scrollerRef}
           role="tablist"
           aria-label={t('cockpit.tabsLabel')}
-          className="flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:thin]"
+          className="flex min-w-0 gap-1.5 overflow-x-auto [scrollbar-width:thin]"
         >
           {tabs.map((tab) => (
             <TabButton

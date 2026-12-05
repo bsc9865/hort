@@ -8,6 +8,9 @@ import { applyTheme, watchSystemTheme } from './lib/theme.js';
 import { routeTree } from './routeTree.gen.js';
 import { applyAppearance } from './lib/appearance.js';
 import { isDesktop } from './lib/desktop.js';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/literata';
 import './styles.css';
 
 const queryClient = new QueryClient({

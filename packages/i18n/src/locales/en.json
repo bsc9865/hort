@@ -298,7 +298,43 @@
     "allTabs": "All tabs ({{count}})",
     "allTabsFilter": "Find tab",
     "allTabsLabel": "All tabs",
-    "noTabs": "No tab found."
+    "noTabs": "No tab found.",
+    "side": {
+      "label": "Rediscover",
+      "onThisDay_one": "Today a year ago",
+      "onThisDay_other": "Today {{count}} years ago",
+      "random": "Rediscovered",
+      "savedOn": "Saved on {{date}}",
+      "open": "Open",
+      "remindLater": "Remind me later",
+      "reminded": "I will remind you in a week.",
+      "suggestions": "Tidy-up suggestions",
+      "suggestionsHint": "Hort suggests, you decide.",
+      "catalog_one": "1 link not opened for {{months}} months",
+      "catalog_other": "{{count}} links not opened for {{months}} months",
+      "catalogAction": "into the catalog?",
+      "often": "You often open “{{title}}”",
+      "oftenAction": "into the cockpit?",
+      "duplicates_one": "1 duplicate found",
+      "duplicates_other": "{{count}} duplicates found",
+      "duplicatesAction": "merge?",
+      "seeAll": "See all",
+      "linkChecks_one": "1 link checked",
+      "linkChecks_other": "{{count}} links checked",
+      "broken_one": "1 broken",
+      "broken_other": "{{count}} broken"
+    },
+    "greeting": {
+      "morning": "Good morning",
+      "day": "Hello",
+      "evening": "Good evening",
+      "night": "Good night",
+      "week": "{{saved}} saved and {{opened}} opened this week",
+      "due_one": "1 reminder due",
+      "due_other": "{{count}} reminders due"
+    },
+    "linkCount_one": "1 link",
+    "linkCount_other": "{{count}} links"
   },
   "export": {
     "markdownTitle": "Hort export",
@@ -822,7 +858,8 @@
     "goReview": "Review highlights",
     "reviewKeywords": "review learn spaced repetition flashcards",
     "goAsk": "Ask your library",
-    "askKeywords": "ask chat ai answer question"
+    "askKeywords": "ask chat ai answer question",
+    "ctrlK": "Ctrl K"
   },
   "bulk": {
     "select": "Select",
@@ -1686,6 +1723,7 @@
   "appearance": {
     "accent": "Accent color",
     "accents": {
+      "petrol": "Petrol",
       "amber": "Amber",
       "blue": "Blue",
       "green": "Green",
@@ -2029,5 +2067,8 @@
       }
     },
     "offline": "You are offline. You see the data loaded last; your changes are kept and sent once you are back online."
+  },
+  "account": {
+    "menu": "Account"
   }
 }
