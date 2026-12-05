@@ -6,6 +6,14 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Changed
+
+- New, friendlier look: warm paper background, petrol and amber, rounder shapes, larger touch
+  targets and new fonts (Inter, Bricolage Grotesque, Literata – served by Hort itself). The
+  cockpit greets you and shows something to rediscover next to your groups; the header has an
+  account menu with sign-out. Petrol is the new default accent; amber can still be chosen under
+  **Settings → Appearance**. Dark mode follows the same design.
+
 ## [1.3.1] – 2026-12-05
 
 ### Fixed

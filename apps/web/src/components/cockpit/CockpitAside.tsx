@@ -52,7 +52,7 @@ function RediscoverCard() {
       <p className="mb-1 text-xs font-semibold tracking-[0.06em] uppercase">
         {onThisDay ? t('cockpit.side.onThisDay', { count: years }) : t('cockpit.side.random')}
       </p>
-      <h2 className="mb-1.5 font-display text-xl leading-tight font-bold text-fg">
+      <h2 className="mb-1.5 line-clamp-3 font-display text-xl leading-tight font-bold text-fg">
         {pick.title || hostname(pick.url)}
       </h2>
       <p className="mb-3.5 text-sm">

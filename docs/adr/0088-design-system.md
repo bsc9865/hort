@@ -1,6 +1,6 @@
 # 0088 – Design system: warm paper, petrol and amber
 
-- Status: accepted (in progress)
+- Status: accepted
 - Date: 2026-12-05
 - Builds on [ADR 0059](0059-appearance.md) (accent colors, contrast)
 
@@ -30,9 +30,13 @@ four screens and a component inventory is in [docs/DESIGN.md](../DESIGN.md) and
   icon buttons at least 44 px high.
 - **Header**: logo, navigation pills, the search field, "Commands", "Add bookmark" and an
   account menu (who is signed in, settings, sign out).
-- Stages: foundation and header first; then cockpit, library, reader and command palette after
-  the proposal. Showing how each search hit was found (title, full text, meaning) needs a
-  server change and follows separately.
+- **Screens** after the proposal: cockpit (greeting, segmented tabs, cards with favicon tiles,
+  a rediscover column with "on this day", tidy-up hints and link checks), library (sidebar card,
+  segmented sub-navigation, chips, tinted covers without a preview image), reader (display-face
+  title, Literata, 44 px controls), command palette and dialogs. The browser extension shares
+  the color tokens and rounding (system font, no font packages).
+- Showing how each search hit was found (title, full text, meaning) and a search-mode switcher
+  need a server change and follow separately.
 
 ## Consequences
 

@@ -38,6 +38,7 @@ import { fillImageColors } from '../lib/image-color.js';
 import { isDue } from '../lib/reminder.js';
 import { PALETTE_BG } from '../lib/palette.js';
 import { Markdown } from '../lib/markdown.js';
+import { FaviconTile, tintFor } from './FaviconTile.js';
 import { hostname } from '../lib/url.js';
 import { AddToCockpitForm } from './AddToCockpitForm.js';
 import { TrashActions } from './TrashActions.js';
@@ -66,17 +67,7 @@ function focusNeighbour(items: Bookmark[], removedId: string) {
 }
 
 function Favicon({ bookmark }: { bookmark: Bookmark }) {
-  if (bookmark.faviconUrl) {
-    return <img src={bookmark.faviconUrl} alt="" className="h-5 w-5 shrink-0" loading="lazy" />;
-  }
-  return (
-    <span
-      aria-hidden="true"
-      className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-border text-xs font-semibold uppercase"
-    >
-      {hostname(bookmark.url).charAt(0)}
-    </span>
-  );
+  return <FaviconTile url={bookmark.url} faviconUrl={bookmark.faviconUrl} />;
 }
 
 /** Renders server-marked matches as <mark> – plain text only, never HTML. */
@@ -127,7 +118,7 @@ function ArchiveBadge({ bookmark, name }: { bookmark: Bookmark; name: string }) 
       to="/archive/$bookmarkId"
       params={{ bookmarkId: bookmark.id }}
       aria-label={`${label}: ${name}`}
-      className={`ml-2 rounded border px-1.5 py-0.5 align-middle text-xs hover:underline ${
+      className={`ml-2 rounded-full border px-2 py-0.5 align-middle text-[0.6875rem] font-semibold hover:underline ${
         state === 'failed' ? 'border-danger text-danger' : 'border-border text-muted'
       }`}
     >
@@ -317,8 +308,8 @@ function BookmarkItem({
       data-bookmark-id={bookmark.id}
       className={
         layout === 'cards'
-          ? 'flex flex-col overflow-hidden rounded-lg border border-border bg-surface'
-          : 'flex gap-3 rounded-lg border border-border bg-surface p-4'
+          ? 'flex flex-col overflow-hidden rounded-xl border border-border bg-surface'
+          : 'flex gap-3 rounded-xl border border-border bg-surface p-4'
       }
     >
       {layout === 'cards' && bookmark.previewImageUrl ? (
@@ -328,6 +319,14 @@ function BookmarkItem({
           loading="lazy"
           className="aspect-[1.91/1] w-full bg-bg object-cover"
         />
+      ) : layout === 'cards' ? (
+        // No preview image: a tinted cover with the site's first letter (docs/DESIGN.md).
+        <div
+          aria-hidden="true"
+          className={`flex aspect-[1.91/1] w-full items-center justify-center font-display text-4xl font-bold ${tintFor(bookmark.url)}`}
+        >
+          {hostname(bookmark.url).charAt(0).toUpperCase() || '?'}
+        </div>
       ) : null}
       <div className={layout === 'cards' ? 'flex gap-3 p-4' : 'contents'}>
         {selection ? (
@@ -355,7 +354,7 @@ function BookmarkItem({
               href={bookmark.file?.url ?? bookmark.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium hover:underline"
+              className="text-[0.9375rem] font-semibold hover:underline"
               {...openTracking(bookmark.id)}
             >
               {highlight?.title ? <Highlighted text={highlight.title} /> : name}
@@ -363,7 +362,7 @@ function BookmarkItem({
             </a>
           )}
           {bookmark.type !== 'link' ? (
-            <span className="ml-2 rounded border border-border px-1.5 py-0.5 align-middle text-xs text-muted">
+            <span className="ml-2 rounded-full bg-surface-muted px-2 py-0.5 align-middle text-[0.6875rem] font-semibold text-fg-secondary">
               {t(`add.typeBadge.${bookmark.type}`)}
               {bookmark.file ? ` · ${formatSize(bookmark.file.size, i18n.language)}` : ''}
               {bookmark.file?.color ? (
@@ -382,12 +381,12 @@ function BookmarkItem({
             </span>
           ) : null}
           {bookmark.status === 'catalog' ? (
-            <span className="ml-2 rounded border border-border px-1.5 py-0.5 align-middle text-xs text-muted">
+            <span className="ml-2 rounded-full bg-surface-muted px-2 py-0.5 align-middle text-[0.6875rem] font-semibold text-fg-secondary">
               {t('catalog.badge')}
             </span>
           ) : null}
           {byMeaning ? (
-            <span className="ml-2 rounded border border-border px-1.5 py-0.5 align-middle text-xs text-muted">
+            <span className="ml-2 rounded-full bg-surface-muted px-2 py-0.5 align-middle text-[0.6875rem] font-semibold text-fg-secondary">
               {t('ai.byMeaning')}
             </span>
           ) : null}
@@ -395,7 +394,7 @@ function BookmarkItem({
           <PageChangedBadge bookmark={bookmark} name={name} />
           {bookmark.remindAt && bookmark.status !== 'trashed' ? (
             <span
-              className={`ml-2 rounded border px-1.5 py-0.5 align-middle text-xs ${
+              className={`ml-2 rounded-full border px-2 py-0.5 align-middle text-[0.6875rem] font-semibold ${
                 isDue(bookmark.remindAt) ? 'border-accent text-fg' : 'border-border text-muted'
               }`}
             >
@@ -460,7 +459,7 @@ function BookmarkItem({
                   {bookmark.cockpitPlacements.map((placement) => (
                     <li
                       key={placement.groupId}
-                      className="rounded bg-accent/15 px-1.5 py-0.5 text-xs"
+                      className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs text-accent-ink"
                     >
                       {t('catalog.inCockpit')}: {placement.tabName} / {placement.groupName}
                     </li>
@@ -474,7 +473,7 @@ function BookmarkItem({
                       <Link
                         to="/library"
                         search={{ collection: collection.id }}
-                        className="block rounded border border-border px-1.5 py-0.5 text-xs hover:underline"
+                        className="block rounded-full border border-border px-2.5 py-0.5 text-xs text-fg-secondary hover:underline"
                       >
                         {collection.path}
                       </Link>
@@ -490,7 +489,7 @@ function BookmarkItem({
                         to="/library"
                         search={{ q: tagQuery(tag) }}
                         aria-label={t('bookmarks.searchTag', { tag })}
-                        className="flex items-center gap-1 rounded bg-bg px-1.5 py-0.5 text-xs text-muted hover:text-fg hover:underline"
+                        className="flex items-center gap-1 rounded-full bg-surface-muted px-2.5 py-0.5 text-xs text-fg-secondary hover:text-fg hover:underline"
                       >
                         <TagDot color={tagColors.get(tagKey(tag))} />#{tag}
                       </Link>
@@ -600,7 +599,7 @@ function BookmarkItem({
                   to="/read/$bookmarkId"
                   params={{ bookmarkId: bookmark.id }}
                   aria-label={t('reader.readLabel', { title: name })}
-                  className="rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap hover:bg-surface"
+                  className="inline-flex min-h-11 items-center rounded-md px-2.5 text-xs font-medium whitespace-nowrap text-fg-secondary hover:bg-surface-muted"
                 >
                   {bookmark.readProgress && bookmark.readState === 'reading'
                     ? t('reader.readProgress', { percent: Math.round(bookmark.readProgress * 100) })
@@ -611,7 +610,7 @@ function BookmarkItem({
                 to="/archive/$bookmarkId"
                 params={{ bookmarkId: bookmark.id }}
                 aria-label={t('archive.openArchiveLabel', { title: name })}
-                className="rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap hover:bg-surface"
+                className="inline-flex min-h-11 items-center rounded-md px-2.5 text-xs font-medium whitespace-nowrap text-fg-secondary hover:bg-surface-muted"
               >
                 {t('archive.openArchive')}
               </Link>
@@ -620,7 +619,7 @@ function BookmarkItem({
                   to="/library"
                   search={{ similar: bookmark.id }}
                   aria-label={t('ai.findSimilarLabel', { title: name })}
-                  className="rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap hover:bg-surface"
+                  className="inline-flex min-h-11 items-center rounded-md px-2.5 text-xs font-medium whitespace-nowrap text-fg-secondary hover:bg-surface-muted"
                 >
                   {t('ai.findSimilar')}
                 </Link>
@@ -919,7 +918,7 @@ export function BookmarkList({
         aria-label={searching ? t('search.resultsLabel') : t('bookmarks.listLabel')}
         aria-busy={query.isFetching && query.isPlaceholderData}
         className={
-          layout === 'cards' ? 'grid gap-3 sm:grid-cols-2 xl:grid-cols-3' : 'flex flex-col gap-3'
+          layout === 'cards' ? 'grid gap-5 sm:grid-cols-2 xl:grid-cols-3' : 'flex flex-col gap-3'
         }
       >
         {items.map((bookmark) => (

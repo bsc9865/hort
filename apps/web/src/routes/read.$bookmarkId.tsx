@@ -222,8 +222,11 @@ function Reader({ bookmarkId, data }: { bookmarkId: string; data: ReaderResponse
       >
         <div className="reader-bar h-full bg-accent" style={{ width: `${String(percent)}%` }} />
       </div>
-      <header className="reader-chrome sticky top-0 z-20 flex items-center gap-2 border-b px-4 py-2 text-sm">
-        <Link to="/library" className="rounded-md px-2 py-1 hover:underline">
+      <header className="reader-chrome sticky top-0 z-20 flex items-center gap-2 border-b px-4 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] text-sm md:px-8">
+        <Link
+          to="/library"
+          className="inline-flex min-h-11 items-center rounded-md px-3 hover:bg-surface-muted"
+        >
           ← {t('reader.back')}
         </Link>
         <span className="mr-auto" />
@@ -231,13 +234,13 @@ function Reader({ bookmarkId, data }: { bookmarkId: string; data: ReaderResponse
           href={data.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-md px-2 py-1 hover:underline"
+          className="inline-flex min-h-11 items-center rounded-md bg-fg px-4 font-semibold text-bg"
         >
           {t('reader.original')}
         </a>
         <button
           type="button"
-          className="rounded-md border px-2.5 py-1"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border px-3"
           disabled={setRead.isPending}
           onClick={() => {
             const next = readState === 'read' ? 'unread' : 'read';
@@ -253,7 +256,7 @@ function Reader({ bookmarkId, data }: { bookmarkId: string; data: ReaderResponse
           onClick={() => {
             setHighlightsOpen(!highlightsOpen);
           }}
-          className="rounded-md border px-2.5 py-1"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border px-3"
         >
           {t('highlights.panel', { count: highlightCount })}
         </button>
@@ -266,7 +269,7 @@ function Reader({ bookmarkId, data }: { bookmarkId: string; data: ReaderResponse
             onClick={() => {
               setPanel(!panel);
             }}
-            className="rounded-md border px-2.5 py-1"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border px-3"
           >
             <span aria-hidden="true">Aa </span>
             {t('reader.settings')}
@@ -276,7 +279,7 @@ function Reader({ bookmarkId, data }: { bookmarkId: string; data: ReaderResponse
             hidden={!panel}
             role="group"
             aria-label={t('reader.settingsLabel')}
-            className="reader-chrome absolute top-full right-0 z-30 mt-2 flex w-72 flex-col gap-3 rounded-lg border p-3 shadow-lg"
+            className="reader-chrome absolute top-full right-0 z-30 mt-2 flex w-72 flex-col gap-3 rounded-xl border p-4 shadow-lg"
           >
             <Choice
               label={t('reader.font')}

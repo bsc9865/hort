@@ -96,7 +96,7 @@ export function CollectionTree({ collections, selectedId, view }: CollectionTree
                   c.smartQuery === null ? { ...viewSearch, collection: c.id } : { collection: c.id }
                 }
                 aria-current={c.id === selectedId ? 'page' : undefined}
-                className="flex min-w-0 flex-1 items-center gap-2 rounded px-1.5 py-1 text-sm hover:bg-bg aria-[current=page]:bg-accent aria-[current=page]:text-accent-fg"
+                className="flex min-h-10 min-w-0 flex-1 items-center gap-2.5 rounded-[0.625rem] px-3 text-sm text-fg-secondary hover:bg-surface-muted aria-[current=page]:bg-accent-soft aria-[current=page]:font-semibold aria-[current=page]:text-accent-ink"
               >
                 {c.color ? (
                   <span
@@ -105,7 +105,7 @@ export function CollectionTree({ collections, selectedId, view }: CollectionTree
                   />
                 ) : null}
                 {c.smartQuery !== null ? (
-                  <span aria-hidden="true" className="shrink-0 text-xs opacity-70">
+                  <span aria-hidden="true" className="shrink-0 text-xs text-muted">
                     ⌕
                   </span>
                 ) : null}
@@ -113,7 +113,7 @@ export function CollectionTree({ collections, selectedId, view }: CollectionTree
                 {c.smartQuery !== null ? (
                   <span className="sr-only">{t('smartLists.badge')}</span>
                 ) : null}
-                <span className="ml-auto text-xs opacity-70">
+                <span className="ml-auto text-xs text-muted">
                   <span aria-hidden="true">{totals.get(c.id) ?? c.bookmarkCount}</span>
                   <span className="sr-only">
                     {t('collections.count', { count: totals.get(c.id) ?? c.bookmarkCount })}
@@ -135,7 +135,7 @@ export function CollectionTree({ collections, selectedId, view }: CollectionTree
         search={{ ...viewSearch, collection: undefined }}
         // Active only without ?collection= (an empty search would match every collection).
         activeOptions={{ includeSearch: true, explicitUndefined: true }}
-        className="rounded px-1.5 py-1 text-sm font-medium hover:bg-bg aria-[current=page]:bg-accent aria-[current=page]:text-accent-fg"
+        className="flex min-h-10 items-center rounded-[0.625rem] px-3 text-sm text-fg-secondary hover:bg-surface-muted aria-[current=page]:bg-accent-soft aria-[current=page]:font-semibold aria-[current=page]:text-accent-ink"
       >
         {t('collections.all')}
       </Link>

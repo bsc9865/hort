@@ -77,11 +77,11 @@ export function Dialog({ open, onClose, title, children }: DialogProps) {
       ref={ref}
       aria-labelledby={titleId}
       // Full screen on phones, a centered card from md up.
-      className="m-0 h-dvh max-h-none w-screen max-w-none border-border bg-surface p-0 text-fg shadow-xl backdrop:bg-black/50 md:m-auto md:h-auto md:max-h-[85vh] md:w-[min(36rem,calc(100vw-2rem))] md:rounded-xl md:border"
+      className="m-0 h-dvh max-h-none w-screen max-w-none border-border bg-surface p-0 text-fg shadow-lg backdrop:bg-overlay md:m-auto md:h-auto md:max-h-[85vh] md:w-[min(36rem,calc(100vw-2rem))] md:rounded-2xl md:border"
     >
       {open ? (
         <div className="flex h-full flex-col gap-4 overflow-y-auto p-4 pt-[max(1rem,env(safe-area-inset-top))] md:max-h-[85vh] md:p-6">
-          <h2 id={titleId} className="text-xl font-semibold">
+          <h2 id={titleId} className="font-display text-xl font-bold tracking-[-0.01em]">
             {title}
           </h2>
           {children}

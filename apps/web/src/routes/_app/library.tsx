@@ -93,7 +93,7 @@ function LibraryPage() {
     });
   };
   const tabClass =
-    'rounded-md px-3 py-1.5 text-sm font-medium hover:bg-bg aria-[current=page]:bg-accent aria-[current=page]:text-accent-fg';
+    'flex min-h-10 items-center rounded-[0.625rem] px-3.5 text-sm whitespace-nowrap text-fg-secondary hover:text-fg aria-[current=page]:bg-surface aria-[current=page]:font-semibold aria-[current=page]:text-fg aria-[current=page]:shadow-sm';
   const viewTitle =
     view === 'catalog'
       ? t('catalog.catalogTitle')
@@ -102,7 +102,7 @@ function LibraryPage() {
         : t('pages.library.title');
 
   return (
-    <div className="grid gap-6 md:grid-cols-[15rem_minmax(0,1fr)]">
+    <div className="grid gap-8 md:grid-cols-[16.5rem_minmax(0,1fr)]">
       <Button
         variant="secondary"
         className="justify-between md:hidden"
@@ -116,12 +116,14 @@ function LibraryPage() {
         </span>
         <span aria-hidden="true">▾</span>
       </Button>
-      <aside className="hidden flex-col gap-3 md:sticky md:flex md:top-4 md:max-h-[calc(100vh-6rem)] md:self-start md:overflow-y-auto">
+      <aside className="hidden flex-col gap-3 rounded-xl border border-border bg-surface p-4 md:sticky md:flex md:top-4 md:max-h-[calc(100vh-6rem)] md:self-start md:overflow-y-auto">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-muted uppercase">{t('collections.title')}</h2>
+          <h2 className="px-1.5 text-xs font-semibold tracking-[0.06em] text-muted uppercase">
+            {t('collections.title')}
+          </h2>
           <Button
             variant="ghost"
-            className="px-2 py-1 text-xs"
+            className="px-2.5 py-1 text-xs whitespace-nowrap"
             onClick={() => {
               setEditing({ mode: 'create', parentId: null });
             }}
@@ -137,7 +139,7 @@ function LibraryPage() {
 
       {similar ? (
         <div className="flex min-w-0 flex-col gap-4">
-          <h1 className="text-2xl font-semibold">
+          <h1 className="text-3xl md:text-[1.875rem]">
             {t('ai.similarTitle', {
               title: similarTo.data ? similarTo.data.title || similarTo.data.url : '…',
             })}
@@ -147,7 +149,7 @@ function LibraryPage() {
         </div>
       ) : (
         <div className="flex min-w-0 flex-col gap-4">
-          <h1 className="text-2xl font-semibold">
+          <h1 className="text-3xl md:text-[1.875rem]">
             {searching ? t('search.resultsTitle') : current ? current.path : viewTitle}
           </h1>
           {!searching && current ? (
@@ -210,7 +212,7 @@ function LibraryPage() {
             </p>
           ) : (
             <nav aria-label={t('catalog.viewsLabel')}>
-              <ul className="inline-flex gap-1 rounded-lg border border-border bg-surface p-1">
+              <ul className="inline-flex max-w-full gap-1 overflow-x-auto rounded-md bg-surface-muted p-1 [scrollbar-width:thin]">
                 <li>
                   <Link
                     to="/library"
@@ -293,7 +295,7 @@ function LibraryPage() {
             <div
               role="group"
               aria-labelledby="layout-label"
-              className="inline-flex gap-1 rounded-lg border border-border bg-surface p-1"
+              className="inline-flex gap-1 rounded-md bg-surface-muted p-1"
             >
               {(['list', 'cards'] as const).map((value) => (
                 <button
@@ -303,7 +305,7 @@ function LibraryPage() {
                   onClick={() => {
                     setLayout(value);
                   }}
-                  className="rounded-md px-3 py-1 text-sm font-medium hover:bg-bg aria-pressed:bg-accent aria-pressed:text-accent-fg"
+                  className="min-h-9 rounded-[0.625rem] px-3 text-sm text-fg-secondary hover:text-fg aria-pressed:bg-surface aria-pressed:font-semibold aria-pressed:text-fg aria-pressed:shadow-sm"
                 >
                   {t(`layout.${value}`)}
                 </button>

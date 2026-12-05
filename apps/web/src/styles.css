@@ -230,14 +230,11 @@ html.dark[data-contrast='more'] {
   body {
     @apply bg-bg font-sans text-fg antialiased;
   }
-  /* Page and section headings in the display face. */
-  h1,
-  h2 {
-    font-family: var(--font-display);
-    letter-spacing: -0.02em;
-  }
+  /* Page headings in the display face; section headings stay in Inter (docs/DESIGN.md). */
   h1 {
+    font-family: var(--font-display);
     font-weight: 700;
+    letter-spacing: -0.02em;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-focus;
@@ -308,8 +305,10 @@ html.dark[data-contrast='more'] {
   font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
 .reader-title {
-  font-size: 1.9em;
-  line-height: 1.2;
+  font-family: var(--font-display);
+  font-size: 2.1em;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
 }
 .reader-content {
   line-height: 1.7;

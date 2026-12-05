@@ -312,7 +312,7 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
         }}
         onKeyDown={onKeyDown}
         data-autofocus
-        className="w-full rounded-md border border-border bg-surface px-3 py-2 text-base"
+        className="min-h-12 w-full rounded-md border border-border bg-bg px-4 py-2 text-[1.0625rem]"
       />
       <div
         ref={listRef}
@@ -327,7 +327,7 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
               <div
                 id={`${id}-${key}`}
                 role="presentation"
-                className="px-2 py-1 text-xs font-semibold text-muted uppercase"
+                className="px-2.5 pt-2 pb-1.5 text-xs font-semibold tracking-[0.06em] text-muted uppercase"
               >
                 {t(`palette.groups.${key}`)}
               </div>
@@ -351,11 +351,11 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
                       if (itemIndex !== current) setActive(itemIndex);
                     }}
                     onClick={command.run}
-                    className="flex min-h-9 cursor-pointer items-center justify-between gap-4 rounded px-2 py-1.5 text-sm aria-selected:bg-accent aria-selected:text-accent-fg"
+                    className="flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-md px-2.5 py-2 text-[0.9375rem] aria-selected:bg-accent-soft aria-selected:text-accent-ink"
                   >
                     <span className="truncate">{command.label}</span>
                     {command.meta ? (
-                      <span className="shrink-0 text-xs opacity-75" aria-hidden="true">
+                      <span className="shrink-0 text-xs text-muted" aria-hidden="true">
                         {command.meta}
                       </span>
                     ) : null}

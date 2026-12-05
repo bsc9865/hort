@@ -122,7 +122,7 @@ function ReviewPage() {
                 }}
               >
                 {t(`review.grades.${value}`)}
-                <kbd className="ml-2 text-xs opacity-70" aria-hidden="true">
+                <kbd className="ml-2 text-xs text-muted" aria-hidden="true">
                   {index + 1}
                 </kbd>
               </Button>

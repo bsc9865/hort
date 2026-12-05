@@ -181,7 +181,7 @@ function QuickFind() {
             }}
           >
             <span className="truncate font-medium">{hit.title || hit.url}</span>
-            <span className="truncate text-sm opacity-75">{hostname(hit.url)}</span>
+            <span className="truncate text-sm text-muted">{hostname(hit.url)}</span>
           </div>
         ))}
         {hits.length === 0 && search.length >= 2 && !found.isFetching ? (

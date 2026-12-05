@@ -6,62 +6,82 @@
  */
 :root {
   color-scheme: light dark;
-  --bg: #fafaf9;
+  --bg: #f6f4ef;
   --surface: #ffffff;
-  --fg: #1c1917;
-  --muted: #57534e;
-  --border: #d6d3d1;
-  --accent: #b45309;
+  --surface-muted: #edeae2;
+  --fg: #1d1c1a;
+  --fg-secondary: #4a4740;
+  --muted: #6b675f;
+  --border: #e7e3da;
+  --border-field: #8f8a80;
+  --accent: #0e7c6b;
   --accent-fg: #ffffff;
-  --danger: #b91c1c;
-  --danger-bg: #fef2f2;
-  --focus: #2563eb;
+  --accent-soft: #ddf1ec;
+  --accent-ink: #0b5f52;
+  --danger: #b42318;
+  --danger-bg: #fdecea;
+  --focus: #1f4f80;
   /* Cockpit palette, as in the web app. */
-  --palette-slate: #64748b;
-  --palette-red: #dc2626;
-  --palette-orange: #ea580c;
-  --palette-amber: #d97706;
-  --palette-green: #16a34a;
-  --palette-teal: #0d9488;
-  --palette-blue: #2563eb;
-  --palette-indigo: #4f46e5;
-  --palette-purple: #9333ea;
-  --palette-pink: #db2777;
+  --palette-slate: #8e887c;
+  --palette-red: #d9534a;
+  --palette-orange: #e86a4a;
+  --palette-amber: #e8a33d;
+  --palette-green: #3e9b5f;
+  --palette-teal: #0e7c6b;
+  --palette-blue: #3b82c4;
+  --palette-indigo: #5b6bd6;
+  --palette-purple: #7c6bd6;
+  --palette-pink: #d9669a;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0c0a09;
-    --surface: #1c1917;
-    --fg: #f5f5f4;
-    --muted: #a8a29e;
-    --border: #44403c;
-    --accent: #f59e0b;
-    --accent-fg: #1c1917;
+    --bg: #151513;
+    --surface: #1f1e1b;
+    --surface-muted: #2a2925;
+    --fg: #f1efea;
+    --fg-secondary: #d4d0c7;
+    --muted: #b5b0a6;
+    --border: #34322d;
+    --border-field: #77736a;
+    --accent: #4fc3ae;
+    --accent-fg: #0b1f1b;
+    --accent-soft: #123b35;
+    --accent-ink: #9ee3d6;
     --danger: #fca5a5;
     --danger-bg: #450a0a;
-    --focus: #60a5fa;
-    --palette-slate: #94a3b8;
-    --palette-red: #f87171;
-    --palette-orange: #fb923c;
-    --palette-amber: #fbbf24;
-    --palette-green: #4ade80;
-    --palette-teal: #2dd4bf;
-    --palette-blue: #60a5fa;
-    --palette-indigo: #818cf8;
-    --palette-purple: #c084fc;
-    --palette-pink: #f472b6;
+    --focus: #a9cbf0;
+    --palette-slate: #a8a397;
+    --palette-red: #f07a72;
+    --palette-orange: #f28c6e;
+    --palette-amber: #f2b33d;
+    --palette-green: #5fc183;
+    --palette-teal: #4fc3ae;
+    --palette-blue: #6aa7e0;
+    --palette-indigo: #8c98f0;
+    --palette-purple: #a796f0;
+    --palette-pink: #ec8db8;
   }
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
   --color-fg: var(--fg);
+  --color-fg-secondary: var(--fg-secondary);
   --color-muted: var(--muted);
   --color-border: var(--border);
+  --color-border-field: var(--border-field);
   --color-accent: var(--accent);
   --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  /* Rounding of the web app (ADR 0088). */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
   --color-danger: var(--danger);
   --color-danger-bg: var(--danger-bg);
   --color-focus: var(--focus);
@@ -87,4 +107,9 @@
     outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
+}
+
+/* Form fields keep a visible edge (WCAG 1.4.11), as in the web app. */
+:is(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea).border-border {
+  border-color: var(--border-field);
 }
