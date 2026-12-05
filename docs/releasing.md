@@ -116,3 +116,19 @@ The public key (`~/.tauri/hort-updater.key.pub`) goes into
 `apps/desktop/src-tauri/tauri.conf.json` under `plugins.updater.pubkey`. Keep the private key
 and its password in a password manager as well: without them, installed apps can no longer be
 updated, and a new key only reaches people who reinstall by hand.
+
+## iPhone app (TestFlight)
+
+The iPhone app ([ADR 0087](adr/0087-iphone-app.md)) is uploaded from the maintainer's Mac, with
+Xcode signed in to the developer account (it creates the distribution certificate and profiles
+itself). After a release:
+
+```sh
+scripts/ios-testflight.sh
+```
+
+It builds the app and the share extension with a new build number (date and time) and opens
+the archive in Xcode's Organizer. There: **Distribute App → App Store Connect → Distribute**.
+After Apple has processed the build (5–15 minutes) it shows under **TestFlight** in App Store
+Connect ("Hort Lesezeichen"); testers get it in the TestFlight app. External testers need a
+short beta review of the first build of each version.

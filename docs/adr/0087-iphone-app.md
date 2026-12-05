@@ -1,6 +1,6 @@
 # 0087 – iPhone app
 
-- Status: accepted (in progress: stages 1–3 done)
+- Status: accepted
 - Date: 2026-12-05
 - Supersedes [ADR 0075](0075-native-mobile-apps-assessment.md) for iOS; builds on
   [ADR 0083](0083-desktop-app.md) and [ADR 0086](0086-sync.md)
@@ -64,9 +64,22 @@ and the desktop app already works offline with a queue for changes (ADR 0086).
 - The web app offers "Sign in with the browser" on the iPhone too; the loopback listener is
   computers only.
 
+## TestFlight (stage 4)
+
+- App Store Connect app "Hort Lesezeichen" for the bundle id; privacy manifests
+  (`PrivacyInfo.xcprivacy`) for app and extension declare no tracking, no collected data and the
+  reasons for the required-reason APIs used (file timestamps, system boot time, user defaults);
+  `ITSAppUsesNonExemptEncryption` is false.
+- Uploads are made from the maintainer's Mac (`scripts/ios-testflight.sh`, then Xcode's
+  Organizer): Xcode's account creates the distribution certificate and profiles, so no
+  certificate leaves the Mac. Command-line tools cannot use that account, hence the one
+  Organizer step. A CI upload would need an App Store Connect API key with the Admin role and
+  can follow if releases become frequent.
+
 ## Consequences
 
-- The desktop CI cannot check the iOS build on Linux; it is checked on macOS with stage 4.
+- The desktop CI cannot check the iOS build on Linux; the maintainer's Mac builds it for every
+  TestFlight upload.
 - Until then the app is installed on the maintainer's devices from Xcode (`tauri ios build
 --debug`, then `xcrun devicectl device install app`).
 - The guides describe the iPhone app once it is available through TestFlight.
