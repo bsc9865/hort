@@ -6,11 +6,15 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+## [1.5.0] – 2026-12-05
+
 ### Added
 
 - Search modes above the results – **Everything**, **Title & tags**, **Full text** and **By
   meaning** – and a badge on every result that tells how it was found; the result count shows
   how long the search took. The API has `mode`, `matchKinds` and `tookMs`.
+- Apps can be signed in through the browser with a callback to `hort-app://` (for the coming
+  iPhone app), in addition to the loopback address desktop apps use.
 
 ## [1.4.0] – 2026-12-05
 
@@ -135,7 +139,8 @@ archive and a finder.
   English interface.
 - One Docker image (amd64 and arm64), SQLite in one data volume.
 
-[Unreleased]: https://github.com/bsc9865/hort/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/bsc9865/hort/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/bsc9865/hort/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/bsc9865/hort/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/bsc9865/hort/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/bsc9865/hort/compare/v1.2.0...v1.3.0
