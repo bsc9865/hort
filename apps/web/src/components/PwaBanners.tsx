@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { applyUpdate, useOnline, usePwa } from '../lib/pwa.js';
-import { useServerReachable } from '../lib/desktop.js';
+import { isDesktop, useServerReachable } from '../lib/desktop.js';
 import { DesktopUpdateBanner } from './DesktopUpdateBanner.js';
 import { OutboxBanner } from './OutboxBanner.js';
 
@@ -19,7 +19,8 @@ export function PwaBanners() {
       <div role="status" className="contents">
         {online ? null : (
           <p className="max-w-xl rounded-md border border-border bg-surface px-3 py-2 text-sm shadow">
-            {t('pwa.offline')}
+            {/* The apps keep changes for later (ADR 0086); the browser cannot. */}
+            {isDesktop ? t('desktop.offline') : t('pwa.offline')}
           </p>
         )}
         {online && !reachable ? (

@@ -8,6 +8,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 pub const DEFAULT_SHORTCUT: &str = "CommandOrControl+Shift+Space";
+/// Written by the iPhone share extension (`ShareExtension/ShareViewController.swift`).
+const SHARE_QUEUE: &str = "share-queue.json";
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -35,6 +37,21 @@ pub struct Store {
 }
 
 impl Store {
+    /// Moves settings and session from `old` (the app's own folder) to `new` (the folder shared
+    /// with the share extension) once, so an installed app stays connected.
+    pub fn adopt(old: &Path, new: &Path) {
+        if new.join("settings.json").exists() {
+            return;
+        }
+        let _ = fs::create_dir_all(new);
+        for name in ["settings.json", "session"] {
+            if let Ok(bytes) = fs::read(old.join(name)) {
+                let _ = write_private(&new.join(name), &bytes);
+                let _ = fs::remove_file(old.join(name));
+            }
+        }
+    }
+
     pub fn load(config_dir: PathBuf, cache_dir: PathBuf) -> Self {
         let settings = fs::read(config_dir.join("settings.json"))
             .ok()
@@ -50,6 +67,23 @@ impl Store {
             settings: Mutex::new(settings),
             session: Mutex::new(session),
         }
+    }
+
+    /// Links saved by the iPhone share extension while the server was out of reach (ADR 0087),
+    /// handed over once: the file is moved away before it is read, so a link the extension
+    /// adds meanwhile lands in a new file.
+    pub fn take_share_queue(&self) -> Vec<serde_json::Value> {
+        let file = self.config_dir.join(SHARE_QUEUE);
+        let taken = self.config_dir.join(format!("{SHARE_QUEUE}.taken"));
+        if fs::rename(&file, &taken).is_err() {
+            return Vec::new();
+        }
+        let items = fs::read(&taken)
+            .ok()
+            .and_then(|bytes| serde_json::from_slice::<Vec<serde_json::Value>>(&bytes).ok())
+            .unwrap_or_default();
+        let _ = fs::remove_file(&taken);
+        items
     }
 
     pub fn settings(&self) -> Settings {
@@ -218,6 +252,40 @@ mod tests {
             None
         );
         let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn hands_over_the_share_queue_once() {
+        let (store, dir) = temp_store();
+        assert!(store.take_share_queue().is_empty());
+        fs::create_dir_all(dir.join("config")).unwrap();
+        fs::write(
+            dir.join("config").join(SHARE_QUEUE),
+            r#"[{"key":"k","url":"https://example.org/"}]"#,
+        )
+        .unwrap();
+        let items = store.take_share_queue();
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0]["url"], "https://example.org/");
+        assert!(store.take_share_queue().is_empty());
+    }
+
+    #[test]
+    fn adopts_settings_into_the_shared_folder_once() {
+        let (store, dir) = temp_store();
+        store
+            .update_settings(|s| s.server_url = Some("https://hort.example.org".into()))
+            .unwrap();
+        store.set_session(Some("token".into())).unwrap();
+        let shared = dir.join("shared");
+        Store::adopt(&dir.join("config"), &shared);
+        let moved = Store::load(shared.clone(), dir.join("cache"));
+        assert_eq!(
+            moved.settings().server_url.as_deref(),
+            Some("https://hort.example.org")
+        );
+        assert_eq!(moved.session().as_deref(), Some("token"));
+        assert!(!dir.join("config").join("session").exists());
     }
 
     #[test]

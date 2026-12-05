@@ -5,6 +5,7 @@
 
 mod loopback;
 mod proxy;
+mod shared;
 mod store;
 #[cfg(desktop)]
 mod update;
@@ -508,6 +509,13 @@ async fn browser_sign_in(
     })
 }
 
+/// Links the iPhone share extension kept while the server was out of reach (ADR 0087); the web
+/// app sends them with its own queue.
+#[tauri::command]
+fn take_shared_links(store: State<'_, Store>) -> Vec<serde_json::Value> {
+    store.take_share_queue()
+}
+
 #[tauri::command]
 fn cache_get(store: State<'_, Store>, key: String) -> Result<Option<String>, String> {
     store.cache_get(&key)
@@ -572,7 +580,16 @@ pub fn run() {
         .setup(|app| {
             let handle = app.handle();
             let paths = handle.path();
-            app.manage(Store::load(paths.app_config_dir()?, paths.app_cache_dir()?));
+            // iPhone: settings and session live where the share extension can read them.
+            let own = paths.app_config_dir()?;
+            let config_dir = match shared::app_group_dir() {
+                Some(group) => {
+                    Store::adopt(&own, &group);
+                    group
+                }
+                None => own,
+            };
+            app.manage(Store::load(config_dir, paths.app_cache_dir()?));
             #[cfg(desktop)]
             {
                 let shortcut = app.state::<Store>().settings().shortcut().to_string();
@@ -637,6 +654,7 @@ fn handlers() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
         show_in_main,
         open_external,
         browser_sign_in,
+        take_shared_links,
         cache_get,
         cache_set,
         cache_remove,
@@ -658,6 +676,7 @@ fn handlers() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
         show_in_main,
         open_external,
         browser_sign_in,
+        take_shared_links,
         cache_get,
         cache_set,
         cache_remove,

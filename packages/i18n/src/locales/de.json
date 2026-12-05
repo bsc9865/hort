@@ -2027,6 +2027,7 @@
           "move": "Neue Reihenfolge im Cockpit"
         }
       }
-    }
+    },
+    "offline": "Du bist offline. Du siehst den zuletzt geladenen Stand; deine Änderungen werden aufbewahrt und gesendet, sobald du wieder online bist."
   }
 }

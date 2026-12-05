@@ -1,7 +1,7 @@
 import type { SyncChangesResponse, Tag } from '@hort/shared';
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
-import { desktop, isServerReachable, reportUnreachable } from './desktop.js';
+import { desktop, isServerReachable, reportUnreachable, type SharedLink } from './desktop.js';
 import {
   str,
   draftBookmark,
@@ -473,6 +473,40 @@ export async function readChangeFeed(): Promise<void> {
   for (const queryKey of keys.values()) await queryClient.invalidateQueries({ queryKey });
 }
 
+/**
+ * Takes over the links the iPhone share extension kept (ADR 0087): they join the queue as the
+ * `POST /bookmarks` the extension tried, with its key, so a link that did reach the server is
+ * not saved twice.
+ */
+export async function adoptSharedLinks(): Promise<void> {
+  let links: SharedLink[];
+  try {
+    links = await desktop.takeSharedLinks();
+  } catch (error) {
+    console.warn('Shared links could not be read', error);
+    return;
+  }
+  // An app without the command (older desktop build) answers nothing.
+  if (!Array.isArray(links) || links.length === 0) return;
+  const entries: OutboxEntry[] = links.map((link) => ({
+    key: link.key,
+    method: 'POST',
+    path: '/bookmarks',
+    body: JSON.stringify({
+      id: link.id,
+      url: link.url,
+      source: 'share',
+      ...(link.title ? { title: link.title } : {}),
+      ...(link.tags.length > 0 ? { tags: link.tags } : {}),
+    }),
+    entity: 'bookmark',
+    action: 'create',
+    name: link.title || link.url,
+    attempts: 0,
+  }));
+  set({ ...state, pending: [...state.pending, ...entries] });
+}
+
 /** Loads the waiting changes and starts sending them; called once at the app's start. */
 export async function startOutbox(client: QueryClient): Promise<void> {
   queryClient = client;
@@ -490,8 +524,14 @@ export async function startOutbox(client: QueryClient): Promise<void> {
   ]);
   state = { pending: parse<OutboxEntry>(pending), notApplied: parse<NotApplied>(failed) };
   for (const listener of listeners) listener();
+  await adoptSharedLinks();
   void flushOutbox().then(readChangeFeed);
   feedTimer ??= setInterval(() => void readChangeFeed(), FEED_EVERY_MS);
+  // Back from sharing a link (iPhone): pick it up and send it.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    void adoptSharedLinks().then(() => (isServerReachable() ? flushOutbox() : undefined));
+  });
 }
 
 /** For tests. */

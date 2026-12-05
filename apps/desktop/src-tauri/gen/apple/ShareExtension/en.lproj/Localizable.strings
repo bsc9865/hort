@@ -1,0 +1,13 @@
+/* Share extension (ADR 0087). */
+"share.heading" = "Save to Hort";
+"share.title" = "Title (optional)";
+"share.tags" = "Tags";
+"share.tagsHint" = "Separate tags with commas. Without a title, Hort takes the page's.";
+"share.save" = "Save";
+"share.cancel" = "Cancel";
+"share.saved" = "Saved.";
+"share.queued" = "Kept on this iPhone: Hort sends it as soon as it reaches your server.";
+"share.signedOut" = "Your sign-in has expired. Open the Hort app and sign in again.";
+"share.failed" = "Could not save: %@";
+"share.notConnected" = "Open the Hort app first and connect it to your server.";
+"share.noLink" = "There is no web address to save in what you shared.";

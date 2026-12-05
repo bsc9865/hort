@@ -5,9 +5,11 @@ const fake = vi.hoisted(() => ({
   storage: new Map<string, string>(),
   reachable: true,
   reportUnreachable: vi.fn(),
+  shared: [] as { key: string; id: string; url: string; title: string; tags: string[] }[],
 }));
 vi.mock('./desktop.js', () => ({
   desktop: {
+    takeSharedLinks: () => Promise.resolve(fake.shared.splice(0)),
     storage: {
       getItem: (key: string) => Promise.resolve(fake.storage.get(key) ?? null),
       setItem: (key: string, value: string) => {
@@ -27,7 +29,7 @@ vi.mock('./desktop.js', () => ({
   },
 }));
 
-const { desktopFetch, flushOutbox, offlineRoute, resetOutbox, startOutbox } =
+const { adoptSharedLinks, desktopFetch, flushOutbox, offlineRoute, resetOutbox, startOutbox } =
   await import('./outbox.js');
 
 const origin = globalThis.location.origin;
@@ -158,6 +160,31 @@ describe('desktopFetch (ADR 0086)', () => {
     const sent = fetchMock.mock.calls[0]?.[0] as Request;
     expect(sent.headers.get('idempotency-key')).toMatch(/^[0-9a-f-]{36}$/);
     expect([...new Uint8Array(await sent.arrayBuffer())]).toEqual([0, 255, 1, 128]);
+  });
+
+  it('sends links kept by the iPhone share extension with their own key', async () => {
+    fake.shared.push({
+      key: 'share-key-1',
+      id: 'shared-id',
+      url: 'https://shared.example/',
+      title: '',
+      tags: ['news'],
+    });
+    await adoptSharedLinks();
+    expect(pending()).toEqual([
+      expect.objectContaining({ key: 'share-key-1', path: '/bookmarks' }),
+    ]);
+    fetchMock.mockResolvedValue(jsonResponse(201, {}));
+    await flushOutbox();
+    expect(keyOf(fetchMock.mock.calls[0] ?? [])).toBe('share-key-1');
+    const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
+    expect(JSON.parse(init.body as string)).toEqual({
+      id: 'shared-id',
+      url: 'https://shared.example/',
+      source: 'share',
+      tags: ['news'],
+    });
+    expect(pending()).toEqual([]);
   });
 
   it('leaves reading and changes that need the server alone', async () => {

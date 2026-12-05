@@ -61,6 +61,8 @@ targets:
         CFBundleVersion: "1.0.0"
     entitlements:
       path: hort-desktop_iOS/hort-desktop_iOS.entitlements
+      properties:
+        com.apple.security.application-groups: [group.io.github.bsc9865.hort]
     scheme:
       environmentVariables:
         RUST_BACKTRACE: full
@@ -76,6 +78,8 @@ targets:
         EXCLUDED_ARCHS[sdk=iphoneos*]: x86_64
       groups: [app]
     dependencies:
+      # "Share → Hort" (ADR 0087), embedded in the app.
+      - target: HortShare
       - framework: libapp.a
         embed: false
       - sdk: CoreGraphics.framework
@@ -93,3 +97,38 @@ targets:
         outputFiles:
           - $(SRCROOT)/Externals/x86_64/${CONFIGURATION}/libapp.a
           - $(SRCROOT)/Externals/arm64/${CONFIGURATION}/libapp.a
+  # The share extension: saves the shared link straight to the server with the app's session
+  # (both read the App Group folder), or queues it for the app (ADR 0087).
+  HortShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ShareExtension
+    info:
+      path: ShareExtension/Info.plist
+      properties:
+        CFBundleDisplayName: Hort
+        CFBundleShortVersionString: 1.3.1
+        CFBundleVersion: "1.3.1"
+        CFBundleLocalizations: [de, en]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsText: true
+    entitlements:
+      path: ShareExtension/ShareExtension.entitlements
+      properties:
+        com.apple.security.application-groups: [group.io.github.bsc9865.hort]
+    settings:
+      base:
+        PRODUCT_NAME: HortShare
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.bsc9865.hort.share
+        DEVELOPMENT_TEAM: GXNL9Q8Z5H
+        INFOPLIST_FILE: ShareExtension/Info.plist
+        CODE_SIGN_ENTITLEMENTS: ShareExtension/ShareExtension.entitlements
+        SWIFT_VERSION: 5.0
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: true

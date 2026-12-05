@@ -47,6 +47,24 @@ const cargoFiles = [
     /(\[package\]\nname = "hort-desktop"\nversion = ")([^"]*)(")/,
   ],
   ['apps/desktop/src-tauri/Cargo.lock', /(name = "hort-desktop"\nversion = ")([^"]*)(")/],
+  // The iPhone share extension (ADR 0087) must carry the app's version; the app itself takes it
+  // from apps/desktop/package.json.
+  [
+    'apps/desktop/src-tauri/gen/apple/project.yml',
+    /(HortShare:[\s\S]*?CFBundleShortVersionString: )([^\n]*)()/,
+  ],
+  [
+    'apps/desktop/src-tauri/gen/apple/project.yml',
+    /(HortShare:[\s\S]*?CFBundleVersion: ")([^"]*)(")/,
+  ],
+  [
+    'apps/desktop/src-tauri/gen/apple/ShareExtension/Info.plist',
+    /(<key>CFBundleShortVersionString<\/key>\s*<string>)([^<]*)(<)/,
+  ],
+  [
+    'apps/desktop/src-tauri/gen/apple/ShareExtension/Info.plist',
+    /(<key>CFBundleVersion<\/key>\s*<string>)([^<]*)(<)/,
+  ],
 ];
 for (const [path, pattern] of cargoFiles) {
   const file = join(root, path);

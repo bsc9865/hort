@@ -7,7 +7,7 @@ import {
 import i18next from 'i18next';
 import { meQuery } from '../api/auth.js';
 import { desktop, desktopInfo, watchReachability } from './desktop.js';
-import { flushOutbox, readChangeFeed, startOutbox } from './outbox.js';
+import { adoptSharedLinks, flushOutbox, readChangeFeed, startOutbox } from './outbox.js';
 import { watchDesktopUpdates } from './desktop-update.js';
 
 /** Cached data older than this is not shown. */
@@ -52,7 +52,9 @@ export async function restoreDesktopCache(queryClient: QueryClient): Promise<voi
 export function connectDesktop(queryClient: QueryClient, router: RouterLike): void {
   // Only the main window keeps the waiting changes (one writer for the stored queue).
   const main = window.location.pathname !== '/quick';
-  watchReachability(main ? () => flushOutbox().then(readChangeFeed) : undefined);
+  watchReachability(
+    main ? () => adoptSharedLinks().then(flushOutbox).then(readChangeFeed) : undefined,
+  );
   if (main) void startOutbox(queryClient);
   const sendLabels = () => {
     desktop

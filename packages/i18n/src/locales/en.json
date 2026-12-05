@@ -2027,6 +2027,7 @@
           "move": "New order in the cockpit"
         }
       }
-    }
+    },
+    "offline": "You are offline. You see the data loaded last; your changes are kept and sent once you are back online."
   }
 }

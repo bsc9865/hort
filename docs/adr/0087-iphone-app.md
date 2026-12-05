@@ -1,6 +1,6 @@
 # 0087 – iPhone app
 
-- Status: accepted (in progress: stage 1 done)
+- Status: accepted (in progress: stages 1 and 2 done)
 - Date: 2026-12-05
 - Supersedes [ADR 0075](0075-native-mobile-apps-assessment.md) for iOS; builds on
   [ADR 0083](0083-desktop-app.md) and [ADR 0086](0086-sync.md)
@@ -33,6 +33,23 @@ and the desktop app already works offline with a queue for changes (ADR 0086).
   (`ASWebAuthenticationSession`, server allows an app-scheme redirect for app grants); 4. TestFlight through CI. The App Store is a separate decision later.
 - Development tools on the maintainer's Mac: Xcode, xcodegen and CocoaPods (Homebrew), Rust
   targets `aarch64-apple-ios` and `aarch64-apple-ios-sim`. No new runtime dependencies.
+
+## Share extension (stage 2)
+
+- Target `HortShare` (`io.github.bsc9865.hort.share`) in `gen/apple/project.yml`, Swift and
+  SwiftUI in `gen/apple/ShareExtension/`, texts in German and English (`Localizable.strings`).
+  It accepts one web address, or text containing one, and offers title and tags.
+- **App Group** `group.io.github.bsc9865.hort` for both targets. `main.mm` asks iOS for the
+  group folder and hands it to Rust (`hort_set_app_group_dir`, `src/shared.rs`) before the app
+  starts; the app then keeps `settings.json` and `session` there (moved over once from its own
+  folder) and its cache in its own folder.
+- **Saving**: `POST /api/bookmarks` with the app's session cookie, an own `id`, `source: share`
+  and an `Idempotency-Key`. Without an answer (or on 5xx) the link goes to `share-queue.json` in
+  the group folder; the app takes the file over (`take_shared_links`, moved away before reading)
+  at its start, when it comes to the foreground and before sending its queue, and sends the
+  links with their keys – a link that reached the server before the connection broke is not
+  saved twice. 401 asks the person to sign in again in the app.
+- `scripts/version.mjs` keeps the extension's version equal to the app's.
 
 ## Consequences
 

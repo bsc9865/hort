@@ -9,18 +9,45 @@
 /* Begin PBXBuildFile section */
 		01E9D0129FE6520926E5A241 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BD7201C7DD6F6C0B0222ADC5 /* CoreGraphics.framework */; };
 		28EAA11F53A19F0D87597C20 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3C2609CB06AB4A2898734230 /* WebKit.framework */; };
+		36C2BEE1407A6DF23E15D24C /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 7C8F10E1D7343EC01162B2B8 /* Localizable.strings */; };
 		44338165279EDE6317A9C36D /* libapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 4D82D545E7096831B14DE5BE /* libapp.a */; };
 		495C45960E9E1883DEED1078 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = F77E5B565A5C1B521D8B759A /* LaunchScreen.storyboard */; };
 		4C23CA590656BD27A086BB2C /* assets in Resources */ = {isa = PBXBuildFile; fileRef = DAB7BA087280034B3E1A6AA1 /* assets */; };
+		5A2D0AB6155BF971A1A579FF /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE485EF306C719DDAAEE07D5 /* ShareViewController.swift */; };
 		5E5FFA3DB5EB511A6B8DE46A /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E1B2B1C75ED042921FC738D7 /* UIKit.framework */; };
 		659F2E050C90DB7D68042ECE /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 50A098419FB0928D5D0D6950 /* InfoPlist.strings */; };
 		844BFAA753DC19C786C3DE96 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 03A3F5C01774260B797E81EE /* Metal.framework */; };
+		8B68173CA6781503884EFA6C /* HortShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E48B32756F44FA0C45E04070 /* HortShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		99BA7A53877E36EB40BF45F6 /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DF9CE1E3E50CE271E69591B7 /* MetalKit.framework */; };
 		9F0B74A4E7BEEC556AA0EE30 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 54C72E02EEF7218FAA5CF9A3 /* QuartzCore.framework */; };
 		A4112A38341A93F95AE66D2F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 525D072EFF9D0BD000D866EC /* Assets.xcassets */; };
 		B1EFDF45E1A6B8EA71C71466 /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9E9B3166F8B494F86DEC5E25 /* Security.framework */; };
 		F583C27D4F160F0D9F5E7605 /* main.mm in Sources */ = {isa = PBXBuildFile; fileRef = 575361DDBEAD7F416BB54810 /* main.mm */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		9D88D4786C2C3B29B75503A7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D481C58032E8A42C18250744 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EDBAEEC7130DDF328AC2BC10;
+			remoteInfo = HortShare;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A58F84A98C1F1B523309A220 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				8B68173CA6781503884EFA6C /* HortShare.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		03A3F5C01774260B797E81EE /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
@@ -34,16 +61,23 @@
 		525D072EFF9D0BD000D866EC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		54C72E02EEF7218FAA5CF9A3 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
 		575361DDBEAD7F416BB54810 /* main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = main.mm; sourceTree = "<group>"; };
+		5BB7920ED696BABE184E6EFC /* ShareExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShareExtension.entitlements; sourceTree = "<group>"; };
+		5E87588429579BF811CF2274 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
 		5F9DF65772AFC156FFD90BF3 /* loopback.rs */ = {isa = PBXFileReference; path = loopback.rs; sourceTree = "<group>"; };
+		6A18D1B09B9D789E777C12DC /* shared.rs */ = {isa = PBXFileReference; path = shared.rs; sourceTree = "<group>"; };
+		954EF93EB736F3D24BBDF9C8 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		9E06733C93F02A89FF31CDBE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		9E9B3166F8B494F86DEC5E25 /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
 		A11BB9BA8B62BFEE30DAF04C /* lib.rs */ = {isa = PBXFileReference; path = lib.rs; sourceTree = "<group>"; };
 		AC29BF7C5278B4FB7C5353DF /* hort-desktop_iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "hort-desktop_iOS.entitlements"; sourceTree = "<group>"; };
 		B3EDFBADFAFCB0E28DDF22D0 /* main.rs */ = {isa = PBXFileReference; path = main.rs; sourceTree = "<group>"; };
 		BD7201C7DD6F6C0B0222ADC5 /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
 		DAB7BA087280034B3E1A6AA1 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = assets; sourceTree = SOURCE_ROOT; };
+		DE485EF306C719DDAAEE07D5 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		DE863BC985FED81FA078BA84 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		DF9CE1E3E50CE271E69591B7 /* MetalKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MetalKit.framework; path = System/Library/Frameworks/MetalKit.framework; sourceTree = SDKROOT; };
 		E1B2B1C75ED042921FC738D7 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
+		E48B32756F44FA0C45E04070 /* HortShare.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = HortShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		E4A88E8049BE1DD278198665 /* store.rs */ = {isa = PBXFileReference; path = store.rs; sourceTree = "<group>"; };
 		F77E4908461AB48D7EEF30C2 /* update_mobile.rs */ = {isa = PBXFileReference; path = update_mobile.rs; sourceTree = "<group>"; };
 		F77E5B565A5C1B521D8B759A /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
@@ -73,6 +107,7 @@
 			isa = PBXGroup;
 			children = (
 				1CD3F150B45906C6A1A63DA0 /* hort-desktop_iOS.app */,
+				E48B32756F44FA0C45E04070 /* HortShare.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -93,6 +128,7 @@
 				5F9DF65772AFC156FFD90BF3 /* loopback.rs */,
 				B3EDFBADFAFCB0E28DDF22D0 /* main.rs */,
 				2774E4943FAF7815775B2B8B /* proxy.rs */,
+				6A18D1B09B9D789E777C12DC /* shared.rs */,
 				E4A88E8049BE1DD278198665 /* store.rs */,
 				F77E4908461AB48D7EEF30C2 /* update_mobile.rs */,
 				3A9ABBF800DF46E98ABBEC42 /* update.rs */,
@@ -134,6 +170,7 @@
 				F77E5B565A5C1B521D8B759A /* LaunchScreen.storyboard */,
 				F566477B6BEA3F4569BD4735 /* Externals */,
 				63F25A8592F1012049660A12 /* hort-desktop_iOS */,
+				98BD069F176B55AC82E77762 /* ShareExtension */,
 				839B7539EF1C63167879F2AD /* Sources */,
 				5938BE2974900A1D9BFBA9C2 /* src */,
 				6C0CAF3F4E7A66050CF34CF8 /* Frameworks */,
@@ -147,6 +184,17 @@
 				5637D449934D8D9F34C40157 /* hort-desktop */,
 			);
 			path = Sources;
+			sourceTree = "<group>";
+		};
+		98BD069F176B55AC82E77762 /* ShareExtension */ = {
+			isa = PBXGroup;
+			children = (
+				9E06733C93F02A89FF31CDBE /* Info.plist */,
+				5BB7920ED696BABE184E6EFC /* ShareExtension.entitlements */,
+				DE485EF306C719DDAAEE07D5 /* ShareViewController.swift */,
+				7C8F10E1D7343EC01162B2B8 /* Localizable.strings */,
+			);
+			path = ShareExtension;
 			sourceTree = "<group>";
 		};
 		F566477B6BEA3F4569BD4735 /* Externals */ = {
@@ -164,23 +212,41 @@
 			path = bindings;
 			sourceTree = "<group>";
 		};
-		"TEMP_0A89063E-8775-4178-BC93-D0CC652E611C" /* x86_64 */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = x86_64;
-			sourceTree = "<group>";
-		};
-		"TEMP_1D6E19F4-5D9E-4759-BEEB-2182A54E25D1" /* arm64 */ = {
+		"TEMP_39028241-CE20-433B-8B0C-D3D2BA714BFD" /* arm64 */ = {
 			isa = PBXGroup;
 			children = (
 			);
 			path = arm64;
 			sourceTree = "<group>";
 		};
+		"TEMP_B87F7066-5CCF-4C8C-8C62-53E340BB7EAC" /* x86_64 */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = x86_64;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		EDBAEEC7130DDF328AC2BC10 /* HortShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8E8B85D5F7184149BBBCBD5C /* Build configuration list for PBXNativeTarget "HortShare" */;
+			buildPhases = (
+				D6B21E608B26AA045AF65007 /* Sources */,
+				2D33AAE602AABC85A72589C8 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HortShare;
+			packageProductDependencies = (
+			);
+			productName = HortShare;
+			productReference = E48B32756F44FA0C45E04070 /* HortShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		FF1A30B237A5F9290C808648 /* hort-desktop_iOS */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = B9A252CCA3DCCF1E1393BA02 /* Build configuration list for PBXNativeTarget "hort-desktop_iOS" */;
@@ -189,10 +255,12 @@
 				77E0F8B6F3885B9E82496DEB /* Sources */,
 				C27BD76FE2ADD861EB30720B /* Resources */,
 				2FE4FD84E59853DA8FCEE9F1 /* Frameworks */,
+				A58F84A98C1F1B523309A220 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				F61E350F9351DCAB9BCFEA1C /* PBXTargetDependency */,
 			);
 			name = "hort-desktop_iOS";
 			packageProductDependencies = (
@@ -210,6 +278,9 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
+					EDBAEEC7130DDF328AC2BC10 = {
+						DevelopmentTeam = GXNL9Q8Z5H;
+					};
 					FF1A30B237A5F9290C808648 = {
 						DevelopmentTeam = GXNL9Q8Z5H;
 					};
@@ -231,11 +302,20 @@
 			projectRoot = "";
 			targets = (
 				FF1A30B237A5F9290C808648 /* hort-desktop_iOS */,
+				EDBAEEC7130DDF328AC2BC10 /* HortShare */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		2D33AAE602AABC85A72589C8 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				36C2BEE1407A6DF23E15D24C /* Localizable.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		C27BD76FE2ADD861EB30720B /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -282,7 +362,23 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D6B21E608B26AA045AF65007 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5A2D0AB6155BF971A1A579FF /* ShareViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		F61E350F9351DCAB9BCFEA1C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EDBAEEC7130DDF328AC2BC10 /* HortShare */;
+			targetProxy = 9D88D4786C2C3B29B75503A7 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		50A098419FB0928D5D0D6950 /* InfoPlist.strings */ = {
@@ -292,6 +388,15 @@
 				0C7357C23D09E4B49323BE96 /* en */,
 			);
 			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+		7C8F10E1D7343EC01162B2B8 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				5E87588429579BF811CF2274 /* de */,
+				954EF93EB736F3D24BBDF9C8 /* en */,
+			);
+			name = Localizable.strings;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */
@@ -416,6 +521,26 @@
 			};
 			name = release;
 		};
+		35D0BB828E5C479F38D1CFE9 /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ShareExtension/ShareExtension.entitlements;
+				DEVELOPMENT_TEAM = GXNL9Q8Z5H;
+				INFOPLIST_FILE = ShareExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.bsc9865.hort.share;
+				PRODUCT_NAME = HortShare;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = debug;
+		};
 		779823B466F46B1D53400764 /* debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -480,9 +605,38 @@
 			};
 			name = release;
 		};
+		B9349350041E29B7EF8295B3 /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ShareExtension/ShareExtension.entitlements;
+				DEVELOPMENT_TEAM = GXNL9Q8Z5H;
+				INFOPLIST_FILE = ShareExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.bsc9865.hort.share;
+				PRODUCT_NAME = HortShare;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		8E8B85D5F7184149BBBCBD5C /* Build configuration list for PBXNativeTarget "HortShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				35D0BB828E5C479F38D1CFE9 /* debug */,
+				B9349350041E29B7EF8295B3 /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
 		AB1795CAD881AB704113BF85 /* Build configuration list for PBXProject "hort-desktop" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

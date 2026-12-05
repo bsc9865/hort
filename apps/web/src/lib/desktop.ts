@@ -25,6 +25,15 @@ export interface DesktopInfo {
   mobile: boolean;
 }
 
+/** A link saved by the iPhone share extension while the server was out of reach (ADR 0087). */
+export interface SharedLink {
+  key: string;
+  id: string;
+  url: string;
+  title: string;
+  tags: string[];
+}
+
 /** A newer version of the desktop app (ADR 0085). */
 export interface UpdateInfo {
   version: string;
@@ -51,6 +60,8 @@ export const desktop = {
   setAutostart: (enabled: boolean) => call<boolean>('set_autostart', { enabled }),
   setLabels: (labels: TrayLabels) => call<null>('set_labels', { labels }),
   hideQuick: () => call<null>('hide_quick'),
+  /** Links the iPhone share extension kept while offline (ADR 0087); empty elsewhere. */
+  takeSharedLinks: () => call<SharedLink[]>('take_shared_links'),
   showInMain: (path: string) => call<null>('show_in_main', { path }),
   openExternal: (url: string) => call<null>('open_external', { url }),
   setUpdateCheck: (enabled: boolean) => call<boolean>('set_update_check', { enabled }),

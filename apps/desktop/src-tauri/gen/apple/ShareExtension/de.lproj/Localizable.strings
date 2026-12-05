@@ -1,0 +1,13 @@
+/* Share-Erweiterung (ADR 0087). */
+"share.heading" = "In Hort speichern";
+"share.title" = "Titel (optional)";
+"share.tags" = "Tags";
+"share.tagsHint" = "Tags mit Kommas trennen. Ohne Titel übernimmt Hort den der Seite.";
+"share.save" = "Speichern";
+"share.cancel" = "Abbrechen";
+"share.saved" = "Gespeichert.";
+"share.queued" = "Auf diesem iPhone aufbewahrt: Hort sendet es, sobald es deinen Server erreicht.";
+"share.signedOut" = "Deine Anmeldung ist abgelaufen. Öffne die Hort-App und melde dich neu an.";
+"share.failed" = "Speichern hat nicht geklappt: %@";
+"share.notConnected" = "Öffne zuerst die Hort-App und verbinde sie mit deinem Server.";
+"share.noLink" = "In dem, was du geteilt hast, steckt keine Webadresse zum Speichern.";

@@ -38,6 +38,8 @@ function desktopBridge() {
             updateCheck: false,
             mobile: false,
           });
+        case 'take_shared_links':
+          return Promise.resolve([]);
         case 'cache_get':
           return Promise.resolve(store.get(String(args.key)) ?? null);
         case 'cache_set':
