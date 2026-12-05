@@ -7154,6 +7154,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sync/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What changed since the last sync
+         * @description The change feed for clients that keep their own copy (ADR 0086): bookmarks, tags, collections and cockpit parts that changed after `since`, each once with its current state; `data` is null for deleted ones. Start with `since=0` (everything), then pass the returned `cursor`; ask again while `hasMore` is true. Deletions are remembered for 90 days: a client further behind gets 410 and starts again from 0. Bookmarks in collections other people shared with you are not included.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    since?: number | null;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Changes in feed order. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SyncChangesResponse"];
+                    };
+                };
+                /** @description Invalid query (VALIDATION_FAILED). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description `since` is older than the feed reaches back (SYNC_RESYNC_REQUIRED). */
+                410: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/mail": {
         parameters: {
             query?: never;
@@ -9726,7 +9795,7 @@ export interface components {
         ApiError: {
             error: {
                 /** @enum {string} */
-                code: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL" | "INVALID_CREDENTIALS" | "EMAIL_TAKEN" | "REGISTRATION_CLOSED" | "FETCH_FAILED" | "URL_NOT_ALLOWED" | "FILE_TOO_LARGE" | "INVALID_IMPORT_FILE" | "PASSWORD_REQUIRED" | "LINK_CHECK_DISABLED" | "INVALID_TWO_FACTOR_CODE" | "TWO_FACTOR_EXPIRED" | "LINK_INVALID" | "AI_UNAVAILABLE" | "AI_PROVIDER_FAILED" | "REQUEST_TOO_LARGE" | "SSO_REQUIRED" | "SHARING_DISABLED" | "APP_GRANT_INVALID";
+                code: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL" | "INVALID_CREDENTIALS" | "EMAIL_TAKEN" | "REGISTRATION_CLOSED" | "FETCH_FAILED" | "URL_NOT_ALLOWED" | "FILE_TOO_LARGE" | "INVALID_IMPORT_FILE" | "PASSWORD_REQUIRED" | "LINK_CHECK_DISABLED" | "INVALID_TWO_FACTOR_CODE" | "TWO_FACTOR_EXPIRED" | "LINK_INVALID" | "AI_UNAVAILABLE" | "AI_PROVIDER_FAILED" | "REQUEST_TOO_LARGE" | "SSO_REQUIRED" | "SHARING_DISABLED" | "APP_GRANT_INVALID" | "SYNC_RESYNC_REQUIRED" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_IN_PROGRESS" | "ID_TAKEN";
                 message: string;
                 issues?: {
                     path: (string | number)[];
@@ -9946,6 +10015,11 @@ export interface components {
             lastError: string | null;
         };
         CreateBookmarkRequest: {
+            /**
+             * Format: uuid
+             * @description Your own id (a UUID) for what you create, e.g. offline; refused when taken.
+             */
+            id?: string;
             url: string;
             title?: string;
             description?: string;
@@ -10326,6 +10400,11 @@ export interface components {
             };
         };
         CreateDashboardTabRequest: {
+            /**
+             * Format: uuid
+             * @description Your own id (a UUID) for what you create, e.g. offline; refused when taken.
+             */
+            id?: string;
             name: string;
             /** @enum {string|null} */
             color?: "slate" | "red" | "orange" | "amber" | "green" | "teal" | "blue" | "indigo" | "purple" | "pink" | null;
@@ -10338,6 +10417,11 @@ export interface components {
             columns?: number;
         };
         CreateDashboardGroupRequest: {
+            /**
+             * Format: uuid
+             * @description Your own id (a UUID) for what you create, e.g. offline; refused when taken.
+             */
+            id?: string;
             tabId: string;
             name: string;
             /** @enum {string|null} */
@@ -10354,9 +10438,19 @@ export interface components {
             tabId?: string;
         };
         CreateDashboardItemRequest: {
+            /**
+             * Format: uuid
+             * @description Your own id (a UUID) for what you create, e.g. offline; refused when taken.
+             */
+            id?: string;
             groupId: string;
             bookmarkId: string;
         } | {
+            /**
+             * Format: uuid
+             * @description Your own id (a UUID) for what you create, e.g. offline; refused when taken.
+             */
+            id?: string;
             groupId: string;
             url: string;
             title?: string;
@@ -10399,6 +10493,11 @@ export interface components {
             smartQuery: string | null;
         };
         CreateCollectionRequest: {
+            /**
+             * Format: uuid
+             * @description Your own id (a UUID) for what you create, e.g. offline; refused when taken.
+             */
+            id?: string;
             name: string;
             parentId?: string | null;
             /** @enum {string|null} */
@@ -10427,6 +10526,11 @@ export interface components {
             count: number;
         };
         CreateTagRequest: {
+            /**
+             * Format: uuid
+             * @description Your own id (a UUID) for what you create, e.g. offline; refused when taken.
+             */
+            id?: string;
             name: string;
             /** @default null */
             parentId: string | null;
@@ -10958,6 +11062,87 @@ export interface components {
             /** Format: date-time */
             lastFetchedAt: string | null;
         };
+        SyncChangesResponse: {
+            changes: components["schemas"]["SyncChange"][];
+            cursor: number;
+            hasMore: boolean;
+        };
+        SyncChange: {
+            seq: number;
+            /** @enum {string} */
+            entity: "bookmark";
+            id: string;
+            /** Format: date-time */
+            changedAt: string;
+            data: components["schemas"]["Bookmark"] & (Record<string, never> | null);
+        } | {
+            seq: number;
+            /** @enum {string} */
+            entity: "tag";
+            id: string;
+            /** Format: date-time */
+            changedAt: string;
+            data: components["schemas"]["Tag"] & (Record<string, never> | null);
+        } | {
+            seq: number;
+            /** @enum {string} */
+            entity: "collection";
+            id: string;
+            /** Format: date-time */
+            changedAt: string;
+            data: components["schemas"]["CollectionSummary"] & (Record<string, never> | null);
+        } | {
+            seq: number;
+            /** @enum {string} */
+            entity: "dashboardTab";
+            id: string;
+            /** Format: date-time */
+            changedAt: string;
+            data: components["schemas"]["SyncDashboardTab"];
+        } | {
+            seq: number;
+            /** @enum {string} */
+            entity: "dashboardGroup";
+            id: string;
+            /** Format: date-time */
+            changedAt: string;
+            data: components["schemas"]["SyncDashboardGroup"];
+        } | {
+            seq: number;
+            /** @enum {string} */
+            entity: "dashboardItem";
+            id: string;
+            /** Format: date-time */
+            changedAt: string;
+            data: components["schemas"]["SyncDashboardItem"];
+        };
+        SyncDashboardTab: {
+            id: string;
+            name: string;
+            /** @enum {string|null} */
+            color: "slate" | "red" | "orange" | "amber" | "green" | "teal" | "blue" | "indigo" | "purple" | "pink" | null;
+            columns: number;
+            sortOrder: number;
+        } | null;
+        SyncDashboardGroup: {
+            id: string;
+            tabId: string;
+            name: string;
+            /** @enum {string|null} */
+            color: "slate" | "red" | "orange" | "amber" | "green" | "teal" | "blue" | "indigo" | "purple" | "pink" | null;
+            column: number;
+            sortOrder: number;
+            /** @enum {string} */
+            sortMode: "manual" | "alpha";
+        } | null;
+        SyncDashboardItem: {
+            id: string;
+            groupId: string;
+            bookmarkId: string;
+            /** @enum {string|null} */
+            color: "slate" | "red" | "orange" | "amber" | "green" | "teal" | "blue" | "indigo" | "purple" | "pink" | null;
+            sortOrder: number;
+        } | null;
         MailSettings: {
             enabled: boolean;
             host: string;
@@ -11011,6 +11196,11 @@ export interface components {
             address: string | null;
         };
         CreateNoteRequest: {
+            /**
+             * Format: uuid
+             * @description Your own id (a UUID) for what you create, e.g. offline; refused when taken.
+             */
+            id?: string;
             title: string;
             /** @default  */
             note: string;

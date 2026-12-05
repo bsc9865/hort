@@ -8,7 +8,6 @@ import {
   ne,
   sql,
   tags,
-  uuidv7,
   type Db,
   type DbExecutor,
   type TagRow,
@@ -30,6 +29,7 @@ import {
 } from '@hort/shared';
 import type { z } from 'zod';
 import { AppError } from '../errors.js';
+import { newId } from '../sync/client-id.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Stays well below SQLite's bound-parameter limit. */
@@ -131,7 +131,7 @@ export function createTag(
     const row = tx
       .insert(tags)
       .values({
-        id: uuidv7(),
+        id: newId(tx, tags, input.id),
         userId,
         name: input.name,
         parentId: input.parentId,

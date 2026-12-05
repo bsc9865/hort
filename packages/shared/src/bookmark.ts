@@ -1,3 +1,4 @@
+import { clientIdSchema } from './client-id.js';
 import { httpUrlSchema } from './url.js';
 import { z } from 'zod';
 import { collectionIdListSchema } from './collection.js';
@@ -129,6 +130,7 @@ export const remindAtSchema = z.iso.datetime({ offset: true });
 /** A note: a bookmark without a web address (ADR 0060). */
 export const createNoteRequestSchema = z
   .object({
+    id: clientIdSchema.optional(),
     title: z.string().trim().min(1).max(BOOKMARK_TITLE_MAX),
     /** Markdown. */
     note: z.string().max(BOOKMARK_NOTE_MAX).default(''),
@@ -140,6 +142,7 @@ export type CreateNoteRequest = z.infer<typeof createNoteRequestSchema>;
 
 export const createBookmarkRequestSchema = z
   .object({
+    id: clientIdSchema.optional(),
     url: httpUrlSchema,
     /** Empty or omitted: filled from the page by the metadata job. */
     title: z.string().trim().max(BOOKMARK_TITLE_MAX).optional(),

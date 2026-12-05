@@ -1,3 +1,4 @@
+import { clientIdSchema } from './client-id.js';
 import { z } from 'zod';
 import { httpUrlSchema } from './url.js';
 
@@ -77,6 +78,7 @@ export type Dashboard = z.infer<typeof dashboardSchema>;
 
 export const createTabRequestSchema = z
   .object({
+    id: clientIdSchema.optional(),
     name: nameSchema,
     color: dashboardColorSchema.nullable().optional(),
     columns: columnsSchema.optional(),
@@ -93,6 +95,7 @@ export type UpdateTabRequest = z.infer<typeof updateTabRequestSchema>;
 
 export const createGroupRequestSchema = z
   .object({
+    id: clientIdSchema.optional(),
     tabId: z.string().min(1),
     name: nameSchema,
     color: dashboardColorSchema.nullable().optional(),
@@ -118,8 +121,13 @@ export type UpdateGroupRequest = z.infer<typeof updateGroupRequestSchema>;
 /** Add an existing bookmark, or a URL (an existing bookmark with that URL is reused). */
 export const createItemRequestSchema = z
   .union([
-    z.object({ groupId: z.string().min(1), bookmarkId: z.string().min(1) }),
     z.object({
+      id: clientIdSchema.optional(),
+      groupId: z.string().min(1),
+      bookmarkId: z.string().min(1),
+    }),
+    z.object({
+      id: clientIdSchema.optional(),
       groupId: z.string().min(1),
       url: httpUrlSchema,
       title: z.string().trim().max(500).optional(),

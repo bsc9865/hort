@@ -6,6 +6,12 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Added
+
+- Change feed for clients that keep their own copy: `GET /api/sync/changes?since=` lists what
+  changed (deletions included), create requests accept an own `id`, and changing requests can be
+  repeated safely with an `Idempotency-Key` header (see docs/api.md).
+
 ## [1.2.0] – 2026-12-05
 
 ### Added

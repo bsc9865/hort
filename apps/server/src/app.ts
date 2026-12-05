@@ -44,6 +44,8 @@ import { bodyLimit } from 'hono/body-limit';
 import { except } from 'hono/combine';
 import { oidcRoutes } from './routes/oidc.js';
 import { appGrantRoutes } from './routes/app-grants.js';
+import { syncRoutes } from './routes/sync.js';
+import { idempotency } from './sync/idempotency.js';
 import { adminSharingRoutes } from './routes/admin-sharing.js';
 import { mountWebApp } from './static.js';
 
@@ -151,7 +153,7 @@ export function createApp(deps: AppDeps) {
   // Request bodies are read into memory: cap them before any route parses one. Uploads,
   // imports and the Floccus file have their own (larger) limits.
   app.use('*', except(['/api/uploads', '/api/imports', '/dav/*'], requestBodyLimit));
-  api.use('*', originCheck, sessionMiddleware);
+  api.use('*', originCheck, sessionMiddleware, idempotency);
 
   api.route('/', healthRoutes(version));
   api.route('/', adminSharingRoutes());
@@ -177,6 +179,7 @@ export function createApp(deps: AppDeps) {
   api.route('/', usageRoutes());
   api.route('/', watchRoutes());
   api.route('/', feedRoutes());
+  api.route('/', syncRoutes());
   api.route('/', mailRoutes());
   api.route('/', uploadRoutes(deps.config.uploadMaxBytes));
   // Tool calls re-enter the whole app, so every API middleware applies to them as well.

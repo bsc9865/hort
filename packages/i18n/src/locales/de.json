@@ -73,7 +73,11 @@
     "REQUEST_TOO_LARGE": "Die Anfrage ist zu groß.",
     "SSO_REQUIRED": "Dieses Konto meldet sich über Single Sign-on an. Nutze den Knopf für die Firmenanmeldung.",
     "SHARING_DISABLED": "Dein Administrator hat öffentliche Links bzw. Feeds auf diesem Server abgeschaltet.",
-    "APP_GRANT_INVALID": "Die Anmeldung für die App ist abgelaufen oder wurde schon verwendet. Bitte versuche es erneut."
+    "APP_GRANT_INVALID": "Die Anmeldung für die App ist abgelaufen oder wurde schon verwendet. Bitte versuche es erneut.",
+    "SYNC_RESYNC_REQUIRED": "Deine Kopie ist zu alt zum Nachholen. Hort lädt alles neu.",
+    "IDEMPOTENCY_KEY_REUSED": "Diese Anfrage passt nicht zur früheren mit demselben Schlüssel.",
+    "IDEMPOTENCY_IN_PROGRESS": "Diese Änderung wird gerade noch gespeichert. Bitte warte einen Moment.",
+    "ID_TAKEN": "Diese ID gehört schon zu etwas anderem."
   },
   "validation": {
     "required": "Dieses Feld ist erforderlich.",

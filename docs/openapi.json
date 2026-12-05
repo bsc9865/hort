@@ -95,7 +95,11 @@
                   "REQUEST_TOO_LARGE",
                   "SSO_REQUIRED",
                   "SHARING_DISABLED",
-                  "APP_GRANT_INVALID"
+                  "APP_GRANT_INVALID",
+                  "SYNC_RESYNC_REQUIRED",
+                  "IDEMPOTENCY_KEY_REUSED",
+                  "IDEMPOTENCY_IN_PROGRESS",
+                  "ID_TAKEN"
                 ]
               },
               "message": {
@@ -1088,6 +1092,11 @@
       "CreateBookmarkRequest": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Your own id (a UUID) for what you create, e.g. offline; refused when taken."
+          },
           "url": {
             "type": "string",
             "maxLength": 2048
@@ -2942,6 +2951,11 @@
       "CreateDashboardTabRequest": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Your own id (a UUID) for what you create, e.g. offline; refused when taken."
+          },
           "name": {
             "type": "string",
             "minLength": 1,
@@ -3013,6 +3027,11 @@
       "CreateDashboardGroupRequest": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Your own id (a UUID) for what you create, e.g. offline; refused when taken."
+          },
           "tabId": {
             "type": "string",
             "minLength": 1
@@ -3102,6 +3121,11 @@
           {
             "type": "object",
             "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Your own id (a UUID) for what you create, e.g. offline; refused when taken."
+              },
               "groupId": {
                 "type": "string",
                 "minLength": 1
@@ -3119,6 +3143,11 @@
           {
             "type": "object",
             "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Your own id (a UUID) for what you create, e.g. offline; refused when taken."
+              },
               "groupId": {
                 "type": "string",
                 "minLength": 1
@@ -3347,6 +3376,11 @@
       "CreateCollectionRequest": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Your own id (a UUID) for what you create, e.g. offline; refused when taken."
+          },
           "name": {
             "type": "string",
             "minLength": 1,
@@ -3503,6 +3537,11 @@
       "CreateTagRequest": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Your own id (a UUID) for what you create, e.g. offline; refused when taken."
+          },
           "name": {
             "type": "string"
           },
@@ -5789,6 +5828,398 @@
           "lastFetchedAt"
         ]
       },
+      "SyncChangesResponse": {
+        "type": "object",
+        "properties": {
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SyncChange"
+            }
+          },
+          "cursor": {
+            "type": "integer"
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "changes",
+          "cursor",
+          "hasMore"
+        ]
+      },
+      "SyncChange": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "seq": {
+                "type": "integer"
+              },
+              "entity": {
+                "type": "string",
+                "enum": [
+                  "bookmark"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "changedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "data": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Bookmark"
+                  },
+                  {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "seq",
+              "entity",
+              "id",
+              "changedAt",
+              "data"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "seq": {
+                "type": "integer"
+              },
+              "entity": {
+                "type": "string",
+                "enum": [
+                  "tag"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "changedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "data": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Tag"
+                  },
+                  {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "seq",
+              "entity",
+              "id",
+              "changedAt",
+              "data"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "seq": {
+                "type": "integer"
+              },
+              "entity": {
+                "type": "string",
+                "enum": [
+                  "collection"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "changedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "data": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CollectionSummary"
+                  },
+                  {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "seq",
+              "entity",
+              "id",
+              "changedAt",
+              "data"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "seq": {
+                "type": "integer"
+              },
+              "entity": {
+                "type": "string",
+                "enum": [
+                  "dashboardTab"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "changedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "data": {
+                "$ref": "#/components/schemas/SyncDashboardTab"
+              }
+            },
+            "required": [
+              "seq",
+              "entity",
+              "id",
+              "changedAt",
+              "data"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "seq": {
+                "type": "integer"
+              },
+              "entity": {
+                "type": "string",
+                "enum": [
+                  "dashboardGroup"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "changedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "data": {
+                "$ref": "#/components/schemas/SyncDashboardGroup"
+              }
+            },
+            "required": [
+              "seq",
+              "entity",
+              "id",
+              "changedAt",
+              "data"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "seq": {
+                "type": "integer"
+              },
+              "entity": {
+                "type": "string",
+                "enum": [
+                  "dashboardItem"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "changedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "data": {
+                "$ref": "#/components/schemas/SyncDashboardItem"
+              }
+            },
+            "required": [
+              "seq",
+              "entity",
+              "id",
+              "changedAt",
+              "data"
+            ]
+          }
+        ]
+      },
+      "SyncDashboardTab": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "slate",
+              "red",
+              "orange",
+              "amber",
+              "green",
+              "teal",
+              "blue",
+              "indigo",
+              "purple",
+              "pink",
+              null
+            ]
+          },
+          "columns": {
+            "type": "integer"
+          },
+          "sortOrder": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "color",
+          "columns",
+          "sortOrder"
+        ]
+      },
+      "SyncDashboardGroup": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tabId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "slate",
+              "red",
+              "orange",
+              "amber",
+              "green",
+              "teal",
+              "blue",
+              "indigo",
+              "purple",
+              "pink",
+              null
+            ]
+          },
+          "column": {
+            "type": "integer"
+          },
+          "sortOrder": {
+            "type": "integer"
+          },
+          "sortMode": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "alpha"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "tabId",
+          "name",
+          "color",
+          "column",
+          "sortOrder",
+          "sortMode"
+        ]
+      },
+      "SyncDashboardItem": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "groupId": {
+            "type": "string"
+          },
+          "bookmarkId": {
+            "type": "string"
+          },
+          "color": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "slate",
+              "red",
+              "orange",
+              "amber",
+              "green",
+              "teal",
+              "blue",
+              "indigo",
+              "purple",
+              "pink",
+              null
+            ]
+          },
+          "sortOrder": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "groupId",
+          "bookmarkId",
+          "color",
+          "sortOrder"
+        ]
+      },
       "MailSettings": {
         "type": "object",
         "properties": {
@@ -6023,6 +6454,11 @@
       "CreateNoteRequest": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Your own id (a UUID) for what you create, e.g. offline; refused when taken."
+          },
           "title": {
             "type": "string",
             "minLength": 1,
@@ -14538,6 +14974,91 @@
           },
           "429": {
             "description": "Too many requests (RATE_LIMITED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sync/changes": {
+      "get": {
+        "tags": [
+          "Sync"
+        ],
+        "summary": "What changed since the last sync",
+        "description": "The change feed for clients that keep their own copy (ADR 0086): bookmarks, tags, collections and cockpit parts that changed after `since`, each once with its current state; `data` is null for deleted ones. Start with `since=0` (everything), then pass the returned `cursor`; ask again while `hasMore` is true. Deletions are remembered for 90 days: a client further behind gets 410 and starts again from 0. Bookmarks in collections other people shared with you are not included.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "default": 0
+            },
+            "required": false,
+            "name": "since",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 500
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Changes in feed order.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncChangesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "`since` is older than the feed reaches back (SYNC_RESYNC_REQUIRED).",
             "content": {
               "application/json": {
                 "schema": {

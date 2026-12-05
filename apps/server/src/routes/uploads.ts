@@ -25,6 +25,7 @@ import { enqueuePdfText } from '../uploads/pdf-text.js';
 import { showsInline, uploadKind } from '../uploads/store.js';
 import { emitBookmarkEvent } from '../webhooks/service.js';
 import { json, jsonBody, jsonError, security } from './openapi.js';
+import { newId } from '../sync/client-id.js';
 
 const idParam = z.object({
   id: z
@@ -171,7 +172,7 @@ export function uploadRoutes(maxBytes: number) {
     const user = requireUser(c);
     const { db, config, services } = c.var.deps;
     const body = c.req.valid('json');
-    const id = uuidv7();
+    const id = newId(db, bookmarks, body.id);
     db.transaction((tx) => {
       tx.insert(bookmarks)
         .values({

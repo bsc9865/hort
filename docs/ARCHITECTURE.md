@@ -66,6 +66,9 @@ Public read-only share links use their own unauthenticated routes under `/api/pu
 ([ADR 0025](adr/0025-public-share-links.md)).
 The desktop app keeps a normal session in Rust and signs in through the browser with a one-time
 code (`/connect-app`, `POST /api/auth/app-grants`, [ADR 0083](adr/0083-desktop-app.md)).
+Clients that keep their own copy read the change feed `GET /api/sync/changes`, written by SQLite
+triggers into `change_log`, and repeat requests safely with `Idempotency-Key`
+([ADR 0086](adr/0086-sync.md)).
 Scripts and the extension use API tokens (`Authorization: Bearer`, scopes `read`/`write`,
 hashed, revocable; [ADR 0022](adr/0022-api-tokens.md), [docs/api.md](api.md)).
 

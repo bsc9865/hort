@@ -37,6 +37,7 @@ import { FETCH_METADATA } from '../bookmarks/fetch-metadata-job.js';
 import { createFromCollections, loadDashboard, nextSortOrder } from '../dashboard/service.js';
 import { AppError } from '../errors.js';
 import { json, jsonBody, jsonError, security } from './openapi.js';
+import { newId } from '../sync/client-id.js';
 
 const tags = ['Cockpit'];
 const idParam = z.object({
@@ -273,6 +274,7 @@ export function dashboardRoutes() {
       const row = tx
         .insert(dashboardTabs)
         .values({
+          id: newId(tx, dashboardTabs, body.id),
           userId: user.id,
           name: body.name,
           color: body.color ?? null,
@@ -312,6 +314,7 @@ export function dashboardRoutes() {
       tx
         .insert(dashboardGroups)
         .values({
+          id: newId(tx, dashboardGroups, body.id),
           userId: user.id,
           tabId: tab.id,
           name: body.name,
@@ -447,6 +450,7 @@ export function dashboardRoutes() {
       const id = tx
         .insert(dashboardItems)
         .values({
+          id: newId(tx, dashboardItems, body.id),
           userId: user.id,
           groupId: group.id,
           bookmarkId,

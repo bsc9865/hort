@@ -1,3 +1,4 @@
+import { clientIdSchema } from './client-id.js';
 import { z } from 'zod';
 import { dashboardColorSchema } from './dashboard.js';
 
@@ -63,6 +64,7 @@ export type TagListResponse = z.infer<typeof tagListResponseSchema>;
 
 export const createTagRequestSchema = z
   .object({
+    id: clientIdSchema.optional(),
     name: tagNameSchema,
     parentId: z.string().nullable().default(null),
     color: tagColorSchema.nullable().default(null),

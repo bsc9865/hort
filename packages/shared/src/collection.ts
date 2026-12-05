@@ -1,3 +1,4 @@
+import { clientIdSchema } from './client-id.js';
 import { z } from 'zod';
 import { dashboardColorSchema } from './dashboard.js';
 
@@ -42,6 +43,7 @@ export type CollectionListResponse = z.infer<typeof collectionListResponseSchema
 
 export const createCollectionRequestSchema = z
   .object({
+    id: clientIdSchema.optional(),
     name: collectionNameSchema,
     /** Omitted or null: top level. */
     parentId: z.string().nullable().optional(),

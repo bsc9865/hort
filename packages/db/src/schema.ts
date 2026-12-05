@@ -21,6 +21,7 @@ import {
   SHARE_KINDS,
   SHARE_PERMISSIONS,
   USER_ROLES,
+  SYNC_ENTITIES,
 } from '@hort/shared';
 import { sql, type SQL } from 'drizzle-orm';
 import {
@@ -985,6 +986,57 @@ export const auditLog = sqliteTable(
   (t) => [
     index('audit_log_user_created_idx').on(t.userId, t.createdAt),
     check('audit_log_action_check', oneOf(t.action, AUDIT_ACTIONS)),
+  ],
+);
+
+// ---------- sync (ADR 0086) ----------
+
+/**
+ * Change feed: one row per changed bookmark, tag, collection or cockpit part, holding only its
+ * newest change (a new change replaces the row and gets a new `seq`). Written by the triggers of
+ * migration 0036, so every way of changing data is covered; deletions keep their row as a
+ * tombstone until it is older than SYNC_RETENTION_DAYS.
+ */
+export const changeLog = sqliteTable(
+  'change_log',
+  {
+    seq: integer('seq').primaryKey({ autoIncrement: true }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    entity: text('entity', { enum: SYNC_ENTITIES }).notNull(),
+    entityId: text('entity_id').notNull(),
+    changedAt: timestamp('changed_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('change_log_entity_unique').on(t.entity, t.entityId),
+    index('change_log_user_seq_idx').on(t.userId, t.seq),
+    index('change_log_changed_idx').on(t.changedAt),
+    check('change_log_entity_check', oneOf(t.entity, SYNC_ENTITIES)),
+  ],
+);
+
+/**
+ * Answers to requests sent with an `Idempotency-Key` (ADR 0086), so a client that repeats a
+ * request after a lost connection gets the first answer instead of a second change. Kept for a
+ * day; `status` 0 marks a request that is still running.
+ */
+export const idempotencyKeys = sqliteTable(
+  'idempotency_keys',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    key: text('key').notNull(),
+    method: text('method').notNull(),
+    path: text('path').notNull(),
+    status: integer('status').notNull().default(0),
+    body: text('body'),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.key] }),
+    index('idempotency_keys_created_idx').on(t.createdAt),
   ],
 );
 

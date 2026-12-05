@@ -62,6 +62,7 @@ import { FetchFailedError, UrlNotAllowedError } from '../fetch/safe-fetch.js';
 import { enqueueWatchPages } from '../watch/job.js';
 import { setWatch } from '../watch/service.js';
 import { json, jsonBody, jsonError, security } from './openapi.js';
+import { newId } from '../sync/client-id.js';
 
 const VIEW_STATUS = { library: 'active', catalog: 'catalog', trash: 'trashed' } as const;
 const idParam = z.object({
@@ -382,6 +383,7 @@ export function bookmarkRoutes() {
       const created = tx
         .insert(bookmarks)
         .values({
+          id: newId(tx, bookmarks, body.id),
           userId: user.id,
           url: body.url,
           normalizedUrl: normalizeUrl(body.url),

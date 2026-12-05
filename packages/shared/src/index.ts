@@ -37,3 +37,5 @@ export * from './color.js';
 export * from './sso.js';
 export * from './sharing.js';
 export * from './app-grant.js';
+export * from './sync.js';
+export * from './client-id.js';

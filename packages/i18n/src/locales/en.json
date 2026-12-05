@@ -73,7 +73,11 @@
     "REQUEST_TOO_LARGE": "The request is too large.",
     "SSO_REQUIRED": "This account signs in with single sign-on. Use the button for your company sign-in.",
     "SHARING_DISABLED": "Your administrator turned public links or feeds off on this server.",
-    "APP_GRANT_INVALID": "The sign-in for the app expired or was used already. Please try again."
+    "APP_GRANT_INVALID": "The sign-in for the app expired or was used already. Please try again.",
+    "SYNC_RESYNC_REQUIRED": "Your copy is too old to catch up. Hort loads everything again.",
+    "IDEMPOTENCY_KEY_REUSED": "This request does not match the earlier one with the same key.",
+    "IDEMPOTENCY_IN_PROGRESS": "This change is still being saved. Please wait a moment.",
+    "ID_TAKEN": "This id is already used by something else."
   },
   "validation": {
     "required": "This field is required.",

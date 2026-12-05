@@ -45,6 +45,14 @@ export const ERROR_CODES = [
   'SHARING_DISABLED',
   /** An app sign-in code is unknown, used, expired or does not match its verifier. */
   'APP_GRANT_INVALID',
+  /** The change feed no longer reaches back to `since` (ADR 0086): load everything again. */
+  'SYNC_RESYNC_REQUIRED',
+  /** An `Idempotency-Key` was used before for a different request. */
+  'IDEMPOTENCY_KEY_REUSED',
+  /** A request with this `Idempotency-Key` is still running. */
+  'IDEMPOTENCY_IN_PROGRESS',
+  /** A client-chosen id already belongs to something else. */
+  'ID_TAKEN',
 ] as const;
 
 export const errorCodeSchema = z.enum(ERROR_CODES);
@@ -77,6 +85,10 @@ export const ERROR_HTTP_STATUS = {
   SSO_REQUIRED: 403,
   SHARING_DISABLED: 403,
   APP_GRANT_INVALID: 400,
+  SYNC_RESYNC_REQUIRED: 410,
+  IDEMPOTENCY_KEY_REUSED: 422,
+  IDEMPOTENCY_IN_PROGRESS: 409,
+  ID_TAKEN: 409,
 } as const satisfies Record<ErrorCode, number>;
 
 export const fieldIssueSchema = z.object({

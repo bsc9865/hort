@@ -17,6 +17,7 @@ import { searchBookmarks } from '../search/execute.js';
 import { AppError } from '../errors.js';
 import { memberCounts } from '../collections/sharing.js';
 import { json, jsonBody, jsonError, security } from './openapi.js';
+import { newId } from '../sync/client-id.js';
 
 const tags = ['Collections'];
 const idParam = z.object({
@@ -177,6 +178,7 @@ export function collectionRoutes() {
       return tx
         .insert(collections)
         .values({
+          id: newId(tx, collections, body.id),
           userId: user.id,
           parentId,
           name: body.name,

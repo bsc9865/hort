@@ -1,6 +1,13 @@
 import { join } from 'node:path';
 import { serve } from '@hono/node-server';
-import { ensureSearchIndex, openDatabase, runMigrations } from '@hort/db';
+import {
+  changeLogTriggersPresent,
+  ensureSearchIndex,
+  openDatabase,
+  pruneChangeLog,
+  runMigrations,
+} from '@hort/db';
+import { purgeIdempotencyKeys } from './sync/idempotency.js';
 import { createApp } from './app.js';
 import { deleteExpiredSessions } from './auth/sessions.js';
 import { ConfigError, loadConfig } from './config.js';
@@ -34,6 +41,9 @@ function main() {
   if (!searchIndex.triggersPresent) {
     logger.error('Search index triggers are missing; search results may be outdated');
   }
+  if (!changeLogTriggersPresent(database.db)) {
+    logger.error('Change feed triggers are missing; syncing apps may miss changes (ADR 0086)');
+  }
   logger.info('Database ready', { path: databasePath });
   const proxy = proxySettings();
   if (proxy.https ?? proxy.http) {
@@ -64,6 +74,10 @@ function main() {
     if (purged > 0) logger.info('Emptied expired trash', { deleted: purged });
     const expiredUndo = purgeExpiredAuditLog(database.db);
     if (expiredUndo > 0) logger.info('Removed expired undo entries', { removed: expiredUndo });
+    const prunedChanges = pruneChangeLog(database.db);
+    if (prunedChanges > 0)
+      logger.info('Forgot old deletions in the change feed', { removed: prunedChanges });
+    purgeIdempotencyKeys(database.db);
     const removedUploads = services.uploads.sweep(database.db);
     if (removedUploads > 0) logger.info('Removed unused uploads', { removed: removedUploads });
     const swept = sweepArchiveFiles(database.db, services.archive.files);

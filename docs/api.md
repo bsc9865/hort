@@ -64,6 +64,31 @@ curl -H "Authorization: Bearer $TOKEN" -H "content-type: application/json" \
   https://hort.example.org/api/bookmarks
 ```
 
+## Sync: changes since last time
+
+Clients that keep their own copy (the desktop app, scripts) can ask what changed instead of
+loading everything ([ADR 0086](adr/0086-sync.md)):
+
+```sh
+curl -H "Authorization: Bearer $TOKEN" "https://hort.example.org/api/sync/changes?since=0"
+```
+
+The answer lists bookmarks, tags, collections and cockpit tabs, groups and links that changed,
+each once with its current state (`data` is `null` for deleted ones), plus a `cursor`. Next time
+pass that cursor as `since`; while `hasMore` is true, ask again right away. A changed tag,
+collection, tab or group also brings the bookmarks that show its name. Deletions are remembered
+for 90 days: a client further behind gets `410 SYNC_RESYNC_REQUIRED` and starts again from 0.
+
+For changes made offline:
+
+- **Own ids**: `POST /api/bookmarks`, `/notes`, `/tags`, `/collections`, `/dashboard/tabs`,
+  `/dashboard/groups` and `/dashboard/items` accept an `id` (a UUID) chosen by the client, so it
+  can refer to the new thing before the server has seen it. A taken id gives `409 ID_TAKEN`.
+- **Idempotency-Key**: send a unique key (8–200 characters) with a changing request. If the
+  connection breaks and the client sends the same request with the same key again, it gets the
+  first answer (header `Idempotent-Replayed: true`) instead of a second change. Keys are kept for
+  a day; using one for a different request gives `422 IDEMPOTENCY_KEY_REUSED`.
+
 ## Saving many at once
 
 `POST /api/bookmarks/batch` saves up to 100 addresses in one transaction with shared `tags`,
