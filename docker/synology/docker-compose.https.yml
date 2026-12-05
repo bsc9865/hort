@@ -9,7 +9,6 @@
 # Before the first start:
 #   1. Folders /volume1/docker/hort/data and /volume1/docker/hort/caddy (File Station).
 #   2. Once, as root (Task Scheduler): chown -R 1000:1000 /volume1/docker/hort/data
-#   3. Private image only: docker login ghcr.io once (see the guide).
 #   4. Fill in HORT_DOMAIN and DESEC_TOKEN below (twice the same domain: also in PUBLIC_URL).
 services:
   hort:
