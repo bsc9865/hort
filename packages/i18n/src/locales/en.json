@@ -1901,7 +1901,7 @@
     "feedsOff": "Your administrator turned RSS feeds off on this server."
   },
   "desktop": {
-    "unreachable": "Hort can’t reach your server. You see the data loaded last; changes need the connection.",
+    "unreachable": "Hort cannot reach your server. You see the data loaded last; your changes are kept and sent when the server answers again.",
     "tray": {
       "open": "Open Hort",
       "quickFind": "Quick find",
@@ -1981,6 +1981,51 @@
       "checkFailed": "Could not look for updates. Check your internet connection and try again.",
       "installFailed": "The update could not be installed. Try again, or download the new version from the release page.",
       "releasePage": "Release page"
+    },
+    "outbox": {
+      "pending_one": "1 change is waiting for the server.",
+      "pending_other": "{{count}} changes are waiting for the server.",
+      "notAppliedTitle_one": "1 change could not be applied:",
+      "notAppliedTitle_other": "{{count}} changes could not be applied:",
+      "dismiss": "OK",
+      "reasonDeleted": "it was deleted in the meantime",
+      "reasonOther": "the server refused it ({{code}})",
+      "item": "{{what}} “{{name}}” – {{reason}}",
+      "itemNoName": "{{what}} – {{reason}}",
+      "what": {
+        "bookmark": {
+          "create": "New bookmark",
+          "update": "Change to bookmark",
+          "delete": "Moving bookmark to the trash"
+        },
+        "tag": {
+          "create": "New tag",
+          "update": "Change to tag"
+        },
+        "collection": {
+          "create": "New collection",
+          "update": "Change to collection",
+          "delete": "Deleting collection"
+        },
+        "tab": {
+          "create": "New cockpit tab",
+          "update": "Change to cockpit tab",
+          "delete": "Deleting cockpit tab"
+        },
+        "group": {
+          "create": "New cockpit group",
+          "update": "Change to cockpit group",
+          "delete": "Deleting cockpit group"
+        },
+        "item": {
+          "create": "New cockpit link",
+          "update": "Change to cockpit link",
+          "delete": "Removing cockpit link"
+        },
+        "cockpit": {
+          "move": "New order in the cockpit"
+        }
+      }
     }
   }
 }

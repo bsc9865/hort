@@ -1,7 +1,8 @@
 import { apiErrorSchema, type ErrorCode, type FieldIssue } from '@hort/shared';
 import createClient from 'openapi-fetch';
 import type { paths } from './schema.gen.js';
-import { reportUnreachable } from '../lib/desktop.js';
+import { isDesktop, reportUnreachable } from '../lib/desktop.js';
+import { desktopFetch } from '../lib/outbox.js';
 
 /** Error codes the UI can show: every API code plus client-side network failures. */
 export type UiErrorCode = ErrorCode | 'NETWORK';
@@ -23,7 +24,8 @@ export const api = createClient<paths>({
   baseUrl: `${globalThis.location.origin}/api`,
   credentials: 'same-origin',
   // Look up fetch per call instead of capturing it at module load (allows test stubs).
-  fetch: (request) => globalThis.fetch(request),
+  // The desktop app queues changes while the server is out of reach (ADR 0086).
+  fetch: (request) => (isDesktop ? desktopFetch(request) : globalThis.fetch(request)),
 });
 
 type FetchResult<T> = Promise<{ data?: T; error?: unknown; response: Response }>;

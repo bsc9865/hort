@@ -84,6 +84,13 @@ export const syncChangeSchema = z
   .meta({ id: 'SyncChange' });
 export type SyncChange = z.infer<typeof syncChangeSchema>;
 
+export const syncCursorResponseSchema = z
+  .object({
+    /** The newest position in the feed: pass as `since` to get only later changes. */
+    cursor: z.number().int(),
+  })
+  .meta({ id: 'SyncCursorResponse' });
+
 export const syncChangesResponseSchema = z
   .object({
     /**

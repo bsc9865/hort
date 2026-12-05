@@ -8,6 +8,10 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ### Added
 
+- The desktop app keeps working without a connection: bookmarks, tags, collections and the
+  cockpit can be changed, the changes show at once and are sent when the server answers again
+  (also after a restart). Changes to something deleted meanwhile are listed instead of lost;
+  changes made elsewhere appear within a minute.
 - Change feed for clients that keep their own copy: `GET /api/sync/changes?since=` lists what
   changed (deletions included), create requests accept an own `id`, and changing requests can be
   repeated safely with an `Idempotency-Key` header (see docs/api.md).

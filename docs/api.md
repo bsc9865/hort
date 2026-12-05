@@ -75,7 +75,8 @@ curl -H "Authorization: Bearer $TOKEN" "https://hort.example.org/api/sync/change
 
 The answer lists bookmarks, tags, collections and cockpit tabs, groups and links that changed,
 each once with its current state (`data` is `null` for deleted ones), plus a `cursor`. Next time
-pass that cursor as `since`; while `hasMore` is true, ask again right away. A changed tag,
+pass that cursor as `since`; while `hasMore` is true, ask again right away. A client that loaded
+everything the regular way can start from `GET /api/sync/cursor` (the current end of the feed). A changed tag,
 collection, tab or group also brings the bookmarks that show its name. Deletions are remembered
 for 90 days: a client further behind gets `410 SYNC_RESYNC_REQUIRED` and starts again from 0.
 

@@ -415,8 +415,16 @@ anywhere. Your bookmarks stay on your server; the app only keeps a copy of what 
   notification area (Windows, Linux), so the hotkey keeps working. Its menu has **Open Hort**,
   **Quick find**, **Start at login** and **Quit Hort**.
 - **Without a connection**: the app shows the data it loaded last – cockpit, lists, articles
-  you opened – with a notice, and continues by itself once the server answers again. Changes
-  need the connection for now.
+  you opened – with a notice, and continues by itself once the server answers again. You can
+  keep working: save, edit and delete bookmarks, create and rename tags and collections,
+  change the cockpit. Your changes show at once; a notice counts those waiting for the server,
+  and they are sent by themselves when it answers again – even after restarting the app. If
+  the same thing was changed elsewhere meanwhile, the change that reaches the server last wins
+  for each field. A change to something deleted meanwhile is listed in a notice instead of
+  being lost. Things that need the server (AI, archiving, import and export, administration)
+  wait for the connection.
+- Changes made elsewhere (in the browser, with the extension, on another computer) appear
+  within a minute.
 - Links to other sites open in your normal browser; exports and other downloads go to your
   Downloads folder.
 - **Another server**: **Settings → Desktop app → Change server** (also on the sign-in page).

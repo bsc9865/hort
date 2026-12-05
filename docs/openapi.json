@@ -6220,6 +6220,17 @@
           "sortOrder"
         ]
       },
+      "SyncCursorResponse": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cursor"
+        ]
+      },
       "MailSettings": {
         "type": "object",
         "properties": {
@@ -15059,6 +15070,45 @@
           },
           "410": {
             "description": "`since` is older than the feed reaches back (SYNC_RESYNC_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sync/cursor": {
+      "get": {
+        "tags": [
+          "Sync"
+        ],
+        "summary": "The current end of the change feed",
+        "description": "For a client that just loaded everything the regular way: pass the returned `cursor` as `since` next time to get only what changes from now on.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The newest feed position (0 when empty).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncCursorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
             "content": {
               "application/json": {
                 "schema": {

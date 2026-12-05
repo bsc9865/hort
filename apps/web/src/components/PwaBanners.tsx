@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { applyUpdate, useOnline, usePwa } from '../lib/pwa.js';
 import { useServerReachable } from '../lib/desktop.js';
 import { DesktopUpdateBanner } from './DesktopUpdateBanner.js';
+import { OutboxBanner } from './OutboxBanner.js';
 
 /** Offline notice and "new version" prompt, shown above everything at the top of the page. */
 export function PwaBanners() {
@@ -38,6 +39,7 @@ export function PwaBanners() {
           </button>
         </div>
       ) : null}
+      <OutboxBanner />
       <DesktopUpdateBanner />
     </div>
   );

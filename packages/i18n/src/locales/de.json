@@ -1901,7 +1901,7 @@
     "feedsOff": "Dein Administrator hat RSS-Feeds auf diesem Server abgeschaltet."
   },
   "desktop": {
-    "unreachable": "Hort erreicht deinen Server nicht. Du siehst den zuletzt geladenen Stand; Änderungen brauchen die Verbindung.",
+    "unreachable": "Hort erreicht deinen Server nicht. Du siehst den zuletzt geladenen Stand; deine Änderungen werden aufbewahrt und gesendet, sobald der Server wieder antwortet.",
     "tray": {
       "open": "Hort öffnen",
       "quickFind": "Schnellsuche",
@@ -1981,6 +1981,51 @@
       "checkFailed": "Die Suche nach Updates hat nicht geklappt. Prüfe deine Internetverbindung und versuch es noch einmal.",
       "installFailed": "Das Update ließ sich nicht installieren. Versuch es noch einmal oder lade die neue Version von der Release-Seite.",
       "releasePage": "Release-Seite"
+    },
+    "outbox": {
+      "pending_one": "1 Änderung wartet auf den Server.",
+      "pending_other": "{{count}} Änderungen warten auf den Server.",
+      "notAppliedTitle_one": "1 Änderung konnte nicht übernommen werden:",
+      "notAppliedTitle_other": "{{count}} Änderungen konnten nicht übernommen werden:",
+      "dismiss": "OK",
+      "reasonDeleted": "es wurde inzwischen gelöscht",
+      "reasonOther": "der Server hat sie abgelehnt ({{code}})",
+      "item": "{{what}} „{{name}}“ – {{reason}}",
+      "itemNoName": "{{what}} – {{reason}}",
+      "what": {
+        "bookmark": {
+          "create": "Neues Lesezeichen",
+          "update": "Änderung am Lesezeichen",
+          "delete": "Lesezeichen in den Papierkorb"
+        },
+        "tag": {
+          "create": "Neuer Tag",
+          "update": "Änderung am Tag"
+        },
+        "collection": {
+          "create": "Neue Sammlung",
+          "update": "Änderung an der Sammlung",
+          "delete": "Sammlung löschen"
+        },
+        "tab": {
+          "create": "Neuer Cockpit-Tab",
+          "update": "Änderung am Cockpit-Tab",
+          "delete": "Cockpit-Tab löschen"
+        },
+        "group": {
+          "create": "Neue Cockpit-Gruppe",
+          "update": "Änderung an der Cockpit-Gruppe",
+          "delete": "Cockpit-Gruppe löschen"
+        },
+        "item": {
+          "create": "Neuer Cockpit-Link",
+          "update": "Änderung am Cockpit-Link",
+          "delete": "Cockpit-Link entfernen"
+        },
+        "cockpit": {
+          "move": "Neue Reihenfolge im Cockpit"
+        }
+      }
     }
   }
 }

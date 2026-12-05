@@ -43,6 +43,15 @@ describe('GET /api/sync/changes (ADR 0086)', () => {
     expect(next.changes[0]?.data).toMatchObject({ title: 'A' });
   });
 
+  it('tells where the feed ends now', async () => {
+    const { client } = await signedIn();
+    expect(await (await client.get('/api/sync/cursor')).json()).toEqual({ cursor: 0 });
+    await create(client, '/api/bookmarks', { url: 'https://a.example/' });
+    const { cursor } = (await (await client.get('/api/sync/cursor')).json()) as { cursor: number };
+    expect(cursor).toBeGreaterThan(0);
+    expect((await changes(client, cursor)).changes).toEqual([]);
+  });
+
   it('pages through long feeds', async () => {
     const { client } = await signedIn();
     for (const n of [1, 2, 3])

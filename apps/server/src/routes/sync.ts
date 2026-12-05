@@ -1,5 +1,10 @@
 import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
-import { syncChangesQuerySchema, syncChangesResponseSchema } from '@hort/shared';
+import { changeLog, eq, max } from '@hort/db';
+import {
+  syncChangesQuerySchema,
+  syncChangesResponseSchema,
+  syncCursorResponseSchema,
+} from '@hort/shared';
 import type { AppEnv } from '../app.js';
 import { requireUser } from '../auth/require-user.js';
 import { readChanges } from '../sync/feed.js';
@@ -22,12 +27,35 @@ const changesRoute = createRoute({
   },
 });
 
+const cursorRoute = createRoute({
+  method: 'get',
+  path: '/sync/cursor',
+  tags: ['Sync'],
+  summary: 'The current end of the change feed',
+  description:
+    'For a client that just loaded everything the regular way: pass the returned `cursor` as `since` next time to get only what changes from now on.',
+  security,
+  responses: {
+    200: json(syncCursorResponseSchema, 'The newest feed position (0 when empty).'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+  },
+});
+
 export function syncRoutes() {
   const router = new OpenAPIHono<AppEnv>();
   router.openapi(changesRoute, (c) => {
     const user = requireUser(c);
     const { since, limit } = c.req.valid('query');
     return c.json(readChanges(c.var.deps.db, user.id, since, limit), 200);
+  });
+  router.openapi(cursorRoute, (c) => {
+    const user = requireUser(c);
+    const row = c.var.deps.db
+      .select({ cursor: max(changeLog.seq) })
+      .from(changeLog)
+      .where(eq(changeLog.userId, user.id))
+      .get();
+    return c.json({ cursor: row?.cursor ?? 0 }, 200);
   });
   return router;
 }

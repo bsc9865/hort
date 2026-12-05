@@ -13,8 +13,8 @@ import './styles.css';
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: { retry: 1, refetchOnWindowFocus: false },
-    // Desktop app: a change made while the server is out of reach fails right away instead of
-    // waiting unseen (writing offline comes with sync, ADR 0083).
+    // Desktop app: changes are never held back by TanStack Query; those made while the server is
+    // out of reach go to the app's own queue (lib/outbox.ts, ADR 0086).
     ...(isDesktop ? { mutations: { networkMode: 'always' as const } } : {}),
   },
 });

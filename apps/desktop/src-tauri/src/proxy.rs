@@ -331,5 +331,7 @@ mod tests {
         assert!(!forwarded_request_header("sec-fetch-site"));
         assert!(forwarded_request_header("content-type"));
         assert!(forwarded_request_header("accept-language"));
+        // Offline changes are sent again with the same key (ADR 0086).
+        assert!(forwarded_request_header("idempotency-key"));
     }
 }

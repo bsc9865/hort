@@ -435,7 +435,15 @@ nur eine Kopie dessen, was du geladen hast.
   **Hort öffnen**, **Schnellsuche**, **Bei Anmeldung starten** und **Hort beenden**.
 - **Ohne Verbindung**: Die App zeigt den zuletzt geladenen Stand – Cockpit, Listen, geöffnete
   Artikel – mit einem Hinweis und macht von selbst weiter, sobald der Server wieder antwortet.
-  Änderungen brauchen vorerst die Verbindung.
+  Du kannst weiterarbeiten: Lesezeichen speichern, bearbeiten und löschen, Tags und Sammlungen
+  anlegen und umbenennen, das Cockpit ändern. Deine Änderungen erscheinen sofort; ein Hinweis
+  zählt die, die auf den Server warten, und sie werden von selbst gesendet, sobald er wieder
+  antwortet – auch nach einem Neustart der App. Wurde dasselbe inzwischen woanders geändert,
+  gilt je Feld die Änderung, die zuletzt beim Server ankommt. Eine Änderung an etwas, das
+  inzwischen gelöscht wurde, erscheint in einem Hinweis, statt verloren zu gehen. Was den
+  Server braucht (KI, Archivieren, Import und Export, Verwaltung), wartet auf die Verbindung.
+- Änderungen von anderswo (im Browser, mit der Erweiterung, an einem anderen Computer)
+  erscheinen innerhalb einer Minute.
 - Links zu anderen Seiten öffnen sich in deinem normalen Browser; Exporte und andere Downloads
   landen in deinem Download-Ordner.
 - **Anderer Server**: **Einstellungen → Desktop-App → Server wechseln** (auch auf der

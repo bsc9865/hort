@@ -100,13 +100,32 @@ function setReachable(next: boolean) {
  * itself and sends `hort://reachable` when it answers again (see {@link watchReachability}).
  */
 export function reportUnreachable(): void {
+  answers = false;
   setReachable(false);
 }
 
-export function watchReachability(): void {
+/** The server answers (the app's own check); `reachable` follows once waiting changes are sent. */
+let answers = true;
+
+/**
+ * When the server answers again: `before` runs first (the desktop app sends the changes that
+ * waited, ADR 0086), then the stored queries resume.
+ */
+export function watchReachability(before?: () => Promise<void>): void {
   void desktop.listen('hort://reachable', () => {
-    setReachable(true);
+    answers = true;
+    void (before ? before() : Promise.resolve())
+      .catch((error: unknown) => {
+        console.warn('Sending the waiting changes failed', error);
+      })
+      .finally(() => {
+        setReachable(true);
+      });
   });
+}
+
+export function isServerReachable(): boolean {
+  return answers;
 }
 
 export function useServerReachable(): boolean {
