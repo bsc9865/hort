@@ -6,6 +6,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+## [1.3.0] – 2026-12-05
+
 ### Added
 
 - The desktop app keeps working without a connection: bookmarks, tags, collections and the
@@ -105,7 +107,8 @@ archive and a finder.
   English interface.
 - One Docker image (amd64 and arm64), SQLite in one data volume.
 
-[Unreleased]: https://github.com/bsc9865/hort/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/bsc9865/hort/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/bsc9865/hort/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/bsc9865/hort/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/bsc9865/hort/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/bsc9865/hort/releases/tag/v1.0.0
