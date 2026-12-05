@@ -381,7 +381,20 @@
     "helpType": "type:link · type:note · type:pdf (bookmark type)",
     "helpArchive": "archive:only (words only in archived pages) · archive:no (everywhere else)",
     "fromArchive": "In the archived page:",
-    "helpUsage": "opened:30d · -opened:6m (not opened for 6 months) · opens:5 · is:unopened"
+    "helpUsage": "opened:30d · -opened:6m (not opened for 6 months) · opens:5 · is:unopened",
+    "kinds": {
+      "text": "Title & tags",
+      "content": "Full text",
+      "meaning": "Meaning"
+    },
+    "took": "{{ms}} ms",
+    "modes": {
+      "label": "Search in",
+      "all": "Everything",
+      "text": "Title & tags",
+      "content": "Full text",
+      "meaning": "By meaning"
+    }
   },
   "catalog": {
     "viewsLabel": "Library views",

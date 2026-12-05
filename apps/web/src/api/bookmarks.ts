@@ -7,6 +7,7 @@ import type {
   MergeResponse,
   CreateBookmarkRequest,
   LinkPreviewResponse,
+  SearchMode,
   UpdateBookmarkRequest,
 } from '@hort/shared';
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
@@ -15,8 +16,13 @@ import { api, omitUndefined, unwrap } from './client.js';
 export const bookmarkKeys = {
   all: ['bookmarks'] as const,
   /** One cache entry per view and search query ('' = plain listing). */
-  list: (q = '', view: LibraryView = 'library', collectionId = '', similarTo = '') =>
-    [...bookmarkKeys.all, 'list', view, collectionId, q, similarTo] as const,
+  list: (
+    q = '',
+    view: LibraryView = 'library',
+    collectionId = '',
+    similarTo = '',
+    mode: SearchMode = 'all',
+  ) => [...bookmarkKeys.all, 'list', view, collectionId, q, similarTo, mode] as const,
   duplicates: () => [...bookmarkKeys.all, 'duplicates'] as const,
 };
 
@@ -32,10 +38,11 @@ export function bookmarkListQuery(
   view: LibraryView = 'library',
   collectionId = '',
   similarTo = '',
+  mode: SearchMode = 'all',
 ) {
   const search = q.trim();
   return infiniteQueryOptions({
-    queryKey: bookmarkKeys.list(search, view, collectionId, similarTo),
+    queryKey: bookmarkKeys.list(search, view, collectionId, similarTo, mode),
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam, signal }): Promise<BookmarkListResponse> =>
       unwrap(
@@ -46,6 +53,8 @@ export function bookmarkListQuery(
               // A search covers library and catalog; the view only filters plain listings.
               ...(similarTo ? { similarTo } : search ? { q: search } : { view }),
               ...(!search && !similarTo && collectionId ? { collectionId } : {}),
+              // Where the words are looked for (ADR 0089).
+              ...(search && !similarTo && mode !== 'all' ? { mode } : {}),
             },
           },
           signal,

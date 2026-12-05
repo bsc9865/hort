@@ -15,7 +15,7 @@ import {
   type DbExecutor,
 } from '@hort/db';
 import { enqueueJob } from '@hort/jobs';
-import { isEmptyQuery, parseQuery } from '@hort/search';
+import { HIGHLIGHT_START, isEmptyQuery, parseQuery } from '@hort/search';
 import {
   bookmarkListQuerySchema,
   bookmarkListResponseSchema,
@@ -38,6 +38,7 @@ import {
   normalizeUrl,
   parseUserSettings,
   updateBookmarkRequestSchema,
+  type MatchKind,
 } from '@hort/shared';
 import type { AppEnv } from '../app.js';
 import { assetUrl } from '../assets/store.js';
@@ -55,7 +56,7 @@ import { setBookmarkTags } from '../bookmarks/tags.js';
 import { toApiBookmark } from '../bookmarks/serialize.js';
 import { AppError } from '../errors.js';
 import { searchBookmarks, type SearchHit } from '../search/execute.js';
-import { hybridSearch, similarBookmarks } from '../ai/search.js';
+import { hybridSearch, meaningSearch, similarBookmarks } from '../ai/search.js';
 import { userFeatures } from '../ai/settings.js';
 import { enqueueAiIndex } from '../ai/job.js';
 import { FetchFailedError, UrlNotAllowedError } from '../fetch/safe-fetch.js';
@@ -326,6 +327,36 @@ function enqueueMetadata(db: DbExecutor, bookmarkId: string, applyRules = false)
   );
 }
 
+/**
+ * How each hit was found (ADR 0089): by meaning only, in its own text (title, description –
+ * also tags, address and note, which have no marks), or only in the archived text.
+ */
+export function matchKinds(
+  ids: string[],
+  highlights: Record<
+    string,
+    { title: string | null; description: string | null; content?: string | null | undefined }
+  >,
+  byMeaning: Set<string>,
+): Record<string, MatchKind> {
+  const marked = (value: string | null | undefined) =>
+    typeof value === 'string' && value.includes(HIGHLIGHT_START);
+  const kinds: Record<string, MatchKind> = {};
+  for (const id of ids) {
+    const highlight = highlights[id];
+    if (byMeaning.has(id)) kinds[id] = 'meaning';
+    else if (
+      highlight &&
+      !marked(highlight.title) &&
+      !marked(highlight.description) &&
+      marked(highlight.content)
+    )
+      kinds[id] = 'content';
+    else kinds[id] = 'text';
+  }
+  return kinds;
+}
+
 export function bookmarkRoutes() {
   const previewLimiter = new RateLimiter(30, 60 * 1000);
   const router = new OpenAPIHono<AppEnv>();
@@ -418,7 +449,9 @@ export function bookmarkRoutes() {
   router.openapi(listBookmarksRoute, async (c) => {
     const user = requireUser(c);
     const { db, config, services } = c.var.deps;
-    const { cursor, limit, status, view, collectionId, q, similarTo } = c.req.valid('query');
+    const { cursor, limit, status, view, collectionId, q, similarTo, mode } = c.req.valid('query');
+    const started = performance.now();
+    const tookMs = () => Math.round(performance.now() - started);
     const ai = { db, config, cache: services.ai.cache };
     const semantic = userFeatures(db, config, user).semanticSearch;
     // Ranked results page by offset.
@@ -466,7 +499,42 @@ export function bookmarkRoutes() {
         : undefined;
     const parsed = parseQuery(smart ?? q ?? '');
     if (!isEmptyQuery(parsed)) {
-      const hybrid = semantic ? await hybridSearch(ai, user.id, parsed, { limit, offset }) : null;
+      // Search modes (ADR 0089): own text or archived text only, or meaning only.
+      if (mode === 'text' || mode === 'content') {
+        parsed.filters.push({
+          kind: 'archive',
+          value: mode === 'content' ? 'only' : 'no',
+          negated: false,
+        });
+      }
+      if (mode === 'meaning') {
+        const found = semantic ? await meaningSearch(ai, user.id, parsed, { limit, offset }) : null;
+        const ids = found?.ids ?? [];
+        const rows = rowsInOrder(ids);
+        const relations = loadRelations(
+          db,
+          user.id,
+          rows.map((row) => row.id),
+        );
+        return c.json(
+          {
+            items: rows.map((row) => toApiBookmark(row, relations.get(row.id))),
+            nextCursor:
+              found && offset + ids.length < found.total ? String(offset + ids.length) : null,
+            total: found?.total ?? 0,
+            highlights: {},
+            semantic: found !== null,
+            semanticIds: rows.map((row) => row.id),
+            matchKinds: Object.fromEntries(rows.map((row) => [row.id, 'meaning' as const])),
+            tookMs: tookMs(),
+          },
+          200,
+        );
+      }
+      const hybrid =
+        semantic && mode !== 'text' && mode !== 'content'
+          ? await hybridSearch(ai, user.id, parsed, { limit, offset })
+          : null;
       if (hybrid) {
         const rows = rowsInOrder(hybrid.hits.map((hit) => hit.id));
         const relations = loadRelations(
@@ -487,6 +555,12 @@ export function bookmarkRoutes() {
             highlights,
             semantic: true,
             semanticIds: hybrid.semanticIds,
+            matchKinds: matchKinds(
+              rows.map((row) => row.id),
+              highlights,
+              new Set(hybrid.semanticIds),
+            ),
+            tookMs: tookMs(),
           },
           200,
         );
@@ -509,6 +583,12 @@ export function bookmarkRoutes() {
           nextCursor: offset + hits.length < total ? String(offset + hits.length) : null,
           total,
           highlights,
+          matchKinds: matchKinds(
+            hits.map((hit) => hit.row.id),
+            highlights,
+            new Set(),
+          ),
+          tookMs: tookMs(),
         },
         200,
       );

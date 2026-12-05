@@ -1,5 +1,5 @@
 import { formatOperator } from '@hort/search';
-import type { CollectionSummary } from '@hort/shared';
+import { SEARCH_MODES, type CollectionSummary, type SearchMode } from '@hort/shared';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useCallback, useState } from 'react';
@@ -31,6 +31,8 @@ export const Route = createFileRoute('/_app/library')({
     collection: z.string().max(64).optional().catch(undefined),
     /** "Find similar" (ADR 0047): bookmarks close in meaning to this one. */
     similar: z.string().max(64).optional().catch(undefined),
+    /** Where the search looks for the words (ADR 0089); omitted: everywhere. */
+    mode: z.enum(['text', 'content', 'meaning']).optional().catch(undefined),
   }),
   component: LibraryPage,
 });
@@ -43,14 +45,22 @@ type Editing =
 function LibraryPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { q = '', view: viewParam, collection: collectionId, similar } = Route.useSearch();
+  const {
+    q = '',
+    view: viewParam,
+    collection: collectionId,
+    similar,
+    mode = 'all',
+  } = Route.useSearch();
   const similarTo = useQuery({ ...bookmarkQuery(similar ?? ''), enabled: similar !== undefined });
   const searching = q.trim() !== '';
   const view: LibraryView = viewParam ?? 'library';
   const retentionDays = useQuery({ ...settingsQuery, enabled: view === 'trash' || searching }).data
     ?.trashRetentionDays;
   const collections = useQuery(collectionsQuery);
-  const aiChat = useQuery(aiStatusQuery).data?.features.chat ?? false;
+  const aiFeatures = useQuery(aiStatusQuery).data?.features;
+  const aiChat = aiFeatures?.chat ?? false;
+  const byMeaning = aiFeatures?.semanticSearch ?? false;
   const current = collections.data?.find((c) => c.id === collectionId);
   // A smart list shows its saved search (ADR 0044); filters refine that search.
   const smartQuery = current?.smartQuery ?? null;
@@ -152,6 +162,19 @@ function LibraryPage() {
           <h1 className="text-3xl md:text-[1.875rem]">
             {searching ? t('search.resultsTitle') : current ? current.path : viewTitle}
           </h1>
+          {searching ? (
+            <SearchModes
+              mode={mode}
+              byMeaning={byMeaning}
+              onChange={(next) => {
+                void navigate({
+                  to: '/library',
+                  search: (prev) => ({ ...prev, mode: next === 'all' ? undefined : next }),
+                  replace: true,
+                });
+              }}
+            />
+          ) : null}
           {!searching && current ? (
             <div className="flex flex-wrap gap-2">
               <Button
@@ -329,6 +352,7 @@ function LibraryPage() {
             q={q}
             view={view}
             {...(collectionId ? { collectionId } : {})}
+            mode={searching ? mode : 'all'}
             layout={layout}
           />
         </div>
@@ -434,6 +458,37 @@ function LibraryPage() {
           />
         ) : null}
       </Dialog>
+    </div>
+  );
+}
+
+/** Where the search looks (docs/DESIGN.md, ADR 0089): everything, own text, full text, meaning. */
+function SearchModes({
+  mode,
+  byMeaning,
+  onChange,
+}: {
+  mode: SearchMode;
+  byMeaning: boolean;
+  onChange: (mode: SearchMode) => void;
+}) {
+  const { t } = useTranslation();
+  const modes = SEARCH_MODES.filter((each) => each !== 'meaning' || byMeaning);
+  return (
+    <div role="group" aria-label={t('search.modes.label')} className="flex flex-wrap gap-1.5">
+      {modes.map((each) => (
+        <button
+          key={each}
+          type="button"
+          aria-pressed={mode === each}
+          onClick={() => {
+            onChange(each);
+          }}
+          className="min-h-9 rounded-full border border-border bg-surface px-3.5 text-[0.8125rem] text-fg-secondary hover:bg-surface-muted aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:font-semibold aria-pressed:text-accent-ink"
+        >
+          {t(`search.modes.${each}`)}
+        </button>
+      ))}
     </div>
   );
 }

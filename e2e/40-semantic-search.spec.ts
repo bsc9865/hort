@@ -70,10 +70,17 @@ test('semantic search: set up the model server, find by meaning, find similar', 
   const results = page.getByRole('list', { name: 'Search results' });
   const cars = results.getByRole('listitem').filter({ hasText: 'Fast cars review' });
   await expect(cars).toBeVisible();
-  await expect(cars.getByText('by meaning')).toBeVisible();
+  await expect(cars.getByText('Meaning', { exact: true })).toBeVisible();
   await expect(
     results.getByRole('listitem').filter({ hasText: 'Vehicle maintenance guide' }),
   ).toBeVisible();
+  // Only by meaning (ADR 0089): the same hits, each marked as found by meaning.
+  await page
+    .getByRole('group', { name: 'Search in' })
+    .getByRole('button', { name: 'By meaning' })
+    .click();
+  await expect(page).toHaveURL(/mode=meaning/);
+  await expect(cars.getByText('Meaning', { exact: true })).toBeVisible();
   await expect(results.getByRole('listitem').filter({ hasText: 'Sourdough bread' })).toBeHidden();
   await expectNoA11yViolations(page);
 

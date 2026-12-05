@@ -219,6 +219,11 @@ Press <kbd>/</kbd> to jump to the search box. Hort searches titles, addresses, d
 notes, tags – and the full text of archived pages and uploaded PDFs. The beginning of a word is
 enough (`typ` finds "TypeScript"); umlauts and accents do not matter.
 
+Above the results, choose where to look: **Everything**, **Title & tags** (also address,
+description and note), **Full text** (archived pages and PDFs) or – with AI search switched on –
+**By meaning**. Each result says how it was found (**Title & tags**, **Full text** or
+**Meaning**), and the count shows how long the search took.
+
 Narrow it down with **operators** (combine as many as you like; put a `-` in front to exclude):
 
 | Operator                                | Finds                                                 |

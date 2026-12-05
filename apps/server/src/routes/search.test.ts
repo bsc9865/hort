@@ -263,3 +263,42 @@ describe('performance budget', () => {
     expect(p95).toBeLessThan(100);
   }, 120_000);
 });
+
+describe('search modes and how hits were found (ADR 0089)', () => {
+  it('tells title matches from archived-text matches and narrows to either', async () => {
+    const [handbook] = ctx.db
+      .select()
+      .from(bookmarks)
+      .where(eq(bookmarks.title, 'DARC Amateurfunk'))
+      .all();
+    // The page text (here: a file's text, searched like an archived page) mentions a word the
+    // title does not have.
+    ctx.db
+      .update(bookmarks)
+      .set({ fileText: 'All about zeppelins and airships' })
+      .where(eq(bookmarks.id, handbook?.id ?? ''))
+      .run();
+
+    const all = await search('zeppelins');
+    expect(all.items.map((b) => b.title)).toEqual(['DARC Amateurfunk']);
+    expect(all.matchKinds).toEqual({ [handbook?.id ?? '']: 'content' });
+    expect(all.tookMs).toBeGreaterThanOrEqual(0);
+
+    const rust = await search('rust');
+    const kinds = Object.values(rust.matchKinds ?? {});
+    expect(kinds.length).toBeGreaterThan(0);
+    expect(kinds.every((kind) => kind === 'text')).toBe(true);
+
+    expect((await search('zeppelins', '&mode=text')).items).toEqual([]);
+    expect((await search('zeppelins', '&mode=content')).items.map((b) => b.title)).toEqual([
+      'DARC Amateurfunk',
+    ]);
+    expect((await search('rust', '&mode=content')).items).toEqual([]);
+  });
+
+  it('finds nothing by meaning without semantic search', async () => {
+    const result = await search('rust', '&mode=meaning');
+    expect(result.items).toEqual([]);
+    expect(result.semantic).toBe(false);
+  });
+});

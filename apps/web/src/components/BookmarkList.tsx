@@ -4,7 +4,9 @@ import {
   tagKey,
   type Bookmark,
   type BookmarkListResponse,
+  type MatchKind,
   type SearchHighlight,
+  type SearchMode,
   type TagColor,
 } from '@hort/shared';
 import {
@@ -263,7 +265,8 @@ interface BookmarkItemProps {
   bookmark: Bookmark;
   highlight: SearchHighlight | undefined;
   /** Found by semantic search only (ADR 0047). */
-  byMeaning: boolean;
+  /** Searches: how this result was found (ADR 0089). */
+  matchKind?: MatchKind | undefined;
   /** Semantic search is on: offer "find similar". */
   canFindSimilar: boolean;
   onEdit: (bookmark: Bookmark) => void;
@@ -283,7 +286,7 @@ interface BookmarkItemProps {
 function BookmarkItem({
   bookmark,
   highlight,
-  byMeaning,
+  matchKind,
   canFindSimilar,
   onEdit,
   onTrash,
@@ -385,9 +388,12 @@ function BookmarkItem({
               {t('catalog.badge')}
             </span>
           ) : null}
-          {byMeaning ? (
-            <span className="ml-2 rounded-full bg-surface-muted px-2 py-0.5 align-middle text-[0.6875rem] font-semibold text-fg-secondary">
-              {t('ai.byMeaning')}
+          {matchKind ? (
+            // How the search found it (docs/DESIGN.md): own text, archived text or meaning.
+            <span
+              className={`ml-2 rounded-full px-2 py-0.5 align-middle text-[0.6875rem] font-semibold ${MATCH_TINT[matchKind]}`}
+            >
+              {t(`search.kinds.${matchKind}`)}
             </span>
           ) : null}
           <ArchiveBadge bookmark={bookmark} name={name} />
@@ -652,7 +658,16 @@ interface BookmarkListProps {
   layout?: Layout;
   /** Bookmarks similar in meaning to this one (ADR 0047). */
   similarTo?: string;
+  /** Where the search looks for the words (ADR 0089). */
+  mode?: SearchMode;
 }
+
+/** Hit kinds in the design's colors: petrol for own text, amber for full text, violet for meaning. */
+const MATCH_TINT: Record<MatchKind, string> = {
+  text: 'bg-accent-soft text-accent-ink',
+  content: 'bg-amber-soft text-amber-ink',
+  meaning: 'bg-ai-soft text-ai-ink',
+};
 
 export function BookmarkList({
   emptyText,
@@ -662,9 +677,10 @@ export function BookmarkList({
   retentionDays,
   layout = 'list',
   similarTo = '',
+  mode = 'all',
 }: BookmarkListProps) {
   const { t } = useTranslation();
-  const query = useInfiniteQuery(bookmarkListQuery(q, view, collectionId, similarTo));
+  const query = useInfiniteQuery(bookmarkListQuery(q, view, collectionId, similarTo, mode));
   const canFindSimilar = useQuery(aiStatusQuery).data?.features.semanticSearch ?? false;
   const queryClient = useQueryClient();
   // Older images get their main color measured once they are listed (ADR 0072).
@@ -848,10 +864,12 @@ export function BookmarkList({
   ) as Record<string, SearchHighlight>;
   const total = query.data.pages[0]?.total ?? null;
   const searching = q.trim() !== '' && similarTo === '';
-  // Found by meaning only (shown with a badge); not for "find similar", where all are.
-  const byMeaning = new Set(
-    similarTo === '' ? query.data.pages.flatMap((page) => page.semanticIds ?? []) : [],
-  );
+  // How each search result was found (ADR 0089); not for "find similar", where all are.
+  const matchKinds = Object.assign(
+    {},
+    ...(similarTo === '' ? query.data.pages.map((page) => page.matchKinds ?? {}) : []),
+  ) as Record<string, MatchKind>;
+  const tookMs = query.data.pages[0]?.tookMs;
   // Only listed bookmarks count (the selection survives paging, but not a new query).
   const selectedIds = items.filter((b) => selected.has(b.id)).map((b) => b.id);
 
@@ -906,6 +924,7 @@ export function BookmarkList({
         // Announced politely, so screen reader users hear how many results their typing found.
         <p role="status" className="text-sm text-muted">
           {t('search.count', { count: total ?? items.length })}
+          {tookMs === undefined ? null : ` · ${t('search.took', { ms: tookMs })}`}
         </p>
       ) : null}
       {items.length === 0 ? (
@@ -926,7 +945,7 @@ export function BookmarkList({
             key={bookmark.id}
             bookmark={bookmark}
             highlight={highlights[bookmark.id]}
-            byMeaning={byMeaning.has(bookmark.id)}
+            matchKind={matchKinds[bookmark.id]}
             canFindSimilar={canFindSimilar}
             onEdit={setEditing}
             onTrash={onTrash}

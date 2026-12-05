@@ -227,6 +227,11 @@ Gib einem Lesezeichen ein **Erinnerungsdatum**, und es taucht an diesem Tag unte
 Tags – und den Volltext archivierter Seiten und hochgeladener PDFs. Der Wortanfang genügt
 (`typ` findet „TypeScript“); Umlaute und Akzente spielen keine Rolle.
 
+Über den Treffern wählst du, wo gesucht wird: **Alles**, **Titel & Tags** (auch Adresse,
+Beschreibung und Notiz), **Volltext** (archivierte Seiten und PDFs) oder – mit eingeschalteter
+KI-Suche – **Nach Bedeutung**. An jedem Treffer steht, wie er gefunden wurde (**Titel & Tags**,
+**Volltext** oder **Bedeutung**), und die Trefferzahl zeigt, wie lange die Suche gedauert hat.
+
 Mit **Operatoren** grenzt du ein (beliebig kombinierbar; ein `-` davor schließt aus):
 
 | Operator                                | Findet                                                       |

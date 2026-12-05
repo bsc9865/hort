@@ -1219,6 +1219,21 @@
             "items": {
               "type": "string"
             }
+          },
+          "matchKinds": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "text",
+                "content",
+                "meaning"
+              ]
+            }
+          },
+          "tookMs": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
@@ -8748,6 +8763,20 @@
             },
             "required": false,
             "name": "similarTo",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "text",
+                "content",
+                "meaning"
+              ]
+            },
+            "required": false,
+            "name": "mode",
             "in": "query"
           }
         ],

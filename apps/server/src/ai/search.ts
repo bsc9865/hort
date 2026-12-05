@@ -120,3 +120,41 @@ export function similarBookmarks(
     total: near.length,
   };
 }
+
+/**
+ * Only what is close in meaning to the words (search mode "meaning", ADR 0089); filters and
+ * excluded words apply. Null when semantic search cannot run (no index, provider unreachable).
+ */
+export async function meaningSearch(
+  deps: AiSearchDeps,
+  userId: string,
+  query: ParsedQuery,
+  page: { limit: number; offset: number },
+): Promise<{ ids: string[]; total: number } | null> {
+  const { db, config, cache } = deps;
+  const words = query.terms
+    .filter((term) => !term.negated)
+    .map((term) => term.value)
+    .join(' ');
+  const provider = activeProvider(db, config);
+  if (!provider || words === '') return null;
+  const matrix = cache.matrix(db, userId, provider.embeddingModel);
+  if (matrix.size === 0) return null;
+  let vector: Float32Array;
+  try {
+    vector = await cache.queryVector(provider, providerPost(QUERY_TIMEOUT_MS), words);
+  } catch {
+    return null;
+  }
+  const allowed = new Set(
+    matchingBookmarkIds(db, userId, {
+      terms: query.terms.filter((term) => term.negated),
+      filters: query.filters,
+    }),
+  );
+  const near = matrix.nearest(vector, SIMILAR_MAX, { allowed, minScore: MIN_SCORE });
+  return {
+    ids: near.slice(page.offset, page.offset + page.limit).map((hit) => hit.id),
+    total: near.length,
+  };
+}

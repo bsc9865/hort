@@ -189,6 +189,15 @@ export const BOOKMARK_PAGE_SIZE_MAX = 100;
 
 export const SEARCH_QUERY_MAX = 1000;
 
+export const SEARCH_MODES = ['all', 'text', 'content', 'meaning'] as const;
+export const searchModeSchema = z.enum(SEARCH_MODES);
+export type SearchMode = z.infer<typeof searchModeSchema>;
+
+/** How a search hit was found: in its own text, in the archived page, or by meaning. */
+export const MATCH_KINDS = ['text', 'content', 'meaning'] as const;
+export const matchKindSchema = z.enum(MATCH_KINDS);
+export type MatchKind = z.infer<typeof matchKindSchema>;
+
 export const bookmarkListQuerySchema = z.object({
   /** Opaque: pass `nextCursor` of the previous page. */
   cursor: z.string().optional(),
@@ -216,6 +225,12 @@ export const bookmarkListQuerySchema = z.object({
    * 0047; empty while the bookmark is not indexed yet). Takes precedence over everything else.
    */
   similarTo: z.string().max(64).optional(),
+  /**
+   * Where the words of `q` are looked for: `all` (default), `text` (title, tags, address,
+   * description, note), `content` (archived page and file text) or `meaning` (semantic search
+   * only; empty without it).
+   */
+  mode: searchModeSchema.optional(),
 });
 export type BookmarkListQuery = z.infer<typeof bookmarkListQuerySchema>;
 
@@ -242,6 +257,10 @@ export const bookmarkListResponseSchema = z
      */
     semantic: z.boolean().optional(),
     semanticIds: z.array(z.string()).optional(),
+    /** Searches with text: how each result was found (docs/DESIGN.md, ADR 0089). */
+    matchKinds: z.record(z.string(), matchKindSchema).optional(),
+    /** Searches: how long the search took on the server, in milliseconds. */
+    tookMs: z.number().int().nonnegative().optional(),
   })
   .meta({ id: 'BookmarkList' });
 export type BookmarkListResponse = z.infer<typeof bookmarkListResponseSchema>;

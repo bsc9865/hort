@@ -1162,6 +1162,7 @@ export interface paths {
                     collectionId?: string;
                     q?: string;
                     similarTo?: string;
+                    mode?: "all" | "text" | "content" | "meaning";
                 };
                 header?: never;
                 path?: never;
@@ -10095,6 +10096,10 @@ export interface components {
             };
             semantic?: boolean;
             semanticIds?: string[];
+            matchKinds?: {
+                [key: string]: "text" | "content" | "meaning";
+            };
+            tookMs?: number;
         };
         DuplicateListResponse: {
             groups: components["schemas"]["DuplicateGroup"][];

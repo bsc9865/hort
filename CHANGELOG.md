@@ -6,6 +6,12 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Added
+
+- Search modes above the results – **Everything**, **Title & tags**, **Full text** and **By
+  meaning** – and a badge on every result that tells how it was found; the result count shows
+  how long the search took. The API has `mode`, `matchKinds` and `tookMs`.
+
 ## [1.4.0] – 2026-12-05
 
 ### Changed

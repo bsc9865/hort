@@ -34,12 +34,18 @@ test.beforeEach(async ({ request, page }) => {
 
 const searchBox = (page: Page) => page.getByRole('searchbox', { name: 'Search bookmarks' });
 const results = (page: Page) => page.getByRole('list', { name: 'Search results' });
+const item_ = (page: Page) => results(page).getByRole('listitem').first();
 
 test('typing shows ranked, highlighted results and keeps focus', async ({ page }) => {
   await searchBox(page).fill('quok');
   await expect(page).toHaveURL(/\/library\?q=quok$/);
   await expect(page.getByRole('heading', { name: 'Search results' })).toBeVisible();
-  await expect(page.getByRole('status').filter({ hasText: 'match' })).toHaveText('1 match');
+  // The count, and how long the server took (docs/DESIGN.md).
+  await expect(page.getByRole('status').filter({ hasText: 'match' })).toHaveText(
+    /^1 match · \d+ ms$/,
+  );
+  // How it was found: in its own title.
+  await expect(item_(page).getByText('Title & tags', { exact: true })).toBeVisible();
   const item = results(page).getByRole('listitem').first();
   await expect(item.getByRole('link', { name: /^Quokka Zoo Guide/ })).toBeVisible();
   await expect(item.locator('mark').first()).toHaveText('Quokka');
@@ -96,4 +102,25 @@ test('search results are accessible', async ({ page }) => {
   await expect(results(page)).toBeVisible();
   await page.getByText('Search syntax').click();
   await expectNoA11yViolations(page);
+});
+
+test('search modes narrow where the words are looked for', async ({ page }) => {
+  await searchBox(page).fill('quokka');
+  const modes = page.getByRole('group', { name: 'Search in' });
+  await expect(modes.getByRole('button', { name: 'Everything' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(results(page).getByRole('link', { name: /^Quokka Zoo Guide/ })).toBeVisible();
+
+  // The word is in the title, not in an archived page.
+  await modes.getByRole('button', { name: 'Full text' }).click();
+  await expect(page).toHaveURL(/mode=content/);
+  await expect(page.getByText('No bookmarks match “quokka”.')).toBeVisible();
+  await expectNoA11yViolations(page);
+
+  await modes.getByRole('button', { name: 'Title & tags' }).click();
+  await expect(results(page).getByRole('link', { name: /^Quokka Zoo Guide/ })).toBeVisible();
+  await modes.getByRole('button', { name: 'Everything' }).click();
+  await expect(page).not.toHaveURL(/mode=/);
 });

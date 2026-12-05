@@ -381,7 +381,20 @@
     "helpType": "type:link · type:note · type:pdf (Art des Lesezeichens)",
     "helpArchive": "archive:only (Wörter nur in archivierten Seiten) · archive:no (überall sonst)",
     "fromArchive": "In der archivierten Seite:",
-    "helpUsage": "opened:30d · -opened:6m (seit 6 Monaten nicht geöffnet) · opens:5 · is:unopened"
+    "helpUsage": "opened:30d · -opened:6m (seit 6 Monaten nicht geöffnet) · opens:5 · is:unopened",
+    "kinds": {
+      "text": "Titel & Tags",
+      "content": "Volltext",
+      "meaning": "Bedeutung"
+    },
+    "took": "{{ms}} ms",
+    "modes": {
+      "label": "Suchen in",
+      "all": "Alles",
+      "text": "Titel & Tags",
+      "content": "Volltext",
+      "meaning": "Nach Bedeutung"
+    }
   },
   "catalog": {
     "viewsLabel": "Ansichten der Bibliothek",

@@ -38,6 +38,15 @@ Searched fields, in order of weight: title, tags, URL, description, note, and th
 archived page (first 200,000 characters). Results that match only in the archived text show an
 excerpt around the match.
 
+## Search modes
+
+`GET /api/bookmarks?q=…&mode=…` (and the buttons above the results) choose where the words are
+looked for: `all` (default), `text` (title, tags, address, description, note – like
+`archive:no`), `content` (archived page and file text only – like `archive:only`) or `meaning`
+(semantic search only, ADR 0047; empty without it). Each answer lists `matchKinds` – `text`,
+`content` or `meaning` per result – and `tookMs`, the time the server needed
+([ADR 0089](adr/0089-search-modes.md)).
+
 ## Details
 
 - Accents and umlauts are folded: `cafe` finds _Café_, `uber` finds _über_. **Exception:** `ß`
