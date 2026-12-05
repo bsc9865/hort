@@ -75,9 +75,11 @@ pub fn user_agent() -> String {
         "macos" => "macOS",
         "windows" => "Windows",
         "linux" => "Linux",
+        "ios" => "iOS",
         other => other,
     };
-    format!("Hort Desktop/{} ({os})", env!("CARGO_PKG_VERSION"))
+    let app = if cfg!(mobile) { "Hort" } else { "Hort Desktop" };
+    format!("{app}/{} ({os})", env!("CARGO_PKG_VERSION"))
 }
 
 pub async fn handle<R: Runtime>(

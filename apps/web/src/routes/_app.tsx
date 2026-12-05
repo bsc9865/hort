@@ -73,7 +73,8 @@ function AppLayout() {
 
   return (
     <div className="min-h-screen">
-      <header className="border-b border-border">
+      {/* Below the iPhone status bar (iPhone app, PWA on the home screen). */}
+      <header className="border-b border-border pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2 md:flex-wrap md:gap-4 md:py-3">
           <Link to="/" className="text-lg font-bold tracking-tight">
             {t('app.name')}

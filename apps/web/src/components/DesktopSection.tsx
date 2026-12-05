@@ -56,7 +56,7 @@ function DesktopSettings() {
   }, [queryClient]);
 
   if (!info.data) return null;
-  const { serverUrl, shortcut, defaultShortcut, autostart, version } = info.data;
+  const { serverUrl, shortcut, defaultShortcut, autostart, version, mobile } = info.data;
 
   const saveShortcut = (next: string | null) => {
     setError(null);
@@ -94,7 +94,7 @@ function DesktopSettings() {
       className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-6"
     >
       <h2 id="desktop-title" className="text-lg font-semibold">
-        {t('desktop.settings.title')}
+        {mobile ? t('desktop.settings.titleMobile') : t('desktop.settings.title')}
       </h2>
       <div className="flex flex-col gap-1 text-sm">
         <span className="font-medium">{t('desktop.settings.server')}</span>
@@ -105,64 +105,69 @@ function DesktopSettings() {
           </Link>
         </span>
       </div>
-      <div className="flex flex-col gap-2 text-sm">
-        <span id="desktop-shortcut" className="font-medium">
-          {t('desktop.settings.shortcut')}
-        </span>
-        <p className="text-muted">{t('desktop.settings.shortcutHint')}</p>
-        <div className="flex flex-wrap items-center gap-3">
-          <kbd className="rounded border border-border bg-bg px-2 py-1 font-mono">
-            {formatAccelerator(shortcut, apple, t('desktop.settings.ctrlKey'))}
-          </kbd>
-          <Button
-            variant="secondary"
-            aria-describedby="desktop-shortcut"
-            onClick={() => {
-              setError(null);
-              setRecording(true);
-            }}
-            onKeyDown={recording ? onRecordKey : undefined}
-            onBlur={() => {
-              setRecording(false);
-            }}
-          >
-            {recording
-              ? t('desktop.settings.shortcutRecording')
-              : t('desktop.settings.shortcutChange')}
-          </Button>
-          {shortcut !== defaultShortcut ? (
-            <Button
-              variant="ghost"
-              onClick={() => {
-                saveShortcut(null);
+      {/* Computers only: the iPhone app has no hotkey, autostart or self-updates (ADR 0087). */}
+      {mobile ? null : (
+        <>
+          <div className="flex flex-col gap-2 text-sm">
+            <span id="desktop-shortcut" className="font-medium">
+              {t('desktop.settings.shortcut')}
+            </span>
+            <p className="text-muted">{t('desktop.settings.shortcutHint')}</p>
+            <div className="flex flex-wrap items-center gap-3">
+              <kbd className="rounded border border-border bg-bg px-2 py-1 font-mono">
+                {formatAccelerator(shortcut, apple, t('desktop.settings.ctrlKey'))}
+              </kbd>
+              <Button
+                variant="secondary"
+                aria-describedby="desktop-shortcut"
+                onClick={() => {
+                  setError(null);
+                  setRecording(true);
+                }}
+                onKeyDown={recording ? onRecordKey : undefined}
+                onBlur={() => {
+                  setRecording(false);
+                }}
+              >
+                {recording
+                  ? t('desktop.settings.shortcutRecording')
+                  : t('desktop.settings.shortcutChange')}
+              </Button>
+              {shortcut !== defaultShortcut ? (
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    saveShortcut(null);
+                  }}
+                >
+                  {t('desktop.settings.shortcutReset')}
+                </Button>
+              ) : null}
+            </div>
+            {error ? (
+              <p role="alert" className="text-danger">
+                {error}
+              </p>
+            ) : null}
+          </div>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={autostart}
+              onChange={(event) => {
+                desktop.setAutostart(event.target.checked).then(
+                  () => queryClient.invalidateQueries({ queryKey: infoKey }),
+                  () => {
+                    setError(t('desktop.settings.autostartFailed'));
+                  },
+                );
               }}
-            >
-              {t('desktop.settings.shortcutReset')}
-            </Button>
-          ) : null}
-        </div>
-        {error ? (
-          <p role="alert" className="text-danger">
-            {error}
-          </p>
-        ) : null}
-      </div>
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          checked={autostart}
-          onChange={(event) => {
-            desktop.setAutostart(event.target.checked).then(
-              () => queryClient.invalidateQueries({ queryKey: infoKey }),
-              () => {
-                setError(t('desktop.settings.autostartFailed'));
-              },
-            );
-          }}
-        />
-        {t('desktop.settings.autostart')}
-      </label>
-      <UpdateSettings />
+            />
+            {t('desktop.settings.autostart')}
+          </label>
+          <UpdateSettings />
+        </>
+      )}
       <p className="text-xs text-muted">{t('desktop.settings.version', { version })}</p>
     </section>
   );

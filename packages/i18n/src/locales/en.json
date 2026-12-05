@@ -1964,7 +1964,8 @@
       "autostart": "Start Hort when I log in (in the background)",
       "autostartFailed": "Autostart could not be changed.",
       "version": "Hort Desktop {{version}}",
-      "ctrlKey": "Ctrl"
+      "ctrlKey": "Ctrl",
+      "titleMobile": "App"
     },
     "update": {
       "ask": "Should Hort look for new versions of the app by itself? It then asks GitHub once a day for the newest version; GitHub sees your IP address, as with any website.",

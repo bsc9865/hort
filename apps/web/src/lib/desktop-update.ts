@@ -66,7 +66,8 @@ function isUpdateInfo(value: unknown): value is UpdateInfo {
 /** Called once at the start of the main window. */
 export function watchDesktopUpdates(): void {
   void desktopInfo().then((info) => {
-    set({ autoCheck: info.updateCheck, ready: true });
+    // Phones get updates through the store (ADR 0087).
+    set({ autoCheck: info.updateCheck, ready: !info.mobile });
   });
   void desktop.listen('hort://update-available', (payload) => {
     if (isUpdateInfo(payload)) set({ available: payload, upToDate: false });

@@ -26,15 +26,20 @@ export const Route = createFileRoute('/login')({
     }
     const status = await context.queryClient.query({ ...authStatusQuery, staleTime: 'static' });
     if (status.setupRequired) throw redirect({ to: '/register' });
-    const server = isDesktop ? (await desktopInfo()).serverUrl : null;
-    return { status, server };
+    const info = isDesktop ? await desktopInfo() : null;
+    // The iPhone app signs in with the password for now (browser sign-in follows, ADR 0087).
+    return {
+      status,
+      server: info?.serverUrl ?? null,
+      browserSignIn: info !== null && !info.mobile,
+    };
   },
   component: LoginPage,
 });
 
 function LoginPage() {
   const { t } = useTranslation();
-  const { status, server } = Route.useRouteContext();
+  const { status, server, browserSignIn } = Route.useRouteContext();
   const search = Route.useSearch();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -52,7 +57,7 @@ function LoginPage() {
           {t(`sso.errors.${search.sso}`)}
         </p>
       ) : null}
-      {isDesktop ? (
+      {browserSignIn ? (
         // The provider's pages run in the browser; the app gets the session from there.
         <>
           <BrowserSignIn

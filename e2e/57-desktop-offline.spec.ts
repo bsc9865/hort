@@ -36,6 +36,7 @@ function desktopBridge() {
             autostart: false,
             version: '9.9.9',
             updateCheck: false,
+            mobile: false,
           });
         case 'cache_get':
           return Promise.resolve(store.get(String(args.key)) ?? null);

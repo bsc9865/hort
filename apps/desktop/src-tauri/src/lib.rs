@@ -1,30 +1,39 @@
 //! Hort desktop app (ADR 0083): the bundled web app in its own window, `/api` passed on to the
 //! user's Hort server, a global quick-find hotkey and a tray icon. No data of its own beyond a
-//! cache – the server stays the only store.
+//! cache – the server stays the only store. The same code is the iPhone app (ADR 0087), without
+//! what only computers have: tray, hotkey and quick-find window, autostart and self-updates.
 
 mod loopback;
 mod proxy;
 mod store;
+#[cfg(desktop)]
+mod update;
+#[cfg(mobile)]
+#[path = "update_mobile.rs"]
 mod update;
 
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::time::Duration;
 use store::{normalize_server_url, Store, DEFAULT_SHORTCUT};
+#[cfg(desktop)]
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
+#[cfg(desktop)]
 use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 use tauri::webview::{DownloadEvent, NewWindowResponse};
-use tauri::{
-    AppHandle, Emitter, Manager, Runtime, State, Url, WebviewUrl, WebviewWindow,
-    WebviewWindowBuilder, WindowEvent,
-};
+use tauri::{AppHandle, Emitter, Manager, Runtime, State, Url, WebviewUrl, WebviewWindowBuilder};
+#[cfg(desktop)]
+use tauri::{WebviewWindow, WindowEvent};
+#[cfg(desktop)]
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt as _};
+#[cfg(desktop)]
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 use tauri_plugin_opener::OpenerExt;
 
 const MAIN: &str = "main";
 const QUICK: &str = "quick";
 const SCHEME: &str = "hort";
+#[cfg(desktop)]
 const HIDDEN_ARG: &str = "--hidden";
 
 /// Where the bundled web app lives (differs per platform, see Tauri's custom protocols).
@@ -46,19 +55,25 @@ fn is_app_url(url: &Url) -> bool {
 
 struct Http(reqwest::Client);
 
+#[cfg(desktop)]
 #[derive(Default)]
 struct Tray(std::sync::Mutex<Option<TrayIcon>>);
 
 // ---- windows ------------------------------------------------------------------------------
 
 fn show_main<R: Runtime>(app: &AppHandle<R>) {
+    #[cfg(desktop)]
     if let Some(window) = app.get_webview_window(MAIN) {
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
     }
+    // A phone shows the app's only window anyway.
+    #[cfg(mobile)]
+    let _ = app;
 }
 
+#[cfg(desktop)]
 fn toggle_quick<R: Runtime>(app: &AppHandle<R>) {
     let Some(window) = app.get_webview_window(QUICK) else {
         return;
@@ -157,6 +172,7 @@ fn unique_path(dir: &std::path::Path, name: &str) -> PathBuf {
         .expect("free file name")
 }
 
+#[cfg(desktop)]
 fn create_windows<R: Runtime>(app: &AppHandle<R>, hidden: bool) -> tauri::Result<()> {
     let main = build_window(app, MAIN, "/")?
         .title("Hort")
@@ -197,11 +213,18 @@ fn create_windows<R: Runtime>(app: &AppHandle<R>, hidden: bool) -> tauri::Result
     Ok(())
 }
 
+#[cfg(mobile)]
+fn create_windows<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
+    build_window(app, MAIN, "/")?.build()?;
+    Ok(())
+}
+
 // ---- tray ---------------------------------------------------------------------------------
 
 /// Menu texts come from the web app, which has the translations (packages/i18n).
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(mobile, allow(dead_code))]
 struct Labels {
     open: String,
     quick_find: String,
@@ -209,6 +232,7 @@ struct Labels {
     quit: String,
 }
 
+#[cfg(desktop)]
 fn tray_menu<R: Runtime>(app: &AppHandle<R>, labels: &Labels) -> tauri::Result<Menu<R>> {
     let autostart = app.autolaunch().is_enabled().unwrap_or(false);
     Menu::with_items(
@@ -231,6 +255,7 @@ fn tray_menu<R: Runtime>(app: &AppHandle<R>, labels: &Labels) -> tauri::Result<M
     )
 }
 
+#[cfg(desktop)]
 fn set_tray(app: &AppHandle, labels: &Labels) -> tauri::Result<()> {
     let menu = tray_menu(app, labels)?;
     let state = app.state::<Tray>();
@@ -291,8 +316,19 @@ struct DesktopInfo {
     default_shortcut: &'static str,
     autostart: bool,
     version: &'static str,
+    /// The iPhone app: no hotkey, tray, autostart or self-updates (ADR 0087).
+    mobile: bool,
     /// `None` until the user has answered whether the app may look for updates.
     update_check: Option<bool>,
+}
+
+#[cfg(desktop)]
+fn autostart_enabled(app: &AppHandle) -> bool {
+    app.autolaunch().is_enabled().unwrap_or(false)
+}
+#[cfg(mobile)]
+fn autostart_enabled(_app: &AppHandle) -> bool {
+    false
 }
 
 #[tauri::command]
@@ -302,8 +338,9 @@ fn desktop_info(app: AppHandle, store: State<'_, Store>) -> DesktopInfo {
         shortcut: settings.shortcut().to_string(),
         server_url: settings.server_url.clone(),
         default_shortcut: DEFAULT_SHORTCUT,
-        autostart: app.autolaunch().is_enabled().unwrap_or(false),
+        autostart: autostart_enabled(&app),
         version: env!("CARGO_PKG_VERSION"),
+        mobile: cfg!(mobile),
         update_check: settings.update_check,
     }
 }
@@ -342,6 +379,7 @@ async fn set_server(
 }
 
 /// Changes the global hotkey; `None` restores the default. The old one stays on failure.
+#[cfg(desktop)]
 #[tauri::command]
 fn set_shortcut(
     app: AppHandle,
@@ -362,6 +400,14 @@ fn set_shortcut(
     Ok(next)
 }
 
+#[cfg(mobile)]
+#[tauri::command]
+fn set_shortcut(shortcut: Option<String>) -> Result<String, String> {
+    let _ = shortcut;
+    Err("unsupported".into())
+}
+
+#[cfg(desktop)]
 #[tauri::command]
 fn set_autostart(app: AppHandle, enabled: bool) -> Result<bool, String> {
     let launcher = app.autolaunch();
@@ -374,9 +420,22 @@ fn set_autostart(app: AppHandle, enabled: bool) -> Result<bool, String> {
     Ok(launcher.is_enabled().unwrap_or(enabled))
 }
 
+#[cfg(mobile)]
+#[tauri::command]
+fn set_autostart(enabled: bool) -> Result<bool, String> {
+    let _ = enabled;
+    Err("unsupported".into())
+}
+
 #[tauri::command]
 fn set_labels(app: AppHandle, labels: Labels) -> Result<(), String> {
-    set_tray(&app, &labels).map_err(|e| e.to_string())
+    #[cfg(desktop)]
+    return set_tray(&app, &labels).map_err(|e| e.to_string());
+    #[cfg(mobile)]
+    {
+        let _ = (app, labels);
+        Ok(())
+    }
 }
 
 #[tauri::command]
@@ -486,6 +545,7 @@ fn debug_log(level: String, text: String) {
 
 // ---- start --------------------------------------------------------------------------------
 
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let client = reqwest::Client::builder()
         .user_agent(proxy::user_agent())
@@ -497,27 +557,9 @@ pub fn run() {
         .expect("HTTP client");
     let protocol_client = client.clone();
 
-    let app = tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            show_main(app)
-        }))
-        .plugin(tauri_plugin_autostart::init(
-            MacosLauncher::LaunchAgent,
-            Some(vec![HIDDEN_ARG]),
-        ))
+    let builder = desktop_plugins(tauri::Builder::default())
         .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
-        .plugin(
-            tauri_plugin_global_shortcut::Builder::new()
-                .with_handler(|app, _shortcut, event| {
-                    if event.state() == ShortcutState::Pressed {
-                        toggle_quick(app);
-                    }
-                })
-                .build(),
-        )
         .manage(Http(client))
-        .manage(Tray::default())
         .manage(proxy::Reachability::default())
         .manage(update::Pending::default())
         .register_asynchronous_uri_scheme_protocol(SCHEME, move |ctx, request, responder| {
@@ -531,19 +573,55 @@ pub fn run() {
             let handle = app.handle();
             let paths = handle.path();
             app.manage(Store::load(paths.app_config_dir()?, paths.app_cache_dir()?));
-            let shortcut = app.state::<Store>().settings().shortcut().to_string();
-            if let Err(error) = handle.global_shortcut().register(shortcut.as_str()) {
-                eprintln!("Could not register the hotkey {shortcut}: {error}");
+            #[cfg(desktop)]
+            {
+                let shortcut = app.state::<Store>().settings().shortcut().to_string();
+                if let Err(error) = handle.global_shortcut().register(shortcut.as_str()) {
+                    eprintln!("Could not register the hotkey {shortcut}: {error}");
+                }
+                let hidden = std::env::args().any(|arg| arg == HIDDEN_ARG);
+                create_windows(handle, hidden)?;
             }
-            let hidden = std::env::args().any(|arg| arg == HIDDEN_ARG);
-            create_windows(handle, hidden)?;
+            #[cfg(mobile)]
+            create_windows(handle)?;
             update::start_background(handle.clone());
             Ok(())
-        })
+        });
+    let app = builder
         .invoke_handler(handlers())
         .build(tauri::generate_context!())
         .expect("error while building Hort");
     run_app(app);
+}
+
+/// What only computers have: one running copy, autostart, self-updates, the global hotkey and
+/// the tray.
+#[cfg(desktop)]
+fn desktop_plugins(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
+    builder
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            show_main(app)
+        }))
+        .plugin(tauri_plugin_autostart::init(
+            MacosLauncher::LaunchAgent,
+            Some(vec![HIDDEN_ARG]),
+        ))
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(
+            tauri_plugin_global_shortcut::Builder::new()
+                .with_handler(|app, _shortcut, event| {
+                    if event.state() == ShortcutState::Pressed {
+                        toggle_quick(app);
+                    }
+                })
+                .build(),
+        )
+        .manage(Tray::default())
+}
+
+#[cfg(mobile)]
+fn desktop_plugins(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
+    builder
 }
 
 #[cfg(debug_assertions)]

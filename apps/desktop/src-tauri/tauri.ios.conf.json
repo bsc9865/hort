@@ -1,0 +1,11 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "identifier": "io.github.bsc9865.hort",
+  "version": "../package.json",
+  "bundle": {
+    "iOS": {
+      "developmentTeam": "GXNL9Q8Z5H",
+      "minimumSystemVersion": "16.0"
+    }
+  }
+}

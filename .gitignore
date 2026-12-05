@@ -35,4 +35,5 @@ temp/
 
 # Desktop app (Tauri / Rust) build output
 apps/desktop/src-tauri/target/
-apps/desktop/src-tauri/gen/
+# The Xcode project (gen/apple) is committed (ADR 0087); its build output has its own .gitignore.
+apps/desktop/src-tauri/gen/schemas/

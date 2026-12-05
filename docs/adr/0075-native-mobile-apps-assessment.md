@@ -1,6 +1,6 @@
 # 0075 – Assessment: native mobile apps
 
-- Status: proposed (not implemented)
+- Status: superseded for iOS by [ADR 0087](0087-iphone-app.md)
 - Date: 2026-11-29
 
 ## Context

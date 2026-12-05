@@ -21,6 +21,8 @@ export interface DesktopInfo {
   version: string;
   /** `null` until the user has answered whether the app may look for updates (ADR 0085). */
   updateCheck: boolean | null;
+  /** The iPhone app (ADR 0087): no hotkey, tray, autostart, self-updates or browser sign-in yet. */
+  mobile: boolean;
 }
 
 /** A newer version of the desktop app (ADR 0085). */
@@ -249,8 +251,10 @@ export function signedInPage(title: string, text: string): string {
 </head><body><main><h1>${escape(title)}</h1><p>${escape(text)}</p></main></body></html>`;
 }
 
-export function deviceName(): string {
-  const agent = navigator.userAgent;
+/** How the app's session is named in the list of sign-ins (an iPhone's agent mentions "Mac"). */
+export function deviceName(agent = navigator.userAgent): string {
+  if (agent.includes('iPhone')) return 'Hort (iPhone)';
+  if (agent.includes('iPad')) return 'Hort (iPad)';
   const os = agent.includes('Mac') ? 'macOS' : agent.includes('Win') ? 'Windows' : 'Linux';
   return `Hort Desktop (${os})`;
 }

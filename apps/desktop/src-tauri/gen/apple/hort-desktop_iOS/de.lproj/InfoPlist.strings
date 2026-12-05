@@ -1,0 +1,2 @@
+/* Permission text for the local network (ADR 0087). */
+"NSLocalNetworkUsageDescription" = "Hort verbindet sich mit deinem Hort-Server, der auch in deinem Heimnetz stehen kann.";

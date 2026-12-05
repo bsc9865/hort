@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acceleratorFromEvent, formatAccelerator, signedInPage } from './desktop.js';
+import { acceleratorFromEvent, deviceName, formatAccelerator, signedInPage } from './desktop.js';
 
 const press = (
   code: string,
@@ -47,5 +47,17 @@ describe('browser sign-in page', () => {
     expect(page).toContain('Done &#60;b&#62;');
     expect(page).toContain('Close &#34;this&#34;');
     expect(page).not.toContain('<b>');
+  });
+});
+
+describe('deviceName', () => {
+  it('names the session after the device', () => {
+    expect(
+      deviceName('Mozilla/5.0 (iPhone; CPU iPhone OS 27_2 like Mac OS X) AppleWebKit/605.1.15'),
+    ).toBe('Hort (iPhone)');
+    expect(deviceName('Mozilla/5.0 (Macintosh; Intel Mac OS X 15_0) AppleWebKit/605.1.15')).toBe(
+      'Hort Desktop (macOS)',
+    );
+    expect(deviceName('Mozilla/5.0 (Windows NT 10.0; Win64; x64)')).toBe('Hort Desktop (Windows)');
   });
 });
