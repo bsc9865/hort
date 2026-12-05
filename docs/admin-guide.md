@@ -64,14 +64,10 @@ Tested setup: DSM 7.2 with **Container Manager**, home network plus VPN. A ready
 2. Make it writable for the container user (uid 1000) once: **Control Panel → Task Scheduler →
    Create → Triggered task → User-defined script**, user `root`, with
    `chown -R 1000:1000 /volume1/docker/hort/data`; save and **Run** it once.
-3. As long as the image is private, sign in to the GitHub Container Registry once: create a
-   GitHub token (classic) with the scope `read:packages`, then run a second task as `root`:
-   `echo <token> | docker login ghcr.io -u <GitHub user> --password-stdin`. Delete that task
-   afterwards – it contains the token.
-4. **Container Manager → Project → Create**: name `hort`, path `/volume1/docker/hort`, source
+3. **Container Manager → Project → Create**: name `hort`, path `/volume1/docker/hort`, source
    "Create docker-compose.yml", paste the file, finish. Open `http://<NAS-IP>:3000` and create
    the first account.
-5. Updates: **Container Manager → Image** → `ghcr.io/bsc9865/hort` → **Update** (or pull the
+4. Updates: **Container Manager → Image** → `ghcr.io/bsc9865/hort` → **Update** (or pull the
    tag `1` again in **Registry**), then **Project → hort → Action → Build** to restart with it.
    Your data stays in the folder; migrations run on start.
 
