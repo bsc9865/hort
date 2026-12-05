@@ -6,13 +6,15 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+## [1.2.0] – 2026-12-05
+
 ### Added
 
 - The desktop app can update itself: on the first start it asks whether it may look for new
   versions (once a day, on GitHub); a found version is installed with **Update and restart**.
   Updates are signed, and the app checks the signature and the signed version number before
-  installing. **Settings → Desktop app** has the switch and **Check for updates**. Works from
-  the next version on; 1.1.0 has to be updated by hand once.
+  installing. **Settings → Desktop app** has the switch and **Check for updates**. Install
+  1.2.0 by hand once (1.1.0 cannot update itself); later versions arrive on their own.
 
 ## [1.1.0] – 2026-12-04
 
@@ -93,6 +95,7 @@ archive and a finder.
   English interface.
 - One Docker image (amd64 and arm64), SQLite in one data volume.
 
-[Unreleased]: https://github.com/bsc9865/hort/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/bsc9865/hort/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/bsc9865/hort/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/bsc9865/hort/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/bsc9865/hort/releases/tag/v1.0.0
