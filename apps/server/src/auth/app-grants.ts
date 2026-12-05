@@ -1,3 +1,4 @@
+import { APP_CALLBACK_SCHEME } from '@hort/shared';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 
 /** A code must be exchanged within this time. */
@@ -44,6 +45,14 @@ export class AppGrants {
 }
 
 /** Only the app's own listener on this computer, never another host. */
+/** Back to the iPhone app (ADR 0087). */
+export function appRedirect(code: string, state: string): string {
+  const url = new URL(`${APP_CALLBACK_SCHEME}://callback`);
+  url.searchParams.set('code', code);
+  url.searchParams.set('state', state);
+  return url.toString();
+}
+
 export function loopbackRedirect(port: number, code: string, state: string): string {
   const url = new URL(`http://127.0.0.1:${String(port)}/callback`);
   url.searchParams.set('code', code);

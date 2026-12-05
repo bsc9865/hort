@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		01E9D0129FE6520926E5A241 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BD7201C7DD6F6C0B0222ADC5 /* CoreGraphics.framework */; };
 		28EAA11F53A19F0D87597C20 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3C2609CB06AB4A2898734230 /* WebKit.framework */; };
+		33437106A83827148F751E13 /* AuthenticationServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7BDCAB927920FF67A47A388D /* AuthenticationServices.framework */; };
 		36C2BEE1407A6DF23E15D24C /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 7C8F10E1D7343EC01162B2B8 /* Localizable.strings */; };
 		44338165279EDE6317A9C36D /* libapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 4D82D545E7096831B14DE5BE /* libapp.a */; };
 		495C45960E9E1883DEED1078 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = F77E5B565A5C1B521D8B759A /* LaunchScreen.storyboard */; };
@@ -65,6 +66,7 @@
 		5E87588429579BF811CF2274 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
 		5F9DF65772AFC156FFD90BF3 /* loopback.rs */ = {isa = PBXFileReference; path = loopback.rs; sourceTree = "<group>"; };
 		6A18D1B09B9D789E777C12DC /* shared.rs */ = {isa = PBXFileReference; path = shared.rs; sourceTree = "<group>"; };
+		7BDCAB927920FF67A47A388D /* AuthenticationServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AuthenticationServices.framework; path = System/Library/Frameworks/AuthenticationServices.framework; sourceTree = SDKROOT; };
 		954EF93EB736F3D24BBDF9C8 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		9E06733C93F02A89FF31CDBE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		9E9B3166F8B494F86DEC5E25 /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
@@ -97,6 +99,7 @@
 				B1EFDF45E1A6B8EA71C71466 /* Security.framework in Frameworks */,
 				5E5FFA3DB5EB511A6B8DE46A /* UIKit.framework in Frameworks */,
 				28EAA11F53A19F0D87597C20 /* WebKit.framework in Frameworks */,
+				33437106A83827148F751E13 /* AuthenticationServices.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -150,6 +153,7 @@
 		6C0CAF3F4E7A66050CF34CF8 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				7BDCAB927920FF67A47A388D /* AuthenticationServices.framework */,
 				BD7201C7DD6F6C0B0222ADC5 /* CoreGraphics.framework */,
 				4D82D545E7096831B14DE5BE /* libapp.a */,
 				03A3F5C01774260B797E81EE /* Metal.framework */,
@@ -212,14 +216,14 @@
 			path = bindings;
 			sourceTree = "<group>";
 		};
-		"TEMP_39028241-CE20-433B-8B0C-D3D2BA714BFD" /* arm64 */ = {
+		"TEMP_55BC3A33-1197-46EE-8A77-423555D25981" /* arm64 */ = {
 			isa = PBXGroup;
 			children = (
 			);
 			path = arm64;
 			sourceTree = "<group>";
 		};
-		"TEMP_B87F7066-5CCF-4C8C-8C62-53E340BB7EAC" /* x86_64 */ = {
+		"TEMP_5B7A0FCE-C9D2-4202-B909-AA4A628D7701" /* x86_64 */ = {
 			isa = PBXGroup;
 			children = (
 			);

@@ -103,6 +103,47 @@ describe('signing an app in through the browser (ADR 0083)', () => {
     );
   });
 
+  it('sends the iPhone app its code at hort-app://callback (ADR 0087)', async () => {
+    const { app, browser } = await signedIn();
+    const { verifier, challenge } = pkce();
+    const grant = await browser.post('/api/auth/app-grants', {
+      callback: 'hort-app',
+      challenge,
+      state: STATE,
+      name: 'Hort (iPhone)',
+    });
+    expect(grant.status).toBe(200);
+    const redirect = new URL(((await grant.json()) as { redirect: string }).redirect);
+    expect(`${redirect.protocol}//${redirect.host}${redirect.pathname}`).toBe(
+      'hort-app://callback',
+    );
+    expect(redirect.searchParams.get('state')).toBe(STATE);
+    const phone = createClient(app, { 'user-agent': 'Hort/1.5.0 (iOS)' });
+    const exchanged = await phone.post('/api/auth/app-grants/exchange', {
+      code: redirect.searchParams.get('code') ?? '',
+      verifier,
+    });
+    expect(exchanged.status).toBe(200);
+
+    // Exactly one way back.
+    await expectApiError(
+      await browser.post('/api/auth/app-grants', {
+        port: 49152,
+        callback: 'hort-app',
+        challenge,
+        state: STATE,
+        name: 'Both',
+      }),
+      400,
+      'VALIDATION_FAILED',
+    );
+    await expectApiError(
+      await browser.post('/api/auth/app-grants', { challenge, state: STATE, name: 'Neither' }),
+      400,
+      'VALIDATION_FAILED',
+    );
+  });
+
   it('lets codes expire', () => {
     const grants = new AppGrants();
     const { verifier, challenge } = pkce();

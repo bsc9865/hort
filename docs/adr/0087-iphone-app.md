@@ -1,6 +1,6 @@
 # 0087 – iPhone app
 
-- Status: accepted (in progress: stages 1 and 2 done)
+- Status: accepted (in progress: stages 1–3 done)
 - Date: 2026-12-05
 - Supersedes [ADR 0075](0075-native-mobile-apps-assessment.md) for iOS; builds on
   [ADR 0083](0083-desktop-app.md) and [ADR 0086](0086-sync.md)
@@ -50,6 +50,19 @@ and the desktop app already works offline with a queue for changes (ADR 0086).
   links with their keys – a link that reached the server before the connection broke is not
   saved twice. 401 asks the person to sign in again in the app.
 - `scripts/version.mjs` keeps the extension's version equal to the app's.
+
+## Sign-in through the browser (stage 3)
+
+- `POST /api/auth/app-grants` takes `callback: "hort-app"` instead of a `port`; the code then
+  goes to `hort-app://callback?code&state`. Exactly one of the two is required.
+- `main.mm` opens the server's `/connect-app?callback=hort-app&…` in an
+  `ASWebAuthenticationSession` and hands the final URL to Rust (`hort_set_web_auth`,
+  `src/shared.rs`, a function pointer – Rust never links to Objective-C). iOS delivers the
+  `hort-app://` answer only to the app that opened the session, so another app claiming the
+  scheme cannot catch the code; PKCE protects the exchange as on computers. The session shares
+  Safari's cookies, so a person already signed in there only confirms.
+- The web app offers "Sign in with the browser" on the iPhone too; the loopback listener is
+  computers only.
 
 ## Consequences
 

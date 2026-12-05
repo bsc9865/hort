@@ -11,14 +11,16 @@ import { ErrorAlert } from '../components/ErrorAlert.js';
 
 const searchSchema = z.object({
   port: z.coerce.number().optional().catch(undefined),
+  /** The iPhone app (ADR 0087) instead of a port. */
+  callback: z.string().optional().catch(undefined),
   challenge: z.string().optional().catch(undefined),
   state: z.string().optional().catch(undefined),
   name: z.string().optional().catch(undefined),
 });
 
 /**
- * "Connect the app" (ADR 0083): the desktop app opens this page in the browser; after the
- * user confirms, the browser goes back to the app on 127.0.0.1 with a one-time code.
+ * "Connect the app" (ADR 0083, 0087): an app opens this page in the browser; after the user
+ * confirms, the browser goes back to the app (127.0.0.1 or `hort-app://`) with a one-time code.
  */
 export const Route = createFileRoute('/connect-app')({
   validateSearch: searchSchema,
@@ -37,7 +39,18 @@ function ConnectAppPage() {
   const grant = useMutation({
     mutationFn: async () => {
       if (!request.success) throw new Error('Invalid request');
-      return unwrap(api.POST('/auth/app-grants', { body: request.data }));
+      const { port, callback, challenge, state, name } = request.data;
+      return unwrap(
+        api.POST('/auth/app-grants', {
+          body: {
+            challenge,
+            state,
+            name,
+            ...(port === undefined ? {} : { port }),
+            ...(callback === undefined ? {} : { callback }),
+          },
+        }),
+      );
     },
     onSuccess: ({ redirect: target }) => {
       window.location.assign(target);

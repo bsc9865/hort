@@ -9880,7 +9880,9 @@ export interface components {
             redirect: string;
         };
         AppGrantRequest: {
-            port: number;
+            port?: number;
+            /** @enum {string} */
+            callback?: "hort-app";
             challenge: string;
             state: string;
             name: string;

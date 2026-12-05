@@ -290,6 +290,12 @@
             "minimum": 1024,
             "maximum": 65535
           },
+          "callback": {
+            "type": "string",
+            "enum": [
+              "hort-app"
+            ]
+          },
           "challenge": {
             "type": "string",
             "minLength": 43,
@@ -309,7 +315,6 @@
           }
         },
         "required": [
-          "port",
           "challenge",
           "state",
           "name"

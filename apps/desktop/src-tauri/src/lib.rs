@@ -3,6 +3,7 @@
 //! cache – the server stays the only store. The same code is the iPhone app (ADR 0087), without
 //! what only computers have: tray, hotkey and quick-find window, autostart and self-updates.
 
+#[cfg(desktop)]
 mod loopback;
 mod proxy;
 mod shared;
@@ -490,23 +491,47 @@ async fn browser_sign_in(
     page: String,
 ) -> Result<SignInCallback, String> {
     let server = store.settings().server_url.ok_or("unconfigured")?;
-    let listener = loopback::bind().await?;
-    let port = listener.local_addr().map_err(|e| e.to_string())?.port();
-    let mut url = Url::parse(&format!("{server}/connect-app")).map_err(|e| e.to_string())?;
-    url.query_pairs_mut()
-        .append_pair("port", &port.to_string())
-        .append_pair("challenge", &challenge)
-        .append_pair("state", &state)
-        .append_pair("name", &name);
-    app.opener()
-        .open_url(url.as_str(), None::<&str>)
-        .map_err(|e| e.to_string())?;
-    let callback = loopback::wait(listener, &page, Duration::from_secs(10 * 60)).await?;
-    show_main(&app);
-    Ok(SignInCallback {
-        code: callback.code,
-        state: callback.state,
-    })
+    // iPhone (ADR 0087): the system sign-in window, which returns to hort-app://callback.
+    #[cfg(mobile)]
+    {
+        let _ = (app, page);
+        let mut url = Url::parse(&format!("{server}/connect-app")).map_err(|e| e.to_string())?;
+        url.query_pairs_mut()
+            .append_pair("callback", "hort-app")
+            .append_pair("challenge", &challenge)
+            .append_pair("state", &state)
+            .append_pair("name", &name);
+        let back = Url::parse(&shared::web_auth(url.as_str()).await?).map_err(|e| e.to_string())?;
+        let value = |key: &str| {
+            back.query_pairs()
+                .find(|(k, _)| k == key)
+                .map(|(_, v)| v.into_owned())
+        };
+        Ok(SignInCallback {
+            code: value("code").ok_or("invalid")?,
+            state: value("state").ok_or("invalid")?,
+        })
+    }
+    #[cfg(desktop)]
+    {
+        let listener = loopback::bind().await?;
+        let port = listener.local_addr().map_err(|e| e.to_string())?.port();
+        let mut url = Url::parse(&format!("{server}/connect-app")).map_err(|e| e.to_string())?;
+        url.query_pairs_mut()
+            .append_pair("port", &port.to_string())
+            .append_pair("challenge", &challenge)
+            .append_pair("state", &state)
+            .append_pair("name", &name);
+        app.opener()
+            .open_url(url.as_str(), None::<&str>)
+            .map_err(|e| e.to_string())?;
+        let callback = loopback::wait(listener, &page, Duration::from_secs(10 * 60)).await?;
+        show_main(&app);
+        Ok(SignInCallback {
+            code: callback.code,
+            state: callback.state,
+        })
+    }
 }
 
 /// Links the iPhone share extension kept while the server was out of reach (ADR 0087); the web

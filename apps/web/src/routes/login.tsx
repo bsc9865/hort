@@ -27,11 +27,11 @@ export const Route = createFileRoute('/login')({
     const status = await context.queryClient.query({ ...authStatusQuery, staleTime: 'static' });
     if (status.setupRequired) throw redirect({ to: '/register' });
     const info = isDesktop ? await desktopInfo() : null;
-    // The iPhone app signs in with the password for now (browser sign-in follows, ADR 0087).
+    // Computers via the browser and 127.0.0.1, the iPhone via its system sign-in window.
     return {
       status,
       server: info?.serverUrl ?? null,
-      browserSignIn: info !== null && !info.mobile,
+      browserSignIn: info !== null,
     };
   },
   component: LoginPage,

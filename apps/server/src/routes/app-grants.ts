@@ -7,7 +7,7 @@ import {
   authResponseSchema,
 } from '@hort/shared';
 import type { AppEnv } from '../app.js';
-import { AppGrants, loopbackRedirect } from '../auth/app-grants.js';
+import { AppGrants, appRedirect, loopbackRedirect } from '../auth/app-grants.js';
 import { writeSessionCookie } from '../auth/cookies.js';
 import { enforceLimit, RateLimiter } from '../auth/rate-limit.js';
 import { clientIp } from '../auth/request-info.js';
@@ -59,7 +59,11 @@ export function appGrantRoutes() {
     if (!c.var.session) throw new AppError('FORBIDDEN', 'Needs a browser session');
     const body = c.req.valid('json');
     const code = grants.issue(user.id, body.challenge);
-    return c.json({ redirect: loopbackRedirect(body.port, code, body.state) }, 200);
+    const target =
+      body.port === undefined
+        ? appRedirect(code, body.state)
+        : loopbackRedirect(body.port, code, body.state);
+    return c.json({ redirect: target }, 200);
   });
 
   router.openapi(exchangeRoute, (c) => {
