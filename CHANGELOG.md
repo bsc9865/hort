@@ -6,6 +6,11 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Fixed
+
+- Notices (offline, server out of reach, waiting changes) now appear near the bottom of the
+  window instead of covering the menu, and let clicks through.
+
 ## [1.3.0] – 2026-12-05
 
 ### Added
