@@ -6,6 +6,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+## [1.6.0] – 2026-12-06
+
 ### Added
 
 - **Add to cockpit** can create the group – and its tab – right in the dialog.
@@ -156,7 +158,8 @@ archive and a finder.
   English interface.
 - One Docker image (amd64 and arm64), SQLite in one data volume.
 
-[Unreleased]: https://github.com/bsc9865/hort/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/bsc9865/hort/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/bsc9865/hort/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/bsc9865/hort/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/bsc9865/hort/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/bsc9865/hort/compare/v1.3.0...v1.3.1
