@@ -1,15 +1,18 @@
-/** The Hort mark (docs/DESIGN.md): a petrol tile with a white "H" and an amber centre. */
+/**
+ * The Hort mark (ADR 0090): a petrol tile with a white "H" and an amber centre – the same in
+ * every theme and accent color, like the app icons (scripts/brand-icons.mjs).
+ */
 export function LogoMark({ className = 'size-8' }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <rect width="32" height="32" rx="10" fill="var(--accent)" />
+      <rect width="32" height="32" rx="10" fill="#0e7c6b" />
       <path
-        d="M9 22V10M23 22V10M9 16h14"
-        stroke="var(--accent-fg)"
-        strokeWidth="3"
+        d="M9.5 22V10M22.5 22V10M9.5 16h13"
+        stroke="#ffffff"
+        strokeWidth="3.2"
         strokeLinecap="round"
       />
-      <circle cx="16" cy="16" r="2.6" fill="var(--amber)" />
+      <circle cx="16" cy="16" r="2.8" fill="#f2b33d" />
     </svg>
   );
 }

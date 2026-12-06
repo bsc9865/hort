@@ -60,7 +60,7 @@ test('turn on two-factor sign-in, sign in with a recovery code, turn it off', as
   consoleGuard,
 }) => {
   consoleGuard.allow(/status of 401/);
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.goto('/settings?section=security');
   const section = page.getByRole('region', { name: 'Two-factor sign-in' });
   await expect(section).toContainText('Two-factor sign-in is off.');
   await section.getByRole('button', { name: 'Turn on two-factor sign-in' }).click();
@@ -105,7 +105,7 @@ test('turn on two-factor sign-in, sign in with a recovery code, turn it off', as
   await expect(page.getByRole('heading', { name: 'Cockpit', exact: true })).toBeVisible();
 
   // Turn it off again with another recovery code.
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.goto('/settings?section=security');
   await expect(section).toContainText('9 unused recovery codes left.');
   await section.getByRole('button', { name: 'Turn off' }).click();
   const confirm = section.getByRole('form', { name: 'Turn off two-factor sign-in' });

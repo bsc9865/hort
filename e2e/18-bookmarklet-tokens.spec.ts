@@ -13,7 +13,7 @@ test.beforeEach(async ({ request, page }) => {
 });
 
 test('bookmarklet saves the current page from a popup', async ({ page, context }) => {
-  await page.goto('/settings');
+  await page.goto('/settings?section=apps');
   const section = page.getByRole('region', { name: 'Bookmarklet' });
   const code = await section.getByLabel('Or create a bookmark with this address').inputValue();
   await expect(section.getByRole('link', { name: 'Save to Hort' })).toHaveAttribute('href', code);
@@ -57,7 +57,7 @@ test('save page asks signed-out users to sign in first', async ({ browser }) => 
 });
 
 test('API tokens are created once, work and can be revoked', async ({ page, playwright }) => {
-  await page.goto('/settings');
+  await page.goto('/settings?section=security');
   const section = page.getByRole('region', { name: 'API tokens' });
   await section.getByLabel('Name').fill('E2E script');
   await section.getByLabel('Access').selectOption('read');

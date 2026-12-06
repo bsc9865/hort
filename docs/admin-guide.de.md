@@ -76,7 +76,7 @@ Erprobtes Setup: DSM 7.2 mit **Container Manager**, Heimnetz plus VPN. Eine fert
    Erstellen**, um damit neu zu starten. Deine Daten bleiben im Ordner; Migrationen laufen beim
    Start.
 
-Backups: In Hort **Einstellungen → Automatische Backups** einschalten (Ordner `/data/backups`,
+Backups: In Hort **Einstellungen → Administration → Automatische Backups** einschalten (Ordner `/data/backups`,
 also `/volume1/docker/hort/data/backups`) und `/volume1/docker/hort` in **Hyper Backup** aufnehmen.
 Die Backup-ZIPs sind auch bei laufendem Hort konsistent. Bei den üblichen 2 GB Arbeitsspeicher
 begrenzt die Datei Hort auf 1 GB; das reicht auch fürs Archivieren.
@@ -194,7 +194,7 @@ Web-App ein.
 
 ## 5. Nutzer und Zugang
 
-**Einstellungen → Nutzer** (nur Administratoren):
+**Einstellungen → Administration → Nutzer** (nur Administratoren):
 
 - **Registrierung**: offen („Jeder, der die Adresse kennt, kann sich registrieren“) oder
   geschlossen. Nach dem ersten Konto ist sie standardmäßig geschlossen.
@@ -217,7 +217,7 @@ Personen können sich mit ihrem Firmenkonto anmelden – Microsoft Entra ID, Key
 Google Workspace oder jeder andere OpenID-Connect-Anbieter.
 
 1. Beim Anbieter eine App registrieren („Web“ / vertraulicher Client) mit der Weiterleitungsadresse,
-   die Hort unter **Einstellungen → Single Sign-on (OpenID Connect)** anzeigt, z. B.
+   die Hort unter **Einstellungen → Administration → Single Sign-on (OpenID Connect)** anzeigt, z. B.
    `https://hort.example.org/api/auth/oidc/callback`. Die Scopes `openid email profile` erlauben.
 2. In Hort **Issuer-URL**, **Client-ID** und **Client-Secret** eintragen (bei einem öffentlichen
    Client das Secret leer lassen – Hort nutzt immer PKCE), eine **Beschriftung des Knopfs** wie
@@ -234,7 +234,7 @@ Google Workspace oder jeder andere OpenID-Connect-Anbieter.
 schon ein Hort-Konto mit derselben (bestätigten) E-Mail-Adresse haben, und Personen, die einen
 **Einladungslink** öffnen und dort den Anmeldeknopf wählen – das legt ihr Konto an. Danach ist das
 Konto mit der Identität der Person beim Anbieter verknüpft, eine geänderte E-Mail-Adresse spielt
-keine Rolle. Wer das Unternehmen verlässt, entfernst du auch in Hort (**Einstellungen → Nutzer**).
+keine Rolle. Wer das Unternehmen verlässt, entfernst du auch in Hort (**Einstellungen → Administration → Nutzer**).
 
 **Nur Single Sign-on:** Mit diesem Schalter bleiben Passwörter, Registrierung und „Passwort
 vergessen?“ nur Administratoren – als Notzugang, falls der Anbieter ausfällt. Anmeldungen über
@@ -249,7 +249,7 @@ Adresse erlaubt). Microsoft Entra sendet keinen `email_verified`-Claim; Hort akz
 ### Öffentliche Links und Feeds
 
 Personen können Sammlungen und Cockpit-Tabs per **öffentlichem Link** teilen und **RSS-Feeds**
-veröffentlichen – beides ohne Anmeldung erreichbar. **Einstellungen → Öffentliche Links und
+veröffentlichen – beides ohne Anmeldung erreichbar. **Einstellungen → Administration → Öffentliche Links und
 Feeds** schaltet beides für den ganzen Server ab, z. B. wenn Hort interne Informationen enthält.
 Bestehende Links und Feeds antworten dann mit „nicht gefunden“, bleiben aber erhalten und
 funktionieren nach dem Wiedereinschalten wieder. Im LAN oder VPN heißt „öffentlich“ ohnehin nur:
@@ -257,7 +257,7 @@ alle, die den Server erreichen.
 
 ### Zwei-Faktor-Anmeldung
 
-Personen schalten sie selbst ein (**Einstellungen → Zwei-Faktor-Anmeldung**). Hat jemand
+Personen schalten sie selbst ein (**Einstellungen → Sicherheit & API → Zwei-Faktor-Anmeldung**). Hat jemand
 Smartphone und Wiederherstellungscodes verloren, schaltest du sie für das Konto ab:
 
 ```sh
@@ -272,7 +272,7 @@ Alles optional.
 
 ### Versand (SMTP)
 
-**Einstellungen → E-Mail (für alle auf dieser Instanz)**: SMTP-Server, Port, Verschlüsselung,
+**Einstellungen → Administration → E-Mail (für alle auf dieser Instanz)**: SMTP-Server, Port, Verschlüsselung,
 Benutzername, Passwort und Absender (z. B. `Hort <hort@example.org>`), dann **Testmail an
 mich**. Damit funktionieren „Passwort vergessen?“ und die täglichen oder wöchentlichen
 Zusammenfassungen, die Personen unter **Einstellungen → Benachrichtigungen** wählen. Setze
@@ -280,9 +280,9 @@ Zusammenfassungen, die Personen unter **Einstellungen → Benachrichtigungen** w
 
 ### Speichern per E-Mail (IMAP)
 
-**Einstellungen → Speichern per E-Mail (Postfach)**: ein Postfach, das Hort alle paar Minuten
+**Einstellungen → Administration → Speichern per E-Mail (Postfach)**: ein Postfach, das Hort alle paar Minuten
 abruft – IMAP-Server, TLS, Benutzername, Passwort, Ordner und die **Adresse des Postfachs**
-ohne „+“ (z. B. `hort@example.org`). Jede Person bekommt dann unter **Einstellungen → Speichern
+ohne „+“ (z. B. `hort@example.org`). Jede Person bekommt dann unter **Einstellungen → Benachrichtigungen → Speichern
 per E-Mail** eine geheime Adresse wie `hort+3f9c…@example.org`; Links in Mails an diese
 Adresse landen in ihrer Bibliothek. Dein Mail-Anbieter muss „Plus-Adressen“ ins Postfach
 zustellen (die meisten tun das). Nimm ein Postfach nur für Hort: verarbeitete Mails werden als
@@ -294,7 +294,7 @@ gelesen markiert.
 
 - Das Image enthält ein Headless-Chromium; es läuft nur, während eine Seite archiviert wird.
   `ARCHIVE=false` schaltet das Archivieren ab (Personen behalten dann Links ohne Kopien).
-- Jede Person entscheidet unter **Einstellungen → Archiv**, ob neue Lesezeichen archiviert
+- Jede Person entscheidet unter **Einstellungen → Lesezeichen → Archiv**, ob neue Lesezeichen archiviert
   werden, ob ein PDF entsteht und welche Domains nie archiviert werden; Seiten, die nicht
   archiviert werden wollen (`noarchive`), lassen sich überspringen.
 - Hort holt Titel, Symbole und Seiten **auf dem Server**, nie aus den Browsern der Personen. Aus
@@ -316,7 +316,7 @@ Server verlassen. Jeder OpenAI-kompatible Dienst funktioniert mit eigenem Schlü
 1. Ollama starten (z. B. als zweiten Dienst in `docker-compose.yml`) und die Modelle laden,
    z. B. `nomic-embed-text` für die Suche und ein kleines Chat-Modell für Tags und
    Zusammenfassungen.
-2. **Einstellungen → KI (für alle auf dieser Instanz)**: Anbieter, Adresse (z. B.
+2. **Einstellungen → Administration → KI (für alle auf dieser Instanz)**: Anbieter, Adresse (z. B.
    `http://ollama:11434`), API-Schlüssel falls nötig, Modelle → **Verbindung testen** → **KI
    einschalten**.
 3. Personen können einzelne Funktionen für sich abschalten.
@@ -329,7 +329,7 @@ Server verlassen. Jeder OpenAI-kompatible Dienst funktioniert mit eigenem Schlü
 
 ### Automatische Backups
 
-**Einstellungen → Automatische Backups**: täglich oder wöchentlich zur gewählten Uhrzeit
+**Einstellungen → Administration → Automatische Backups**: täglich oder wöchentlich zur gewählten Uhrzeit
 (Server-Zeitzone `TZ`), die letzten N behalten, Ziel:
 
 - ein **Ordner** im Container (Standard: `/data/backups` – im selben Volume, also zusätzlich
@@ -361,7 +361,7 @@ docker compose start hort
 - **Ganzer Server aus einem Volume-Archiv**: Hort stoppen, das Archiv in ein leeres Volume
   entpacken, Hort starten.
 - **Eine Person**: Sie meldet sich (auf einem beliebigen Hort-Server) an und importiert
-  `exports/<email>.json` unter **Einstellungen → Import**. Hochgeladene Dateien werden nur dann
+  `exports/<email>.json` unter **Einstellungen → Import & Export → Import**. Hochgeladene Dateien werden nur dann
   wieder verknüpft, wenn das Konto sie schon hat (eine Sicherheitsmaßnahme); bei Bedarf über
   eine Wiederherstellung des ganzen Servers zurückholen.
 
@@ -460,7 +460,7 @@ Server wie ein Browser und braucht dort nichts Zusätzliches.
 - [ ] `ALLOW_PRIVATE_NETWORKS=false` lassen, solange niemand Intranetseiten braucht.
 - [ ] Regelmäßig aktualisieren (`docker compose pull && docker compose up -d`).
 - [ ] Für „Speichern per E-Mail“ ein eigenes Postfach nutzen.
-- [ ] Entscheiden, ob öffentliche Links und Feeds erlaubt sind (**Einstellungen → Öffentliche
+- [ ] Entscheiden, ob öffentliche Links und Feeds erlaubt sind (**Einstellungen → Administration → Öffentliche
       Links und Feeds**).
 
 Eingebaut: Passwörter mit Argon2id gehasht, Rate Limits für Anmeldung, Passwort-Reset und

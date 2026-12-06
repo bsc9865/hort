@@ -6,7 +6,7 @@ test.beforeEach(async ({ request, page }) => {
 });
 
 test('invite a person, reset their password and remove the account', async ({ page, browser }) => {
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.goto('/settings?section=admin');
   await page.getByRole('link', { name: 'Users', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Users', level: 1 })).toBeVisible();
   await expect(page.getByLabel('Anyone who knows the address can register')).not.toBeChecked();

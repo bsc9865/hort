@@ -71,7 +71,7 @@ Tested setup: DSM 7.2 with **Container Manager**, home network plus VPN. A ready
    tag `1` again in **Registry**), then **Project → hort → Action → Build** to restart with it.
    Your data stays in the folder; migrations run on start.
 
-Backups: turn on **Settings → Automatic backups** in Hort (folder `/data/backups`, i.e.
+Backups: turn on **Settings → Administration → Automatic backups** in Hort (folder `/data/backups`, i.e.
 `/volume1/docker/hort/data/backups`) and include `/volume1/docker/hort` in **Hyper Backup**. The
 backup ZIPs are consistent even while Hort runs. With the usual 2 GB of memory the file limits
 Hort to 1 GB; that is enough including archiving.
@@ -185,7 +185,7 @@ concern people – e-mail, AI, backups, registration – are made in the web app
 
 ## 5. Users and access
 
-**Settings → Users** (administrators only):
+**Settings → Administration → Users** (administrators only):
 
 - **Registration**: open ("anyone who knows the address can register") or closed. Closed is the
   default after the first account.
@@ -207,7 +207,7 @@ People can sign in with their company account – Microsoft Entra ID, Keycloak, 
 Workspace or any other OpenID Connect provider.
 
 1. At the provider, register an app ("web" / confidential client) with the redirect address
-   Hort shows under **Settings → Single sign-on (OpenID Connect)**, e.g.
+   Hort shows under **Settings → Administration → Single sign-on (OpenID Connect)**, e.g.
    `https://hort.example.org/api/auth/oidc/callback`. Allow the scopes `openid email profile`.
 2. In Hort, enter the **issuer URL**, **client ID** and **client secret** (leave the secret empty
    for a public client – Hort always uses PKCE), a **button text** such as "Company account",
@@ -224,7 +224,7 @@ Workspace or any other OpenID Connect provider.
 have a Hort account with the same (verified) e-mail address, and people who open an **invite
 link** and choose the sign-in button there – that creates their account. From then on the
 account is linked to the person's identity at the provider, so a changed e-mail address does not
-matter. Remove people who leave in Hort (**Settings → Users**) as well.
+matter. Remove people who leave in Hort (**Settings → Administration → Users**) as well.
 
 **Single sign-on only:** with this switch, passwords, registration and "Forgot your password?"
 remain for administrators only – their emergency access if the provider fails. Sign-ins through
@@ -237,14 +237,14 @@ then, so make sure people cannot set their own e-mail address in your directory.
 ### Public links and feeds
 
 People can share collections and cockpit tabs by **public link** and publish **RSS feeds** – both
-reachable without signing in. **Settings → Public links and feeds** turns either off for the
+reachable without signing in. **Settings → Administration → Public links and feeds** turns either off for the
 whole server, e.g. when Hort holds internal information. Existing links and feeds then answer
 "not found" but are kept; switched back on, they work again. Inside a LAN or VPN, "public"
 still only means everyone who can reach the server.
 
 ### Two-factor sign-in
 
-People turn it on themselves (**Settings → Two-factor sign-in**). If someone lost both phone and
+People turn it on themselves (**Settings → Security & API → Two-factor sign-in**). If someone lost both phone and
 recovery codes, turn it off for their account:
 
 ```sh
@@ -259,17 +259,17 @@ All optional.
 
 ### Sending (SMTP)
 
-**Settings → E-mail (for everyone on this instance)**: SMTP server, port, encryption, user name,
+**Settings → Administration → E-mail (for everyone on this instance)**: SMTP server, port, encryption, user name,
 password and sender (e.g. `Hort <hort@example.org>`), then **Send me a test mail**. This enables
 "Forgot your password?" and the daily or weekly digests people choose under **Settings →
 Notifications**. Set `PUBLIC_URL`, otherwise links in mails cannot point to your server.
 
 ### Saving by e-mail (IMAP)
 
-**Settings → Save by e-mail (mailbox)**: a mailbox Hort checks every few minutes – IMAP server,
+**Settings → Administration → Save by e-mail (mailbox)**: a mailbox Hort checks every few minutes – IMAP server,
 TLS, user name, password, folder and the **mailbox address** without "+" (e.g.
 `hort@example.org`). Each person then gets a secret address like `hort+3f9c…@example.org`
-under **Settings → Save by e-mail**; links in mails sent to it are saved to their library.
+under **Settings → Notifications → Save by e-mail**; links in mails sent to it are saved to their library.
 Your mail provider must deliver "plus addresses" to the mailbox (most do). Use a mailbox only
 for Hort: processed mails are marked as read.
 
@@ -279,7 +279,7 @@ for Hort: processed mails are marked as read.
 
 - The image contains a headless Chromium; it only runs while a page is archived. `ARCHIVE=false`
   turns archiving off (people then keep links without copies).
-- Each person decides in **Settings → Archive** whether new bookmarks are archived, whether a
+- Each person decides in **Settings → Bookmarks → Archive** whether new bookmarks are archived, whether a
   PDF is made, and which domains are never archived; pages asking not to be archived
   (`noarchive`) can be skipped.
 - Hort fetches titles, icons and pages **on the server**, never from people's browsers. For
@@ -299,7 +299,7 @@ server. Any OpenAI-compatible service works with your own key.
 
 1. Run Ollama (e.g. as a second service in `docker-compose.yml`) and pull the models, e.g.
    `nomic-embed-text` for search and a small chat model for tags and summaries.
-2. **Settings → AI (for everyone on this instance)**: provider, address (e.g.
+2. **Settings → Administration → AI (for everyone on this instance)**: provider, address (e.g.
    `http://ollama:11434`), API key if needed, models → **Test connection** → **Switch AI on**.
 3. People can turn single features off for themselves.
 
@@ -311,7 +311,7 @@ server. Any OpenAI-compatible service works with your own key.
 
 ### Automatic backups
 
-**Settings → Automatic backups**: daily or weekly at a chosen time (server time zone `TZ`),
+**Settings → Administration → Automatic backups**: daily or weekly at a chosen time (server time zone `TZ`),
 keep the last N, destination:
 
 - a **folder** in the container (default: `/data/backups` – inside the same volume, so also copy
@@ -342,7 +342,7 @@ docker compose start hort
 - **Whole server from a volume archive**: stop Hort, unpack the archive into an empty volume,
   start Hort.
 - **One person**: they sign in (on any Hort server) and import `exports/<email>.json` under
-  **Settings → Import**. Uploaded files are only linked again when the account already has them
+  **Settings → Import & export → Import**. Uploaded files are only linked again when the account already has them
   (a security measure); copy them back with a whole-server restore if needed.
 
 Test a restore once on a second machine – a backup that was never restored is a hope, not a
@@ -436,7 +436,7 @@ on the server side.
 - [ ] Keep `ALLOW_PRIVATE_NETWORKS=false` unless people need intranet pages.
 - [ ] Update regularly (`docker compose pull && docker compose up -d`).
 - [ ] Use a dedicated mailbox for "save by e-mail".
-- [ ] Decide whether public links and feeds are allowed (**Settings → Public links and feeds**).
+- [ ] Decide whether public links and feeds are allowed (**Settings → Administration → Public links and feeds**).
 
 Built in: passwords hashed with Argon2id, rate limits on sign-in, password reset and public
 links, scoped and revocable API tokens, a strict Content Security Policy, request size limits,

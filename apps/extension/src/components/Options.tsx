@@ -5,6 +5,7 @@ import type { HortClient } from '../lib/client.js';
 import { normalizeServerUrl, originPattern, type Connection } from '../lib/settings.js';
 import { BrowserSync, type BookmarkSyncDeps } from './BrowserSync.js';
 import { ErrorMessage } from './ErrorMessage.js';
+import { LogoMark } from './LogoMark.js';
 
 export interface OptionsDeps {
   loadConnection: () => Promise<Connection | null>;
@@ -79,7 +80,10 @@ export function Options({ deps }: { deps: OptionsDeps }) {
 
   return (
     <main className="mx-auto flex max-w-lg flex-col gap-4 p-6">
-      <h1 className="text-xl font-semibold">{t('extension.optionsTitle')}</h1>
+      <h1 className="flex items-center gap-2.5 text-xl font-semibold">
+        <LogoMark className="size-8" />
+        {t('extension.optionsTitle')}
+      </h1>
       <p className="text-sm text-muted">{t('extension.privacy')}</p>
       <form
         noValidate

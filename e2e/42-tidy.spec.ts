@@ -40,7 +40,7 @@ test('tidy up: often used links are suggested for the cockpit', async ({ page })
   await expect(cockpit.getByRole('link', { name: new RegExp(`^${title}`) })).toBeHidden();
 
   // The period is a setting; 0 turns catalog suggestions off.
-  await page.goto('/settings');
+  await page.goto('/settings?section=bookmarks');
   const usage = page.getByRole('region', { name: 'Usage' });
   await usage
     .getByLabel('Suggest the catalog for bookmarks not opened for')

@@ -3,7 +3,7 @@ import { ensureAdmin, expect, expectNoA11yViolations, login, test } from './fixt
 test.beforeEach(async ({ request, page }) => {
   await ensureAdmin(request);
   await login(page);
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.goto('/settings?section=admin');
 });
 
 test('administrators configure backups, back up now and download the file', async ({ page }) => {

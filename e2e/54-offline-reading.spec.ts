@@ -40,7 +40,7 @@ test('pinned articles can be read offline and are deleted on sign-out', async ({
     .toBe('done');
 
   // The worker must control the page.
-  await page.goto('/settings');
+  await page.goto('/settings?section=apps');
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });

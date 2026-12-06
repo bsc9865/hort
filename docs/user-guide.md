@@ -56,7 +56,8 @@ send e-mail), or ask your administrator for a reset link.
 
 ### Language, theme and look
 
-**Settings** (top right, or <kbd>Ctrl</kbd>+<kbd>K</kbd> → "Go to settings"):
+**Settings** (in the navigation, or <kbd>Ctrl</kbd>+<kbd>K</kbd> → "Go to settings") are grouped in
+categories – on the left on a computer, as a list first on a phone. Under **Appearance**:
 
 - **Language**: English or German.
 - **Theme**: light, dark or following your system.
@@ -69,7 +70,7 @@ shows which account you are signed in with.
 ### Import what you already have
 
 Coming from your browser, Bookmark Ninja, Raindrop, Pocket, Pinboard, Linkwarden, Karakeep or
-another tool? **Settings → Import** takes their export file – see
+another tool? **Settings → Import & export → Import** takes their export file – see
 [section 13](#13-your-data-import-and-export). Folders become collections, tags and notes are
 kept, duplicates are merged.
 
@@ -97,7 +98,7 @@ target. Details in [section 11](#11-the-browser-extension).
 
 ### With the bookmarklet
 
-For browsers without the extension: **Settings → Bookmarklet** shows a button to drag into your
+For browsers without the extension: **Settings → Apps & devices → Bookmarklet** shows a button to drag into your
 bookmarks bar. Clicking it on any page opens a small save window.
 
 ### From your phone
@@ -109,7 +110,7 @@ bookmarks bar. Clicking it on any page opens a small save window.
 
 ### By e-mail
 
-If your administrator set up a mailbox, **Settings → Save by e-mail** shows your personal
+If your administrator set up a mailbox, **Settings → Notifications → Save by e-mail** shows your personal
 address. Forward or send any mail to it: every link in the mail is saved (the subject becomes
 the title when there is exactly one link). **New address** makes the old one stop working.
 
@@ -153,7 +154,9 @@ Deleting a tab or group never deletes bookmarks – they stay in your library.
 ## 4. The library
 
 **Library** shows everything you saved, newest first. Switch between **list** and **cards**
-(with preview images) under **Layout**.
+(with preview images) under **Layout**. A click anywhere on an entry opens its link in a new
+tab. **Add to cockpit** places a bookmark in a cockpit group; choose **+ New group …** there to
+create the group – and, if needed, its tab – right away.
 
 ### Views
 
@@ -162,7 +165,7 @@ Deleting a tab or group never deletes bookmarks – they stay in your library.
   the library or the cockpit, but search still finds them. One click moves a bookmark into the
   catalog and back (**Back to cockpit** restores its cockpit places).
 - **Trash** – deleted bookmarks, restorable; emptied automatically after the number of days you
-  choose in **Settings → Trash**.
+  choose in **Settings → Bookmarks → Trash**.
 
 ### Editing a bookmark
 
@@ -199,7 +202,7 @@ notes and collections of all.
 
 ### Dead links
 
-Hort checks your links in the background (you can switch it off in **Settings → Dead links**).
+Hort checks your links in the background (you can switch it off in **Settings → Bookmarks → Dead links**).
 Broken links get a badge; for those, Hort offers the **archived copy** – and, if you allow it,
 a copy from the Wayback Machine. Links that moved elsewhere show the new address with **Use new
 address**. "Show broken links" lists them all.
@@ -270,7 +273,7 @@ With the extension:
 
 ### The archive
 
-Hort keeps a copy of every page you save (if you leave **Settings → Archive → Archive new
+Hort keeps a copy of every page you save (if you leave **Settings → Bookmarks → Archive → Archive new
 bookmarks automatically** on): the complete page as one file, a **reader view**, a
 **screenshot** and optionally a **PDF**. Open it with **Archive** on a bookmark. When the
 original disappears, your copy stays. You can exclude domains (e.g. your bank) and let pages
@@ -309,7 +312,7 @@ shown side by side.
 Bookmark collections tend to become graveyards. Hort helps against that – always as
 suggestions, nothing changes without you.
 
-- **Usage** (**Settings → Usage**): Hort can count when you open a bookmark (stored only on
+- **Usage** (**Settings → Bookmarks → Usage**): Hort can count when you open a bookmark (stored only on
   your server). You can turn this off.
 - **Tidy up**: bookmarks you use often are suggested for the cockpit; those not opened for
   months are suggested for the catalog.
@@ -341,7 +344,7 @@ applies it to existing bookmarks – with undo. Examples: [rules guide](rules.md
 ## 9. Sharing
 
 - **Public link** for a collection or a cockpit tab: read-only, optionally with a password and
-  an expiry date. Manage all links under **Settings → Shared links**.
+  an expiry date. Manage all links under **Settings → Sharing → Shared links**.
 - **Share with people** (in a collection's edit dialog) for other accounts on the same server:
   viewers read; editors also add, change and remove; admins also manage the people. Shared
   collections appear under **Shared with me**.
@@ -364,14 +367,14 @@ decide. It runs on a model your administrator chose, often entirely on your own 
   based on.
 - **Sort into collections**: proposals where bookmarks without a collection could go.
 
-Turn any of these off for yourself under **Settings → AI features**.
+Turn any of these off for yourself under **Settings → AI → AI features**.
 
 ---
 
 ## 11. The browser extension
 
 Available for Chrome, Edge and Firefox (installation: [extension guide](extension.md)). On first
-use, enter your Hort address and an API token (**Settings → API tokens → New token**).
+use, enter your Hort address and an API token (**Settings → Security & API → API tokens → New token**).
 
 | Feature                     | How                                                                                                          |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -395,9 +398,9 @@ across browsers, use [Floccus](floccus.md).
 
 Hort adapts to small screens (navigation at the bottom, large touch targets).
 
-- **Install as an app**: **Settings → App → Install** (Android, Chrome, Edge), or in Safari
+- **Install as an app**: **Settings → Apps & devices → App → Install** (Android, Chrome, Edge), or in Safari
   **Share → Add to Home Screen** (iPhone, iPad).
-- **Read offline**: **Settings → Read offline** keeps your pinned and unread articles (up to 100) on this device. Without a connection, open **Read articles kept offline** or go to
+- **Read offline**: **Settings → Apps & devices → Read offline** keeps your pinned and unread articles (up to 100) on this device. Without a connection, open **Read articles kept offline** or go to
   `/offline`. They are deleted when you sign out.
 
 ### Desktop app (Windows, macOS, Linux)
@@ -418,7 +421,7 @@ anywhere. Your bookmarks stay on your server; the app only keeps a copy of what 
   program. It shows your cockpit links right away and searches the library as you type.
   <kbd>↑</kbd>/<kbd>↓</kbd> choose, <kbd>Enter</kbd> opens the link in your browser,
   <kbd>Alt</kbd>+<kbd>Enter</kbd> shows the search in Hort, <kbd>Esc</kbd> closes it. Change
-  the hotkey in **Settings → Desktop app**.
+  the hotkey in **Settings → Apps & devices → Desktop app**.
 - **In the background**: closing the window keeps Hort in the menu bar (macOS) or the
   notification area (Windows, Linux), so the hotkey keeps working. Its menu has **Open Hort**,
   **Quick find**, **Start at login** and **Quit Hort**.
@@ -435,11 +438,11 @@ anywhere. Your bookmarks stay on your server; the app only keeps a copy of what 
   within a minute.
 - Links to other sites open in your normal browser; exports and other downloads go to your
   Downloads folder.
-- **Another server**: **Settings → Desktop app → Change server** (also on the sign-in page).
+- **Another server**: **Settings → Apps & devices → Desktop app → Change server** (also on the sign-in page).
 - **Updates**: on the first start the app asks whether it may look for new versions by itself.
   With **Yes, check automatically** it asks GitHub once a day; with **No** it asks nothing. When
   there is a new version, click **Update and restart**. You can change your answer under
-  **Settings → Desktop app → Look for updates automatically**, and **Check for updates** looks
+  **Settings → Apps & devices → Desktop app → Look for updates automatically**, and **Check for updates** looks
   right away.
 
 ---
@@ -478,9 +481,9 @@ Importing twice does not create duplicates. Details: [import guide](import.md).
 
 ## 14. Account and security
 
-- **Two-factor sign-in** (**Settings → Two-factor sign-in**): a 6-digit code from an
+- **Two-factor sign-in** (**Settings → Security & API → Two-factor sign-in**): a 6-digit code from an
   authenticator app after the password. Keep the ten recovery codes somewhere safe.
-- **API tokens** (**Settings → API tokens**): for the extension, scripts, Floccus and AI
+- **API tokens** (**Settings → Security & API → API tokens**): for the extension, scripts, Floccus and AI
   assistants (MCP). Give each its own token, choose **Read only** or **Read and write**, and revoke it when
   no longer needed.
 - **Webhooks**: notify other services when bookmarks are created, changed or deleted.
@@ -528,5 +531,5 @@ background; they appear within seconds.
 not libraries – but whoever runs the server can technically reach the database and the
 backups, so use a Hort run by someone you trust (or run your own).
 
-**How do I get everything out?** **Settings → Export → JSON** (complete) or HTML (for other
+**How do I get everything out?** **Settings → Import & export → Export → JSON** (complete) or HTML (for other
 tools).

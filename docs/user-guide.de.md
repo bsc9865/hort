@@ -57,7 +57,8 @@ E-Mails versenden kann) oder bitte deinen Administrator um einen Link zum Zurüc
 
 ### Sprache, Farbschema und Aussehen
 
-**Einstellungen** (oben rechts, oder <kbd>Strg</kbd>+<kbd>K</kbd> → „Zu den Einstellungen“):
+**Einstellungen** (in der Navigation, oder <kbd>Strg</kbd>+<kbd>K</kbd> → „Zu den Einstellungen“) sind in
+Kategorien geordnet – am Computer links, am Handy zuerst als Liste. Unter **Darstellung**:
 
 - **Sprache**: Deutsch oder Englisch.
 - **Farbschema**: hell, dunkel oder wie das System.
@@ -71,7 +72,7 @@ Abmelden kannst du dich über den runden Knopf mit deinem Anfangsbuchstaben oben
 ### Übernehmen, was du schon hast
 
 Du kommst vom Browser, von Bookmark Ninja, Raindrop, Pocket, Pinboard, Linkwarden, Karakeep
-oder einem anderen Werkzeug? **Einstellungen → Import** nimmt deren Exportdatei – siehe
+oder einem anderen Werkzeug? **Einstellungen → Import & Export → Import** nimmt deren Exportdatei – siehe
 [Abschnitt 13](#13-deine-daten-import-und-export). Ordner werden zu Sammlungen, Tags und
 Notizen bleiben erhalten, Duplikate werden zusammengeführt.
 
@@ -99,7 +100,7 @@ Einzelheiten in [Abschnitt 11](#11-die-browser-erweiterung).
 
 ### Mit dem Bookmarklet
 
-Für Browser ohne Erweiterung: **Einstellungen → Bookmarklet** zeigt einen Knopf, den du in die
+Für Browser ohne Erweiterung: **Einstellungen → Apps & Geräte → Bookmarklet** zeigt einen Knopf, den du in die
 Lesezeichenleiste ziehst. Ein Klick darauf öffnet auf jeder Seite ein kleines Speicherfenster.
 
 ### Vom Smartphone
@@ -111,7 +112,7 @@ Lesezeichenleiste ziehst. Ein Klick darauf öffnet auf jeder Seite ein kleines S
 
 ### Per E-Mail
 
-Hat dein Administrator ein Postfach eingerichtet, zeigt **Einstellungen → Speichern per E-Mail**
+Hat dein Administrator ein Postfach eingerichtet, zeigt **Einstellungen → Benachrichtigungen → Speichern per E-Mail**
 deine persönliche Adresse. Leite eine Mail dorthin weiter oder schreibe an sie: Jeder Link in
 der Mail wird gespeichert (bei genau einem Link wird der Betreff zum Titel). **Neue Adresse**
 macht die alte unwirksam.
@@ -158,7 +159,10 @@ Einen Tab oder eine Gruppe zu löschen löscht nie Lesezeichen – sie bleiben i
 ## 4. Die Bibliothek
 
 Die **Bibliothek** zeigt alles, was du gespeichert hast, das Neueste zuerst. Unter
-**Darstellung** wechselst du zwischen **Liste** und **Karten** (mit Vorschaubildern).
+**Darstellung** wechselst du zwischen **Liste** und **Karten** (mit Vorschaubildern). Ein Klick
+irgendwo auf einen Eintrag öffnet seinen Link in einem neuen Tab. **Ins Cockpit** legt ein
+Lesezeichen in eine Cockpit-Gruppe; mit **+ Neue Gruppe …** legst du die Gruppe – und bei Bedarf
+ihren Tab – gleich dort an.
 
 ### Ansichten
 
@@ -168,7 +172,7 @@ Die **Bibliothek** zeigt alles, was du gespeichert hast, das Neueste zuerst. Unt
   verschiebt ein Lesezeichen in den Katalog und zurück (**Zurück ins Cockpit** stellt seine
   Cockpit-Plätze wieder her).
 - **Papierkorb** – gelöschte Lesezeichen, wiederherstellbar; wird nach der Anzahl Tage geleert,
-  die du unter **Einstellungen → Papierkorb** wählst.
+  die du unter **Einstellungen → Lesezeichen → Papierkorb** wählst.
 
 ### Ein Lesezeichen bearbeiten
 
@@ -207,7 +211,7 @@ machen.
 
 ### Tote Links
 
-Hort prüft deine Links im Hintergrund (abschaltbar unter **Einstellungen → Tote Links**).
+Hort prüft deine Links im Hintergrund (abschaltbar unter **Einstellungen → Lesezeichen → Tote Links**).
 Kaputte Links bekommen ein Abzeichen; für sie bietet Hort die **archivierte Kopie** an – und,
 wenn du es erlaubst, eine Kopie aus der Wayback Machine. Links, die umgezogen sind, zeigen die
 neue Adresse mit **Neue Adresse übernehmen**. „Kaputte Links anzeigen“ listet alle.
@@ -279,7 +283,7 @@ Mit der Erweiterung:
 
 ### Das Archiv
 
-Hort bewahrt eine Kopie jeder gespeicherten Seite auf (wenn **Einstellungen → Archiv → Neue
+Hort bewahrt eine Kopie jeder gespeicherten Seite auf (wenn **Einstellungen → Lesezeichen → Archiv → Neue
 Lesezeichen automatisch archivieren** an ist): die komplette Seite als eine Datei, eine
 **Leseansicht**, einen **Screenshot** und auf Wunsch ein **PDF**. Du öffnest sie mit **Archiv**
 am Lesezeichen. Verschwindet das Original, bleibt deine Kopie. Du kannst Domains ausnehmen
@@ -319,7 +323,7 @@ Seite regelmäßig. Geänderte Seiten bekommen ein Abzeichen und erscheinen unte
 Lesezeichensammlungen werden gern zum Friedhof. Hort hilft dagegen – immer als Vorschlag,
 nichts ändert sich ohne dich.
 
-- **Nutzung** (**Einstellungen → Nutzung**): Hort kann zählen, wann du ein Lesezeichen öffnest
+- **Nutzung** (**Einstellungen → Lesezeichen → Nutzung**): Hort kann zählen, wann du ein Lesezeichen öffnest
   (nur auf deinem Server gespeichert). Abschaltbar.
 - **Aufräumen**: Oft genutzte Lesezeichen werden fürs Cockpit vorgeschlagen, seit Monaten nicht
   geöffnete für den Katalog.
@@ -353,7 +357,7 @@ Die **Vorschau** zeigt vor dem Speichern, welche Lesezeichen eine Regel treffen 
 ## 9. Teilen
 
 - **Öffentlicher Link** für eine Sammlung oder einen Cockpit-Tab: nur lesend, wahlweise mit
-  Passwort und Ablaufdatum. Alle Links verwaltest du unter **Einstellungen → Geteilte Links**.
+  Passwort und Ablaufdatum. Alle Links verwaltest du unter **Einstellungen → Teilen → Geteilte Links**.
 - **Mit Personen teilen** (im Bearbeiten-Dialog einer Sammlung) für andere Konten auf demselben
   Server: Betrachter lesen; Bearbeiter fügen außerdem hinzu, ändern und entfernen; Admins
   verwalten zusätzlich die Personen. Geteilte Sammlungen erscheinen unter **Geteilt mit mir**.
@@ -377,14 +381,14 @@ vollständig auf deinem eigenen Server.
   Lesezeichen, auf denen sie beruht.
 - **Einsortieren (KI)**: Vorschläge, wohin Lesezeichen ohne Sammlung gehören könnten.
 
-Jede dieser Funktionen kannst du für dich unter **Einstellungen → KI-Funktionen** abschalten.
+Jede dieser Funktionen kannst du für dich unter **Einstellungen → KI → KI-Funktionen** abschalten.
 
 ---
 
 ## 11. Die Browser-Erweiterung
 
 Für Chrome, Edge und Firefox (Installation: [Erweiterung](extension.md), englisch). Beim ersten
-Start gibst du deine Hort-Adresse und ein API-Token ein (**Einstellungen → API-Tokens → Token
+Start gibst du deine Hort-Adresse und ein API-Token ein (**Einstellungen → Sicherheit & API → API-Tokens → Token
 erstellen**).
 
 | Funktion                                | So geht's                                                                                                                       |
@@ -410,9 +414,9 @@ Sammlung entfernst, verschwindet aus dem Browser-Ordner. Läuft alle 15 Minuten 
 
 Hort passt sich kleinen Bildschirmen an (Navigation unten, große Schaltflächen).
 
-- **Als App installieren**: **Einstellungen → App → App installieren** (Android, Chrome, Edge)
+- **Als App installieren**: **Einstellungen → Apps & Geräte → App → App installieren** (Android, Chrome, Edge)
   oder in Safari **Teilen → Zum Home-Bildschirm** (iPhone, iPad).
-- **Offline lesen**: **Einstellungen → Offline lesen** bewahrt deine angehefteten und
+- **Offline lesen**: **Einstellungen → Apps & Geräte → Offline lesen** bewahrt deine angehefteten und
   ungelesenen Artikel (bis zu 100) auf diesem Gerät auf. Ohne Verbindung öffnest du
   **Offline gespeicherte Artikel lesen** oder gehst auf `/offline`. Beim Abmelden werden sie
   gelöscht.
@@ -438,7 +442,7 @@ nur eine Kopie dessen, was du geladen hast.
   kleines Suchfenster. Es zeigt sofort deine Cockpit-Links und durchsucht beim Tippen die
   Bibliothek. <kbd>↑</kbd>/<kbd>↓</kbd> wählen aus, <kbd>Enter</kbd> öffnet den Link im
   Browser, <kbd>Alt</kbd>+<kbd>Enter</kbd> zeigt die Suche in Hort, <kbd>Esc</kbd> schließt.
-  Das Tastenkürzel änderst du unter **Einstellungen → Desktop-App**.
+  Das Tastenkürzel änderst du unter **Einstellungen → Apps & Geräte → Desktop-App**.
 - **Im Hintergrund**: Schließt du das Fenster, bleibt Hort in der Menüleiste (macOS) bzw. im
   Infobereich (Windows, Linux), und das Tastenkürzel funktioniert weiter. Das Menü dort bietet
   **Hort öffnen**, **Schnellsuche**, **Bei Anmeldung starten** und **Hort beenden**.
@@ -455,12 +459,12 @@ nur eine Kopie dessen, was du geladen hast.
   erscheinen innerhalb einer Minute.
 - Links zu anderen Seiten öffnen sich in deinem normalen Browser; Exporte und andere Downloads
   landen in deinem Download-Ordner.
-- **Anderer Server**: **Einstellungen → Desktop-App → Server wechseln** (auch auf der
+- **Anderer Server**: **Einstellungen → Apps & Geräte → Desktop-App → Server wechseln** (auch auf der
   Anmeldeseite).
 - **Updates**: Beim ersten Start fragt die App, ob sie selbst nach neuen Versionen suchen darf.
   Mit **Ja, automatisch suchen** fragt sie einmal am Tag bei GitHub nach, mit **Nein** gar
   nicht. Gibt es eine neue Version, klickst du auf **Aktualisieren und neu starten**. Deine
-  Antwort änderst du unter **Einstellungen → Desktop-App → Automatisch nach Updates suchen**,
+  Antwort änderst du unter **Einstellungen → Apps & Geräte → Desktop-App → Automatisch nach Updates suchen**,
   und **Nach Updates suchen** sieht sofort nach.
 
 ---
@@ -499,10 +503,10 @@ Zweimal importieren erzeugt keine Duplikate. Einzelheiten: [Import](import.md) (
 
 ## 14. Konto und Sicherheit
 
-- **Zwei-Faktor-Anmeldung** (**Einstellungen → Zwei-Faktor-Anmeldung**): ein 6-stelliger Code
+- **Zwei-Faktor-Anmeldung** (**Einstellungen → Sicherheit & API → Zwei-Faktor-Anmeldung**): ein 6-stelliger Code
   aus einer Authenticator-App nach dem Passwort. Bewahre die zehn Wiederherstellungscodes
   sicher auf.
-- **API-Tokens** (**Einstellungen → API-Tokens**): für die Erweiterung, Skripte, Floccus und
+- **API-Tokens** (**Einstellungen → Sicherheit & API → API-Tokens**): für die Erweiterung, Skripte, Floccus und
   KI-Assistenten (MCP). Gib jedem ein eigenes Token, wähle **Nur lesen** oder **Lesen und schreiben**, und
   widerrufe es, wenn es nicht mehr gebraucht wird.
 - **Webhooks**: benachrichtigen andere Dienste, wenn Lesezeichen angelegt, geändert oder
@@ -553,5 +557,5 @@ Konten, keine Bibliotheken – wer den Server betreibt, kommt technisch aber an 
 Backups heran. Nutze also einen Hort, dessen Betreiber du vertraust (oder betreibe deinen
 eigenen).
 
-**Wie bekomme ich alles heraus?** **Einstellungen → Export → JSON** (vollständig) oder HTML
+**Wie bekomme ich alles heraus?** **Einstellungen → Import & Export → Export → JSON** (vollständig) oder HTML
 (für andere Werkzeuge).

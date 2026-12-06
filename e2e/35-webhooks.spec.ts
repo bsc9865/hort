@@ -10,7 +10,7 @@ import {
 test.beforeEach(async ({ request, page }) => {
   await ensureAdmin(request);
   await login(page);
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.goto('/settings?section=security');
 });
 
 interface Logged {

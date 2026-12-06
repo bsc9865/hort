@@ -8,6 +8,7 @@ import { ErrorMessage } from './ErrorMessage.js';
 import { OpenSession } from './OpenSession.js';
 import { SaveTabs } from './SaveTabs.js';
 import { TagField } from './TagField.js';
+import { LogoMark } from './LogoMark.js';
 
 export interface Tab {
   url: string;
@@ -108,7 +109,10 @@ export function Popup({ deps }: { deps: PopupDeps }) {
 
   return (
     <main className="flex w-[22rem] flex-col gap-3 p-4">
-      <h1 className="text-base font-semibold">{t('extension.popupTitle')}</h1>
+      <h1 className="flex items-center gap-2 text-base font-semibold">
+        <LogoMark />
+        {t('extension.popupTitle')}
+      </h1>
       {state.kind === 'loading' ? (
         <p role="status" className="text-sm text-muted">
           {t('extension.loading')}

@@ -97,7 +97,7 @@ test('password-protected tab share', async ({ page, browser }) => {
   await expect(guest.page.getByRole('link', { name: 'Tab Link' })).toBeVisible();
   await guest.context.close();
 
-  await page.goto('/settings');
+  await page.goto('/settings?section=sharing');
   const section = page.getByRole('region', { name: 'Shared links' });
   await expect(section.getByText(/Cockpit tab: Shared Tab/)).toBeVisible();
 });
@@ -110,7 +110,7 @@ test('administrators can turn public links off and on again', async ({ page, bro
     await page.request.post('/api/shares', { data: { kind: 'collection', targetId: id } })
   ).json()) as { token: string };
 
-  await page.goto('/settings');
+  await page.goto('/settings?section=admin');
   const section = page.getByRole('region', { name: 'Public links and feeds' });
   try {
     await section.getByLabel('Allow public links').uncheck();

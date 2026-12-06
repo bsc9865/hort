@@ -1,12 +1,13 @@
 import type { Bookmark } from '@hort/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useId, useState, type SubmitEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { bookmarkKeys } from '../api/bookmarks.js';
 import { dashboardApi, dashboardKeys, dashboardQuery } from '../api/dashboard.js';
 import { Button } from './Button.js';
-import { ErrorAlert } from './ErrorAlert.js';
 import { DIALOG_ACTIONS } from './Dialog.js';
+import { ErrorAlert } from './ErrorAlert.js';
+import { TextField } from './TextField.js';
 
 interface AddToCockpitFormProps {
   bookmark: Bookmark;
@@ -14,18 +15,43 @@ interface AddToCockpitFormProps {
   onCancel: () => void;
 }
 
-/** Places a library or catalog bookmark into a cockpit group (catalog bookmarks become active). */
+/** Choice in the select lists that opens the fields for something new. */
+const NEW = '__new';
+const selectClass = 'min-h-11 rounded-md border border-border bg-surface px-3 py-2 text-sm';
+
+/**
+ * Places a library or catalog bookmark into a cockpit group (catalog bookmarks become active).
+ * The group – and, if needed, its tab – can be created right here.
+ */
 export function AddToCockpitForm({ bookmark, onAdded, onCancel }: AddToCockpitFormProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const selectId = useId();
   const dashboard = useQuery(dashboardQuery);
-  const tabs = (dashboard.data?.tabs ?? []).filter((tab) => tab.groups.length > 0);
-  const [groupId, setGroupId] = useState('');
-  const selected = groupId !== '' ? groupId : (tabs[0]?.groups[0]?.id ?? '');
+  const allTabs = dashboard.data?.tabs ?? [];
+  const withGroups = allTabs.filter((tab) => tab.groups.length > 0);
+  const [groupChoice, setGroupChoice] = useState('');
+  const [tabChoice, setTabChoice] = useState('');
+  const [groupName, setGroupName] = useState('');
+  const [tabName, setTabName] = useState('');
+  const [errors, setErrors] = useState<{ group?: string; tab?: string }>({});
+
+  // Without any group yet, a new one is the only choice.
+  const group = groupChoice || (withGroups[0]?.groups[0]?.id ?? NEW);
+  const creatingGroup = group === NEW;
+  const tab = tabChoice || (allTabs[0]?.id ?? NEW);
+  const creatingTab = creatingGroup && tab === NEW;
 
   const add = useMutation({
-    mutationFn: () => dashboardApi.createItem({ groupId: selected, bookmarkId: bookmark.id }),
+    mutationFn: async () => {
+      let groupId = group;
+      if (creatingGroup) {
+        const tabId = creatingTab
+          ? (await dashboardApi.createTab({ name: tabName.trim() })).id
+          : tab;
+        groupId = (await dashboardApi.createGroup({ tabId, name: groupName.trim() })).id;
+      }
+      return dashboardApi.createItem({ groupId, bookmarkId: bookmark.id });
+    },
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
@@ -37,46 +63,91 @@ export function AddToCockpitForm({ bookmark, onAdded, onCancel }: AddToCockpitFo
 
   function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (selected) add.mutate();
+    const next = {
+      ...(creatingGroup && groupName.trim() === '' ? { group: t('validation.required') } : {}),
+      ...(creatingTab && tabName.trim() === '' ? { tab: t('validation.required') } : {}),
+    };
+    setErrors(next);
+    if (next.group === undefined && next.tab === undefined) add.mutate();
   }
+
+  if (dashboard.isPending) return <p className="text-sm text-muted">{t('common.loading')}</p>;
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
       <ErrorAlert error={dashboard.error ?? add.error} />
-      {dashboard.isPending ? <p className="text-sm text-muted">{t('common.loading')}</p> : null}
-      {dashboard.data && tabs.length === 0 ? (
-        <p className="text-sm">{t('catalog.noGroups')}</p>
-      ) : null}
-      {tabs.length > 0 ? (
-        <div className="flex flex-col gap-1">
-          <label htmlFor={selectId} className="text-sm font-medium">
-            {t('catalog.group')}
-          </label>
+      {withGroups.length === 0 ? (
+        <p className="text-sm text-muted">{t('catalog.firstGroup')}</p>
+      ) : (
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          {t('catalog.group')}
           <select
-            id={selectId}
-            value={selected}
+            value={group}
             onChange={(event) => {
-              setGroupId(event.target.value);
+              setGroupChoice(event.target.value);
             }}
-            className="rounded-md border border-border bg-surface px-2 py-1.5 text-sm"
+            className={selectClass}
           >
-            {tabs.map((tab) => (
-              <optgroup key={tab.id} label={tab.name}>
-                {tab.groups.map((group) => (
-                  <option key={group.id} value={group.id}>
-                    {group.name}
+            {withGroups.map((each) => (
+              <optgroup key={each.id} label={each.name}>
+                {each.groups.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name}
                   </option>
                 ))}
               </optgroup>
             ))}
+            <option value={NEW}>{t('catalog.newGroupOption')}</option>
           </select>
+        </label>
+      )}
+      {creatingGroup ? (
+        <div className="flex flex-col gap-4 rounded-xl border border-border bg-bg p-4">
+          <TextField
+            label={t('catalog.newGroupName')}
+            value={groupName}
+            error={errors.group}
+            onChange={(event) => {
+              setGroupName(event.target.value);
+            }}
+          />
+          {allTabs.length > 0 ? (
+            <label className="flex flex-col gap-1 text-sm font-medium">
+              {t('catalog.inTab')}
+              <select
+                value={tab}
+                onChange={(event) => {
+                  setTabChoice(event.target.value);
+                }}
+                className={selectClass}
+              >
+                {allTabs.map((each) => (
+                  <option key={each.id} value={each.id}>
+                    {each.name}
+                  </option>
+                ))}
+                <option value={NEW}>{t('catalog.newTabOption')}</option>
+              </select>
+            </label>
+          ) : null}
+          {creatingTab ? (
+            <TextField
+              label={t('catalog.newTabName')}
+              hint={allTabs.length === 0 ? t('catalog.firstTabHint') : undefined}
+              value={tabName}
+              error={errors.tab}
+              onChange={(event) => {
+                setTabName(event.target.value);
+              }}
+            />
+          ) : null}
         </div>
       ) : null}
       <div className={DIALOG_ACTIONS}>
         <Button variant="secondary" onClick={onCancel}>
           {t('cockpit.cancel')}
         </Button>
-        <Button type="submit" disabled={!selected || add.isPending}>
+        <Button type="submit" disabled={add.isPending}>
           {t('catalog.add')}
         </Button>
       </div>

@@ -102,3 +102,21 @@ test('edit dialog has no accessibility violations', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'Edit bookmark' })).toBeVisible();
   await expectNoA11yViolations(page);
 });
+
+test('a click anywhere on an entry opens its link in a new tab', async ({ page, context }) => {
+  await createBookmark(page, 'Click Anywhere');
+  await page.getByRole('link', { name: 'Library' }).click();
+  const entry = list(page).getByRole('listitem').filter({ hasText: 'Click Anywhere' });
+  const opened = context.waitForEvent('page');
+  // On the address line, not on the title.
+  await entry
+    .getByText(/127\.0\.0\.1/)
+    .first()
+    .click();
+  const tab = await opened;
+  expect(tab.url()).toContain('/article?e2e=click-anywhere');
+  await tab.close();
+  // Buttons inside keep their own job.
+  await entry.getByRole('button', { name: 'Edit: Click Anywhere' }).click();
+  await expect(page.getByRole('dialog', { name: 'Edit bookmark' })).toBeVisible();
+});

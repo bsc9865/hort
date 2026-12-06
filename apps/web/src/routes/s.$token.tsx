@@ -11,6 +11,7 @@ import { LanguageSwitcher } from '../components/LanguageSwitcher.js';
 import { TextField } from '../components/TextField.js';
 import { Markdown } from '../lib/markdown.js';
 import { GRID_COLUMNS, PALETTE_BORDER_TOP } from '../lib/palette.js';
+import { LogoMark } from '../components/Logo.js';
 import { hostname } from '../lib/url.js';
 
 /** Public read-only view of a shared collection or cockpit tab (no sign-in, ADR 0025). */
@@ -65,7 +66,10 @@ function SharedPage() {
         {share.data ? <SharedContent share={share.data} /> : null}
       </main>
       <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-sm text-muted">
-        <span>{t('shares.publicFooter')}</span>
+        <span className="flex items-center gap-2">
+          <LogoMark className="size-5" />
+          {t('shares.publicFooter')}
+        </span>
         <LanguageSwitcher compact />
       </footer>
     </div>

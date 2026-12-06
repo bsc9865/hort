@@ -38,7 +38,7 @@ test('usage tracking: opening counts, shows up in the list and in search', async
   await expect(page.getByText(/No bookmarks match/)).toBeVisible();
 
   // It can be turned off in the settings.
-  await page.goto('/settings');
+  await page.goto('/settings?section=bookmarks');
   const usage = page.getByRole('region', { name: 'Usage' });
   await expect(usage.getByLabel('Count when bookmarks are opened')).toBeChecked();
   await expectNoA11yViolations(page);

@@ -158,7 +158,7 @@ function TidyPage() {
             {data.catalogMonths === 0 ? (
               <p className="text-sm text-muted">
                 {t('tidy.catalogOff')}{' '}
-                <Link to="/settings" className="underline">
+                <Link to="/settings" search={{ section: 'bookmarks' }} className="underline">
                   {t('tidy.toSettings')}
                 </Link>
               </p>

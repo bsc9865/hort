@@ -47,7 +47,7 @@ test('semantic search: set up the model server, find by meaning, find similar', 
   }
 
   // The admin sets up the model server in the settings and tests it.
-  await page.goto('/settings');
+  await page.goto('/settings?section=admin');
   const admin = page.getByRole('region', { name: 'AI (for everyone on this instance)' });
   await admin.getByLabel('Switch AI on').check();
   await admin.getByLabel('Model server address').fill(`${FIXTURE_ORIGIN}/ollama`);
@@ -59,6 +59,7 @@ test('semantic search: set up the model server, find by meaning, find similar', 
   await expectNoA11yViolations(page);
 
   // Everything gets indexed in the background; the personal section shows the progress.
+  await page.getByRole('link', { name: 'AI' }).click();
   const personal = page.getByRole('region', { name: 'AI features' });
   await expect(personal.getByLabel('Semantic search')).toBeChecked();
   await expect(personal.getByText(/Indexed: (\d+) of \1 bookmarks\./)).toBeVisible({
@@ -115,12 +116,13 @@ test('tag suggestions: accept, reject and ask again', async ({ page }) => {
   });
 
   // The admin can see the switch; so can everyone for themselves.
-  await page.goto('/settings');
+  await page.goto('/settings?section=admin');
   await expect(
     page
       .getByRole('region', { name: 'AI (for everyone on this instance)' })
       .getByLabel('Tag suggestions'),
   ).toBeChecked();
+  await page.getByRole('link', { name: 'AI' }).click();
   await expect(
     page.getByRole('region', { name: 'AI features' }).getByLabel('Tag suggestions'),
   ).toBeChecked();

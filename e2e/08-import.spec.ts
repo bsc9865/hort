@@ -14,7 +14,7 @@ const EXPORT_FILE = fileURLToPath(new URL('./files/bookmarks-export.html', impor
 test.beforeEach(async ({ request, page }) => {
   await ensureAdmin(request);
   await login(page);
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.goto('/settings?section=data');
 });
 
 test('import a bookmarks file, then re-import without duplicates', async ({ page }) => {
@@ -152,7 +152,7 @@ function storedZip(files: { name: string; data: string }[]): Buffer {
 test('imports YouTube playlists from Google Takeout and Hacker News favorites', async ({
   page,
 }) => {
-  await page.goto('/settings');
+  await page.goto('/settings?section=data');
   const section = page.getByRole('region', { name: 'Import' });
   await section.getByLabel('Export file (HTML, CSV, JSON or ZIP)').setInputFiles({
     name: 'takeout.zip',

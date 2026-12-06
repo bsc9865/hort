@@ -15,7 +15,7 @@ test.beforeEach(async ({ request, page }) => {
     },
   });
   expect(res.status()).toBe(200);
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.goto('/settings?section=data');
 });
 
 async function download(page: Page, linkName: string) {

@@ -6,6 +6,18 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Added
+
+- **Add to cockpit** can create the group – and its tab – right in the dialog.
+- A click anywhere on a library entry opens its link in a new tab.
+
+### Changed
+
+- Settings are grouped in categories (on a computer as a list on the left, on a phone as an
+  overview first); each category has its own address.
+- One logo everywhere – web app, desktop and iPhone apps, browser extension: a petrol tile with
+  a white "H" and an amber centre.
+
 ### Fixed
 
 - The Mac app asks for access to the local network, so it can reach a Hort server at home (for

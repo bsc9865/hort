@@ -1,5 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute, Link, useLocation } from '@tanstack/react-router';
+import type { ReactNode } from 'react';
+import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
 import { meQuery } from '../../api/auth.js';
 import { Button } from '../../components/Button.js';
@@ -32,19 +34,63 @@ import {
 } from '../../components/MailSection.js';
 import { AppearanceOptions, CustomCssEditor } from '../../components/AppearanceOptions.js';
 
-export const Route = createFileRoute('/_app/settings')({ component: SettingsPage });
+/**
+ * Settings in categories (ADR 0090): a list on the left (on phones an overview first), the
+ * chosen category on the right. The category is in the URL (`?section=`); old links to a
+ * section anchor (`/settings#import`) open its category.
+ */
+export const SECTIONS = [
+  'appearance',
+  'bookmarks',
+  'data',
+  'notifications',
+  'ai',
+  'apps',
+  'sharing',
+  'security',
+  'account',
+  'admin',
+] as const;
+export type SettingsSection = (typeof SECTIONS)[number];
+
+/** Anchors of single settings (command palette, older links) → their category. */
+export const SECTION_OF_ANCHOR: Record<string, SettingsSection> = {
+  import: 'data',
+  export: 'data',
+  bookmarklet: 'apps',
+  install: 'apps',
+  'api-tokens': 'security',
+  'shared-links': 'sharing',
+  'trash-settings': 'bookmarks',
+  'link-check': 'bookmarks',
+  'archive-settings': 'bookmarks',
+};
+
+export const Route = createFileRoute('/_app/settings')({
+  validateSearch: z.object({
+    section: z.enum(SECTIONS).optional().catch(undefined),
+  }),
+  component: SettingsPage,
+});
+
+const box = 'flex flex-col gap-6 rounded-xl border border-border bg-surface p-6';
 
 function SettingsPage() {
   const { t } = useTranslation();
   const { data: user } = useSuspenseQuery(meQuery);
   const logout = useLogout();
-  return (
-    <div className="flex max-w-xl flex-col gap-8">
-      <h1 className="text-2xl font-semibold">{t('pages.settings.title')}</h1>
-      <section
-        aria-labelledby="appearance"
-        className="flex flex-col gap-6 rounded-xl border border-border bg-surface p-6"
-      >
+  const { section: chosen } = Route.useSearch();
+  const anchor = useLocation({ select: (location) => location.hash });
+  const isAdmin = user?.role === 'admin';
+  const sections = SECTIONS.filter((each) => each !== 'admin' || isAdmin);
+  const fromAnchor = anchor ? SECTION_OF_ANCHOR[anchor] : undefined;
+  const section: SettingsSection = chosen ?? fromAnchor ?? 'appearance';
+  // Phones: the overview first, a category only once one was chosen.
+  const picked = chosen !== undefined || fromAnchor !== undefined;
+
+  const content: Record<SettingsSection, ReactNode> = {
+    appearance: (
+      <section aria-labelledby="appearance" className={box}>
         <h2 id="appearance" className="text-lg font-semibold">
           {t('pages.settings.appearance')}
         </h2>
@@ -53,55 +99,53 @@ function SettingsPage() {
         <LanguageSwitcher />
         <CustomCssEditor />
       </section>
-      <DesktopSection />
-      <InstallSection />
-      <OfflineSection />
-      <ImportSection />
-      <ExportSection />
-      <TrashSettings />
-      <LinkCheckSettings />
-      <UsageSettings />
-      <NotificationSettings />
-      <InboxAddressSection />
-      <ArchiveSettings />
-      <AiPersonalSection />
-      <BookmarkletSection />
-      <SharedLinksSection />
-      <TwoFactorSection />
-      <ApiTokensSection />
-      <WebhooksSection />
-      {user?.role === 'admin' ? (
-        <section
-          aria-labelledby="administration"
-          className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-6"
-        >
-          <h2 id="administration" className="text-lg font-semibold">
-            {t('admin.title')}
-          </h2>
-          <p className="text-sm text-muted">{t('admin.intro')}</p>
-          <Link to="/admin" className="self-start text-sm underline">
-            {t('admin.navLink')}
-          </Link>
-        </section>
-      ) : null}
-      {user?.role === 'admin' ? <BackupSection /> : null}
-      {user?.role === 'admin' ? <AiAdminSection /> : null}
-      {user?.role === 'admin' ? <MailAdminSection /> : null}
-      {user?.role === 'admin' ? <SsoAdminSection /> : null}
-      {user?.role === 'admin' ? <SharingAdminSection /> : null}
-      {user?.role === 'admin' ? <InboxAdminSection /> : null}
-      <section
-        aria-labelledby="account"
-        className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-6"
-      >
+    ),
+    bookmarks: (
+      <>
+        <TrashSettings />
+        <LinkCheckSettings />
+        <UsageSettings />
+        <ArchiveSettings />
+      </>
+    ),
+    data: (
+      <>
+        <ImportSection />
+        <ExportSection />
+      </>
+    ),
+    notifications: (
+      <>
+        <NotificationSettings />
+        <InboxAddressSection />
+      </>
+    ),
+    ai: <AiPersonalSection />,
+    apps: (
+      <>
+        <DesktopSection />
+        <InstallSection />
+        <OfflineSection />
+        <BookmarkletSection />
+      </>
+    ),
+    sharing: <SharedLinksSection />,
+    security: (
+      <>
+        <TwoFactorSection />
+        <ApiTokensSection />
+        <WebhooksSection />
+      </>
+    ),
+    account: (
+      <section aria-labelledby="account" className={box}>
         <h2 id="account" className="text-lg font-semibold">
           {t('pages.settings.account')}
         </h2>
         <p className="text-sm text-muted">{t('auth.signedInAs', { email: user?.email ?? '' })}</p>
-        {/* On phones the header has no sign-out button; it lives here. */}
         <Button
           variant="secondary"
-          className="self-start md:hidden"
+          className="self-start"
           disabled={logout.isPending}
           onClick={() => {
             logout.mutate();
@@ -110,6 +154,61 @@ function SettingsPage() {
           {t('auth.logout')}
         </Button>
       </section>
+    ),
+    admin: isAdmin ? (
+      <>
+        <section aria-labelledby="administration" className={box}>
+          <h2 id="administration" className="text-lg font-semibold">
+            {t('admin.title')}
+          </h2>
+          <p className="text-sm text-muted">{t('admin.intro')}</p>
+          <Link to="/admin" className="self-start text-sm underline">
+            {t('admin.navLink')}
+          </Link>
+        </section>
+        <BackupSection />
+        <AiAdminSection />
+        <MailAdminSection />
+        <SsoAdminSection />
+        <SharingAdminSection />
+        <InboxAdminSection />
+      </>
+    ) : null,
+  };
+
+  return (
+    <div className="flex flex-col gap-6">
+      <h1 className="text-3xl md:text-[1.875rem]">{t('pages.settings.title')}</h1>
+      <div className="grid gap-8 md:grid-cols-[15rem_minmax(0,1fr)]">
+        <nav
+          aria-label={t('pages.settings.sectionsLabel')}
+          className={`${picked ? 'hidden md:block' : ''} md:sticky md:top-4 md:self-start`}
+        >
+          <ul className="flex flex-col gap-1 rounded-xl border border-border bg-surface p-2">
+            {sections.map((each) => (
+              <li key={each}>
+                <Link
+                  to="/settings"
+                  search={{ section: each }}
+                  aria-current={each === section ? 'page' : undefined}
+                  className="flex min-h-11 flex-col justify-center rounded-[0.625rem] px-3 py-2 text-sm text-fg-secondary hover:bg-surface-muted aria-[current=page]:bg-accent-soft aria-[current=page]:font-semibold aria-[current=page]:text-accent-ink"
+                >
+                  {t(`pages.settings.sections.${each}`)}
+                  <span className="text-xs font-normal text-muted md:hidden">
+                    {t(`pages.settings.hints.${each}`)}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className={`${picked ? '' : 'hidden md:flex'} flex max-w-2xl min-w-0 flex-col gap-6`}>
+          <Link to="/settings" className="self-start text-sm text-accent-ink underline md:hidden">
+            ← {t('pages.settings.allSections')}
+          </Link>
+          {content[section]}
+        </div>
+      </div>
     </div>
   );
 }

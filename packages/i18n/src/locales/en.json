@@ -99,7 +99,33 @@
     "settings": {
       "title": "Settings",
       "appearance": "Appearance",
-      "account": "Account"
+      "account": "Account",
+      "sectionsLabel": "Settings categories",
+      "allSections": "All settings",
+      "sections": {
+        "appearance": "Appearance",
+        "bookmarks": "Bookmarks",
+        "data": "Import & export",
+        "notifications": "Notifications",
+        "ai": "AI",
+        "apps": "Apps & devices",
+        "sharing": "Sharing",
+        "security": "Security & API",
+        "account": "Account",
+        "admin": "Administration"
+      },
+      "hints": {
+        "appearance": "Color scheme, accent color, language",
+        "bookmarks": "Trash, link checks, tidying up, archive",
+        "data": "Bring bookmarks in, take everything out",
+        "notifications": "E-mail digests, saving by e-mail",
+        "ai": "Suggestions, summaries, search by meaning",
+        "apps": "Desktop and phone app, install, offline, bookmarklet",
+        "sharing": "Your public links",
+        "security": "Two-factor sign-in, API tokens, webhooks",
+        "account": "Who is signed in, sign out",
+        "admin": "Users, backups, mail, single sign-on"
+      }
     },
     "notFound": {
       "title": "Page not found",
@@ -416,12 +442,18 @@
     "group": "Group",
     "add": "Add",
     "added": "Added to the cockpit.",
-    "noGroups": "Create a tab and a group in the cockpit first.",
     "inCockpit": "In cockpit",
     "placementsLabel": "Cockpit groups",
     "emptyCatalog": "Your catalog is empty. Move rarely used links here to keep your cockpit tidy – they stay searchable.",
     "dropZone": "Drop here to move to the catalog",
-    "catalogTitle": "Catalog"
+    "catalogTitle": "Catalog",
+    "firstGroup": "Your cockpit has no group yet – create one here.",
+    "newGroupOption": "+ New group …",
+    "newGroupName": "Name of the new group",
+    "inTab": "In tab",
+    "newTabOption": "+ New tab …",
+    "newTabName": "Name of the new tab",
+    "firstTabHint": "Groups live in tabs; this is your first one."
   },
   "trash": {
     "view": "Trash",

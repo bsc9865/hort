@@ -99,7 +99,33 @@
     "settings": {
       "title": "Einstellungen",
       "appearance": "Darstellung",
-      "account": "Konto"
+      "account": "Konto",
+      "sectionsLabel": "Kategorien der Einstellungen",
+      "allSections": "Alle Einstellungen",
+      "sections": {
+        "appearance": "Darstellung",
+        "bookmarks": "Lesezeichen",
+        "data": "Import & Export",
+        "notifications": "Benachrichtigungen",
+        "ai": "KI",
+        "apps": "Apps & Geräte",
+        "sharing": "Teilen",
+        "security": "Sicherheit & API",
+        "account": "Konto",
+        "admin": "Administration"
+      },
+      "hints": {
+        "appearance": "Farbschema, Akzentfarbe, Sprache",
+        "bookmarks": "Papierkorb, Link-Prüfung, Aufräumen, Archiv",
+        "data": "Lesezeichen übernehmen, alles mitnehmen",
+        "notifications": "E-Mail-Zusammenfassungen, Speichern per E-Mail",
+        "ai": "Vorschläge, Zusammenfassungen, Suche nach Bedeutung",
+        "apps": "Desktop- und Handy-App, installieren, offline, Bookmarklet",
+        "sharing": "Deine öffentlichen Links",
+        "security": "Zwei-Faktor-Anmeldung, API-Tokens, Webhooks",
+        "account": "Wer angemeldet ist, abmelden",
+        "admin": "Nutzer, Backups, E-Mail, Single Sign-on"
+      }
     },
     "notFound": {
       "title": "Seite nicht gefunden",
@@ -416,12 +442,18 @@
     "group": "Gruppe",
     "add": "Hinzufügen",
     "added": "Zum Cockpit hinzugefügt.",
-    "noGroups": "Lege im Cockpit zuerst einen Tab und eine Gruppe an.",
     "inCockpit": "Im Cockpit",
     "placementsLabel": "Cockpit-Gruppen",
     "emptyCatalog": "Dein Katalog ist leer. Verschiebe selten genutzte Links hierher, damit dein Cockpit übersichtlich bleibt – sie bleiben auffindbar.",
     "dropZone": "Hier ablegen, um in den Katalog zu verschieben",
-    "catalogTitle": "Katalog"
+    "catalogTitle": "Katalog",
+    "firstGroup": "Dein Cockpit hat noch keine Gruppe – leg hier eine an.",
+    "newGroupOption": "+ Neue Gruppe …",
+    "newGroupName": "Name der neuen Gruppe",
+    "inTab": "Im Tab",
+    "newTabOption": "+ Neuer Tab …",
+    "newTabName": "Name des neuen Tabs",
+    "firstTabHint": "Gruppen liegen in Tabs; das ist dein erster."
   },
   "trash": {
     "view": "Papierkorb",

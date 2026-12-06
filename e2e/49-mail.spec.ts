@@ -45,7 +45,7 @@ test('e-mail: the admin sets up SMTP, people choose a digest, "forgot password" 
   page,
   browser,
 }) => {
-  await page.goto('/settings');
+  await page.goto('/settings?section=admin');
   const admin = page.getByRole('form', { name: 'E-mail (for everyone on this instance)' });
   await admin.getByLabel('Switch e-mail on').check();
   await admin.getByLabel('SMTP server').fill('127.0.0.1');
@@ -62,7 +62,7 @@ test('e-mail: the admin sets up SMTP, people choose a digest, "forgot password" 
   await expectNoA11yViolations(page);
 
   // Everyone can now choose a digest.
-  await page.reload();
+  await page.goto('/settings?section=notifications');
   const notifications = page.getByRole('region', { name: 'Notifications' });
   await notifications.getByLabel('E-mail digest').selectOption('weekly');
   await expect(page.getByText('Saved.').first()).toBeVisible();
@@ -97,7 +97,7 @@ test('e-mail: the admin sets up SMTP, people choose a digest, "forgot password" 
 test('save by e-mail: the admin connects a mailbox, everyone gets a secret address', async ({
   page,
 }) => {
-  await page.goto('/settings');
+  await page.goto('/settings?section=admin');
   const admin = page.getByRole('form', { name: 'Save by e-mail (mailbox)' });
   await admin.getByLabel('Switch saving by e-mail on').check();
   // A closed port: nothing is fetched here, only the addresses are shown.
@@ -112,6 +112,7 @@ test('save by e-mail: the admin connects a mailbox, everyone gets a secret addre
       .getByRole('button', { name: 'Save' }),
   ).toBeEnabled();
 
+  await page.goto('/settings?section=notifications');
   const mine = page.getByRole('region', { name: 'Save by e-mail' });
   const address = mine.getByLabel('Your address');
   await expect(address).toHaveValue(/^hort\+[a-z0-9]+@example\.org$/);

@@ -143,3 +143,28 @@ test('library and catalog views, and adding a catalog bookmark to the cockpit', 
     page.getByRole('list', { name: 'Search results' }).getByText('Catalog', { exact: true }),
   ).toBeVisible();
 });
+
+test('a new group – and tab – can be created while adding to the cockpit', async ({ page }) => {
+  const res = await page.request.post('/api/bookmarks', {
+    data: { url: `${FIXTURE_ORIGIN}/article?cat4=new-group`, title: 'Needs A Home' },
+  });
+  expect(res.status()).toBe(201);
+  await page.goto('/library');
+  const item = page.getByRole('listitem').filter({ hasText: 'Needs A Home' });
+  await item.getByRole('button', { name: 'Add to cockpit: Needs A Home' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add to cockpit' });
+
+  await dialog.getByLabel('Group').selectOption({ label: '+ New group …' });
+  await dialog.getByLabel('In tab').selectOption({ label: '+ New tab …' });
+  // Both names are needed.
+  await dialog.getByRole('button', { name: 'Add' }).click();
+  await expect(dialog.getByLabel('Name of the new group')).toHaveAccessibleDescription(
+    'This field is required.',
+  );
+  await dialog.getByLabel('Name of the new group').fill('Fresh Group');
+  await dialog.getByLabel('Name of the new tab').fill('Fresh Tab');
+  await expectNoA11yViolations(page);
+  await dialog.getByRole('button', { name: 'Add' }).click();
+  await expect(page.getByText('Added to the cockpit.')).toBeVisible();
+  await expect(item.getByText('In cockpit: Fresh Tab / Fresh Group')).toBeVisible();
+});

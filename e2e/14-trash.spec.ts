@@ -77,7 +77,7 @@ test('retention setting and emptying the whole trash', async ({ page }) => {
   await trashed(page, 'Empty Me One');
   await trashed(page, 'Empty Me Two');
 
-  await page.goto('/settings');
+  await page.goto('/settings?section=bookmarks');
   const retention = page.getByLabel('Empty the trash automatically');
   await expect(retention).toHaveValue('30');
   await retention.selectOption({ label: 'After 7 days' });

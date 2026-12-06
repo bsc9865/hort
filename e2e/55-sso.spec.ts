@@ -15,7 +15,7 @@ test('single sign-on: set up, join with an invite, sign in again, unknown people
 }) => {
   await ensureAdmin(request);
   await login(page);
-  await page.goto('/settings');
+  await page.goto('/settings?section=admin');
   const form = page.getByRole('form', { name: 'Single sign-on (OpenID Connect)' });
   await form.getByLabel('Turn single sign-on on').check();
   await form.getByLabel('Issuer URL').fill(`${FIXTURE_ORIGIN}/oidc`);

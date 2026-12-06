@@ -56,8 +56,11 @@ test.describe('phone layout', () => {
     await expectNoA11yViolations(page);
     await dialog.getByRole('button', { name: 'Cancel' }).click();
 
+    // Phones: the settings open with the list of categories; signing out is under Account.
     await bottom.getByRole('link', { name: 'Settings' }).click();
+    await page.getByRole('link', { name: /^Account/ }).click();
     await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+    await expect(page.getByRole('link', { name: '← All settings' })).toBeVisible();
   });
 });
 

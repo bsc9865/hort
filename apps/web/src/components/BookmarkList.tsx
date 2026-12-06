@@ -15,7 +15,7 @@ import {
   useQueryClient,
   type InfiniteData,
 } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { ApiRequestError } from '../api/client.js';
@@ -66,6 +66,20 @@ function focusNeighbour(items: Bookmark[], removedId: string) {
     if (target && !neighbour) target.tabIndex = -1;
     target?.focus();
   });
+}
+
+/** Things inside an entry that do something of their own when clicked. */
+const OWN_CLICK = 'a, button, input, select, textarea, label, summary, details, [role="button"]';
+
+/**
+ * Opens an entry's link (in a new tab, counted like a click on the title) when the click lands
+ * on the entry itself – not on its buttons, tags or fields, and not while text is selected.
+ */
+function openFromEntry(event: MouseEvent<HTMLElement>) {
+  const target = event.target as Element;
+  if (target.closest(OWN_CLICK)) return;
+  if ((window.getSelection()?.toString() ?? '') !== '') return;
+  event.currentTarget.querySelector<HTMLAnchorElement>('a[data-bookmark-title]')?.click();
 }
 
 function Favicon({ bookmark }: { bookmark: Bookmark }) {
@@ -307,13 +321,17 @@ function BookmarkItem({
   const date = new Date(bookmark.createdAt);
   const name = displayTitle(bookmark);
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- a mouse shortcut only: the title link inside is the focusable, keyboard way to open it
     <li
       data-bookmark-id={bookmark.id}
-      className={
+      // A click anywhere on the entry opens it like its title (mouse only: the title link stays
+      // the keyboard's way in).
+      onClick={openFromEntry}
+      className={`${
         layout === 'cards'
           ? 'flex flex-col overflow-hidden rounded-xl border border-border bg-surface'
           : 'flex gap-3 rounded-xl border border-border bg-surface p-4'
-      }
+      } ${bookmark.type === 'note' ? '' : 'cursor-pointer hover:border-border-field'}`}
     >
       {layout === 'cards' && bookmark.previewImageUrl ? (
         <img
@@ -357,6 +375,7 @@ function BookmarkItem({
               href={bookmark.file?.url ?? bookmark.url}
               target="_blank"
               rel="noopener noreferrer"
+              data-bookmark-title=""
               className="text-[0.9375rem] font-semibold hover:underline"
               {...openTracking(bookmark.id)}
             >
