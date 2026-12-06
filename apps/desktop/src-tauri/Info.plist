@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- macOS 15 asks before an app reaches devices in the home network (ADR 0083). -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Hort connects to your Hort server, which may be in your home network.</string>
+</dict>
+</plist>

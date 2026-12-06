@@ -6,6 +6,11 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Fixed
+
+- The Mac app asks for access to the local network, so it can reach a Hort server at home (for
+  example on a NAS); before, macOS could block it without asking.
+
 ## [1.5.0] – 2026-12-05
 
 ### Added
