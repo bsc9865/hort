@@ -31,6 +31,7 @@ test('dead link checker marks broken links, filters them and has settings', asyn
   await expect(page.getByText('The link is still broken.')).toBeVisible();
 
   // Filter: only broken links.
+  await page.getByRole('button', { name: 'Filters' }).click();
   await page.getByRole('checkbox', { name: 'Broken links only' }).check();
   await expect(page).toHaveURL(/q=is%3Abroken/);
   const results = page.getByRole('list', { name: 'Search results' }).locator('[data-bookmark-id]');

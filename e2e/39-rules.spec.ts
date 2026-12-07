@@ -23,7 +23,8 @@ test('rules: create with preview, run now with undo, apply on save, delete', asy
   await save('two');
 
   await page.goto('/library');
-  await page.getByRole('link', { name: 'Rules', exact: true }).click();
+  await page.getByRole('button', { name: 'Tools' }).click();
+  await page.getByRole('menuitem', { name: 'Rules', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Rules', level: 1 })).toBeVisible();
   await page.getByRole('button', { name: 'New rule' }).click();
   const dialog = page.getByRole('dialog', { name: 'New rule' });

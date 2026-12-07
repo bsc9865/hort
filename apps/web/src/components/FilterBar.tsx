@@ -1,10 +1,11 @@
 import { getOperatorValues, setOperatorValues } from '@hort/search';
 import { BOOKMARK_TYPES } from '@hort/shared';
 import { useQuery } from '@tanstack/react-query';
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { tagSuggestQuery } from '../api/tags.js';
 import { Button } from './Button.js';
+import { FilterIcon } from './icons.js';
 
 const READ_STATES = ['unread', 'reading', 'read'] as const;
 const isReadState = (value: string) => (READ_STATES as readonly string[]).includes(value);
@@ -27,6 +28,8 @@ interface FilterBarProps {
   /** Operators for the current context (collection, catalog, trash), added on the first filter. */
   context: string;
   onChange: (query: string) => void;
+  /** Shown on the same line as the filter button (e.g. the layout switch). */
+  toolbar?: ReactNode;
 }
 
 /**
@@ -34,7 +37,7 @@ interface FilterBarProps {
  * search query, so filters are visible in the search field, shareable via the URL and teach the
  * syntax (docs/search.md).
  */
-export function FilterBar({ query, context, onChange }: FilterBarProps) {
+export function FilterBar({ query, context, onChange, toolbar }: FilterBarProps) {
   const { t } = useTranslation();
   const id = useId();
   const tags = useQuery(tagSuggestQuery('', 500)).data?.items ?? [];
@@ -68,28 +71,32 @@ export function FilterBar({ query, context, onChange }: FilterBarProps) {
     Boolean,
   ).length;
   const active = activeCount > 0;
-  // Phones: the filters are collapsed behind a toggle; from md up they are always shown.
-  const [open, setOpen] = useState(false);
+  // Collapsed behind a toggle (ADR 0091); open from the start while a filter is active.
+  const [open, setOpen] = useState(active);
   const field = 'flex flex-col gap-1 text-sm';
   const control = 'rounded-md border border-border bg-surface px-2 py-1.5 text-sm';
 
   return (
     <>
-      <Button
-        variant="secondary"
-        className="self-start md:hidden"
-        aria-expanded={open}
-        aria-controls={`${id}-filters`}
-        onClick={() => {
-          setOpen(!open);
-        }}
-      >
-        {active ? t('filters.toggleActive', { count: activeCount }) : t('filters.toggle')}
-      </Button>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          variant="secondary"
+          className="gap-1.5 px-3 py-1.5"
+          aria-expanded={open}
+          aria-controls={`${id}-filters`}
+          onClick={() => {
+            setOpen(!open);
+          }}
+        >
+          <FilterIcon />
+          {active ? t('filters.toggleActive', { count: activeCount }) : t('filters.toggle')}
+        </Button>
+        {toolbar}
+      </div>
       <section
         id={`${id}-filters`}
         aria-label={t('filters.label')}
-        className={`${open ? 'flex' : 'hidden'} flex-wrap items-end gap-3 rounded-xl border border-border bg-surface p-3 md:flex`}
+        className={`${open ? 'flex' : 'hidden'} flex-wrap items-end gap-3 rounded-xl border border-border bg-surface p-3`}
       >
         <div className={field}>
           <label htmlFor={`${id}-tag`} className="font-medium">

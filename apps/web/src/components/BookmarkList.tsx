@@ -50,6 +50,8 @@ import { Button } from './Button.js';
 import { Dialog } from './Dialog.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { useToast } from './Toast.js';
+import { ArchiveIcon, CockpitIcon, EditIcon, MoreIcon, TrashIcon } from './icons.js';
+import { Menu, MENU_ITEM } from './Menu.js';
 
 type ListData = InfiniteData<BookmarkListResponse, string | undefined>;
 
@@ -69,7 +71,8 @@ function focusNeighbour(items: Bookmark[], removedId: string) {
 }
 
 /** Things inside an entry that do something of their own when clicked. */
-const OWN_CLICK = 'a, button, input, select, textarea, label, summary, details, [role="button"]';
+const OWN_CLICK =
+  'a, button, input, select, textarea, label, summary, details, [role="button"], [role="menu"]';
 
 /**
  * Opens an entry's link (in a new tab, counted like a click on the title) when the click lands
@@ -273,7 +276,7 @@ function formatSize(bytes: number, locale: string): string {
   return `${new Intl.NumberFormat(locale, { maximumFractionDigits: unit === 0 ? 0 : 1 }).format(value)} ${units[unit] ?? 'B'}`;
 }
 
-export type Layout = 'list' | 'cards';
+export type Layout = 'compact' | 'list' | 'cards';
 
 interface BookmarkItemProps {
   bookmark: Bookmark;
@@ -665,6 +668,330 @@ function BookmarkItem({
   );
 }
 
+interface CompactItemProps {
+  bookmark: Bookmark;
+  highlight: SearchHighlight | undefined;
+  matchKind?: MatchKind | undefined;
+  canFindSimilar: boolean;
+  onEdit: (bookmark: Bookmark) => void;
+  onTrash: (bookmark: Bookmark) => void;
+  onSetStatus: (bookmark: Bookmark, status: 'active' | 'catalog') => void;
+  onAddToCockpit: (bookmark: Bookmark) => void;
+  onUpdate: (
+    bookmark: Bookmark,
+    changes: { readState?: 'read' | 'unread'; pinned?: boolean },
+  ) => void;
+  selection: BookmarkItemProps['selection'];
+}
+
+const ICON_BUTTON =
+  'grid size-9 shrink-0 place-items-center rounded-lg text-fg-secondary hover:bg-surface-muted hover:text-fg';
+
+/**
+ * One line per bookmark (docs/DESIGN.md, ADR 0091): title and description, then site, date,
+ * collections and tags. The frequent actions appear as icons on hover or focus; everything
+ * else is in the "…" menu, which is the only control on touch screens.
+ */
+function CompactItem({
+  bookmark,
+  highlight,
+  matchKind,
+  canFindSimilar,
+  onEdit,
+  onTrash,
+  onSetStatus,
+  onAddToCockpit,
+  onUpdate,
+  selection,
+}: CompactItemProps) {
+  const { t, i18n } = useTranslation();
+  const tagColors = useTagColors();
+  const name = displayTitle(bookmark);
+  const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(
+    new Date(bookmark.createdAt),
+  );
+  const canPlace = bookmark.cockpitPlacements.length === 0 && bookmark.type === 'link';
+  const broken = bookmark.linkCheck?.state === 'broken';
+  const chip = 'rounded-full px-2 py-px text-[0.6875rem] font-semibold whitespace-nowrap';
+  return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- a mouse shortcut only: the title link inside is the focusable, keyboard way to open it
+    <li
+      data-bookmark-id={bookmark.id}
+      onClick={openFromEntry}
+      className={`group flex min-h-14 items-center gap-3 border-b border-border px-3 py-2 last:border-b-0 hover:bg-bg/60 sm:px-4 ${
+        bookmark.type === 'note' ? '' : 'cursor-pointer'
+      }`}
+    >
+      {selection ? (
+        <input
+          type="checkbox"
+          checked={selection.checked}
+          aria-label={t('bulk.selectItem', { title: name })}
+          className="size-5 shrink-0"
+          onChange={(event) => {
+            const native = event.nativeEvent;
+            selection.onToggle(bookmark.id, native instanceof MouseEvent && native.shiftKey);
+          }}
+        />
+      ) : null}
+      <Favicon bookmark={bookmark} />
+      <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 items-baseline gap-2">
+          {bookmark.type === 'note' ? (
+            <span className="truncate font-semibold">
+              {highlight?.title ? <Highlighted text={highlight.title} /> : name}
+            </span>
+          ) : (
+            <a
+              href={bookmark.file?.url ?? bookmark.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-bookmark-title=""
+              className="min-w-0 shrink-0 truncate text-[0.9375rem] font-semibold group-hover:underline sm:max-w-[60%]"
+              {...openTracking(bookmark.id)}
+            >
+              {highlight?.title ? <Highlighted text={highlight.title} /> : name}
+              <span className="sr-only"> {t('bookmarks.opensInNewTab')}</span>
+            </a>
+          )}
+          {matchKind ? (
+            <span className={`${chip} ${MATCH_TINT[matchKind]}`}>
+              {t(`search.kinds.${matchKind}`)}
+            </span>
+          ) : null}
+          {bookmark.type !== 'link' ? (
+            <span className={`${chip} bg-surface-muted text-fg-secondary`}>
+              {t(`add.typeBadge.${bookmark.type}`)}
+            </span>
+          ) : null}
+          {bookmark.status === 'catalog' ? (
+            <span className={`${chip} bg-surface-muted text-fg-secondary`}>
+              {t('catalog.badge')}
+            </span>
+          ) : null}
+          {broken ? (
+            <span className={`${chip} bg-danger-bg text-danger`}>{t('linkCheck.badgeBroken')}</span>
+          ) : null}
+          {bookmark.description ? (
+            <span className="hidden min-w-0 truncate text-sm text-muted md:inline">
+              {highlight?.description ? (
+                <Highlighted text={highlight.description} />
+              ) : (
+                bookmark.description
+              )}
+            </span>
+          ) : null}
+        </div>
+        <div className="mt-0.5 flex min-w-0 items-center gap-1.5 overflow-hidden text-[0.8125rem] whitespace-nowrap text-muted">
+          <span className="truncate">
+            {bookmark.type === 'link' ? `${hostname(bookmark.url)} · ` : ''}
+            <time dateTime={bookmark.createdAt}>{date}</time>
+          </span>
+          {bookmark.collections.length > 0 ? (
+            <ul aria-label={t('bookmarks.collectionsLabel')} className="flex gap-1">
+              {bookmark.collections.map((collection) => (
+                <li key={collection.id}>
+                  <Link
+                    to="/library"
+                    search={{ collection: collection.id }}
+                    className="flex min-h-6 items-center rounded-full border border-border px-2 text-xs text-fg-secondary hover:underline"
+                  >
+                    {collection.path}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {bookmark.tags.length > 0 ? (
+            <ul aria-label={t('bookmarks.tagsLabel')} className="flex gap-1">
+              {bookmark.tags.map((tag) => (
+                <li key={tag}>
+                  <Link
+                    to="/library"
+                    search={{ q: tagQuery(tag) }}
+                    aria-label={t('bookmarks.searchTag', { tag })}
+                    className="flex min-h-6 items-center gap-1 rounded-full bg-surface-muted px-2 text-xs text-fg-secondary hover:text-fg hover:underline"
+                  >
+                    <TagDot color={tagColors.get(tagKey(tag))} />#{tag}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+        {highlight?.content ? (
+          <p className="mt-0.5 truncate text-[0.8125rem] text-muted">
+            <span className="font-medium">{t('search.fromArchive')}</span>{' '}
+            <Highlighted text={highlight.content} />
+          </p>
+        ) : null}
+      </div>
+      {/* Hover and keyboard focus show the frequent actions; touch screens use the menu. */}
+      <div className="hidden shrink-0 items-center gap-0.5 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 md:flex [@media(hover:none)]:hidden">
+        <button
+          type="button"
+          className={ICON_BUTTON}
+          aria-label={t('bookmarks.editActionLabel', { title: name })}
+          title={t('bookmarks.editAction')}
+          onClick={() => {
+            onEdit(bookmark);
+          }}
+        >
+          <EditIcon />
+        </button>
+        {canPlace ? (
+          <button
+            type="button"
+            className={ICON_BUTTON}
+            aria-label={t('catalog.addToCockpitLabel', { title: name })}
+            title={t('catalog.addToCockpit')}
+            onClick={() => {
+              onAddToCockpit(bookmark);
+            }}
+          >
+            <CockpitIcon className="size-4" />
+          </button>
+        ) : null}
+        <Link
+          to="/archive/$bookmarkId"
+          params={{ bookmarkId: bookmark.id }}
+          className={ICON_BUTTON}
+          aria-label={t('archive.openArchiveLabel', { title: name })}
+          title={t('archive.openArchive')}
+        >
+          <ArchiveIcon />
+        </Link>
+        <button
+          type="button"
+          className={ICON_BUTTON}
+          aria-label={t('bookmarks.trashActionLabel', { title: name })}
+          title={t('bookmarks.trashAction')}
+          onClick={() => {
+            onTrash(bookmark);
+          }}
+        >
+          <TrashIcon />
+        </button>
+      </div>
+      <Menu
+        label={t('bookmarks.moreActions', { title: name })}
+        button={<MoreIcon />}
+        buttonClassName={`${ICON_BUTTON} aria-expanded:bg-surface-muted`}
+      >
+        {(close) => {
+          const run = (action: () => void) => () => {
+            close();
+            action();
+          };
+          return (
+            <>
+              <button
+                type="button"
+                role="menuitem"
+                className={MENU_ITEM}
+                onClick={run(() => {
+                  onEdit(bookmark);
+                })}
+              >
+                {t('bookmarks.editAction')}
+              </button>
+              {canPlace ? (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={MENU_ITEM}
+                  onClick={run(() => {
+                    onAddToCockpit(bookmark);
+                  })}
+                >
+                  {t('catalog.addToCockpit')} …
+                </button>
+              ) : null}
+              <button
+                type="button"
+                role="menuitem"
+                className={MENU_ITEM}
+                onClick={run(() => {
+                  onSetStatus(bookmark, bookmark.status === 'active' ? 'catalog' : 'active');
+                })}
+              >
+                {bookmark.status === 'active'
+                  ? t('catalog.toCatalog')
+                  : bookmark.cockpitPlacements.length > 0
+                    ? t('catalog.backToCockpit')
+                    : t('catalog.activate')}
+              </button>
+              {bookmark.archive?.state === 'done' ? (
+                <Link
+                  to="/read/$bookmarkId"
+                  params={{ bookmarkId: bookmark.id }}
+                  role="menuitem"
+                  className={MENU_ITEM}
+                >
+                  {t('reader.read')}
+                </Link>
+              ) : null}
+              <Link
+                to="/archive/$bookmarkId"
+                params={{ bookmarkId: bookmark.id }}
+                role="menuitem"
+                className={MENU_ITEM}
+              >
+                {t('archive.openArchive')}
+              </Link>
+              {canFindSimilar ? (
+                <Link
+                  to="/library"
+                  search={{ similar: bookmark.id }}
+                  role="menuitem"
+                  className={MENU_ITEM}
+                >
+                  {t('ai.findSimilar')}
+                </Link>
+              ) : null}
+              <button
+                type="button"
+                role="menuitem"
+                className={MENU_ITEM}
+                onClick={run(() => {
+                  onUpdate(bookmark, {
+                    readState: bookmark.readState === 'read' ? 'unread' : 'read',
+                  });
+                })}
+              >
+                {bookmark.readState === 'read'
+                  ? t('bookmarks.markUnread')
+                  : t('bookmarks.markRead')}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className={MENU_ITEM}
+                onClick={run(() => {
+                  onUpdate(bookmark, { pinned: !bookmark.pinned });
+                })}
+              >
+                {bookmark.pinned ? t('bookmarks.unpin') : t('bookmarks.pin')}
+              </button>
+              <div role="separator" className="my-1 h-px bg-border" />
+              <button
+                type="button"
+                role="menuitem"
+                className={`${MENU_ITEM} text-danger`}
+                onClick={run(() => {
+                  onTrash(bookmark);
+                })}
+              >
+                {t('bookmarks.trashAction')}
+              </button>
+            </>
+          );
+        }}
+      </Menu>
+    </li>
+  );
+}
+
 interface BookmarkListProps {
   emptyText: string;
   /** Search query; empty shows the bookmarks of `view`. */
@@ -679,6 +1006,11 @@ interface BookmarkListProps {
   similarTo?: string;
   /** Where the search looks for the words (ADR 0089). */
   mode?: SearchMode;
+  /**
+   * Selecting for bulk actions, controlled by the page (which shows the "Select" button in its
+   * toolbar); without it the list shows its own button.
+   */
+  selection?: { selecting: boolean; onChange: (selecting: boolean) => void };
 }
 
 /** Hit kinds in the design's colors: petrol for own text, amber for full text, violet for meaning. */
@@ -694,11 +1026,14 @@ export function BookmarkList({
   view = 'library',
   collectionId = '',
   retentionDays,
-  layout = 'list',
+  layout: chosenLayout = 'compact',
   similarTo = '',
   mode = 'all',
+  selection: controlled,
 }: BookmarkListProps) {
   const { t } = useTranslation();
+  // The trash shows dates and restore buttons that need the full entry.
+  const layout: Layout = view === 'trash' && chosenLayout === 'compact' ? 'list' : chosenLayout;
   const query = useInfiniteQuery(bookmarkListQuery(q, view, collectionId, similarTo, mode));
   const canFindSimilar = useQuery(aiStatusQuery).data?.features.semanticSearch ?? false;
   const queryClient = useQueryClient();
@@ -727,7 +1062,9 @@ export function BookmarkList({
     setEditing(null);
   }, []);
   const [checking, setChecking] = useState<string | null>(null);
-  const [selecting, setSelecting] = useState(false);
+  const [ownSelecting, setOwnSelecting] = useState(false);
+  const selecting = controlled ? controlled.selecting : ownSelecting;
+  const setSelecting = controlled ? controlled.onChange : setOwnSelecting;
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   /** Last toggled bookmark: Shift+click selects the range from here. */
   const anchor = useRef<string | null>(null);
@@ -858,6 +1195,30 @@ export function BookmarkList({
     );
   };
 
+  const onUpdate = (
+    bookmark: Bookmark,
+    changes: { readState?: 'read' | 'unread'; pinned?: boolean },
+  ) => {
+    setActionError(null);
+    const message =
+      changes.pinned === undefined
+        ? changes.readState === 'read'
+          ? t('bookmarks.markedRead')
+          : t('bookmarks.markedUnread')
+        : changes.pinned
+          ? t('bookmarks.pinned')
+          : t('bookmarks.unpinned');
+    updateBookmark(bookmark.id, changes).then(
+      async () => {
+        await queryClient.invalidateQueries({ queryKey: bookmarkKeys.all });
+        toast(message);
+      },
+      (error: unknown) => {
+        setActionError(error);
+      },
+    );
+  };
+
   const onDeleteForever = (bookmark: Bookmark) => {
     setActionError(null);
     focusNeighbour(query.data?.pages.flatMap((page) => page.items) ?? [], bookmark.id);
@@ -926,7 +1287,7 @@ export function BookmarkList({
             anchor.current = null;
           }}
         />
-      ) : items.length > 0 ? (
+      ) : items.length > 0 && !controlled ? (
         <div className="flex justify-end">
           <Button
             variant="secondary"
@@ -956,28 +1317,50 @@ export function BookmarkList({
         aria-label={searching ? t('search.resultsLabel') : t('bookmarks.listLabel')}
         aria-busy={query.isFetching && query.isPlaceholderData}
         className={
-          layout === 'cards' ? 'grid gap-5 sm:grid-cols-2 xl:grid-cols-3' : 'flex flex-col gap-3'
+          layout === 'cards'
+            ? 'grid gap-5 sm:grid-cols-2 xl:grid-cols-3'
+            : layout === 'compact'
+              ? items.length > 0
+                ? 'flex flex-col rounded-xl border border-border bg-surface'
+                : ''
+              : 'flex flex-col gap-3'
         }
       >
-        {items.map((bookmark) => (
-          <BookmarkItem
-            key={bookmark.id}
-            bookmark={bookmark}
-            highlight={highlights[bookmark.id]}
-            matchKind={matchKinds[bookmark.id]}
-            canFindSimilar={canFindSimilar}
-            onEdit={setEditing}
-            onTrash={onTrash}
-            onSetStatus={onSetStatus}
-            onAddToCockpit={setPlacing}
-            onDeleteForever={onDeleteForever}
-            retentionDays={retentionDays}
-            layout={layout}
-            onRecheck={onRecheck}
-            checking={checking === bookmark.id}
-            selection={selecting ? { checked: selected.has(bookmark.id), onToggle } : null}
-          />
-        ))}
+        {items.map((bookmark) =>
+          layout === 'compact' ? (
+            <CompactItem
+              key={bookmark.id}
+              bookmark={bookmark}
+              highlight={highlights[bookmark.id]}
+              matchKind={matchKinds[bookmark.id]}
+              canFindSimilar={canFindSimilar}
+              onEdit={setEditing}
+              onTrash={onTrash}
+              onSetStatus={onSetStatus}
+              onAddToCockpit={setPlacing}
+              onUpdate={onUpdate}
+              selection={selecting ? { checked: selected.has(bookmark.id), onToggle } : null}
+            />
+          ) : (
+            <BookmarkItem
+              key={bookmark.id}
+              bookmark={bookmark}
+              highlight={highlights[bookmark.id]}
+              matchKind={matchKinds[bookmark.id]}
+              canFindSimilar={canFindSimilar}
+              onEdit={setEditing}
+              onTrash={onTrash}
+              onSetStatus={onSetStatus}
+              onAddToCockpit={setPlacing}
+              onDeleteForever={onDeleteForever}
+              retentionDays={retentionDays}
+              layout={layout}
+              onRecheck={onRecheck}
+              checking={checking === bookmark.id}
+              selection={selecting ? { checked: selected.has(bookmark.id), onToggle } : null}
+            />
+          ),
+        )}
       </ul>
       <Dialog open={editing !== null} onClose={closeEdit} title={t('bookmarks.editTitle')}>
         {editing ? (

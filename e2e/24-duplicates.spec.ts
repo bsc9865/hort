@@ -29,7 +29,8 @@ test('duplicate finder merges copies of an address into one bookmark', async ({ 
   await save(`${FIXTURE_ORIGIN}/article?dupe=2#x`, { title: 'Dupe Pair B' });
 
   await page.goto('/library');
-  await page.getByRole('link', { name: 'Duplicates' }).click();
+  await page.getByRole('button', { name: 'Tools' }).click();
+  await page.getByRole('menuitem', { name: 'Duplicates' }).click();
   await expect(page.getByRole('heading', { name: 'Duplicates', level: 1 })).toBeVisible();
 
   const group = page.getByRole('region', { name: /article\?dupe=1/ });

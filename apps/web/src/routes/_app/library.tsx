@@ -19,6 +19,8 @@ import { CollectionTree } from '../../components/CollectionTree.js';
 import { Dialog } from '../../components/Dialog.js';
 import { FeedManager } from '../../components/FeedManager.js';
 import { FilterBar } from '../../components/FilterBar.js';
+import { ChevronDownIcon } from '../../components/icons.js';
+import { Menu, MENU_ITEM } from '../../components/Menu.js';
 import { SearchHelp } from '../../components/SearchHelp.js';
 import { ShareManager } from '../../components/ShareManager.js';
 import { TrashHeader } from '../../components/TrashHeader.js';
@@ -84,6 +86,7 @@ function LibraryPage() {
 
   const scope = collectionId ? { collection: collectionId } : {};
   const [layout, setLayout] = useLibraryLayout();
+  const [selecting, setSelecting] = useState(false);
   // Filters are search operators; the first filter keeps the current context.
   const context =
     smartQuery ??
@@ -235,7 +238,7 @@ function LibraryPage() {
             </p>
           ) : (
             <nav aria-label={t('catalog.viewsLabel')}>
-              <ul className="inline-flex max-w-full gap-1 overflow-x-auto rounded-md bg-surface-muted p-1 [scrollbar-width:thin]">
+              <ul className="inline-flex max-w-full gap-1 rounded-md bg-surface-muted p-1">
                 <li>
                   <Link
                     to="/library"
@@ -268,73 +271,95 @@ function LibraryPage() {
                   </Link>
                 </li>
                 <li>
-                  <Link to="/duplicates" className={tabClass}>
-                    {t('duplicates.navLink')}
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/highlights" className={tabClass}>
-                    {t('highlights.navLink')}
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/tags" className={tabClass}>
-                    {t('tags.navLink')}
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/rules" className={tabClass}>
-                    {t('rules.navLink')}
-                  </Link>
-                </li>
-                {aiChat ? (
-                  <li>
-                    <Link to="/ask" className={tabClass}>
-                      {t('ask.navLink')}
-                    </Link>
-                  </li>
-                ) : null}
-                <li>
-                  <Link to="/rediscover" className={tabClass}>
-                    {t('rediscover.navLink')}
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/tidy" className={tabClass}>
-                    {t('tidy.navLink')}
-                  </Link>
+                  {/* Tools work on the whole library; they live in one menu (ADR 0091). */}
+                  <Menu
+                    label={t('catalog.tools')}
+                    align="start"
+                    button={
+                      <>
+                        {t('catalog.tools')}
+                        <ChevronDownIcon />
+                      </>
+                    }
+                    buttonClassName={`${tabClass} gap-1`}
+                  >
+                    {() => (
+                      <>
+                        <Link to="/duplicates" role="menuitem" className={MENU_ITEM}>
+                          {t('duplicates.navLink')}
+                        </Link>
+                        <Link to="/tags" role="menuitem" className={MENU_ITEM}>
+                          {t('tags.navLink')}
+                        </Link>
+                        <Link to="/highlights" role="menuitem" className={MENU_ITEM}>
+                          {t('highlights.navLink')}
+                        </Link>
+                        <Link to="/rules" role="menuitem" className={MENU_ITEM}>
+                          {t('rules.navLink')}
+                        </Link>
+                        {aiChat ? (
+                          <Link to="/ask" role="menuitem" className={MENU_ITEM}>
+                            {t('ask.navLink')}
+                          </Link>
+                        ) : null}
+                        <Link to="/rediscover" role="menuitem" className={MENU_ITEM}>
+                          {t('rediscover.navLink')}
+                        </Link>
+                        <Link to="/tidy" role="menuitem" className={MENU_ITEM}>
+                          {t('tidy.navLink')}
+                        </Link>
+                      </>
+                    )}
+                  </Menu>
                 </li>
               </ul>
             </nav>
           )}
           {/* Inside a collection, filters need its name (in:"…"): wait until it is known. */}
           {collectionId && collections.isPending ? null : (
-            <FilterBar query={q} context={context} onChange={onFilter} />
+            <FilterBar
+              query={q}
+              context={context}
+              onChange={onFilter}
+              toolbar={
+                <div className="ms-auto flex items-center gap-2 text-sm">
+                  <span id="layout-label" className="sr-only sm:not-sr-only sm:text-muted">
+                    {t('layout.label')}
+                  </span>
+                  <div
+                    role="group"
+                    aria-labelledby="layout-label"
+                    className="inline-flex gap-1 rounded-md bg-surface-muted p-1"
+                  >
+                    {(['compact', 'list', 'cards'] as const).map((value) => (
+                      <button
+                        key={value}
+                        type="button"
+                        aria-pressed={layout === value}
+                        onClick={() => {
+                          setLayout(value);
+                        }}
+                        className="min-h-9 rounded-[0.625rem] px-3 text-sm text-fg-secondary hover:text-fg aria-pressed:bg-surface aria-pressed:font-semibold aria-pressed:text-fg aria-pressed:shadow-sm"
+                      >
+                        {t(`layout.${value}`)}
+                      </button>
+                    ))}
+                  </div>
+                  {selecting ? null : (
+                    <Button
+                      variant="secondary"
+                      className="px-3 py-1.5"
+                      onClick={() => {
+                        setSelecting(true);
+                      }}
+                    >
+                      {t('bulk.select')}
+                    </Button>
+                  )}
+                </div>
+              }
+            />
           )}
-          <div className="flex items-center justify-end gap-2 text-sm">
-            <span id="layout-label" className="text-muted">
-              {t('layout.label')}
-            </span>
-            <div
-              role="group"
-              aria-labelledby="layout-label"
-              className="inline-flex gap-1 rounded-md bg-surface-muted p-1"
-            >
-              {(['list', 'cards'] as const).map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={layout === value}
-                  onClick={() => {
-                    setLayout(value);
-                  }}
-                  className="min-h-9 rounded-[0.625rem] px-3 text-sm text-fg-secondary hover:text-fg aria-pressed:bg-surface aria-pressed:font-semibold aria-pressed:text-fg aria-pressed:shadow-sm"
-                >
-                  {t(`layout.${value}`)}
-                </button>
-              ))}
-            </div>
-          </div>
           {!searching && view === 'trash' ? <TrashHeader /> : null}
           <BookmarkList
             emptyText={
@@ -354,6 +379,7 @@ function LibraryPage() {
             {...(collectionId ? { collectionId } : {})}
             mode={searching ? mode : 'all'}
             layout={layout}
+            selection={{ selecting, onChange: setSelecting }}
           />
         </div>
       )}

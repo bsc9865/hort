@@ -1,0 +1,122 @@
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
+
+interface MenuProps {
+  /** Accessible name of the button (and of the menu). */
+  label: string;
+  /** What the button shows; defaults to the label. */
+  button?: ReactNode;
+  buttonClassName?: string;
+  /** Which edge of the button the menu lines up with. */
+  align?: 'start' | 'end';
+  /** The items: elements with role="menuitem"; `close` closes the menu (e.g. after a choice). */
+  children: (close: () => void) => ReactNode;
+}
+
+const ITEM = '[role="menuitem"]:not([aria-disabled="true"])';
+
+/** Class for menu items (buttons or links), so all menus look alike. */
+export const MENU_ITEM =
+  'flex min-h-10 w-full items-center rounded-lg px-3 text-left text-sm text-fg hover:bg-surface-muted focus-visible:bg-surface-muted focus-visible:outline-none';
+
+/**
+ * A menu button (WAI-ARIA menu pattern): the button toggles a list of actions; arrow keys move
+ * between them, Escape closes and returns to the button, a click outside or Tab closes it.
+ */
+export function Menu({ label, button, buttonClassName = '', align = 'end', children }: MenuProps) {
+  // `refocus`: return focus to the button after closing (not after a click outside or Tab).
+  const [{ open, refocus }, setState] = useState({ open: false, refocus: false });
+  const id = useId();
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+
+  const close = useCallback((back = true) => {
+    setState({ open: false, refocus: back });
+  }, []);
+
+  useEffect(() => {
+    if (!open && refocus) trigger.current?.focus();
+  }, [open, refocus]);
+
+  useEffect(() => {
+    if (!open) return;
+    list.current?.querySelector<HTMLElement>(ITEM)?.focus();
+    const onPointer = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) close(false);
+    };
+    document.addEventListener('pointerdown', onPointer);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+    };
+  }, [open, close]);
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const items = [...(list.current?.querySelectorAll<HTMLElement>(ITEM) ?? [])];
+    const index = items.indexOf(document.activeElement as HTMLElement);
+    const focus = (next: number) => {
+      items[(next + items.length) % items.length]?.focus();
+    };
+    if (event.key === 'ArrowDown') focus(index + 1);
+    else if (event.key === 'ArrowUp') focus(index - 1);
+    else if (event.key === 'Home') focus(0);
+    else if (event.key === 'End') focus(items.length - 1);
+    else if (event.key === 'Escape') {
+      event.stopPropagation();
+      close();
+    } else if (event.key === 'Tab') {
+      close(false);
+      return;
+    } else return;
+    event.preventDefault();
+  };
+
+  return (
+    <div ref={root} className="relative inline-flex">
+      <button
+        ref={trigger}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? id : undefined}
+        aria-label={button === undefined ? undefined : label}
+        className={buttonClassName}
+        onClick={() => {
+          setState({ open: !open, refocus: false });
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown' && !open) {
+            event.preventDefault();
+            setState({ open: true, refocus: false });
+          }
+        }}
+      >
+        {button ?? label}
+      </button>
+      {open ? (
+        <div
+          ref={list}
+          id={id}
+          role="menu"
+          aria-label={label}
+          tabIndex={-1}
+          onKeyDown={onKeyDown}
+          className={`absolute top-full z-30 mt-1 flex w-60 flex-col gap-0.5 rounded-xl border border-border bg-surface p-1.5 shadow-lg ${
+            align === 'end' ? 'right-0' : 'left-0'
+          }`}
+        >
+          {children(() => {
+            close();
+          })}
+        </div>
+      ) : null}
+    </div>
+  );
+}

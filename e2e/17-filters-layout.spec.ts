@@ -34,7 +34,10 @@ const searchBox = (page: Page) => page.getByRole('searchbox', { name: 'Search bo
 test('filters write search operators and combine', async ({ page }) => {
   await seed(page);
   await page.goto('/library');
+  // Collapsed until asked for (ADR 0091).
   const filters = page.getByRole('region', { name: 'Filters' });
+  await expect(filters).toBeHidden();
+  await page.getByRole('button', { name: 'Filters' }).click();
 
   await filters.getByLabel('Tag').selectOption({ label: 'filtertag (2)' });
   await expect(searchBox(page)).toHaveValue('tag:filtertag');
@@ -80,6 +83,7 @@ test('filters inside a collection keep the collection', async ({ page }) => {
     },
   });
   await page.goto(`/library?collection=${id}`);
+  await page.getByRole('button', { name: 'Filters' }).click();
   await page.getByRole('region', { name: 'Filters' }).getByLabel('Tag').selectOption('filtertag');
   await expect(searchBox(page)).toHaveValue(`in:"${name}" tag:filtertag`);
   await expect(results(page).getByRole('link', { name: /^Boxed Item/ })).toBeVisible();

@@ -11,7 +11,27 @@ interface ConsoleGuard {
   allow: (pattern: RegExp) => void;
 }
 
-export const test = base.extend<{ consoleGuard: ConsoleGuard }>({
+export const test = base.extend<{
+  consoleGuard: ConsoleGuard;
+  /**
+   * Library layout for the test. Most specs check the full list, whose actions are visible
+   * buttons; 59-compact-library covers the compact default (ADR 0091).
+   */
+  libraryLayout: 'compact' | 'list' | 'cards';
+}>({
+  libraryLayout: ['list', { option: true }],
+  page: async ({ page, libraryLayout }, use) => {
+    await page.addInitScript((layout) => {
+      try {
+        if (localStorage.getItem('hort.libraryLayout') === null) {
+          localStorage.setItem('hort.libraryLayout', layout);
+        }
+      } catch {
+        // about:blank and opaque origins have no storage.
+      }
+    }, libraryLayout);
+    await use(page);
+  },
   // Every test fails on console errors or uncaught exceptions (Definition of Done).
   consoleGuard: [
     async ({ page }, use) => {

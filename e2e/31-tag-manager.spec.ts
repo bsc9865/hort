@@ -25,7 +25,8 @@ test('tag manager: nest, color, rename, merge with undo, delete', async ({ page 
 
   // Reachable from the library navigation.
   await page.goto('/library');
-  await page.getByRole('link', { name: 'Tags', exact: true }).click();
+  await page.getByRole('button', { name: 'Tools' }).click();
+  await page.getByRole('menuitem', { name: 'Tags', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Tags', level: 1 })).toBeVisible();
   await page.getByLabel('Filter tags').fill('tm-');
   const list = page.getByRole('list', { name: /tags$/ });

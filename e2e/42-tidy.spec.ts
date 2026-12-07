@@ -21,7 +21,8 @@ test('tidy up: often used links are suggested for the cockpit', async ({ page })
   for (let i = 0; i < 5; i += 1) await page.request.post(`/api/bookmarks/${id}/opened`);
 
   await page.goto('/library');
-  await page.getByRole('link', { name: 'Tidy up' }).click();
+  await page.getByRole('button', { name: 'Tools' }).click();
+  await page.getByRole('menuitem', { name: 'Tidy up' }).click();
   await expect(page.getByRole('heading', { name: 'Tidy up', level: 1 })).toBeVisible();
   const cockpit = page.getByRole('region', { name: 'Used often – add to the cockpit?' });
   await expect(cockpit.getByText('opened 5 times, last on', { exact: false })).toBeVisible();

@@ -5,14 +5,16 @@ const KEY = 'hort.libraryLayout';
 
 function read(): Layout {
   try {
-    return localStorage.getItem(KEY) === 'cards' ? 'cards' : 'list';
+    const stored = localStorage.getItem(KEY);
+    // Compact is the default (ADR 0091); an explicit earlier choice of list or cards stays.
+    return stored === 'cards' || stored === 'list' ? stored : 'compact';
   } catch {
     // Storage may be blocked (private mode, policies): fall back to the default.
-    return 'list';
+    return 'compact';
   }
 }
 
-/** The library layout (list or cards), remembered per browser. */
+/** The library layout (compact, list or cards), remembered per browser. */
 export function useLibraryLayout(): [Layout, (layout: Layout) => void] {
   const [layout, setLayout] = useState<Layout>(read);
   const update = (next: Layout) => {

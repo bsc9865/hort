@@ -207,7 +207,8 @@ test('summaries and "ask your library" answer from the own bookmarks', async ({ 
 
   // The library views (with "Ask") show when not searching.
   await page.goto('/library');
-  await page.getByRole('link', { name: 'Ask', exact: true }).click();
+  await page.getByRole('button', { name: 'Tools' }).click();
+  await page.getByRole('menuitem', { name: 'Ask', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Ask your library', level: 1 })).toBeVisible();
   await page
     .getByLabel('Your question')
