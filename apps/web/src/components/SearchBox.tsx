@@ -3,6 +3,14 @@ import { useCallback, useEffect, useRef, useState, type SubmitEvent } from 'reac
 import { useTranslation } from 'react-i18next';
 import { useHotkey } from '../lib/hotkeys.js';
 
+/** True on touch screens without a fine pointer (phones, tablets). */
+function coarsePointer(): boolean {
+  return (
+    typeof globalThis.matchMedia === 'function' &&
+    globalThis.matchMedia('(pointer: coarse)').matches
+  );
+}
+
 const DEBOUNCE_MS = 200;
 
 /**
@@ -79,7 +87,8 @@ export function SearchBox() {
         id="global-search"
         type="search"
         value={value}
-        placeholder={t('search.placeholder')}
+        // The "/" shortcut needs a keyboard: phones and tablets get the plain hint.
+        placeholder={t(coarsePointer() ? 'search.placeholderTouch' : 'search.placeholder')}
         aria-keyshortcuts="/"
         autoComplete="off"
         spellCheck={false}

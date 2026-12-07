@@ -8,12 +8,16 @@ import { Cockpit } from '../../components/cockpit/Cockpit.js';
 
 export const Route = createFileRoute('/_app/')({
   // The selected tab lives in the URL so tabs can be bookmarked (and used as new-tab page).
-  validateSearch: z.object({ tab: z.string().optional().catch(undefined) }),
+  validateSearch: z.object({
+    tab: z.string().optional().catch(undefined),
+    /** Opens "create from collections" (after an import, from the command palette). */
+    create: z.enum(['from-collections']).optional().catch(undefined),
+  }),
   component: CockpitPage,
 });
 
 function CockpitPage() {
-  const { tab } = Route.useSearch();
+  const { tab, create } = Route.useSearch();
   const navigate = useNavigate({ from: '/' });
   const selectTab = useCallback(
     (tabId: string | undefined) => {
@@ -21,10 +25,20 @@ function CockpitPage() {
     },
     [navigate],
   );
+  const dialogClosed = useCallback(() => {
+    void navigate({ search: (prev) => ({ ...prev, create: undefined }), replace: true });
+  }, [navigate]);
   return (
     <>
       <DueReminders />
-      <Cockpit selectedTabId={tab} onSelectTab={selectTab} />
+      {/* A new ?create= opens the dialog: the cockpit starts over with it open. */}
+      <Cockpit
+        key={create ?? 'cockpit'}
+        selectedTabId={tab}
+        onSelectTab={selectTab}
+        openFromCollections={create === 'from-collections'}
+        onDialogClosed={dialogClosed}
+      />
     </>
   );
 }

@@ -6,6 +6,7 @@ import { collectionsQuery, isSmartList } from '../../api/collections.js';
 import { dashboardApi, dashboardKeys } from '../../api/dashboard.js';
 import { Button } from '../Button.js';
 import { ErrorAlert } from '../ErrorAlert.js';
+import { TextField } from '../TextField.js';
 import { DIALOG_ACTIONS } from '../Dialog.js';
 
 interface FromCollectionsFormProps {
@@ -36,9 +37,16 @@ export function FromCollectionsForm({ onCreated, onCancel }: FromCollectionsForm
   // All top-level collections are preselected (the usual case after an import).
   const [deselected, setDeselected] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string>();
+  // Flat folders (no sub-collections) fit on one tab; nested ones as a tab each (ADR 0091).
+  const nested = topLevel.some((c) => (collections.data ?? []).some((d) => d.parentId === c.id));
+  const [chosenMode, setMode] = useState<'oneTab' | 'tabs' | null>(null);
+  const mode = chosenMode ?? (nested ? 'tabs' : 'oneTab');
+  const [tabName, setTabName] = useState(t('cockpit.fromCollectionsTabNameDefault'));
+  const [nameError, setNameError] = useState<string>();
 
   const create = useMutation({
-    mutationFn: (ids: string[]) => dashboardApi.fromCollections(ids),
+    mutationFn: (ids: string[]) =>
+      dashboardApi.fromCollections(ids, mode === 'oneTab' ? tabName.trim() : undefined),
     onSuccess: async (result) => {
       await queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
       onCreated(result);
@@ -49,7 +57,9 @@ export function FromCollectionsForm({ onCreated, onCancel }: FromCollectionsForm
     event.preventDefault();
     const ids = topLevel.filter((c) => !deselected.has(c.id)).map((c) => c.id);
     setError(ids.length === 0 ? t('cockpit.fromCollectionsNone') : undefined);
-    if (ids.length > 0) create.mutate(ids);
+    const nameMissing = mode === 'oneTab' && tabName.trim() === '';
+    setNameError(nameMissing ? t('validation.required') : undefined);
+    if (ids.length > 0 && !nameMissing) create.mutate(ids);
   }
 
   return (
@@ -86,12 +96,57 @@ export function FromCollectionsForm({ onCreated, onCancel }: FromCollectionsForm
           {error}
         </p>
       ) : null}
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1 text-sm font-medium">{t('cockpit.fromCollectionsLayout')}</legend>
+        {(['oneTab', 'tabs'] as const).map((value) => (
+          <label
+            key={value}
+            className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2 text-sm"
+          >
+            <input
+              type="radio"
+              name="from-collections-mode"
+              className="mt-1"
+              checked={mode === value}
+              onChange={() => {
+                setMode(value);
+              }}
+            />
+            <span className="font-medium">
+              {t(
+                value === 'oneTab'
+                  ? 'cockpit.fromCollectionsOneTab'
+                  : 'cockpit.fromCollectionsTabs',
+              )}
+            </span>
+            <span className="col-start-2 text-muted">
+              {t(
+                value === 'oneTab'
+                  ? 'cockpit.fromCollectionsOneTabHint'
+                  : 'cockpit.fromCollectionsTabsHint',
+              )}
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      {mode === 'oneTab' ? (
+        <TextField
+          label={t('cockpit.fromCollectionsTabName')}
+          value={tabName}
+          error={nameError}
+          onChange={(event) => {
+            setTabName(event.target.value);
+          }}
+        />
+      ) : null}
       <div className={DIALOG_ACTIONS}>
         <Button variant="secondary" onClick={onCancel}>
           {t('cockpit.cancel')}
         </Button>
         <Button type="submit" disabled={create.isPending || topLevel.length === 0}>
-          {t('cockpit.fromCollectionsSubmit')}
+          {mode === 'oneTab'
+            ? t('cockpit.fromCollectionsSubmitOne')
+            : t('cockpit.fromCollectionsSubmit')}
         </Button>
       </div>
     </form>

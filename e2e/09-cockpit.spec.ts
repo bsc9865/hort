@@ -198,3 +198,30 @@ test('performance budget: a tab with 500 links renders in under 1 s', async ({ p
   console.info(`Cockpit with 500 links rendered after ${String(Math.round(elapsed))} ms`);
   expect(elapsed).toBeLessThan(1000);
 });
+
+test('simple folders become one tab with a group each', async ({ page }) => {
+  const stamp = String(Date.now());
+  const flat = `<!DOCTYPE NETSCAPE-Bookmark-file-1><DL><p>
+<DT><H3>Flat News ${stamp}</H3><DL><p><DT><A HREF="${FIXTURE_ORIGIN}/article?flat=news${stamp}">Flat News Link</A></DL><p>
+<DT><H3>Flat Shop ${stamp}</H3><DL><p><DT><A HREF="${FIXTURE_ORIGIN}/article?flat=shop${stamp}">Flat Shop Link</A></DL><p>
+</DL><p>`;
+  await importFile(page.request, 'flat.html', Buffer.from(flat));
+  // The command palette (and the import's next steps) open the dialog with ?create=.
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Cockpit', level: 1 })).toBeVisible();
+  await page.keyboard.press('Control+k');
+  await page.getByRole('combobox', { name: 'Command' }).fill('create cockpit from');
+  await page.getByRole('option', { name: 'Create cockpit from collections' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Create cockpit from collections' });
+  for (const box of await dialog.getByRole('checkbox').all()) await box.uncheck();
+  await dialog.getByRole('checkbox', { name: new RegExp(`Flat News ${stamp}`) }).check();
+  await dialog.getByRole('checkbox', { name: new RegExp(`Flat Shop ${stamp}`) }).check();
+  await dialog.getByRole('radio', { name: /One tab, each collection a group/ }).check();
+  await dialog.getByLabel('Name of the tab').fill(`Flat ${stamp}`);
+  await expectNoA11yViolations(page);
+  await dialog.getByRole('button', { name: 'Create tab' }).click();
+  await expect(page.getByText('Created 1 tabs with 2 groups and 2 links.')).toBeVisible();
+  await page.getByRole('tab', { name: `Flat ${stamp}` }).click();
+  await expect(page.getByRole('region', { name: `Flat News ${stamp}` })).toBeVisible();
+  await expect(page.getByRole('region', { name: `Flat Shop ${stamp}` })).toBeVisible();
+});

@@ -179,3 +179,26 @@ test('imports YouTube playlists from Google Takeout and Hacker News favorites', 
   ).json()) as { bookmark: { collectionPaths: string[] } | null };
   expect(lookup.bookmark?.collectionPaths).toEqual(['Hacker News']);
 });
+
+test('after an import, the next steps lead to the cockpit and the library', async ({ page }) => {
+  const stamp = String(Date.now());
+  const file = `<!DOCTYPE NETSCAPE-Bookmark-file-1><DL><p>
+<DT><H3>Next Steps ${stamp}</H3><DL><p><DT><A HREF="${FIXTURE_ORIGIN}/article?next=${stamp}">Next Steps Link</A></DL><p>
+</DL><p>`;
+  const section = page.getByRole('region', { name: 'Import', exact: true });
+  await section.getByLabel('Export file (HTML, CSV, JSON or ZIP)').setInputFiles({
+    name: 'next.html',
+    mimeType: 'text/html',
+    buffer: Buffer.from(file),
+  });
+  await section.getByRole('button', { name: 'Import' }).click();
+  await expect(section.getByRole('link', { name: 'Show in the library' })).toBeVisible();
+  await section.getByRole('link', { name: 'Build your cockpit from them' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Create cockpit from collections' });
+  await expect(
+    dialog.getByRole('checkbox', { name: new RegExp(`Next Steps ${stamp}`) }),
+  ).toBeChecked();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page).not.toHaveURL(/create=/);
+});

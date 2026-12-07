@@ -3310,6 +3310,18 @@
             },
             "minItems": 1,
             "maxItems": 100
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "tabs",
+              "oneTab"
+            ]
+          },
+          "tabName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
           }
         },
         "required": [

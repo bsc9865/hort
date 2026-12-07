@@ -107,6 +107,21 @@ describe('text search', () => {
     expect(await titles('ubersicht')).toEqual(['Hort on GitHub']);
   });
 
+  it('finds words inside words from three letters on, after the full-text hits', async () => {
+    // "funk" is no word beginning in "DARC Amateurfunk" (ADR 0091).
+    const result = await search('funk');
+    expect(result.items.map((b) => b.title)).toEqual(['DARC Amateurfunk']);
+    const id = result.items[0]?.id ?? '';
+    expect(result.highlights[id]?.title).toBe('DARC Amateur\u0002funk\u0003');
+    // Tags count too; two letters only match word beginnings.
+    expect(await titles('adio')).toEqual(['DARC Amateurfunk']);
+    expect(await titles('nk')).toEqual([]);
+    // Every word must be found; exclusions and phrases keep the exact full-text rules.
+    expect(await titles('funk darc')).toEqual(['DARC Amateurfunk']);
+    expect(await titles('funk rust')).toEqual([]);
+    expect(await titles('"funk"')).toEqual([]);
+  });
+
   it('returns highlights with markers', async () => {
     const result = await search('hort');
     const id = result.items[0]?.id ?? '';
@@ -246,6 +261,8 @@ describe('performance budget', () => {
       'is:unread after:2017-01-01',
       '-bookmark',
       'path 5',
+      // Inside words only (ADR 0091): every bookmark matches by substring.
+      'ookmar',
     ];
     const timings: number[] = [];
     for (let round = 0; round < 5; round++) {

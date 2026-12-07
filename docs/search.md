@@ -52,7 +52,11 @@ looked for: `all` (default), `text` (title, tags, address, description, note –
 - Accents and umlauts are folded: `cafe` finds _Café_, `uber` finds _über_. **Exception:** `ß`
   is not turned into `ss` (`strasse` does not find _Straße_; type `straße`).
 - There is no language-specific stemming; prefix matching covers most word forms
-  (`funkger` finds _Funkgerät_ and _Funkgeräte_). Semantic search is planned for phase 3.
+  (`funkger` finds _Funkgerät_ and _Funkgeräte_).
+- Words of three or more letters also match **inside words** of the title, description,
+  address and tag names (`funk` finds _Amateurfunk_; ADR 0091) – only when every term is such a
+  word (no phrases, no exclusions, not `archive:only`). These hits come after the full-text
+  hits, newest first; the comparison ignores case for ASCII letters only. Semantic search is planned for phase 3.
 - Anything the parser does not understand (unknown operators, invalid dates) is searched as
   plain text – a query never fails.
 - Archived page text is indexed when a page is archived and replaced when it is archived again

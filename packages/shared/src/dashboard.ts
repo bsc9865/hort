@@ -177,7 +177,15 @@ export const groupItemsRequestSchema = z
 export type GroupItemsRequest = z.infer<typeof groupItemsRequestSchema>;
 
 export const fromCollectionsRequestSchema = z
-  .object({ collectionIds: z.array(z.string().min(1)).min(1).max(100) })
+  .object({
+    collectionIds: z.array(z.string().min(1)).min(1).max(100),
+    /**
+     * `tabs` (default): each collection becomes a tab, its sub-collections groups.
+     * `oneTab`: one new tab named `tabName`, each collection (with its sub-collections) a group.
+     */
+    mode: z.enum(['tabs', 'oneTab']).optional(),
+    tabName: nameSchema.optional(),
+  })
   .meta({ id: 'DashboardFromCollectionsRequest' });
 export type FromCollectionsRequest = z.infer<typeof fromCollectionsRequestSchema>;
 

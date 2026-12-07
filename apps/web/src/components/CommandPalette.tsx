@@ -35,6 +35,14 @@ interface CommandPaletteProps {
 
 const PER_GROUP = 8;
 
+/** True when `label` starts with `query`, or one of its words does (case-insensitive). */
+export function startsWithWord(label: string, query: string): boolean {
+  const text = label.toLowerCase();
+  const q = query.toLowerCase();
+  if (q === '') return false;
+  return text.startsWith(q) || [' ', '/', '-', '(', '.'].some((sep) => text.includes(sep + q));
+}
+
 /**
  * Ctrl/Cmd+K: one box for navigation, actions, collections, cockpit tabs and bookmarks.
  * ARIA 1.2 combobox with a grouped listbox; the input keeps focus (aria-activedescendant).
@@ -122,6 +130,12 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
           },
         ]
       : []),
+    {
+      id: 'from-collections',
+      label: t('palette.fromCollections'),
+      keywords: 'cockpit import folders ordner sammlungen tabs',
+      run: go('/', { search: { create: 'from-collections' } }),
+    },
     {
       id: 'go-duplicates',
       label: t('palette.goDuplicates'),
@@ -216,6 +230,32 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
       .map((entry) => entry.command);
 
   const trimmed = query.trim();
+  const bookmarkHits: Command[] = (
+    search.length >= 2 && search === trimmed ? (bookmarks.data ?? []) : []
+  ).map((bookmark) => ({
+    id: `bookmark-${bookmark.id}`,
+    label: bookmark.title || hostname(bookmark.url),
+    meta: hostname(bookmark.url),
+    run: run(() => {
+      window.open(bookmark.url, '_blank', 'noopener,noreferrer');
+      recordOpen(bookmark.id);
+    }),
+  }));
+  const bookmarkGroup: [GroupKey, Command[]] = [
+    'bookmarks',
+    trimmed
+      ? [
+          // Found bookmarks first, so Enter opens the best one; searching the library is next.
+          ...bookmarkHits,
+          {
+            id: 'search',
+            label: t('palette.searchFor', { query: trimmed }),
+            meta: '/',
+            run: go('/library', { search: { q: trimmed } }),
+          },
+        ]
+      : [],
+  ];
   const groups: [GroupKey, Command[]][] = [
     ['actions', ranked(actions, trimmed ? PER_GROUP : actions.length)],
     [
@@ -245,29 +285,17 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
           )
         : [],
     ],
-    [
-      'bookmarks',
-      trimmed
-        ? [
-            {
-              id: 'search',
-              label: t('palette.searchFor', { query: trimmed }),
-              meta: '/',
-              run: go('/library', { search: { q: trimmed } }),
-            },
-            ...(search.length >= 2 ? (bookmarks.data ?? []) : []).map((bookmark) => ({
-              id: `bookmark-${bookmark.id}`,
-              label: bookmark.title || hostname(bookmark.url),
-              meta: hostname(bookmark.url),
-              run: run(() => {
-                window.open(bookmark.url, '_blank', 'noopener,noreferrer');
-                recordOpen(bookmark.id);
-              }),
-            })),
-          ]
-        : [],
-    ],
   ];
+  // A bookmark whose name starts with the typed words is what people look for (ADR 0091),
+  // unless a command, collection or tab starts with them as well.
+  const otherHit = groups.some(([, commands]) =>
+    commands.some((command) => startsWithWord(command.label, trimmed)),
+  );
+  if (bookmarkHits.some((hit) => startsWithWord(hit.label, trimmed)) && !otherHit) {
+    groups.unshift(bookmarkGroup);
+  } else {
+    groups.push(bookmarkGroup);
+  }
   const flat = groups.flatMap(([, commands]) => commands);
   const current = Math.min(active, Math.max(flat.length - 1, 0));
 

@@ -1,6 +1,7 @@
 import { IMPORT_MAX_BYTES, type ImportResult } from '@hort/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useRef, useState, type SubmitEvent } from 'react';
+import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { bookmarkKeys } from '../api/bookmarks.js';
 import { api, ApiRequestError, unwrap } from '../api/client.js';
@@ -156,7 +157,27 @@ export function ImportSection() {
               ))}
             </ul>
             {result.created > 0 ? (
-              <p className="mt-2 text-sm text-muted">{t('import.backgroundHint')}</p>
+              <>
+                <p className="mt-2 text-sm text-muted">{t('import.backgroundHint')}</p>
+                {/* The next steps after an import (ADR 0091). */}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {result.collectionsCreated > 0 ? (
+                    <Link
+                      to="/"
+                      search={{ create: 'from-collections' }}
+                      className="inline-flex min-h-10 items-center rounded-lg bg-accent px-4 text-sm font-semibold text-accent-fg hover:opacity-90"
+                    >
+                      {t('import.nextCockpit')}
+                    </Link>
+                  ) : null}
+                  <Link
+                    to="/library"
+                    className="inline-flex min-h-10 items-center rounded-lg border border-border bg-surface px-4 text-sm font-medium hover:bg-surface-muted"
+                  >
+                    {t('import.nextLibrary')}
+                  </Link>
+                </div>
+              </>
             ) : null}
           </div>
         ) : null}

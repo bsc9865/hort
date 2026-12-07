@@ -127,8 +127,13 @@ library bookmarks, not copies: change a title in one place and it changes everyw
 - **New tab** – name, color and 1 to 6 columns.
 - **New group** inside a tab – name, color and column.
 - **Add link** in a group – paste an address or pick one already saved.
-- Starting from an import? **Create from collections** turns collections into tabs,
-  sub-collections into groups and their bookmarks into links. Your collections stay unchanged.
+- Starting from an import? **Create from collections** (in the empty cockpit, after an import
+  under **Build your cockpit from them**, or <kbd>Ctrl</kbd>+<kbd>K</kbd> → "Create cockpit from
+  collections") turns your bookmarks into links. Choose the layout: **One tab, each collection a
+  group** (good for simple folders – everything side by side on one page) or **A tab for each
+  collection** (its sub-collections become the groups). Your collections stay unchanged.
+- An empty cockpit without bookmarks offers **Import bookmarks** – the quickest start is your
+  browser's bookmarks file.
 
 ### Arranging
 
@@ -153,9 +158,15 @@ Deleting a tab or group never deletes bookmarks – they stay in your library.
 
 ## 4. The library
 
-**Library** shows everything you saved, newest first. Switch between **list** and **cards**
-(with preview images) under **Layout**. A click anywhere on an entry opens its link in a new
-tab. **Add to cockpit** places a bookmark in a cockpit group; choose **+ New group …** there to
+**Library** shows everything you saved, newest first. Under **Layout** you choose how:
+**Compact** (the default: one line per bookmark – title, description, site, date, collections
+and tags), **List** (everything at a glance: badges, notes, summaries, link checks) or
+**Cards** (with preview images). **Filters** opens the filters (tag, site, type, read state,
+dates …); they stay open while one is set. A click anywhere on an entry opens its link in a new
+tab. In the compact layout, the frequent actions (edit, add to cockpit, archive, trash) appear
+when you point at an entry or move to it with the keyboard; the **…** button next to it holds
+the rest – catalog, read, similar, **Mark as read**, **Pin**. On a phone the **…** button holds
+all of them. **Add to cockpit** places a bookmark in a cockpit group; choose **+ New group …** there to
 create the group – and, if needed, its tab – right away.
 
 ### Views
@@ -166,6 +177,8 @@ create the group – and, if needed, its tab – right away.
   catalog and back (**Back to cockpit** restores its cockpit places).
 - **Trash** – deleted bookmarks, restorable; emptied automatically after the number of days you
   choose in **Settings → Bookmarks → Trash**.
+- **Tools** – a menu with the pages that work on the whole library: **Duplicates**, **Tags**,
+  **Highlights**, **Rules**, **Ask** (with AI), **Rediscover** and **Tidy up**.
 
 ### Editing a bookmark
 
@@ -220,7 +233,9 @@ your e-mail digest if you chose one).
 
 Press <kbd>/</kbd> to jump to the search box. Hort searches titles, addresses, descriptions,
 notes, tags – and the full text of archived pages and uploaded PDFs. The beginning of a word is
-enough (`typ` finds "TypeScript"); umlauts and accents do not matter.
+enough (`typ` finds "TypeScript"); umlauts and accents do not matter. From three letters on,
+words are also found inside titles, descriptions, addresses and tags (`funk` finds
+"Amateurfunk") – after the other results.
 
 Above the results, choose where to look: **Everything**, **Title & tags** (also address,
 description and note), **Full text** (archived pages and PDFs) or – with AI search switched on –
@@ -258,7 +273,9 @@ and **Similar** on any bookmark finds related ones.
 ### Command palette
 
 <kbd>Ctrl</kbd>+<kbd>K</kbd> opens a box for everything: go to any page, open a collection or
-cockpit tab, find a bookmark and open it, change theme or language, run actions.
+cockpit tab, find a bookmark and open it, change theme or language, run actions. When a
+bookmark's name starts with what you type, it comes first: <kbd>Enter</kbd> opens it right away
+(**Search library for …** is the next entry).
 
 ### From the browser
 

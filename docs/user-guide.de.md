@@ -132,8 +132,13 @@ den Titel, ändert er sich überall.
 - **Neue Gruppe** in einem Tab – Name, Farbe und Spalte.
 - **Link hinzufügen** in einer Gruppe – Adresse einfügen oder ein schon gespeichertes
   Lesezeichen wählen.
-- Frisch importiert? **Aus Sammlungen übernehmen** macht aus Sammlungen Tabs, aus
-  Untersammlungen Gruppen und aus deren Lesezeichen Links. Deine Sammlungen bleiben unverändert.
+- Frisch importiert? **Aus Sammlungen übernehmen** (im leeren Cockpit, nach einem Import unter
+  **Cockpit daraus erstellen** oder <kbd>Strg</kbd>+<kbd>K</kbd> → „Cockpit aus Sammlungen
+  erstellen“) macht aus deinen Lesezeichen Links. Wähle den Aufbau: **Ein Tab, jede Sammlung eine
+  Gruppe** (gut für einfache Ordner – alles nebeneinander auf einer Seite) oder **Ein Tab pro
+  Sammlung** (ihre Untersammlungen werden die Gruppen). Deine Sammlungen bleiben unverändert.
+- Ein leeres Cockpit ohne Lesezeichen bietet **Lesezeichen importieren** an – am schnellsten
+  startest du mit der Lesezeichen-Datei deines Browsers.
 
 ### Anordnen
 
@@ -159,8 +164,15 @@ Einen Tab oder eine Gruppe zu löschen löscht nie Lesezeichen – sie bleiben i
 ## 4. Die Bibliothek
 
 Die **Bibliothek** zeigt alles, was du gespeichert hast, das Neueste zuerst. Unter
-**Darstellung** wechselst du zwischen **Liste** und **Karten** (mit Vorschaubildern). Ein Klick
-irgendwo auf einen Eintrag öffnet seinen Link in einem neuen Tab. **Ins Cockpit** legt ein
+**Darstellung** wählst du, wie: **Kompakt** (Standard: eine Zeile pro Lesezeichen – Titel,
+Beschreibung, Website, Datum, Sammlungen und Tags), **Liste** (alles auf einen Blick: Hinweise,
+Notizen, Zusammenfassungen, Linkprüfung) oder **Karten** (mit Vorschaubildern). **Filter** öffnet
+die Filter (Tag, Website, Typ, Lesestatus, Datum …); sie bleiben offen, solange einer gesetzt
+ist. Ein Klick irgendwo auf einen Eintrag öffnet seinen Link in einem neuen Tab. In der
+kompakten Darstellung erscheinen die häufigen Aktionen (Bearbeiten, Ins Cockpit, Archiv,
+Papierkorb), wenn du mit der Maus auf einen Eintrag zeigst oder ihn mit der Tastatur
+ansteuerst; der Knopf **…** daneben enthält den Rest – Katalog, Lesen, Ähnliche, **Als gelesen
+markieren**, **Anheften**. Am Handy stecken alle Aktionen im Knopf **…**. **Ins Cockpit** legt ein
 Lesezeichen in eine Cockpit-Gruppe; mit **+ Neue Gruppe …** legst du die Gruppe – und bei Bedarf
 ihren Tab – gleich dort an.
 
@@ -173,6 +185,9 @@ ihren Tab – gleich dort an.
   Cockpit-Plätze wieder her).
 - **Papierkorb** – gelöschte Lesezeichen, wiederherstellbar; wird nach der Anzahl Tage geleert,
   die du unter **Einstellungen → Lesezeichen → Papierkorb** wählst.
+- **Werkzeuge** – ein Menü mit den Seiten, die mit der ganzen Bibliothek arbeiten: **Duplikate**,
+  **Tags**, **Markierungen**, **Regeln**, **Fragen** (mit KI), **Wiederentdecken** und
+  **Aufräumen**.
 
 ### Ein Lesezeichen bearbeiten
 
@@ -229,7 +244,9 @@ Gib einem Lesezeichen ein **Erinnerungsdatum**, und es taucht an diesem Tag unte
 
 <kbd>/</kbd> springt ins Suchfeld. Hort durchsucht Titel, Adressen, Beschreibungen, Notizen,
 Tags – und den Volltext archivierter Seiten und hochgeladener PDFs. Der Wortanfang genügt
-(`typ` findet „TypeScript“); Umlaute und Akzente spielen keine Rolle.
+(`typ` findet „TypeScript“); Umlaute und Akzente spielen keine Rolle. Ab drei Buchstaben werden
+Wörter auch mitten in Titeln, Beschreibungen, Adressen und Tags gefunden (`funk` findet
+„Amateurfunk“) – nach den übrigen Treffern.
 
 Über den Treffern wählst du, wo gesucht wird: **Alles**, **Titel & Tags** (auch Adresse,
 Beschreibung und Notiz), **Volltext** (archivierte Seiten und PDFs) oder – mit eingeschalteter
@@ -268,7 +285,9 @@ Seiten, die diese Wörter nie benutzen), und **Ähnliche** an jedem Lesezeichen 
 
 <kbd>Strg</kbd>+<kbd>K</kbd> öffnet ein Feld für alles: zu jeder Seite springen, eine Sammlung
 oder einen Cockpit-Tab öffnen, ein Lesezeichen finden und öffnen, Farbschema oder Sprache
-wechseln, Aktionen ausführen.
+wechseln, Aktionen ausführen. Beginnt der Name eines Lesezeichens mit dem, was du tippst, steht
+es oben: <kbd>Enter</kbd> öffnet es sofort (**Bibliothek nach … durchsuchen** ist der nächste
+Eintrag).
 
 ### Aus dem Browser
 

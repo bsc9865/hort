@@ -6,6 +6,23 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Added
+
+- Search finds words inside words from three letters on: `funk` finds "Amateurfunk".
+- **Create from collections** can put everything into one tab with a group per collection –
+  the default for simple folders. It is also offered after an import and in the command
+  palette; an empty cockpit offers **Import bookmarks**.
+
+### Changed
+
+- The library is compact by default: one line per bookmark, about ten on a laptop screen. The
+  frequent actions appear on hover, everything else – including the new **Mark as read** and
+  **Pin** – is in a **…** menu. **List** and **Cards** are still there.
+- Filters are folded behind a **Filters** button; Duplicates, Tags, Highlights, Rules, Ask,
+  Rediscover and Tidy up are in a **Tools** menu instead of nine tabs.
+- The command palette puts a bookmark whose name starts with what you type first – Enter opens
+  it.
+
 ## [1.6.0] – 2026-12-06
 
 ### Added

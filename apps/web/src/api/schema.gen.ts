@@ -10532,6 +10532,9 @@ export interface components {
         };
         DashboardFromCollectionsRequest: {
             collectionIds: string[];
+            /** @enum {string} */
+            mode?: "tabs" | "oneTab";
+            tabName?: string;
         };
         CollectionList: {
             items: components["schemas"]["CollectionSummary"][];

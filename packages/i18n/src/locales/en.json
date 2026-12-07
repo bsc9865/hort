@@ -181,7 +181,16 @@
     "cockpitGroupHint": "Links in the cockpit are always in the library, not in the catalog.",
     "openedStats_one": "opened once, last on {{date}}",
     "openedStats_other": "opened {{count}} times, last on {{date}}",
-    "imageColor": "Main color: {{color}}"
+    "imageColor": "Main color: {{color}}",
+    "moreActions": "More actions: {{title}}",
+    "markRead": "Mark as read",
+    "markUnread": "Mark as unread",
+    "markedRead": "Marked as read.",
+    "markedUnread": "Marked as unread.",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "pinned": "Pinned.",
+    "unpinned": "Unpinned."
   },
   "import": {
     "title": "Import",
@@ -225,7 +234,9 @@
     },
     "hackerNews": "Hacker News favorites (user name)",
     "hackerNewsHint": "Hacker News has no export: Hort reads your public favorites from news.ycombinator.com (up to 300).",
-    "hackerNewsSubmit": "Fetch favorites"
+    "hackerNewsSubmit": "Fetch favorites",
+    "nextCockpit": "Build your cockpit from them",
+    "nextLibrary": "Show in the library"
   },
   "cockpit": {
     "tabsLabel": "Cockpit tabs",
@@ -278,7 +289,7 @@
     "emptyText": "Create tabs and groups for the links you use every day – or build your cockpit from imported collections.",
     "fromCollections": "Create from collections",
     "fromCollectionsTitle": "Create cockpit from collections",
-    "fromCollectionsIntro": "Each collection becomes a tab, its sub-collections become groups and their bookmarks become links. Your collections stay unchanged.",
+    "fromCollectionsIntro": "Your bookmarks in these collections become cockpit links. Your collections stay unchanged.",
     "fromCollectionsSubmit": "Create tabs",
     "fromCollectionsNone": "Choose at least one collection.",
     "fromCollectionsResult": "Created {{tabs}} tabs with {{groups}} groups and {{links}} links.",
@@ -360,7 +371,16 @@
       "due_other": "{{count}} reminders due"
     },
     "linkCount_one": "1 link",
-    "linkCount_other": "{{count}} links"
+    "linkCount_other": "{{count}} links",
+    "fromCollectionsLayout": "Layout",
+    "fromCollectionsOneTab": "One tab, each collection a group",
+    "fromCollectionsOneTabHint": "Good for simple folders: everything side by side on one page.",
+    "fromCollectionsTabs": "A tab for each collection",
+    "fromCollectionsTabsHint": "Its sub-collections become the groups.",
+    "fromCollectionsTabName": "Name of the tab",
+    "fromCollectionsTabNameDefault": "Start",
+    "fromCollectionsSubmitOne": "Create tab",
+    "importBookmarks": "Import bookmarks"
   },
   "export": {
     "markdownTitle": "Hort export",
@@ -420,7 +440,8 @@
       "text": "Title & tags",
       "content": "Full text",
       "meaning": "By meaning"
-    }
+    },
+    "placeholderTouch": "Search…"
   },
   "catalog": {
     "viewsLabel": "Library views",
@@ -453,7 +474,8 @@
     "inTab": "In tab",
     "newTabOption": "+ New tab …",
     "newTabName": "Name of the new tab",
-    "firstTabHint": "Groups live in tabs; this is your first one."
+    "firstTabHint": "Groups live in tabs; this is your first one.",
+    "tools": "Tools"
   },
   "trash": {
     "view": "Trash",
@@ -612,7 +634,8 @@
   "layout": {
     "label": "Layout",
     "list": "List",
-    "cards": "Cards"
+    "cards": "Cards",
+    "compact": "Compact"
   },
   "tokens": {
     "title": "API tokens",
@@ -904,7 +927,8 @@
     "reviewKeywords": "review learn spaced repetition flashcards",
     "goAsk": "Ask your library",
     "askKeywords": "ask chat ai answer question",
-    "ctrlK": "Ctrl K"
+    "ctrlK": "Ctrl K",
+    "fromCollections": "Create cockpit from collections"
   },
   "bulk": {
     "select": "Select",

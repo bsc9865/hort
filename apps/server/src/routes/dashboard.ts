@@ -582,8 +582,13 @@ export function dashboardRoutes() {
   router.openapi(fromCollections, (c) => {
     const user = requireUser(c);
     const { db } = c.var.deps;
-    const { collectionIds } = c.req.valid('json');
-    const result = db.transaction((tx) => createFromCollections(tx, user.id, collectionIds));
+    const { collectionIds, mode, tabName } = c.req.valid('json');
+    if (mode === 'oneTab' && tabName === undefined) {
+      throw new AppError('VALIDATION_FAILED', 'tabName is required for mode oneTab');
+    }
+    const result = db.transaction((tx) =>
+      createFromCollections(tx, user.id, collectionIds, mode === 'oneTab' ? tabName : undefined),
+    );
     if (!result) throw new AppError('NOT_FOUND', 'Collection not found');
     return c.json(result, 201);
   });

@@ -181,7 +181,16 @@
     "cockpitGroupHint": "Links im Cockpit liegen immer in der Bibliothek, nicht im Katalog.",
     "openedStats_one": "einmal geöffnet, zuletzt am {{date}}",
     "openedStats_other": "{{count}}-mal geöffnet, zuletzt am {{date}}",
-    "imageColor": "Hauptfarbe: {{color}}"
+    "imageColor": "Hauptfarbe: {{color}}",
+    "moreActions": "Weitere Aktionen: {{title}}",
+    "markRead": "Als gelesen markieren",
+    "markUnread": "Als ungelesen markieren",
+    "markedRead": "Als gelesen markiert.",
+    "markedUnread": "Als ungelesen markiert.",
+    "pin": "Anheften",
+    "unpin": "Lösen",
+    "pinned": "Angeheftet.",
+    "unpinned": "Gelöst."
   },
   "import": {
     "title": "Import",
@@ -225,7 +234,9 @@
     },
     "hackerNews": "Hacker-News-Favoriten (Benutzername)",
     "hackerNewsHint": "Hacker News hat keinen Export: Hort liest deine öffentlichen Favoriten von news.ycombinator.com (bis zu 300).",
-    "hackerNewsSubmit": "Favoriten holen"
+    "hackerNewsSubmit": "Favoriten holen",
+    "nextCockpit": "Cockpit daraus erstellen",
+    "nextLibrary": "In der Bibliothek ansehen"
   },
   "cockpit": {
     "tabsLabel": "Cockpit-Tabs",
@@ -278,7 +289,7 @@
     "emptyText": "Lege Tabs und Gruppen für die Links an, die du täglich brauchst – oder baue dein Cockpit aus importierten Sammlungen.",
     "fromCollections": "Aus Sammlungen übernehmen",
     "fromCollectionsTitle": "Cockpit aus Sammlungen erstellen",
-    "fromCollectionsIntro": "Jede Sammlung wird ein Tab, ihre Untersammlungen werden Gruppen und deren Lesezeichen Links. Deine Sammlungen bleiben unverändert.",
+    "fromCollectionsIntro": "Deine Lesezeichen in diesen Sammlungen werden Links im Cockpit. Deine Sammlungen bleiben unverändert.",
     "fromCollectionsSubmit": "Tabs erstellen",
     "fromCollectionsNone": "Wähle mindestens eine Sammlung aus.",
     "fromCollectionsResult": "{{tabs}} Tabs mit {{groups}} Gruppen und {{links}} Links erstellt.",
@@ -360,7 +371,16 @@
       "due_other": "{{count}} Erinnerungen fällig"
     },
     "linkCount_one": "1 Link",
-    "linkCount_other": "{{count}} Links"
+    "linkCount_other": "{{count}} Links",
+    "fromCollectionsLayout": "Aufbau",
+    "fromCollectionsOneTab": "Ein Tab, jede Sammlung eine Gruppe",
+    "fromCollectionsOneTabHint": "Gut für einfache Ordner: alles nebeneinander auf einer Seite.",
+    "fromCollectionsTabs": "Ein Tab pro Sammlung",
+    "fromCollectionsTabsHint": "Ihre Untersammlungen werden die Gruppen.",
+    "fromCollectionsTabName": "Name des Tabs",
+    "fromCollectionsTabNameDefault": "Start",
+    "fromCollectionsSubmitOne": "Tab erstellen",
+    "importBookmarks": "Lesezeichen importieren"
   },
   "export": {
     "markdownTitle": "Hort-Export",
@@ -420,7 +440,8 @@
       "text": "Titel & Tags",
       "content": "Volltext",
       "meaning": "Nach Bedeutung"
-    }
+    },
+    "placeholderTouch": "Suchen …"
   },
   "catalog": {
     "viewsLabel": "Ansichten der Bibliothek",
@@ -453,7 +474,8 @@
     "inTab": "Im Tab",
     "newTabOption": "+ Neuer Tab …",
     "newTabName": "Name des neuen Tabs",
-    "firstTabHint": "Gruppen liegen in Tabs; das ist dein erster."
+    "firstTabHint": "Gruppen liegen in Tabs; das ist dein erster.",
+    "tools": "Werkzeuge"
   },
   "trash": {
     "view": "Papierkorb",
@@ -612,7 +634,8 @@
   "layout": {
     "label": "Darstellung",
     "list": "Liste",
-    "cards": "Karten"
+    "cards": "Karten",
+    "compact": "Kompakt"
   },
   "tokens": {
     "title": "API-Tokens",
@@ -904,7 +927,8 @@
     "reviewKeywords": "wiederholen lernen spaced repetition karteikarten",
     "goAsk": "Frag deine Bibliothek",
     "askKeywords": "fragen chat ki antwort suchen",
-    "ctrlK": "Strg K"
+    "ctrlK": "Strg K",
+    "fromCollections": "Cockpit aus Sammlungen erstellen"
   },
   "bulk": {
     "select": "Auswählen",

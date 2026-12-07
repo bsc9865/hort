@@ -143,6 +143,8 @@ export function createFromCollections(
   db: DbExecutor,
   userId: string,
   collectionIds: string[],
+  /** Set: everything goes into one new tab with this name, one group per collection. */
+  oneTab?: string,
 ): FromCollectionsResponse | null {
   const all = db
     .select({
@@ -197,7 +199,19 @@ export function createFromCollections(
   let firstTabId: string | null = null;
   let tabOrder = nextSortOrder(db, dashboardTabs, eq(dashboardTabs.userId, userId));
 
-  for (const collection of selected) {
+  // One tab: each chosen collection becomes a group with the bookmarks of all its levels.
+  const plan: { name: string; groups: { name: string; bookmarkIds: string[] }[] }[] =
+    oneTab === undefined
+      ? []
+      : [
+          {
+            name: oneTab,
+            groups: selected.flatMap((c) =>
+              c ? [{ name: c.name, bookmarkIds: bookmarksIn(descendants(c.id)) }] : [],
+            ),
+          },
+        ];
+  for (const collection of oneTab === undefined ? selected : []) {
     if (!collection) continue;
     const groupSources: { name: string; bookmarkIds: string[] }[] = [];
     const direct = bookmarksIn([collection.id]);
@@ -205,11 +219,15 @@ export function createFromCollections(
     for (const child of children.get(collection.id) ?? []) {
       groupSources.push({ name: child.name, bookmarkIds: bookmarksIn(descendants(child.id)) });
     }
+    plan.push({ name: collection.name, groups: groupSources });
+  }
+
+  for (const { name, groups: groupSources } of plan) {
     const columns = Math.max(1, Math.min(FROM_COLLECTIONS_MAX_COLUMNS, groupSources.length));
 
     const tabId = uuidv7();
     db.insert(dashboardTabs)
-      .values({ id: tabId, userId, name: collection.name, columns, sortOrder: tabOrder++ })
+      .values({ id: tabId, userId, name, columns, sortOrder: tabOrder++ })
       .run();
     firstTabId ??= tabId;
     tabsCreated += 1;

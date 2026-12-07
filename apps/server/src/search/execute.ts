@@ -14,6 +14,8 @@ import { buildFtsQuery, textScope, type Filter, type ParsedQuery } from '@hort/s
 const WEIGHTS = '10.0, 6.0, 4.0, 2.0, 1.0, 0.5';
 /** Words of archived text around a match in the result excerpt. */
 const EXCERPT_TOKENS = 24;
+/** Highlighted title and description and the archived-text excerpt of an FTS5 hit. */
+const HIGHLIGHTS = `highlight(bookmarks_fts, 0, char(2), char(3)) AS hl_title, highlight(bookmarks_fts, 3, char(2), char(3)) AS hl_description, snippet(bookmarks_fts, 5, char(2), char(3), '…', ${String(EXCERPT_TOKENS)}) AS hl_content`;
 
 export interface SearchHit {
   row: BookmarkRow;
@@ -92,9 +94,33 @@ const placeholders = (values: unknown[]) => values.map(() => '?').join(', ');
  * Runs a parsed query for one user: FTS5 MATCH for text (ranked by BM25), SQL conditions for
  * operators. All user values are bound parameters; ids for tag:/in: are resolved first.
  */
+/** Words shorter than this only match as word beginnings (a substring of 1–2 letters is noise). */
+const INFIX_MIN = 3;
+
+/**
+ * Words that may also match inside a word (ADR 0091): "funk" finds "Amateurfunk". Only when
+ * every term is a positive word of at least three letters and the search is not limited to
+ * the archived text; otherwise null.
+ */
+function infixWords(query: ParsedQuery): string[] | null {
+  if (textScope(query) === 'archive' || query.terms.length === 0) return null;
+  const ok = query.terms.every(
+    (term) =>
+      term.kind === 'word' &&
+      !term.negated &&
+      Array.from(new Intl.Segmenter().segment(term.value)).length >= INFIX_MIN,
+  );
+  return ok ? query.terms.map((term) => term.value) : null;
+}
+
+/** One word inside the title, description, address or a tag name (ASCII case-insensitive). */
+const INFIX_CONDITION =
+  "(b.title LIKE ? ESCAPE '\\' OR b.description LIKE ? ESCAPE '\\' OR b.url LIKE ? ESCAPE '\\' OR EXISTS (SELECT 1 FROM bookmark_tags bt JOIN tags t ON t.id = bt.tag_id WHERE bt.bookmark_id = b.id AND t.name LIKE ? ESCAPE '\\'))";
+
 /** FROM/WHERE of a search with its parameters, shared by ranked search and rule matching. */
 function buildSearch(db: Db, userId: string, query: ParsedQuery, onlyIds?: string[]) {
   const { match, negatedOnly } = buildFtsQuery(query.terms, textScope(query));
+  const infix = match ? infixWords(query) : null;
   const where: string[] = ['b.user_id = ?'];
   const params: unknown[] = [userId];
   if (onlyIds) {
@@ -227,7 +253,49 @@ function buildSearch(db: Db, userId: string, query: ParsedQuery, onlyIds?: strin
   const matchClause = match ? 'bookmarks_fts MATCH ? AND ' : '';
   const matchParams = match ? [match] : [];
   const whereSql = `WHERE ${matchClause}${where.join(' AND ')}`;
-  return { match, from, whereSql, matchParams, params };
+  // Bookmarks with every word inside a word that full-text search did not find (ADR 0091).
+  const infixOnly =
+    match && infix
+      ? {
+          sql: `FROM bookmarks b WHERE ${infix.map(() => INFIX_CONDITION).join(' AND ')} AND b.rowid NOT IN (SELECT rowid FROM bookmarks_fts WHERE bookmarks_fts MATCH ?) AND ${where.join(' AND ')}`,
+          params: [
+            ...infix.flatMap((word) => {
+              const like = `%${likeEscape(word)}%`;
+              return [like, like, like, like];
+            }),
+            match,
+            ...params,
+          ],
+          words: infix,
+        }
+      : null;
+  return { match, from, whereSql, matchParams, params, infixOnly };
+}
+
+/** Marks every occurrence of the words in `text` like FTS5's highlight() (\u0002…\u0003). */
+function markWords(text: string, words: string[]): string | null {
+  const lower = text.toLowerCase();
+  const ranges: [number, number][] = [];
+  for (const word of words) {
+    const needle = word.toLowerCase();
+    for (
+      let at = lower.indexOf(needle);
+      at !== -1;
+      at = lower.indexOf(needle, at + needle.length)
+    ) {
+      ranges.push([at, at + needle.length]);
+    }
+  }
+  if (ranges.length === 0) return null;
+  ranges.sort((a, b) => a[0] - b[0]);
+  let out = '';
+  let last = 0;
+  for (const [start, end] of ranges) {
+    if (start < last) continue;
+    out += `${text.slice(last, start)}\u0002${text.slice(start, end)}\u0003`;
+    last = end;
+  }
+  return out + text.slice(last);
 }
 
 /** Ids of chunks of at most this many bookmarks are checked per statement. */
@@ -244,12 +312,20 @@ export function matchingBookmarkIds(
   onlyIds?: string[],
 ): string[] {
   const run = (ids?: string[]) => {
-    const { from, whereSql, matchParams, params } = buildSearch(db, userId, query, ids);
-    return (
+    const { from, whereSql, matchParams, params, infixOnly } = buildSearch(db, userId, query, ids);
+    const found = (
       db.$client
-        .prepare(`SELECT b.id AS id ${from} ${whereSql} ORDER BY b.id DESC`)
+        .prepare(`SELECT b.id AS id ${from} ${whereSql}`)
         .all(...matchParams, ...params) as { id: string }[]
     ).map((row) => row.id);
+    if (infixOnly) {
+      for (const row of db.$client
+        .prepare(`SELECT b.id AS id ${infixOnly.sql}`)
+        .all(...infixOnly.params) as { id: string }[])
+        found.push(row.id);
+    }
+    // Ids are time-ordered (UUIDv7): newest first.
+    return found.sort().reverse();
   };
   if (!onlyIds) return run();
   const out: string[] = [];
@@ -265,7 +341,8 @@ export function searchBookmarks(
   page: { limit: number; offset: number },
 ): SearchResult {
   const sqlite = db.$client;
-  const { match, from, whereSql, matchParams, params } = buildSearch(db, userId, query);
+  const { match, from, whereSql, matchParams, params, infixOnly } = buildSearch(db, userId, query);
+  const infix = infixOnly?.words ?? null;
 
   const total = (
     sqlite.prepare(`SELECT count(*) AS n ${from} ${whereSql}`).get(...matchParams, ...params) as {
@@ -274,14 +351,37 @@ export function searchBookmarks(
   ).n;
 
   const select = match
-    ? `SELECT b.id AS id, highlight(bookmarks_fts, 0, char(2), char(3)) AS title, highlight(bookmarks_fts, 3, char(2), char(3)) AS description, snippet(bookmarks_fts, 5, char(2), char(3), '…', ${String(EXCERPT_TOKENS)}) AS content ${from} ${whereSql} ORDER BY bm25(bookmarks_fts, ${WEIGHTS}), b.id DESC LIMIT ? OFFSET ?`
-    : `SELECT b.id AS id, NULL AS title, NULL AS description, NULL AS content ${from} ${whereSql} ORDER BY b.id DESC LIMIT ? OFFSET ?`;
-  const found = sqlite.prepare(select).all(...matchParams, ...params, page.limit, page.offset) as {
+    ? `SELECT b.id AS id, ${HIGHLIGHTS} ${from} ${whereSql} ORDER BY bm25(bookmarks_fts, ${WEIGHTS}), b.id DESC LIMIT ? OFFSET ?`
+    : `SELECT b.id AS id, NULL AS hl_title, NULL AS hl_description, NULL AS hl_content ${from} ${whereSql} ORDER BY b.id DESC LIMIT ? OFFSET ?`;
+  interface Found {
     id: string;
-    title: string | null;
-    description: string | null;
-    content: string | null;
-  }[];
+    hl_title: string | null;
+    hl_description: string | null;
+    hl_content: string | null;
+  }
+  const found = sqlite
+    .prepare(select)
+    .all(...matchParams, ...params, page.limit, page.offset) as Found[];
+  // Found inside words only: after all full-text hits, newest first.
+  let infixTotal = 0;
+  if (infixOnly) {
+    infixTotal = (
+      sqlite.prepare(`SELECT count(*) AS n ${infixOnly.sql}`).get(...infixOnly.params) as {
+        n: number;
+      }
+    ).n;
+    const room = page.limit - found.length;
+    if (room > 0 && infixTotal > 0) {
+      const skip = Math.max(0, page.offset - total);
+      found.push(
+        ...(sqlite
+          .prepare(
+            `SELECT b.id AS id, NULL AS hl_title, NULL AS hl_description, NULL AS hl_content ${infixOnly.sql} ORDER BY b.id DESC LIMIT ? OFFSET ?`,
+          )
+          .all(...infixOnly.params, room, skip) as Found[]),
+      );
+    }
+  }
 
   const rows =
     found.length === 0
@@ -301,13 +401,16 @@ export function searchBookmarks(
     const row = byId.get(f.id);
     if (!row) return [];
     // The excerpt only when the archived text itself matched (it then contains markers).
-    const content = f.content?.includes('\u0002') ? f.content : null;
+    // Found inside a word only: mark the words where they appear.
+    const content = f.hl_content?.includes('\u0002') ? f.hl_content : null;
+    const title = f.hl_title ?? (infix ? markWords(row.title, infix) : null);
+    const description = f.hl_description ?? (infix ? markWords(row.description, infix) : null);
     return [
       {
         row,
-        highlight: match ? { title: f.title, description: f.description, content } : null,
+        highlight: match ? { title, description, content } : null,
       },
     ];
   });
-  return { hits, total };
+  return { hits, total: total + infixTotal };
 }

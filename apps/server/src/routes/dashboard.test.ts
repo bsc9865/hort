@@ -317,6 +317,34 @@ describe('from collections', () => {
     expect(privateTab?.columns).toBe(1);
   });
 
+  it('can put all collections into one tab, one group each', async () => {
+    const { client, getDashboard, collections } = await imported();
+    const ids = collections.filter((c) => c.parentId === null).map((c) => c.id);
+    await expectApiError(
+      await client.post('/api/dashboard/from-collections', { collectionIds: ids, mode: 'oneTab' }),
+      400,
+      'VALIDATION_FAILED',
+    );
+    const res = await client.post('/api/dashboard/from-collections', {
+      collectionIds: ids,
+      mode: 'oneTab',
+      tabName: 'Start',
+    });
+    expect(res.status).toBe(201);
+    expect(fromCollectionsResponseSchema.parse(await res.json())).toMatchObject({
+      tabsCreated: 1,
+      groupsCreated: 2,
+      itemsCreated: 4,
+    });
+    const start = (await getDashboard()).tabs.find((t) => t.name === 'Start');
+    // Sub-collections are folded into their collection's group; groups side by side.
+    expect(start?.groups.map((g) => [g.name, g.column, g.items.length])).toEqual([
+      ['Work', 1, 2],
+      ['Private', 2, 2],
+    ]);
+    expect(start?.columns).toBe(2);
+  });
+
   it('rejects unknown collections', async () => {
     const { client } = await signedIn();
     await expectApiError(

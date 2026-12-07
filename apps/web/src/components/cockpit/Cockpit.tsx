@@ -1,5 +1,6 @@
 import type { DashboardGroup } from '@hort/shared';
 import { useQuery } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
 import { useCallback, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { collectionsQuery } from '../../api/collections.js';
@@ -33,17 +34,29 @@ interface CockpitProps {
   /** Tab id from the URL; falls back to the first tab. */
   selectedTabId: string | undefined;
   onSelectTab: (tabId: string | undefined) => void;
+  /** Start with "create from collections" open. */
+  openFromCollections?: boolean;
+  /** A dialog was closed (to clear the request that opened it). */
+  onDialogClosed?: () => void;
 }
 
-export function Cockpit({ selectedTabId, onSelectTab }: CockpitProps) {
+export function Cockpit({
+  selectedTabId,
+  onSelectTab,
+  openFromCollections = false,
+  onDialogClosed,
+}: CockpitProps) {
   const { t } = useTranslation();
   const toast = useToast();
   const dashboard = useQuery(dashboardQuery);
   const collections = useQuery({ ...collectionsQuery, enabled: dashboard.data?.tabs.length === 0 });
-  const [dialog, setDialog] = useState<DialogState>(null);
+  const [dialog, setDialog] = useState<DialogState>(
+    openFromCollections ? { kind: 'from-collections' } : null,
+  );
   const close = useCallback(() => {
     setDialog(null);
-  }, []);
+    onDialogClosed?.();
+  }, [onDialogClosed]);
   const [filter, setFilter] = useState('');
   const filterRef = useRef<HTMLInputElement>(null);
   const filterId = useId();
@@ -367,7 +380,16 @@ export function Cockpit({ selectedTabId, onSelectTab }: CockpitProps) {
                   >
                     {t('cockpit.fromCollections')}
                   </Button>
-                ) : null}
+                ) : (
+                  // Nothing saved yet: most people start by bringing their browser bookmarks.
+                  <Link
+                    to="/settings"
+                    search={{ section: 'data' }}
+                    className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface px-4 text-sm font-medium hover:bg-surface-muted"
+                  >
+                    {t('cockpit.importBookmarks')}
+                  </Link>
+                )}
               </div>
             </div>
           )}

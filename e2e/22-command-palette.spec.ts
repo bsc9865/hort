@@ -42,8 +42,21 @@ test('command palette runs actions, jumps to collections and finds bookmarks', a
 
   await page.keyboard.press('Control+k');
   await input.fill('paletteworthy');
+  // A bookmark starting with the words comes first, so Enter opens it (ADR 0091).
+  await expect(dialog.getByRole('option', { name: /Paletteworthy Article/ })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  const opened = page.context().waitForEvent('page');
+  await input.press('Enter');
+  const tab = await opened;
+  expect(tab.url()).toContain('/article?palette=1');
+  await tab.close();
+  // Searching the library comes right after the found bookmarks.
+  await page.keyboard.press('Control+k');
+  await input.fill('paletteworthy');
   await expect(dialog.getByRole('option', { name: /Paletteworthy Article/ })).toBeVisible();
-  // The first bookmark entry is "search the library"; arrow keys move the selection.
+  await input.press('ArrowDown');
   await expect(
     dialog.getByRole('option', { name: /Search library for “paletteworthy”/ }),
   ).toHaveAttribute('aria-selected', 'true');
