@@ -12,16 +12,16 @@ what today takes four separate tools:
 3. **Archive** – a permanent copy of every page, so dead links never lose their content.
 4. **Finder** – one search box for keyword, full-text and semantic search.
 
-> **Status: early development (phase 1).** You can save, edit and import bookmarks
-> (Settings → Import & export, e.g. from your browser or Bookmark Ninja) and build your
-> cockpit with tabs, groups and links – also in one click from imported folders. See the
-> [roadmap](docs/ROADMAP.md).
+> **Status: stable (version 1.x).** Server (Docker), web app, browser extension, desktop app
+> for Windows, macOS and Linux, and an iPhone app in testing. What is planned next is in the
+> [roadmap](docs/ROADMAP.md); changes per release in the [changelog](CHANGELOG.md).
 
 ## Guides
 
 - **User guide**: [English](docs/user-guide.md) · [Deutsch](docs/user-guide.de.md)
 - **Administrator guide** (installation, operation): [English](docs/admin-guide.md) ·
   [Deutsch](docs/admin-guide.de.md)
+- **Code signing policy** (how release packages are signed): [docs/code-signing-policy.md](docs/code-signing-policy.md)
 - **Product overview** with a comparison to other tools (bilingual page):
   [docs/flyer/hort-flyer.html](docs/flyer/hort-flyer.html)
 
@@ -155,7 +155,8 @@ from any program with <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>Space
 the tray, and keeps working when the server is out of reach: it shows your data and sends your
 changes once the server answers again. Packages are attached to
 each release (macOS signed and notarized; Windows and Linux unsigned for now), and the app can
-update itself after asking you; see the user guide, section 12.
+update itself after asking you; see the user guide, section 12, and the
+[code signing policy](docs/code-signing-policy.md).
 
 ## On your phone
 

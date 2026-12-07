@@ -121,6 +121,7 @@ jobs:
           # The update manifest for the desktop app (ADR 0085), with the changes as its notes.
           node scripts/updater-manifest.mjs desktop "$version" notes.md > latest.json
           printf '\n**Docker image:** `%s:%s`\n' "$IMAGE" "$version" >> notes.md
+          printf '\n[Code signing policy](https://github.com/bsc9865/hort/blob/main/docs/code-signing-policy.md)\n' >> notes.md
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
