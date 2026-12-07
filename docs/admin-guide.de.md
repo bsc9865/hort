@@ -165,6 +165,27 @@ server {
 Traefik und andere funktionieren genauso. Nur zu Hause erreichbar? Ein VPN wie WireGuard oder
 Tailscale erspart es, Hort überhaupt ins Internet zu stellen.
 
+### Auf einem gemieteten Server (VPS)
+
+Jeder kleine Linux-Server mit Docker reicht (2 vCPU und 2–4 GB RAM genügen für ein paar
+Personen, mit Archivierung). [`docker/server/docker-compose.yml`](../docker/server/docker-compose.yml)
+betreibt Hort hinter Caddy, das das Let's-Encrypt-Zertifikat selbst holt und erneuert:
+
+1. Beim Anbieter deiner Domain einen **A-Eintrag** anlegen (und **AAAA**, wenn der Server IPv6
+   hat), z. B. `hort` → IP-Adresse des Servers.
+2. Auf dem Server: Docker installieren, in der Firewall die Ports 22, 80 und 443 öffnen.
+3. Hort starten:
+
+```sh
+mkdir -p ~/hort && cd ~/hort
+curl -fsSLO https://raw.githubusercontent.com/bsc9865/hort/main/docker/server/docker-compose.yml
+echo "HORT_DOMAIN=hort.example.org" > .env
+docker compose up -d
+```
+
+`https://hort.example.org` öffnen und das erste Konto anlegen – es wird Administrator, also
+direkt nach dem Start erledigen. Updates: `docker compose pull && docker compose up -d`.
+
 ---
 
 ## 4. Konfiguration im Überblick

@@ -1,0 +1,45 @@
+# Hort on a rented server (VPS) with HTTPS for your own domain.
+# Guide: docs/admin-guide.md, section "On a rented server (VPS)" (German: docs/admin-guide.de.md).
+#
+# Before the first start:
+#   1. A DNS record (A, and AAAA if the server has IPv6) for your domain points to the server.
+#   2. Ports 80 and 443 are open (80 is needed for the Let's Encrypt check and the redirect).
+#   3. A file .env next to this one:   HORT_DOMAIN=hort.example.org
+# Then: docker compose up -d   – Caddy gets the certificate on its own and renews it.
+services:
+  hort:
+    image: ghcr.io/bsc9865/hort:1 # stays on version 1.x; update: docker compose pull && docker compose up -d
+    restart: unless-stopped
+    init: true # reaps the headless browser used for archiving
+    # No published port: only Caddy talks to Hort.
+    environment:
+      PUBLIC_URL: https://${HORT_DOMAIN:?set HORT_DOMAIN in .env}
+      TRUST_PROXY: 'true'
+      TZ: ${TZ:-Europe/Berlin}
+      UPLOAD_MAX_MB: ${UPLOAD_MAX_MB:-25}
+    volumes:
+      - hort-data:/data # database and archived pages – back up this volume
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - hort
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp' # HTTP/3
+    command: caddy reverse-proxy --from ${HORT_DOMAIN} --to hort:3000
+    volumes:
+      - caddy-data:/data # certificates
+
+volumes:
+  hort-data:
+  caddy-data:
