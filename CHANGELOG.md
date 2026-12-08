@@ -6,6 +6,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+## [1.8.1] – 2026-12-08
+
 ### Changed
 
 - Dialogs are as tall as their content, and their buttons stay in view in long dialogs.
@@ -254,7 +256,8 @@ archive and a finder.
   English interface.
 - One Docker image (amd64 and arm64), SQLite in one data volume.
 
-[Unreleased]: https://github.com/bsc9865/hort/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/bsc9865/hort/compare/v1.8.1...HEAD
+[1.8.1]: https://github.com/bsc9865/hort/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/bsc9865/hort/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/bsc9865/hort/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/bsc9865/hort/compare/v1.5.0...v1.6.0
