@@ -10669,6 +10669,7 @@ export interface components {
             memberCount: number;
             /** @enum {string|null} */
             color: "slate" | "red" | "orange" | "amber" | "green" | "teal" | "blue" | "indigo" | "purple" | "pink" | null;
+            /** @default null */
             icon: string | null;
             bookmarkCount: number;
             smartQuery: string | null;

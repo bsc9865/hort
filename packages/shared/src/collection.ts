@@ -39,8 +39,8 @@ export const collectionSummarySchema = z
     /** People this collection is shared with (ADR 0043); 0 when not shared. */
     memberCount: z.number().int().min(0),
     color: dashboardColorSchema.nullable(),
-    /** An emoji shown before the name; null for none. */
-    icon: z.string().nullable(),
+    /** An emoji shown before the name; null for none (older servers send nothing). */
+    icon: z.string().nullable().default(null),
     /** Bookmarks directly in this collection (trash excluded); for smart lists: the matches. */
     bookmarkCount: z.number().int().nonnegative(),
     /**
