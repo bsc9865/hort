@@ -108,7 +108,8 @@ function LibraryPage() {
   }, [setEditing]);
 
   const scope = collectionId ? { collection: collectionId } : {};
-  const [layout, setLayout] = useLibraryLayout();
+  // Each collection can keep its own layout; elsewhere the general one applies.
+  const [layout, setLayout] = useLibraryLayout(collectionId);
   const [selecting, setSelecting] = useState(false);
   // Filters are search operators; the first filter keeps the current context.
   const context =
@@ -157,11 +158,19 @@ function LibraryPage() {
           <h2 className="px-1.5 text-xs font-semibold tracking-[0.06em] text-muted uppercase">
             {t('collections.title')}
           </h2>
-          <span className="flex-1" />
+          <Button
+            variant="ghost"
+            className="ms-auto px-2.5 py-1 text-xs whitespace-nowrap"
+            onClick={() => {
+              setEditing({ mode: 'create', parentId: null });
+            }}
+          >
+            {t('collections.new')}
+          </Button>
           <Menu
             label={t('collections.treeActions')}
             button={<MoreIcon />}
-            buttonClassName="flex size-8 items-center justify-center rounded-lg text-muted hover:bg-surface-muted hover:text-fg"
+            buttonClassName="-ms-1 flex size-8 items-center justify-center rounded-lg text-muted hover:bg-surface-muted hover:text-fg"
           >
             {(close) => (
               <>
@@ -201,15 +210,6 @@ function LibraryPage() {
               </>
             )}
           </Menu>
-          <Button
-            variant="ghost"
-            className="px-2.5 py-1 text-xs whitespace-nowrap"
-            onClick={() => {
-              setEditing({ mode: 'create', parentId: null });
-            }}
-          >
-            {t('collections.new')}
-          </Button>
         </div>
         {collections.data ? (
           <CollectionTree
@@ -420,7 +420,7 @@ function LibraryPage() {
                     aria-labelledby="layout-label"
                     className="hidden gap-1 rounded-md bg-surface-muted p-1 sm:inline-flex"
                   >
-                    {(['compact', 'list', 'cards'] as const).map((value) => (
+                    {(['compact', 'list', 'cards', 'moodboard'] as const).map((value) => (
                       <button
                         key={value}
                         type="button"

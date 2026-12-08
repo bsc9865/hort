@@ -178,7 +178,9 @@ Einen Tab oder eine Gruppe zu löschen löscht nie Lesezeichen – sie bleiben i
 Die **Bibliothek** zeigt alles, was du gespeichert hast, das Neueste zuerst. Unter
 **Darstellung** wählst du, wie: **Kompakt** (Standard: eine Zeile pro Lesezeichen – Titel,
 Beschreibung, Website, Datum, Sammlungen und Tags), **Liste** (alles auf einen Blick: Hinweise,
-Notizen, Zusammenfassungen, Linkprüfung) oder **Karten** (mit Vorschaubildern). **Filter** öffnet
+Notizen, Zusammenfassungen, Linkprüfung), **Karten** (mit Vorschaubildern) oder **Pinnwand**
+(Vorschaubilder in voller Größe, in Spalten – gut für Bilder und visuelle Seiten). Jede Sammlung
+merkt sich ihre eigene Darstellung; die übrigen folgen der allgemeinen. **Filter** öffnet
 die Filter (Tag, Website, Typ, Lesestatus, Datum …); sie bleiben offen, solange einer gesetzt
 ist. Ein Klick irgendwo auf einen Eintrag öffnet seinen Link in einem neuen Tab. In der
 kompakten Darstellung erscheinen die häufigen Aktionen (Bearbeiten, Ins Cockpit, Archiv,

@@ -82,3 +82,41 @@ test('library tools live in one menu', async ({ page }) => {
   await tools.getByRole('menuitem', { name: 'Tidy up' }).click();
   await expect(page).toHaveURL(/\/tidy$/);
 });
+
+test('a collection keeps its own layout, e.g. the moodboard', async ({ page }) => {
+  const make = async (name: string) =>
+    (
+      (await (await page.request.post('/api/collections', { data: { name } })).json()) as {
+        id: string;
+      }
+    ).id;
+  const pictures = await make(`Pictures ${String(Date.now())}`);
+  const other = await make(`Other ${String(Date.now())}`);
+  await page.request.post('/api/bookmarks', {
+    data: {
+      url: `${FIXTURE_ORIGIN}/article?mood=1`,
+      title: 'Mood Item',
+      collectionIds: [pictures],
+    },
+  });
+
+  await page.goto(`/library?collection=${pictures}`);
+  const layout = page.getByRole('group', { name: 'Layout' });
+  await layout.getByRole('button', { name: 'Moodboard' }).click();
+  const list = page.getByRole('list', { name: 'Bookmarks' });
+  await expect(list).toHaveClass(/columns-2/);
+  await expect(list.getByRole('link', { name: /^Mood Item/ })).toBeVisible();
+  await expectNoA11yViolations(page);
+
+  // Another collection still uses the general layout; the first one keeps its moodboard.
+  await page.goto(`/library?collection=${other}`);
+  await expect(layout.getByRole('button', { name: 'Compact' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.goto(`/library?collection=${pictures}`);
+  await expect(layout.getByRole('button', { name: 'Moodboard' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});

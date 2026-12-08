@@ -722,7 +722,8 @@
     "label": "Layout",
     "list": "List",
     "cards": "Cards",
-    "compact": "Compact"
+    "compact": "Compact",
+    "moodboard": "Moodboard"
   },
   "tokens": {
     "title": "API tokens",

@@ -172,8 +172,10 @@ Deleting a tab or group never deletes bookmarks – they stay in your library.
 
 **Library** shows everything you saved, newest first. Under **Layout** you choose how:
 **Compact** (the default: one line per bookmark – title, description, site, date, collections
-and tags), **List** (everything at a glance: badges, notes, summaries, link checks) or
-**Cards** (with preview images). **Filters** opens the filters (tag, site, type, read state,
+and tags), **List** (everything at a glance: badges, notes, summaries, link checks),
+**Cards** (with preview images) or **Moodboard** (preview images as large as they come, in
+columns – good for pictures and visual sites). Each collection remembers its own layout; the
+others follow the general one. **Filters** opens the filters (tag, site, type, read state,
 dates …); they stay open while one is set. A click anywhere on an entry opens its link in a new
 tab. In the compact layout, the frequent actions (edit, add to cockpit, archive, trash) appear
 when you point at an entry or move to it with the keyboard; the **…** button next to it holds

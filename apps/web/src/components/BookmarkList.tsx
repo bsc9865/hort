@@ -288,7 +288,7 @@ function formatSize(bytes: number, locale: string): string {
   return `${new Intl.NumberFormat(locale, { maximumFractionDigits: unit === 0 ? 0 : 1 }).format(value)} ${units[unit] ?? 'B'}`;
 }
 
-export type Layout = 'compact' | 'list' | 'cards';
+export type Layout = 'compact' | 'list' | 'cards' | 'moodboard';
 
 interface BookmarkItemProps {
   bookmark: Bookmark;
@@ -880,6 +880,68 @@ function ItemMenu({
   );
 }
 
+/**
+ * A moodboard tile: the preview image as large as it comes (columns of varying height, good for
+ * pictures and visual sites), the name below, every action in the "…" menu.
+ */
+function MoodboardItem({
+  bookmark,
+  canFindSimilar,
+  onEdit,
+  onTrash,
+  onSetStatus,
+  onAddToCockpit,
+  onUpdate,
+}: Omit<ItemMenuProps, 'name' | 'canPlace'>) {
+  const { t } = useTranslation();
+  const name = displayTitle(bookmark);
+  const image =
+    bookmark.previewImageUrl ?? (bookmark.type === 'image' ? (bookmark.file?.url ?? null) : null);
+  return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- a mouse shortcut only: the title link inside is the focusable, keyboard way to open it
+    <li
+      data-bookmark-id={bookmark.id}
+      onClick={openFromEntry}
+      className="group cursor-pointer break-inside-avoid overflow-hidden rounded-xl border border-border bg-surface hover:shadow-md"
+    >
+      {image ? (
+        <img src={image} alt="" loading="lazy" className="block w-full bg-surface-muted" />
+      ) : (
+        <div className={`flex aspect-[4/3] items-center justify-center ${tintFor(bookmark.url)}`}>
+          <FaviconTile url={bookmark.url} faviconUrl={bookmark.faviconUrl} size="lg" />
+        </div>
+      )}
+      <div className="flex items-start gap-1 p-3">
+        <div className="min-w-0 flex-1">
+          <a
+            href={bookmark.file?.url ?? bookmark.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-bookmark-title=""
+            className="line-clamp-2 text-sm font-semibold group-hover:underline"
+            {...openTracking(bookmark.id)}
+          >
+            {name}
+            <span className="sr-only"> {t('bookmarks.opensInNewTab')}</span>
+          </a>
+          <span className="block truncate text-xs text-muted">{hostname(bookmark.url)}</span>
+        </div>
+        <ItemMenu
+          bookmark={bookmark}
+          name={name}
+          canPlace={bookmark.cockpitPlacements.length === 0 && bookmark.type === 'link'}
+          canFindSimilar={canFindSimilar}
+          onEdit={onEdit}
+          onTrash={onTrash}
+          onSetStatus={onSetStatus}
+          onAddToCockpit={onAddToCockpit}
+          onUpdate={onUpdate}
+        />
+      </div>
+    </li>
+  );
+}
+
 function CompactItem({
   bookmark,
   highlight,
@@ -1117,7 +1179,11 @@ export function BookmarkList({
 }: BookmarkListProps) {
   const { t } = useTranslation();
   // The trash shows dates and restore buttons that need the full entry.
-  const layout: Layout = view === 'trash' && chosenLayout === 'compact' ? 'list' : chosenLayout;
+  // The trash needs its restore and delete buttons in view: always the list there.
+  const layout: Layout =
+    view === 'trash' && (chosenLayout === 'compact' || chosenLayout === 'moodboard')
+      ? 'list'
+      : chosenLayout;
   const query = useInfiniteQuery(bookmarkListQuery(q, view, collectionId, similarTo, mode));
   const canFindSimilar = useQuery(aiStatusQuery).data?.features.semanticSearch ?? false;
   const queryClient = useQueryClient();
@@ -1409,15 +1475,28 @@ export function BookmarkList({
         className={
           layout === 'cards'
             ? 'grid gap-5 sm:grid-cols-2 xl:grid-cols-3'
-            : layout === 'compact'
-              ? items.length > 0
-                ? 'flex flex-col rounded-xl border border-border bg-surface'
-                : ''
-              : 'flex flex-col gap-3'
+            : layout === 'moodboard'
+              ? 'columns-2 gap-4 sm:columns-3 xl:columns-4 [&>li]:mb-4'
+              : layout === 'compact'
+                ? items.length > 0
+                  ? 'flex flex-col rounded-xl border border-border bg-surface'
+                  : ''
+                : 'flex flex-col gap-3'
         }
       >
         {items.map((bookmark) =>
-          layout === 'compact' ? (
+          layout === 'moodboard' ? (
+            <MoodboardItem
+              key={bookmark.id}
+              bookmark={bookmark}
+              canFindSimilar={canFindSimilar}
+              onEdit={setEditing}
+              onTrash={onTrash}
+              onSetStatus={onSetStatus}
+              onAddToCockpit={setPlacing}
+              onUpdate={onUpdate}
+            />
+          ) : layout === 'compact' ? (
             <CompactItem
               key={bookmark.id}
               bookmark={bookmark}

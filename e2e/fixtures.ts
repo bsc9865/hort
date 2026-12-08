@@ -23,7 +23,7 @@ export const test = base.extend<{
    * Library layout for the test. Most specs check the full list, whose actions are visible
    * buttons; 59-compact-library covers the compact default (ADR 0091).
    */
-  libraryLayout: 'compact' | 'list' | 'cards';
+  libraryLayout: 'compact' | 'list' | 'cards' | 'moodboard';
 }>({
   libraryLayout: ['list', { option: true }],
   page: async ({ page, libraryLayout }, use) => {
