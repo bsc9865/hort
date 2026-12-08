@@ -90,7 +90,7 @@ test('create tabs, groups and links', async ({ page }) => {
 
   const group = page.getByRole('region', { name: 'Daily' });
   await expect(group).toContainText('No links yet.');
-  await group.getByRole('button', { name: 'Add link to Daily' }).click();
+  await group.getByRole('button', { name: 'Add link: Daily' }).click();
   const dialog = page.getByRole('dialog', { name: 'Add link to Daily' });
   await dialog.getByLabel('Address or name').fill(`${FIXTURE_ORIGIN}/recipe?cockpit=1`);
   await expect(dialog.getByLabel('Title')).toHaveValue('Pancake Recipe');
@@ -111,14 +111,14 @@ test('edit a group: color, link color and removing a link', async ({ page }) => 
   await newTab(page, 'E2E Edit');
   await newGroup(page, 'Tools');
   const group = page.getByRole('region', { name: 'Tools' });
-  await group.getByRole('button', { name: 'Add link to Tools' }).click();
+  await group.getByRole('button', { name: 'Add link: Tools' }).click();
   const add = page.getByRole('dialog', { name: 'Add link to Tools' });
   await add.getByLabel('Address or name').fill(`${FIXTURE_ORIGIN}/article?cockpit=edit`);
   await add.getByLabel('Title').fill('Tool Link');
   await add.getByRole('button', { name: 'Add link' }).click();
   await expect(group.getByRole('link', { name: /Tool Link/ })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Edit group Tools' }).click();
+  await page.getByRole('button', { name: 'Edit: group Tools' }).click();
   const dialog = page.getByRole('dialog', { name: 'Edit group' });
   await dialog.getByLabel('Green').check();
   await dialog.getByLabel('Color of Tool Link').selectOption('red');
@@ -148,7 +148,7 @@ test('switch tabs with the keyboard and delete a tab', async ({ page }) => {
   await expect(page.getByRole('tab').last()).toBeFocused();
 
   await page.getByRole('tab', { name: 'Key Two' }).click();
-  await page.getByRole('button', { name: 'Edit tab Key Two' }).click();
+  await page.getByRole('button', { name: 'Edit tab: Key Two' }).click();
   const dialog = page.getByRole('dialog', { name: 'Edit tab' });
   await dialog.getByRole('button', { name: 'Delete…' }).click();
   await expect(dialog.getByRole('alert')).toContainText('The bookmarks stay in your library.');
@@ -163,7 +163,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await newTab(page, `A11y ${colorScheme}`);
     await newGroup(page, 'Checked');
     await expectNoA11yViolations(page);
-    await page.getByRole('button', { name: 'Edit group Checked' }).click();
+    await page.getByRole('button', { name: 'Edit: group Checked' }).click();
     await expect(page.getByRole('dialog', { name: 'Edit group' })).toBeVisible();
     await expectNoA11yViolations(page);
   });
@@ -237,7 +237,7 @@ test('a link has its own menu, and saved bookmarks can be added by name', async 
   const later = page.getByRole('region', { name: 'Later' });
 
   // Typing a name offers saved bookmarks; Enter takes the best match.
-  await reading.getByRole('button', { name: 'Add link to Reading' }).click();
+  await reading.getByRole('button', { name: 'Add link: Reading' }).click();
   const add = page.getByRole('dialog', { name: 'Add link to Reading' });
   await add.getByLabel('Address or name').fill('Menu Artic');
   const saved = add.getByRole('region', { name: 'From your library' });

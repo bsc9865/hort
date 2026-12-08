@@ -46,37 +46,41 @@ export function BookmarkletSection() {
           {t('bookmarklet.linkText')}
         </a>
       </p>
-      <div className="flex flex-col gap-1">
-        <label htmlFor={codeId} className="text-sm font-medium">
-          {t('bookmarklet.codeLabel')}
-        </label>
-        <textarea
-          id={codeId}
-          readOnly
-          rows={3}
-          value={code}
-          onFocus={(event) => {
-            event.target.select();
-          }}
-          className="rounded-md border border-border bg-bg px-2 py-1.5 font-mono text-xs break-all"
-        />
-        <Button
-          variant="secondary"
-          className="self-start"
-          onClick={() => {
-            void navigator.clipboard.writeText(code).then(
-              () => {
-                toast(t('bookmarklet.copied'));
-              },
-              () => {
-                document.getElementById(codeId)?.focus();
-              },
-            );
-          }}
-        >
-          {t('bookmarklet.copy')}
-        </Button>
-      </div>
+      {/* The code is for those who build the bookmark by hand: folded away. */}
+      <details className="text-sm">
+        <summary className="cursor-pointer text-fg-secondary">{t('bookmarklet.showCode')}</summary>
+        <div className="mt-2 flex flex-col gap-1">
+          <label htmlFor={codeId} className="text-sm font-medium">
+            {t('bookmarklet.codeLabel')}
+          </label>
+          <textarea
+            id={codeId}
+            readOnly
+            rows={3}
+            value={code}
+            onFocus={(event) => {
+              event.target.select();
+            }}
+            className="rounded-md border border-border bg-bg px-2 py-1.5 font-mono text-xs break-all"
+          />
+          <Button
+            variant="secondary"
+            className="self-start"
+            onClick={() => {
+              void navigator.clipboard.writeText(code).then(
+                () => {
+                  toast(t('bookmarklet.copied'));
+                },
+                () => {
+                  document.getElementById(codeId)?.focus();
+                },
+              );
+            }}
+          >
+            {t('bookmarklet.copy')}
+          </Button>
+        </div>
+      </details>
     </section>
   );
 }

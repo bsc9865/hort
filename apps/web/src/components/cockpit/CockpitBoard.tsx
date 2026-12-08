@@ -58,10 +58,13 @@ const collisionDetection: CollisionDetection = (args) => {
 function Column({
   tabId,
   column,
+  empty,
   children,
 }: {
   tabId: string;
   column: number;
+  /** No groups (and no filter hiding them): say how the column gets filled. */
+  empty: boolean;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -80,6 +83,12 @@ function Column({
       className={`flex min-h-24 flex-col gap-5 rounded-lg ${groupOver ? 'bg-surface/60 ring-2 ring-accent ring-offset-4 ring-offset-bg' : ''}`}
     >
       {children}
+      {/* A new, still empty column (e.g. after adding one) says how it gets filled. */}
+      {empty ? (
+        <p className="hidden min-h-24 items-center justify-center rounded-xl border border-dashed border-border p-4 text-center text-sm text-muted md:flex">
+          {t('cockpit.emptyColumn')}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -262,7 +271,12 @@ export function CockpitBoard({
         ) : (
           <div className={`grid gap-5 ${GRID_COLUMNS[tab.columns] ?? GRID_COLUMNS[3] ?? ''}`}>
             {columnsOf(shown).map((groups, index) => (
-              <Column key={`column-${String(index + 1)}`} tabId={tab.id} column={index + 1}>
+              <Column
+                key={`column-${String(index + 1)}`}
+                tabId={tab.id}
+                column={index + 1}
+                empty={groups.length === 0 && !filtering}
+              >
                 <SortableContext
                   items={groups.map((g) => `group:${g.id}`)}
                   strategy={verticalListSortingStrategy}

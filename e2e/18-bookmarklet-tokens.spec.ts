@@ -16,6 +16,7 @@ test.beforeEach(async ({ request, page }) => {
 test('bookmarklet saves the current page from a popup', async ({ page, context }) => {
   await page.goto('/settings?section=apps');
   const section = page.getByRole('region', { name: 'Bookmarklet' });
+  await section.getByText('Show the code (for a bookmark made by hand)').click();
   const code = await section.getByLabel('Or create a bookmark with this address').inputValue();
   await expect(section.getByRole('link', { name: 'Save to Hort' })).toHaveAttribute('href', code);
   expect(code).toMatch(/^javascript:/);

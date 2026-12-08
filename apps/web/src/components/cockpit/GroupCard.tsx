@@ -313,13 +313,14 @@ export function GroupCard({
       <div className="flex gap-1 pt-1.5">
         <Button
           variant="ghost"
-          className="min-h-9 px-2.5 py-1 text-xs"
+          className="min-h-9 gap-1 px-2.5 py-1 text-xs whitespace-nowrap"
           aria-label={t('cockpit.addLinkLabel', { group: group.name })}
           onClick={() => {
             onAddLink(group);
           }}
         >
-          + {t('cockpit.addLink')}
+          <span aria-hidden="true">+</span>
+          {t('cockpit.addLink')}
         </Button>
         <Button
           variant="ghost"

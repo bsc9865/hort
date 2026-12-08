@@ -6,7 +6,7 @@ Two ways to save the page you are looking at.
 
 1. In Hort, open **Settings → Bookmarklet**.
 2. Drag the **Save to Hort** button into your browser's bookmarks bar (or create a bookmark
-   and paste the code shown below the button as its address).
+   and paste the code from **Show the code** as its address).
 3. On any page, click the bookmarklet: a small Hort window opens with address and title filled
    in. Add tags, a note, collections or a cockpit group and save; the window closes itself.
 

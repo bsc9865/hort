@@ -1,13 +1,14 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 
 /**
- * Class for a form's button row inside a dialog: on phones it sticks to the bottom of the
- * (full-screen) dialog, so Save is always reachable without scrolling.
+ * Class for a form's button row inside a dialog: it sticks to the bottom of the dialog, so Save
+ * is always reachable without scrolling – on phones (full screen) and in long dialogs on
+ * computers.
  */
 export const DIALOG_ACTIONS =
-  // -bottom-4 + extra bottom padding covers the scroll container's own padding (p-4), so no
-  // content shows below the bar; the safe area keeps it above the iPhone home indicator.
-  'sticky -bottom-4 flex justify-end gap-2 border-t border-border bg-surface pt-3 pb-[calc(1.75rem+env(safe-area-inset-bottom))] md:static md:border-0 md:p-0';
+  // -bottom-4/-6 + extra bottom padding covers the scroll container's own padding (p-4, md:p-6),
+  // so no content shows below the bar; the safe area keeps it above the iPhone home indicator.
+  'sticky -bottom-4 flex justify-end gap-2 border-t border-border bg-surface pt-3 pb-[calc(1.75rem+env(safe-area-inset-bottom))] md:-bottom-6 md:pb-6';
 
 interface DialogProps {
   open: boolean;
@@ -77,7 +78,7 @@ export function Dialog({ open, onClose, title, children }: DialogProps) {
       ref={ref}
       aria-labelledby={titleId}
       // Full screen on phones, a centered card from md up.
-      className="m-0 h-dvh max-h-none w-screen max-w-none border-border bg-surface p-0 text-fg shadow-lg backdrop:bg-overlay md:m-auto md:h-auto md:max-h-[85vh] md:w-[min(36rem,calc(100vw-2rem))] md:rounded-2xl md:border"
+      className="m-0 h-dvh max-h-none w-screen max-w-none border-border bg-surface p-0 text-fg shadow-lg backdrop:bg-overlay md:m-auto md:h-fit md:max-h-[85vh] md:w-[min(36rem,calc(100vw-2rem))] md:rounded-2xl md:border"
     >
       {open ? (
         <div className="flex h-full flex-col gap-4 overflow-y-auto p-4 pt-[max(1rem,env(safe-area-inset-top))] md:max-h-[85vh] md:p-6">

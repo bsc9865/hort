@@ -73,7 +73,7 @@ test('password-protected tab share', async ({ page, browser }) => {
   });
 
   await page.goto(`/?tab=${tab.id}`);
-  await page.getByRole('button', { name: 'Share tab: Shared Tab' }).click();
+  await page.getByRole('button', { name: 'Share: Shared Tab' }).click();
   const dialog = page.getByRole('dialog', { name: 'Share “Shared Tab”' });
   await dialog.getByLabel('Password (optional)').fill('open sesame');
   await dialog.getByRole('button', { name: 'Create link' }).click();

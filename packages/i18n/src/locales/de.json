@@ -28,12 +28,12 @@
     "register": "Konto erstellen",
     "loginTitle": "Bei Hort anmelden",
     "registerTitle": "Konto erstellen",
-    "firstUserHint": "Das erste Konto auf dieser Instanz wird Administrator.",
+    "firstUserHint": "Du richtest Hort gerade ein: Das erste Konto bekommt alle Rechte (Administrator).",
     "noAccount": "Noch kein Konto?",
     "haveAccount": "Schon ein Konto?",
     "signedInAs": "Angemeldet als {{email}}",
     "setupTitle": "Willkommen bei Hort",
-    "setupIntro": "Lege das erste Konto an, um diese Instanz einzurichten.",
+    "setupIntro": "Lege das erste Konto an, um Hort einzurichten.",
     "submitting": "Bitte warten …"
   },
   "theme": {
@@ -57,7 +57,7 @@
     "INTERNAL": "Auf dem Server ist ein Fehler aufgetreten. Bitte versuche es erneut.",
     "INVALID_CREDENTIALS": "E-Mail oder Passwort ist falsch.",
     "EMAIL_TAKEN": "Mit dieser E-Mail gibt es bereits ein Konto.",
-    "REGISTRATION_CLOSED": "Die Registrierung ist auf dieser Instanz geschlossen. Bitte den Administrator um Zugang.",
+    "REGISTRATION_CLOSED": "Auf diesem Server kann man sich nicht selbst registrieren. Bitte den Administrator um Zugang.",
     "NETWORK": "Der Server ist nicht erreichbar. Prüfe deine Verbindung.",
     "FETCH_FAILED": "Die Seite konnte nicht geladen werden. Prüfe die Adresse oder versuche es später erneut.",
     "URL_NOT_ALLOWED": "Diese Adresse ist nicht erlaubt (z. B. eine Adresse im privaten Netzwerk).",
@@ -262,9 +262,9 @@
     "tabsLabel": "Cockpit-Tabs",
     "newTab": "Neuer Tab",
     "editTab": "Tab bearbeiten",
-    "editTabLabel": "Tab {{name}} bearbeiten",
+    "editTabLabel": "Tab bearbeiten: {{name}}",
     "newGroup": "Neue Gruppe",
-    "editGroupLabel": "Gruppe {{name}} bearbeiten",
+    "editGroupLabel": "Bearbeiten: Gruppe {{name}}",
     "edit": "Bearbeiten",
     "tabDialogNew": "Neuer Tab",
     "tabDialogEdit": "Tab bearbeiten",
@@ -294,7 +294,7 @@
     "deleteTabConfirm": "Diesen Tab mit allen Gruppen löschen? Die Lesezeichen bleiben in deiner Bibliothek.",
     "deleteGroupConfirm": "Diese Gruppe löschen? Die Lesezeichen bleiben in deiner Bibliothek.",
     "addLink": "Link hinzufügen",
-    "addLinkLabel": "Link zu {{group}} hinzufügen",
+    "addLinkLabel": "Link hinzufügen: {{group}}",
     "addLinkTitle": "Link zu {{group}} hinzufügen",
     "linkAdded": "Link hinzugefügt.",
     "linkWillBeReused": "Bereits gespeichert – das vorhandene Lesezeichen wird hinzugefügt.",
@@ -436,7 +436,8 @@
       "extensionLink": "Erweiterung einrichten"
     },
     "toolbarMenu": "Bearbeiten",
-    "movedTo": "„{{name}}“ nach „{{group}}“ verschoben."
+    "movedTo": "„{{name}}“ nach „{{group}}“ verschoben.",
+    "emptyColumn": "Leere Spalte – zieh eine Gruppe hierher oder wähle die Spalte im Gruppen-Dialog."
   },
   "export": {
     "markdownTitle": "Hort-Export",
@@ -445,7 +446,7 @@
     "title": "Export",
     "intro": "Lade jederzeit alle deine Lesezeichen herunter – deine Daten gehören dir.",
     "json": "JSON (vollständiges Backup)",
-    "jsonHint": "Alles: Lesezeichen, Tags, Sammlungen, Cockpit, Papierkorb. Über den Import auf jeder Hort-Instanz wiederherstellbar.",
+    "jsonHint": "Alles: Lesezeichen, Tags, Sammlungen, Cockpit, Papierkorb. Über den Import auf jedem Hort-Server wiederherstellbar.",
     "html": "HTML (Browser & andere Dienste)",
     "htmlHint": "Netscape-Lesezeichendatei – lässt sich in jeden Browser und die meisten Lesezeichendienste importieren.",
     "structure": "Ordner in der HTML-Datei",
@@ -762,7 +763,8 @@
     "dragHint": "Zieh den Button in die Lesezeichenleiste.",
     "codeLabel": "Oder lege ein Lesezeichen mit dieser Adresse an",
     "copy": "Code kopieren",
-    "copied": "Kopiert."
+    "copied": "Kopiert.",
+    "showCode": "Code anzeigen (für ein Lesezeichen von Hand)"
   },
   "extension": {
     "popupTitle": "In Hort speichern",
@@ -885,7 +887,7 @@
   "shares": {
     "share": "Teilen",
     "shareCollectionLabel": "Teilen: {{name}}",
-    "shareTabLabel": "Tab teilen: {{name}}",
+    "shareTabLabel": "Teilen: {{name}}",
     "dialogTitle": "„{{name}}“ teilen",
     "intro": "Wer den Link hat, sieht die Links hier – nur lesend und ohne Konto. Du kannst ihn jederzeit widerrufen.",
     "password": "Passwort (optional)",
@@ -1496,7 +1498,7 @@
   },
   "invite": {
     "title": "Du bist eingeladen",
-    "hint": "Lege dein Konto auf dieser Hort-Instanz an.",
+    "hint": "Lege dein Konto auf diesem Hort-Server an.",
     "invalid": "Dieser Einladungslink ist ungültig, benutzt oder abgelaufen. Bitte die Person, die ihn geschickt hat, um einen neuen."
   },
   "reset": {
@@ -1510,10 +1512,10 @@
   },
   "members": {
     "title": "Mit Personen teilen",
-    "intro": "Konten dieser Instanz sehen diese Sammlung mit ihren Untersammlungen. Die Lesezeichen bleiben deine, auch die, die Bearbeiter hinzufügen.",
+    "intro": "Konten auf diesem Server sehen diese Sammlung mit ihren Untersammlungen. Die Lesezeichen bleiben deine, auch die, die Bearbeiter hinzufügen.",
     "none": "Mit niemandem geteilt.",
     "listLabel": "Personen, mit denen „{{name}}“ geteilt ist",
-    "email": "E-Mail eines Kontos dieser Instanz",
+    "email": "E-Mail eines Kontos auf diesem Server",
     "role": "Rolle",
     "roles": {
       "viewer": "Betrachter",

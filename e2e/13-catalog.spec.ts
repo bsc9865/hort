@@ -53,7 +53,7 @@ test('move to catalog from the group dialog, undo, and back to cockpit at the sa
   page,
 }) => {
   const { groupName } = await setup(page, 'cat1', ['Alpha', 'Beta', 'Gamma']);
-  await page.getByRole('button', { name: `Edit group ${groupName}` }).click();
+  await page.getByRole('button', { name: `Edit: group ${groupName}` }).click();
   const dialog = page.getByRole('dialog', { name: 'Edit group' });
   await dialog.getByRole('button', { name: 'Move to catalog: Beta' }).click();
   await expect(page.getByText('Moved to the catalog.')).toBeVisible();
@@ -65,7 +65,7 @@ test('move to catalog from the group dialog, undo, and back to cockpit at the sa
   await expect(groupLinks(page, groupName)).toHaveText([/^Alpha/, /^Beta/, /^Gamma/]);
 
   // Catalog again, then restore from the library's catalog view.
-  await page.getByRole('button', { name: `Edit group ${groupName}` }).click();
+  await page.getByRole('button', { name: `Edit: group ${groupName}` }).click();
   await dialog.getByRole('button', { name: 'Move to catalog: Gamma' }).click();
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   await page.goto('/library?view=catalog');

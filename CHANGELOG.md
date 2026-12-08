@@ -8,6 +8,13 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ### Changed
 
+- Dialogs are as tall as their content, and their buttons stay in view in long dialogs.
+- Cards show **Edit** and a **…** menu instead of a row of buttons.
+- An empty cockpit column says how to fill it; **+ Add link** no longer wraps.
+- The command palette lists everyday commands first, administration last.
+- Buttons are announced with their visible text first (e.g. "Edit tab: Work"), which helps
+  voice control.
+- The bookmarklet code is folded away; German texts say "Server" instead of "Instanz".
 - Plainer wording: the search time moved into a tooltip, the cockpit says "all reachable" after
   the link check, custom CSS is folded under **Advanced**, and the reader button is called
   **Reader view** (German: "Leseansicht", filter "Nur angeheftete").
@@ -20,6 +27,11 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 - Moving a cockpit link to another group by dragging can be undone from the notice.
 - Without e-mail on the server, **Forgot your password?** on the sign-in page explains that the
   administrator can create a reset link.
+
+### Fixed
+
+- Collection counts in the sidebar update right after moving bookmarks to the trash or
+  restoring them.
 
 ## [1.8.0] – 2026-12-08
 

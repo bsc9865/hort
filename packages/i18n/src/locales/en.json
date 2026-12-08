@@ -262,9 +262,9 @@
     "tabsLabel": "Cockpit tabs",
     "newTab": "New tab",
     "editTab": "Edit tab",
-    "editTabLabel": "Edit tab {{name}}",
+    "editTabLabel": "Edit tab: {{name}}",
     "newGroup": "New group",
-    "editGroupLabel": "Edit group {{name}}",
+    "editGroupLabel": "Edit: group {{name}}",
     "edit": "Edit",
     "tabDialogNew": "New tab",
     "tabDialogEdit": "Edit tab",
@@ -294,7 +294,7 @@
     "deleteTabConfirm": "Delete this tab with all its groups? The bookmarks stay in your library.",
     "deleteGroupConfirm": "Delete this group? The bookmarks stay in your library.",
     "addLink": "Add link",
-    "addLinkLabel": "Add link to {{group}}",
+    "addLinkLabel": "Add link: {{group}}",
     "addLinkTitle": "Add link to {{group}}",
     "linkAdded": "Link added.",
     "linkWillBeReused": "Already saved – the existing bookmark will be added.",
@@ -436,7 +436,8 @@
       "extensionLink": "Set up the extension"
     },
     "toolbarMenu": "Edit",
-    "movedTo": "Moved “{{name}}” to “{{group}}”."
+    "movedTo": "Moved “{{name}}” to “{{group}}”.",
+    "emptyColumn": "Empty column – drag a group here or choose the column in the group dialog."
   },
   "export": {
     "markdownTitle": "Hort export",
@@ -762,7 +763,8 @@
     "dragHint": "Drag the button into the bookmarks bar.",
     "codeLabel": "Or create a bookmark with this address",
     "copy": "Copy code",
-    "copied": "Copied."
+    "copied": "Copied.",
+    "showCode": "Show the code (for a bookmark made by hand)"
   },
   "extension": {
     "popupTitle": "Save to Hort",
@@ -885,7 +887,7 @@
   "shares": {
     "share": "Share",
     "shareCollectionLabel": "Share: {{name}}",
-    "shareTabLabel": "Share tab: {{name}}",
+    "shareTabLabel": "Share: {{name}}",
     "dialogTitle": "Share “{{name}}”",
     "intro": "Anyone with the link can see the links here, read only and without an account. You can revoke it at any time.",
     "password": "Password (optional)",

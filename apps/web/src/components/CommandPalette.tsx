@@ -130,22 +130,6 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
       run: go('/tags'),
     },
     {
-      id: 'go-api-docs',
-      label: t('palette.goApiDocs'),
-      keywords: t('palette.apiDocsKeywords'),
-      run: go('/api-docs'),
-    },
-    ...(me?.role === 'admin'
-      ? [
-          {
-            id: 'go-admin',
-            label: t('palette.goAdmin'),
-            keywords: t('palette.adminKeywords'),
-            run: go('/admin'),
-          },
-        ]
-      : []),
-    {
       id: 'from-collections',
       label: t('palette.fromCollections'),
       keywords: 'cockpit import folders ordner sammlungen tabs',
@@ -234,6 +218,23 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
       }),
     })),
     { id: 'sign-out', label: t('auth.logout'), keywords: 'logout abmelden', run: run(onSignOut) },
+    // For administrators and developers: after the everyday commands.
+    {
+      id: 'go-api-docs',
+      label: t('palette.goApiDocs'),
+      keywords: t('palette.apiDocsKeywords'),
+      run: go('/api-docs'),
+    },
+    ...(me?.role === 'admin'
+      ? [
+          {
+            id: 'go-admin',
+            label: t('palette.goAdmin'),
+            keywords: t('palette.adminKeywords'),
+            run: go('/admin'),
+          },
+        ]
+      : []),
   ];
 
   const ranked = (commands: Command[], limit: number) =>

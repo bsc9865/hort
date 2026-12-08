@@ -163,7 +163,7 @@ test.describe('keyboard alternatives in the dialogs', () => {
       'Keys G': ['One', 'Two', 'Three'],
       'Dest G': [],
     });
-    await page.getByRole('button', { name: 'Edit group Keys G' }).click();
+    await page.getByRole('button', { name: 'Edit: group Keys G' }).click();
     const dialog = page.getByRole('dialog', { name: 'Edit group' });
 
     await dialog.getByRole('button', { name: 'Move Three up' }).click();
@@ -180,7 +180,7 @@ test.describe('keyboard alternatives in the dialogs', () => {
 
   test('alphabetical sorting', async ({ page }) => {
     await setup(page, 'kb2', { 'Sort G': ['zulu', 'Alpha', 'mike'] });
-    await page.getByRole('button', { name: 'Edit group Sort G' }).click();
+    await page.getByRole('button', { name: 'Edit: group Sort G' }).click();
     const dialog = page.getByRole('dialog', { name: 'Edit group' });
     await dialog.getByLabel('Alphabetical (A–Z)').check();
     await dialog.getByRole('button', { name: 'Save' }).click();
@@ -190,7 +190,7 @@ test.describe('keyboard alternatives in the dialogs', () => {
 
   test('move a group within its column and change the tab position', async ({ page }) => {
     const { tabId } = await setup(page, 'kb3', { 'Top G': [], 'Bottom G': [] });
-    await page.getByRole('button', { name: 'Edit group Bottom G' }).click();
+    await page.getByRole('button', { name: 'Edit: group Bottom G' }).click();
     const dialog = page.getByRole('dialog', { name: 'Edit group' });
     await dialog.getByRole('button', { name: /Move group up/ }).click();
     await expect(dialog.getByRole('button', { name: /Move group up/ })).toBeDisabled();
@@ -198,7 +198,7 @@ test.describe('keyboard alternatives in the dialogs', () => {
     const panel = page.getByRole('tabpanel', { name: 'kb3 Tab' });
     await expect(panel.getByRole('heading', { level: 2 })).toHaveText(['Bottom G', 'Top G']);
 
-    await page.getByRole('button', { name: 'Edit tab kb3 Tab' }).click();
+    await page.getByRole('button', { name: 'Edit tab: kb3 Tab' }).click();
     const tabDialog = page.getByRole('dialog', { name: 'Edit tab' });
     await tabDialog.getByLabel('Position').selectOption('0');
     await tabDialog.getByRole('button', { name: 'Save' }).click();
@@ -209,7 +209,7 @@ test.describe('keyboard alternatives in the dialogs', () => {
 
   test('the extended group dialog is accessible', async ({ page }) => {
     await setup(page, 'kb4', { 'Axe G': ['Link One', 'Link Two'] });
-    await page.getByRole('button', { name: 'Edit group Axe G' }).click();
+    await page.getByRole('button', { name: 'Edit: group Axe G' }).click();
     await expect(page.getByRole('dialog', { name: 'Edit group' })).toBeVisible();
     await expectNoA11yViolations(page);
   });
