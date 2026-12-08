@@ -3499,6 +3499,11 @@
           "collectionsDeleted": {
             "type": "integer",
             "minimum": 0
+          },
+          "bookmarksTrashed": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
           }
         },
         "required": [
@@ -10928,7 +10933,7 @@
           "Collections"
         ],
         "summary": "Delete a collection and its sub-collections",
-        "description": "Bookmarks are never deleted; they only leave the deleted collections (and stay in their other collections).",
+        "description": "By default the bookmarks stay; they only leave the deleted collections. With `bookmarks=trash` every bookmark in the collection or its sub-collections moves to the trash first (one undoable operation, also when it is in other collections).",
         "security": [
           {
             "session": []
@@ -10946,6 +10951,19 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "keep",
+                "trash"
+              ],
+              "default": "keep"
+            },
+            "required": false,
+            "name": "bookmarks",
+            "in": "query"
           }
         ],
         "responses": {

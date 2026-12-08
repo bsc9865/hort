@@ -1,10 +1,21 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
-import { and, bookmarkCollections, bookmarks, collections, eq, ne, sql, type Db } from '@hort/db';
+import {
+  and,
+  bookmarkCollections,
+  bookmarks,
+  collections,
+  eq,
+  inArray,
+  ne,
+  sql,
+  type Db,
+} from '@hort/db';
 import {
   collectionListResponseSchema,
   collectionSummarySchema,
   createCollectionRequestSchema,
   dashboardColorSchema,
+  deleteCollectionQuerySchema,
   deleteCollectionResponseSchema,
   updateCollectionRequestSchema,
   type CollectionSummary,
@@ -12,7 +23,9 @@ import {
 import { isEmptyQuery, parseQuery } from '@hort/search';
 import type { AppEnv } from '../app.js';
 import { requireUser } from '../auth/require-user.js';
+import { chunks, runBulkAction } from '../bookmarks/bulk.js';
 import { loadCollectionTree } from '../bookmarks/collections.js';
+import { emitBookmarkEvent } from '../webhooks/service.js';
 import { searchBookmarks } from '../search/execute.js';
 import { AppError } from '../errors.js';
 import { memberCounts } from '../collections/sharing.js';
@@ -82,9 +95,9 @@ const deleteCollection = createRoute({
   tags,
   summary: 'Delete a collection and its sub-collections',
   description:
-    'Bookmarks are never deleted; they only leave the deleted collections (and stay in their other collections).',
+    'By default the bookmarks stay; they only leave the deleted collections. With `bookmarks=trash` every bookmark in the collection or its sub-collections moves to the trash first (one undoable operation, also when it is in other collections).',
   security,
-  request: { params: idParam },
+  request: { params: idParam, query: deleteCollectionQuerySchema },
   responses: {
     200: json(deleteCollectionResponseSchema, 'How many collections were deleted.'),
     401: jsonError('Not signed in (UNAUTHORIZED).'),
@@ -242,18 +255,35 @@ export function collectionRoutes() {
   router.openapi(deleteCollection, (c) => {
     const user = requireUser(c);
     const { db } = c.var.deps;
+    const { services } = c.var.deps;
     const { id } = c.req.valid('param');
-    const deleted = db.transaction((tx) => {
-      const tree = loadCollectionTree(tx, user.id);
-      if (!tree.byId.has(id)) throw new AppError('NOT_FOUND', 'Collection not found');
-      const count = tree.descendants(id).length;
-      // Sub-collections and bookmark links cascade; bookmarks stay.
-      tx.delete(collections)
-        .where(and(eq(collections.id, id), eq(collections.userId, user.id)))
-        .run();
-      return count;
-    });
-    return c.json({ collectionsDeleted: deleted }, 200);
+    const { bookmarks: what } = c.req.valid('query');
+    const tree = loadCollectionTree(db, user.id);
+    if (!tree.byId.has(id)) throw new AppError('NOT_FOUND', 'Collection not found');
+    const scope = tree.descendants(id);
+    let trashed: string[] = [];
+    if (what === 'trash') {
+      const inside = [
+        ...new Set(
+          chunks(scope).flatMap((part) =>
+            db
+              .select({ id: bookmarkCollections.bookmarkId })
+              .from(bookmarkCollections)
+              .where(inArray(bookmarkCollections.collectionId, part))
+              .all()
+              .map((row) => row.id),
+          ),
+        ),
+      ];
+      // The usual bulk trash: undoable, and restored bookmarks come back where they were.
+      trashed = runBulkAction(db, user.id, inside, { type: 'trash' }).affectedIds;
+      if (emitBookmarkEvent(db, user.id, 'bookmark.updated', trashed) > 0) services.worker.notify();
+    }
+    // Sub-collections and bookmark links cascade.
+    db.delete(collections)
+      .where(and(eq(collections.id, id), eq(collections.userId, user.id)))
+      .run();
+    return c.json({ collectionsDeleted: scope.length, bookmarksTrashed: trashed.length }, 200);
   });
 
   return router;

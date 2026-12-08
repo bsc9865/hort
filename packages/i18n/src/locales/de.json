@@ -617,14 +617,19 @@
     "created": "Sammlung angelegt.",
     "saved": "Sammlung gespeichert.",
     "delete": "Sammlung löschen",
-    "deleteQuestion": "„{{name}}“ mit allen Unter-Sammlungen löschen? Die Lesezeichen bleiben in deiner Bibliothek.",
+    "deleteQuestion": "„{{name}}“ mit allen Unter-Sammlungen löschen?",
     "deleteConfirm": "Löschen",
     "deleted_one": "Sammlung gelöscht.",
     "deleted_other": "{{count}} Sammlungen gelöscht.",
     "empty": "Diese Sammlung ist leer.",
     "none": "Noch keine Sammlungen.",
     "current": "Sammlung: {{name}}",
-    "close": "Schließen"
+    "close": "Schließen",
+    "bookmarksChoice": "Was passiert mit den Lesezeichen?",
+    "keepBookmarks": "Lesezeichen behalten – sie bleiben in deiner Bibliothek.",
+    "trashBookmarks": "Lesezeichen auch löschen – sie kommen in den Papierkorb und lassen sich von dort wiederherstellen.",
+    "bookmarksTrashed_one": "{{count}} Lesezeichen liegt jetzt im Papierkorb.",
+    "bookmarksTrashed_other": "{{count}} Lesezeichen liegen jetzt im Papierkorb."
   },
   "filters": {
     "label": "Filter",

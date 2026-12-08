@@ -70,10 +70,17 @@ export type UpdateCollectionRequest = z.infer<typeof updateCollectionRequestSche
 
 export const deleteCollectionResponseSchema = z
   .object({
-    /** The collection and its sub-collections. Bookmarks are never deleted. */
+    /** The collection and its sub-collections. */
     collectionsDeleted: z.number().int().nonnegative(),
+    /** Bookmarks moved to the trash with them (only with `bookmarks=trash`). */
+    bookmarksTrashed: z.number().int().nonnegative().default(0),
   })
   .meta({ id: 'DeleteCollectionResponse' });
+/** What happens to the bookmarks of a deleted collection: they stay, or go to the trash. */
+export const deleteCollectionQuerySchema = z.object({
+  bookmarks: z.enum(['keep', 'trash']).default('keep'),
+});
+
 export type DeleteCollectionResponse = z.infer<typeof deleteCollectionResponseSchema>;
 
 /** Collection ids for a bookmark; duplicates are dropped. */

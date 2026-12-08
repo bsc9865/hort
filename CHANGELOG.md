@@ -8,6 +8,9 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ### Added
 
+- **Delete collection** sits next to **Edit collection** and asks what happens to the
+  bookmarks: keep them, or move them to the trash with the collection (#2, #3). The API takes
+  `DELETE /api/collections/{id}?bookmarks=trash`.
 - **Settings → Apps & devices → Browser extension**: where to get the extension and what to
   enter, with this server's address.
 - The import explains how to export bookmarks from Chrome, Edge, Firefox and Safari; the other
@@ -16,7 +19,7 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 ### Changed
 
 - Settings categories show their one-line description on computers too; **Notifications** and
-  **AI** say when the server has not set them up instead of staying empty, and **AI** is gone
+  **AI** say when the server has not set them up instead of staying empty (#4), and **AI** is gone
   when the server switched AI off.
 - A site's entry page that moves within the site (deepl.com → deepl.com/en) no longer counts
   as a redirect; the trash shows no link check notes.

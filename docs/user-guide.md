@@ -201,6 +201,11 @@ of them. Create them in the sidebar, give them an icon and a color, and drag boo
 them. **Smart lists** are collections defined by a search (e.g. `tag:recipe is:unread`) and
 fill themselves.
 
+**Delete collection** (above the list when a collection is selected) deletes it with all its
+sub-collections. You choose what happens to the bookmarks: **Keep the bookmarks** (they stay in
+the library) or **Delete the bookmarks too** (they go to the trash, where you can restore
+them).
+
 ### Doing many things at once
 
 **Select** above any list, tick bookmarks (Shift+click for a range) and then add, remove or

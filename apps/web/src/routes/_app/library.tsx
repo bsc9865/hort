@@ -14,6 +14,7 @@ import { useLibraryLayout } from '../../lib/use-layout.js';
 import { BookmarkList } from '../../components/BookmarkList.js';
 import { Button } from '../../components/Button.js';
 import { CollectionForm } from '../../components/CollectionForm.js';
+import { DeleteCollection } from '../../components/DeleteCollection.js';
 import { SharedNav } from '../../components/SharedNav.js';
 import { CollectionTree } from '../../components/CollectionTree.js';
 import { Dialog } from '../../components/Dialog.js';
@@ -71,6 +72,7 @@ function LibraryPage() {
   const [pickingCollection, setPickingCollection] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [feedOpen, setFeedOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const closeFeed = useCallback(() => {
     setFeedOpen(false);
   }, []);
@@ -188,6 +190,17 @@ function LibraryPage() {
               >
                 {smartQuery === null ? t('collections.edit') : t('smartLists.edit')}
               </Button>
+              {smartQuery === null ? (
+                <Button
+                  variant="secondary"
+                  className="text-danger"
+                  onClick={() => {
+                    setDeleting(true);
+                  }}
+                >
+                  {t('collections.delete')}
+                </Button>
+              ) : null}
               <Button
                 variant="secondary"
                 aria-label={t('feeds.buttonLabel', { name: current.path })}
@@ -443,6 +456,28 @@ function LibraryPage() {
           </Button>
           <Button onClick={closePicker}>{t('collections.close')}</Button>
         </div>
+      </Dialog>
+
+      <Dialog
+        open={deleting && current !== undefined}
+        onClose={() => {
+          setDeleting(false);
+        }}
+        title={t('collections.delete')}
+      >
+        {current ? (
+          <DeleteCollection
+            collection={current}
+            asking
+            onCancel={() => {
+              setDeleting(false);
+            }}
+            onDeleted={() => {
+              setDeleting(false);
+              void navigate({ to: '/library', search: viewParam ? { view: viewParam } : {} });
+            }}
+          />
+        ) : null}
       </Dialog>
 
       <Dialog

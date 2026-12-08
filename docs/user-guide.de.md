@@ -211,6 +211,11 @@ Lesezeichen in mehreren davon liegen. Leg sie in der Seitenleiste an, gib ihnen 
 Farbe und zieh Lesezeichen hinein. **Intelligente Listen** sind Sammlungen, die durch eine Suche
 festgelegt sind (z. B. `tag:rezept is:unread`) und sich selbst füllen.
 
+**Sammlung löschen** (über der Liste, wenn eine Sammlung gewählt ist) löscht sie mit allen
+Unter-Sammlungen. Du wählst, was mit den Lesezeichen passiert: **Lesezeichen behalten** (sie
+bleiben in der Bibliothek) oder **Lesezeichen auch löschen** (sie kommen in den Papierkorb und
+lassen sich von dort wiederherstellen).
+
 ### Vieles auf einmal
 
 **Auswählen** über jeder Liste, Lesezeichen anhaken (Umschalt+Klick für einen Bereich) und dann

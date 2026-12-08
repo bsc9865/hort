@@ -3111,11 +3111,13 @@ export interface paths {
         post?: never;
         /**
          * Delete a collection and its sub-collections
-         * @description Bookmarks are never deleted; they only leave the deleted collections (and stay in their other collections).
+         * @description By default the bookmarks stay; they only leave the deleted collections. With `bookmarks=trash` every bookmark in the collection or its sub-collections moves to the trash first (one undoable operation, also when it is in other collections).
          */
         delete: {
             parameters: {
-                query?: never;
+                query?: {
+                    bookmarks?: "keep" | "trash";
+                };
                 header?: never;
                 path: {
                     id: string;
@@ -10571,6 +10573,8 @@ export interface components {
         };
         DeleteCollectionResponse: {
             collectionsDeleted: number;
+            /** @default 0 */
+            bookmarksTrashed: number;
         };
         TagList: {
             items: components["schemas"]["Tag"][];

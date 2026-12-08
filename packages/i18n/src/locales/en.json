@@ -617,14 +617,19 @@
     "created": "Collection created.",
     "saved": "Collection saved.",
     "delete": "Delete collection",
-    "deleteQuestion": "Delete “{{name}}” and its sub-collections? The bookmarks stay in your library.",
+    "deleteQuestion": "Delete “{{name}}” and its sub-collections?",
     "deleteConfirm": "Delete",
     "deleted_one": "Collection deleted.",
     "deleted_other": "{{count}} collections deleted.",
     "empty": "This collection is empty.",
     "none": "No collections yet.",
     "current": "Collection: {{name}}",
-    "close": "Close"
+    "close": "Close",
+    "bookmarksChoice": "What happens to the bookmarks?",
+    "keepBookmarks": "Keep the bookmarks – they stay in your library.",
+    "trashBookmarks": "Delete the bookmarks too – they go to the trash, where you can restore them.",
+    "bookmarksTrashed_one": "{{count}} bookmark moved to the trash.",
+    "bookmarksTrashed_other": "{{count}} bookmarks moved to the trash."
   },
   "filters": {
     "label": "Filters",

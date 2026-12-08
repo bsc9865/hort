@@ -19,6 +19,7 @@ import {
 import { validateRequired } from '../lib/validation.js';
 import { Button } from './Button.js';
 import { ConfirmDelete } from './cockpit/ConfirmDelete.js';
+import { DeleteCollection } from './DeleteCollection.js';
 import { CollectionMembers } from './CollectionMembers.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { TextField } from './TextField.js';
@@ -194,11 +195,17 @@ export function CollectionForm({
       {collection && !smart ? (
         <CollectionMembers collectionId={collection.id} name={collection.name} />
       ) : null}
-      {collection ? (
+      {collection && !smart ? (
+        <DeleteCollection
+          collection={collection}
+          onDeleted={() => {
+            onDeleted?.();
+          }}
+        />
+      ) : null}
+      {collection && smart ? (
         <ConfirmDelete
-          question={t(smart ? 'smartLists.deleteQuestion' : 'collections.deleteQuestion', {
-            name: collection.name,
-          })}
+          question={t('smartLists.deleteQuestion', { name: collection.name })}
           pending={remove.isPending}
           onConfirm={() => {
             remove.mutate();

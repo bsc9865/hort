@@ -25,6 +25,7 @@ export const collectionApi = {
     unwrap(api.POST('/collections', { body: { ...omitUndefined(body), name: body.name } })),
   update: (id: string, body: UpdateCollectionRequest): Promise<CollectionSummary> =>
     unwrap(api.PATCH('/collections/{id}', { ...path(id), body: omitUndefined(body) })),
-  remove: (id: string): Promise<DeleteCollectionResponse> =>
-    unwrap(api.DELETE('/collections/{id}', path(id))),
+  /** `trash`: the bookmarks inside (sub-collections included) go to the trash as well. */
+  remove: (id: string, bookmarks: 'keep' | 'trash' = 'keep'): Promise<DeleteCollectionResponse> =>
+    unwrap(api.DELETE('/collections/{id}', { params: { path: { id }, query: { bookmarks } } })),
 };

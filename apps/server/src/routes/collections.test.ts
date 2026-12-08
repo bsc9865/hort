@@ -83,6 +83,7 @@ describe('collections', () => {
     const res = await client.delete(`/api/collections/${a.id}`);
     expect(deleteCollectionResponseSchema.parse(await res.json())).toEqual({
       collectionsDeleted: 2,
+      bookmarksTrashed: 0,
     });
     expect(await paths()).toEqual(['Other']);
     const after = bookmarkSchema.parse(
@@ -90,6 +91,29 @@ describe('collections', () => {
     );
     expect(after.status).toBe('active');
     expect(after.collections).toEqual([{ id: other.id, path: 'Other' }]);
+  });
+
+  it('can move the bookmarks of a deleted collection tree to the trash, undoably', async () => {
+    const { client, create, save, paths } = await signedIn();
+    const a = await create('A');
+    const b = await create('B', a.id);
+    const other = await create('Other');
+    const top = await save('top', [a.id]);
+    const nested = await save('nested', [b.id, other.id]);
+    const outside = await save('outside', [other.id]);
+
+    const res = await client.delete(`/api/collections/${a.id}?bookmarks=trash`);
+    expect(deleteCollectionResponseSchema.parse(await res.json())).toEqual({
+      collectionsDeleted: 2,
+      bookmarksTrashed: 2,
+    });
+    expect(await paths()).toEqual(['Other']);
+    const status = async (id: string) =>
+      bookmarkSchema.parse(await (await client.get(`/api/bookmarks/${id}`)).json()).status;
+    expect(await status(top.id)).toBe('trashed');
+    expect(await status(nested.id)).toBe('trashed');
+    expect(await status(outside.id)).toBe('active');
+    expect((await client.delete(`/api/collections/${other.id}?bookmarks=all`)).status).toBe(400);
   });
 
   it('assigns bookmarks, replaces assignments and filters including sub-collections', async () => {

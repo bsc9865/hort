@@ -89,13 +89,40 @@ test('create nested collections, assign a bookmark, browse, rename and delete', 
   // Delete: the bookmark stays in the library.
   await page.getByRole('button', { name: 'Edit collection' }).click();
   dialog = page.getByRole('dialog', { name: 'Edit collection' });
-  await dialog.getByRole('button', { name: 'Delete' }).click();
+  await dialog.getByRole('button', { name: 'Delete collection' }).click();
   await expect(dialog.getByRole('alert')).toContainText(
-    'Delete “Aerials” and its sub-collections? The bookmarks stay in your library.',
+    'Delete “Aerials” and its sub-collections?',
   );
-  await dialog.getByRole('button', { name: 'Delete' }).last().click();
+  await expect(dialog.getByLabel('Keep the bookmarks – they stay in your library.')).toBeChecked();
+  await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(page.getByText('Collection deleted.')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Library', level: 1 })).toBeVisible();
   await expect(tree(page).getByRole('link', { name: /^Aerials/ })).toHaveCount(0);
   await expect(list(page).getByRole('link', { name: /^Dipole Guide/ })).toBeVisible();
+});
+
+test('deleting a collection can move its bookmarks to the trash', async ({ page }) => {
+  const created = await page.request.post('/api/collections', { data: { name: 'Old Projects' } });
+  const { id } = (await created.json()) as { id: string };
+  await page.request.post('/api/bookmarks', {
+    data: {
+      url: `${FIXTURE_ORIGIN}/article?old-project=1`,
+      title: 'Old Plan',
+      collectionIds: [id],
+    },
+  });
+
+  await page.goto(`/library?collection=${id}`);
+  await page.getByRole('button', { name: 'Delete collection' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Delete collection' });
+  await dialog
+    .getByLabel('Delete the bookmarks too – they go to the trash, where you can restore them.')
+    .check();
+  await expectNoA11yViolations(page);
+  await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(page.getByText('Collection deleted. 1 bookmark moved to the trash.')).toBeVisible();
+  await expect(tree(page).getByRole('link', { name: /^Old Projects/ })).toHaveCount(0);
+
+  await page.goto('/library?view=trash');
+  await expect(list(page).getByText('Old Plan')).toBeVisible();
 });
