@@ -42,6 +42,9 @@ private struct Waiting: Codable {
     let url: String
     let title: String
     let tags: [String]
+    /// The server it was shared to: the app sends it only there (ADR 0092). Older entries
+    /// have none and go to the active server.
+    var server: String? = nil
 }
 
 private enum Outcome {
@@ -160,7 +163,7 @@ private final class Model: ObservableObject {
         let item = Waiting(
             key: UUID().uuidString.lowercased(), id: UUID().uuidString.lowercased(),
             url: url.absoluteString, title: title.trimmingCharacters(in: .whitespacesAndNewlines),
-            tags: names)
+            tags: names, server: connection.server.absoluteString)
         switch await save(item, with: connection) {
         case .saved:
             message = text("share.saved")

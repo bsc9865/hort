@@ -465,7 +465,12 @@ anywhere. Your bookmarks stay on your server; the app only keeps a copy of what 
   within a minute.
 - Links to other sites open in your normal browser; exports and other downloads go to your
   Downloads folder.
-- **Another server**: **Settings → Apps & devices → Desktop app → Change server** (also on the sign-in page).
+- **Several servers** (e.g. work and home): **Settings → Apps & devices → Desktop app → Add server**,
+  then sign in there once. Each server keeps its own sign-in, data and waiting changes. With
+  more than one, the header shows **Server: …** – click it to switch; the command palette
+  (**Switch to server “…”**), the menu bar or notification area icon and the sign-in page switch
+  too. In the list you can **Rename** and **Remove** a server. In the browser you need none of
+  this: each server has its own address.
 - **Updates**: on the first start the app asks whether it may look for new versions by itself.
   With **Yes, check automatically** it asks GitHub once a day; with **No** it asks nothing. When
   there is a new version, click **Update and restart**. You can change your answer under

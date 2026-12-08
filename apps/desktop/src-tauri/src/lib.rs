@@ -17,7 +17,7 @@ mod update;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::time::Duration;
-use store::{normalize_server_url, Store, DEFAULT_SHORTCUT};
+use store::{normalize_server_url, Server, Store, DEFAULT_SHORTCUT};
 #[cfg(desktop)]
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 #[cfg(desktop)]
@@ -60,6 +60,11 @@ struct Http(reqwest::Client);
 #[cfg(desktop)]
 #[derive(Default)]
 struct Tray(std::sync::Mutex<Option<TrayIcon>>);
+
+/// The tray texts last sent by the web app, to rebuild the menu when the servers change.
+#[cfg(desktop)]
+#[derive(Default)]
+struct TrayLabels(std::sync::Mutex<Option<Labels>>);
 
 // ---- windows ------------------------------------------------------------------------------
 
@@ -224,7 +229,7 @@ fn create_windows<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
 // ---- tray ---------------------------------------------------------------------------------
 
 /// Menu texts come from the web app, which has the translations (packages/i18n).
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(mobile, allow(dead_code))]
 struct Labels {
@@ -237,24 +242,67 @@ struct Labels {
 #[cfg(desktop)]
 fn tray_menu<R: Runtime>(app: &AppHandle<R>, labels: &Labels) -> tauri::Result<Menu<R>> {
     let autostart = app.autolaunch().is_enabled().unwrap_or(false);
-    Menu::with_items(
+    let menu = Menu::with_items(
         app,
         &[
             &MenuItem::with_id(app, "open", &labels.open, true, None::<&str>)?,
             &MenuItem::with_id(app, "quick", &labels.quick_find, true, None::<&str>)?,
-            &PredefinedMenuItem::separator(app)?,
-            &CheckMenuItem::with_id(
-                app,
-                "autostart",
-                &labels.autostart,
-                true,
-                autostart,
-                None::<&str>,
-            )?,
-            &PredefinedMenuItem::separator(app)?,
-            &MenuItem::with_id(app, "quit", &labels.quit, true, None::<&str>)?,
         ],
-    )
+    )?;
+    // With several servers (ADR 0092), one entry each; the active one is checked.
+    let settings = app.state::<Store>().settings();
+    if settings.servers.len() > 1 {
+        menu.append(&PredefinedMenuItem::separator(app)?)?;
+        for server in &settings.servers {
+            let active = settings.active.as_deref() == Some(server.id.as_str());
+            menu.append(&CheckMenuItem::with_id(
+                app,
+                format!("server:{}", server.id),
+                &server.name,
+                true,
+                active,
+                None::<&str>,
+            )?)?;
+        }
+    }
+    menu.append(&PredefinedMenuItem::separator(app)?)?;
+    menu.append(&CheckMenuItem::with_id(
+        app,
+        "autostart",
+        &labels.autostart,
+        true,
+        autostart,
+        None::<&str>,
+    )?)?;
+    menu.append(&PredefinedMenuItem::separator(app)?)?;
+    menu.append(&MenuItem::with_id(
+        app,
+        "quit",
+        &labels.quit,
+        true,
+        None::<&str>,
+    )?)?;
+    Ok(menu)
+}
+
+/// Rebuilds the tray menu after the servers changed (no-op before the web app sent texts).
+fn refresh_tray(app: &AppHandle) {
+    #[cfg(desktop)]
+    {
+        let labels = app
+            .state::<TrayLabels>()
+            .0
+            .lock()
+            .expect("labels lock")
+            .clone();
+        if let Some(labels) = labels {
+            if let Err(error) = set_tray(app, &labels) {
+                eprintln!("Could not update the tray menu: {error}");
+            }
+        }
+    }
+    #[cfg(mobile)]
+    let _ = app;
 }
 
 #[cfg(desktop)]
@@ -289,7 +337,19 @@ fn set_tray(app: &AppHandle, labels: &Labels) -> tauri::Result<()> {
                 let _ = app.emit("hort://autostart-changed", ());
             }
             "quit" => app.exit(0),
-            _ => {}
+            id => {
+                if let Some(server) = id.strip_prefix("server:") {
+                    match app.state::<Store>().switch_server(server) {
+                        Ok(true) => {
+                            reload_windows(app);
+                            refresh_tray(app);
+                            show_main(app);
+                        }
+                        Ok(false) => show_main(app),
+                        Err(error) => eprintln!("Could not switch the server: {error}"),
+                    }
+                }
+            }
         })
         .on_tray_icon_event(|tray, event| {
             if let TrayIconEvent::Click {
@@ -312,8 +372,21 @@ fn set_tray(app: &AppHandle, labels: &Labels) -> tauri::Result<()> {
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
+struct ServerInfo {
+    id: String,
+    url: String,
+    name: String,
+    active: bool,
+    /// Changes made without a connection that wait for this server.
+    pending: usize,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 struct DesktopInfo {
     server_url: Option<String>,
+    /// Every server the app knows (ADR 0092).
+    servers: Vec<ServerInfo>,
     shortcut: String,
     default_shortcut: &'static str,
     autostart: bool,
@@ -336,7 +409,19 @@ fn autostart_enabled(_app: &AppHandle) -> bool {
 #[tauri::command]
 fn desktop_info(app: AppHandle, store: State<'_, Store>) -> DesktopInfo {
     let settings = store.settings();
+    let servers = settings
+        .servers
+        .iter()
+        .map(|server| ServerInfo {
+            id: server.id.clone(),
+            url: server.url.clone(),
+            name: server.name.clone(),
+            active: settings.active.as_deref() == Some(server.id.as_str()),
+            pending: store.pending_changes(&server.id),
+        })
+        .collect();
     DesktopInfo {
+        servers,
         shortcut: settings.shortcut().to_string(),
         server_url: settings.server_url.clone(),
         default_shortcut: DEFAULT_SHORTCUT,
@@ -347,15 +432,25 @@ fn desktop_info(app: AppHandle, store: State<'_, Store>) -> DesktopInfo {
     }
 }
 
-/// Checks that a Hort server answers at the address, then switches to it. A different server
-/// starts signed out with an empty cache.
-#[tauri::command]
-async fn set_server(
-    url: String,
-    store: State<'_, Store>,
-    http: State<'_, Http>,
-) -> Result<String, String> {
-    let origin = normalize_server_url(&url)?;
+/// Starts the app's pages afresh after a server switch: the main window at the start page (its
+/// address may name things of the other server), the quick-find window where it was. Nothing
+/// of the previous server stays in memory (queries, waiting changes).
+fn reload_windows<R: Runtime>(app: &AppHandle<R>) {
+    for (label, window) in app.webview_windows() {
+        let script = if label == MAIN {
+            "window.location.replace('/')"
+        } else {
+            "window.location.reload()"
+        };
+        if let Err(error) = window.eval(script) {
+            eprintln!("Could not reload {label}: {error}");
+        }
+    }
+}
+
+/// Checks that a Hort server answers at the address; returns its origin.
+async fn check_server(http: &Http, url: &str) -> Result<String, String> {
+    let origin = normalize_server_url(url)?;
     let response = http
         .0
         .get(format!("{origin}/api/health"))
@@ -372,12 +467,97 @@ async fn set_server(
     if body.get("status").and_then(|s| s.as_str()) != Some("ok") {
         return Err("not_hort".into());
     }
-    if store.settings().server_url.as_deref() != Some(origin.as_str()) {
-        store.update_settings(|s| s.server_url = Some(origin.clone()))?;
-        store.set_session(None)?;
-        store.clear_cache();
-    }
     Ok(origin)
+}
+
+/// Adds a server (ADR 0092) after checking it, and switches to it. A known address keeps its
+/// entry, session and cache.
+#[tauri::command]
+async fn add_server(
+    app: AppHandle,
+    url: String,
+    name: Option<String>,
+    store: State<'_, Store>,
+    http: State<'_, Http>,
+) -> Result<Server, String> {
+    let origin = check_server(&http, &url).await?;
+    let server = store.add_server(&origin, name.as_deref())?;
+    if store.switch_server(&server.id)? {
+        reload_windows(&app);
+    }
+    refresh_tray(&app);
+    Ok(server)
+}
+
+/// The first server (setup page of older web builds): the same as adding one.
+#[tauri::command]
+async fn set_server(
+    app: AppHandle,
+    url: String,
+    store: State<'_, Store>,
+    http: State<'_, Http>,
+) -> Result<String, String> {
+    add_server(app, url, None, store, http)
+        .await
+        .map(|server| server.url)
+}
+
+/// Switches to another known server; the windows start afresh with its data.
+#[tauri::command]
+fn switch_server(app: AppHandle, store: State<'_, Store>, id: String) -> Result<bool, String> {
+    let switched = store.switch_server(&id)?;
+    if switched {
+        reload_windows(&app);
+        refresh_tray(&app);
+    }
+    Ok(switched)
+}
+
+#[tauri::command]
+fn rename_server(
+    app: AppHandle,
+    store: State<'_, Store>,
+    id: String,
+    name: String,
+) -> Result<Server, String> {
+    let server = store.rename_server(&id, &name)?;
+    refresh_tray(&app);
+    Ok(server)
+}
+
+/// Forgets a server: signs out there if it answers, then removes its session and cache from
+/// this device. Removing the active one switches to the next (or back to the setup page).
+#[tauri::command]
+async fn remove_server(
+    app: AppHandle,
+    store: State<'_, Store>,
+    http: State<'_, Http>,
+    id: String,
+) -> Result<(), String> {
+    let settings = store.settings();
+    let server = settings
+        .servers
+        .iter()
+        .find(|s| s.id == id)
+        .cloned()
+        .ok_or("unknown")?;
+    if let Some(session) = store.session_of(&id) {
+        // Best effort: an unreachable server simply keeps the session until it expires.
+        let _ = http
+            .0
+            .post(format!("{}/api/auth/logout", server.url))
+            .header("Cookie", format!("hort_session={session}"))
+            .timeout(Duration::from_secs(5))
+            .send()
+            .await;
+    }
+    let was_active = settings.active.as_deref() == Some(id.as_str());
+    store.remove_server(&id)?;
+    if was_active {
+        reload_windows(&app);
+    }
+    refresh_tray(&app);
+    Ok(())
 }
 
 /// Changes the global hotkey; `None` restores the default. The old one stays on failure.
@@ -432,7 +612,10 @@ fn set_autostart(enabled: bool) -> Result<bool, String> {
 #[tauri::command]
 fn set_labels(app: AppHandle, labels: Labels) -> Result<(), String> {
     #[cfg(desktop)]
-    return set_tray(&app, &labels).map_err(|e| e.to_string());
+    {
+        *app.state::<TrayLabels>().0.lock().expect("labels lock") = Some(labels.clone());
+        set_tray(&app, &labels).map_err(|e| e.to_string())
+    }
     #[cfg(mobile)]
     {
         let _ = (app, labels);
@@ -659,6 +842,7 @@ fn desktop_plugins(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri:
                 .build(),
         )
         .manage(Tray::default())
+        .manage(TrayLabels::default())
 }
 
 #[cfg(mobile)]
@@ -672,6 +856,10 @@ fn handlers() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
         debug_log,
         desktop_info,
         set_server,
+        add_server,
+        switch_server,
+        rename_server,
+        remove_server,
         set_shortcut,
         set_autostart,
         set_labels,
@@ -694,6 +882,10 @@ fn handlers() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
     tauri::generate_handler![
         desktop_info,
         set_server,
+        add_server,
+        switch_server,
+        rename_server,
+        remove_server,
         set_shortcut,
         set_autostart,
         set_labels,

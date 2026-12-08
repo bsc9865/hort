@@ -960,7 +960,9 @@
     "goAsk": "Frag deine Bibliothek",
     "askKeywords": "fragen chat ki antwort suchen",
     "ctrlK": "Strg K",
-    "fromCollections": "Cockpit aus Sammlungen erstellen"
+    "fromCollections": "Cockpit aus Sammlungen erstellen",
+    "switchServer": "Zu Server „{{name}}“ wechseln",
+    "serverKeywords": "server wechseln umschalten firma privat arbeitsbereich"
   },
   "bulk": {
     "select": "Auswählen",
@@ -2182,5 +2184,34 @@
     "stepConnect": "Trag in den Optionen der Erweiterung den Schlüssel und diese Adresse ein:",
     "notInStores": "Die Erweiterung ist noch nicht in den Stores der Browser.",
     "guide": "Anleitung zur Installation"
+  },
+  "servers": {
+    "intro": "Du kannst mehrere Hort-Server verwenden, z. B. für Firma und Privat. Jeder behält seine Anmeldung und seine Daten getrennt.",
+    "current": "Server: {{name}}",
+    "active": "aktiv",
+    "manage": "Server verwalten",
+    "switch": "Wechseln",
+    "switchLabel": "Zu „{{name}}“ wechseln",
+    "switchFailed": "Der Server konnte nicht gewechselt werden.",
+    "rename": "Umbenennen",
+    "renameLabel": "„{{name}}“ umbenennen",
+    "nameLabel": "Name",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "renamed": "Name gespeichert.",
+    "renameInvalid": "Bitte gib einen Namen mit höchstens 60 Zeichen ein.",
+    "remove": "Entfernen",
+    "removeLabel": "„{{name}}“ entfernen",
+    "removeConfirm": "Entfernen",
+    "removeQuestion": "„{{name}}“ aus der App entfernen? Anmeldung und gespeicherte Daten dieses Servers werden von diesem Gerät gelöscht; auf dem Server selbst bleibt alles.",
+    "removePending_one": "{{count}} Änderung ohne Verbindung wartet noch auf diesen Server und geht dabei verloren.",
+    "removePending_other": "{{count}} Änderungen ohne Verbindung warten noch auf diesen Server und gehen dabei verloren.",
+    "removed": "Server entfernt.",
+    "pending_one": "{{count}} Änderung wartet",
+    "pending_other": "{{count}} Änderungen warten",
+    "add": "Server hinzufügen",
+    "addTitle": "Server hinzufügen",
+    "addIntro": "Zum Beispiel ein zweiter Server für die Arbeit. Du meldest dich dort einmal an; danach wechselst du mit einem Klick.",
+    "nameHint": "Wie der Server in der App heißt, z. B. „Firma“ oder „Privat“. Leer lassen: der Name aus der Adresse."
   }
 }

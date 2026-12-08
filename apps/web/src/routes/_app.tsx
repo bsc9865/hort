@@ -7,6 +7,7 @@ import { AddItem } from '../components/AddItem.js';
 import { AccountMenu } from '../components/AccountMenu.js';
 import { Button } from '../components/Button.js';
 import { Logo } from '../components/Logo.js';
+import { ServerSwitcher } from '../components/ServerSwitcher.js';
 import { Dialog } from '../components/Dialog.js';
 import { SearchBox } from '../components/SearchBox.js';
 import { ToastProvider, useToast } from '../components/Toast.js';
@@ -82,6 +83,7 @@ function AppLayout() {
           <Link to="/" className="rounded-md">
             <Logo label={t('app.name')} />
           </Link>
+          <ServerSwitcher />
           <nav aria-label={t('nav.main')} className="hidden gap-1 md:flex">
             <Link
               to="/"

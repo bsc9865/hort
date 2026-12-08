@@ -13,8 +13,21 @@ async function call<T>(command: string, args?: Record<string, unknown>): Promise
   return invoke<T>(command, args);
 }
 
+/** A Hort server the app knows (ADR 0092). */
+export interface DesktopServer {
+  id: string;
+  url: string;
+  name: string;
+  active: boolean;
+  /** Changes made without a connection that wait for this server. */
+  pending: number;
+}
+
 export interface DesktopInfo {
+  /** The active server's address. */
   serverUrl: string | null;
+  /** Every server the app knows; the active one is marked. */
+  servers: DesktopServer[];
   shortcut: string;
   defaultShortcut: string;
   autostart: boolean;
@@ -55,6 +68,18 @@ export const desktop = {
   info: () => call<DesktopInfo>('desktop_info'),
   /** Resolves to the server's origin; rejects with a {@link ServerError}. */
   setServer: (url: string) => call<string>('set_server', { url }),
+  /**
+   * Checks and adds a server, then switches to it; the app's windows start afresh. Rejects
+   * with a {@link ServerError}. A known address keeps its entry.
+   */
+  addServer: (url: string, name: string | null) =>
+    call<Omit<DesktopServer, 'active' | 'pending'>>('add_server', { url, name }),
+  /** `true` when it switched (the windows then start afresh with that server's data). */
+  switchServer: (id: string) => call<boolean>('switch_server', { id }),
+  renameServer: (id: string, name: string) =>
+    call<Omit<DesktopServer, 'active' | 'pending'>>('rename_server', { id, name }),
+  /** Signs out there if reachable and forgets its session and cache on this device. */
+  removeServer: (id: string) => call<null>('remove_server', { id }),
   /** `null` restores the default; rejects with `invalid` or `taken`. */
   setShortcut: (shortcut: string | null) => call<string>('set_shortcut', { shortcut }),
   setAutostart: (enabled: boolean) => call<boolean>('set_autostart', { enabled }),

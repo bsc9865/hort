@@ -14,6 +14,8 @@ import { useDebounced } from '../lib/use-debounced.js';
 import { recordOpen } from '../lib/opens.js';
 import { aiStatusQuery } from '../api/ai.js';
 import { hostname } from '../lib/url.js';
+import { useDesktopInfo } from '../lib/use-desktop-info.js';
+import { useSwitchServer } from './ServerSwitcher.js';
 
 type GroupKey = 'actions' | 'collections' | 'tabs' | 'bookmarks';
 
@@ -60,6 +62,8 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
   const collections = useQuery(collectionsQuery).data ?? [];
   const aiChat = useQuery(aiStatusQuery).data?.features.chat ?? false;
   const tabs = useQuery(dashboardQuery).data?.tabs ?? [];
+  const servers = useDesktopInfo().data?.servers ?? [];
+  const switchServer = useSwitchServer();
   const search = useDebounced(query.trim(), 200);
   const bookmarks = useQuery({
     queryKey: ['palette-bookmarks', search],
@@ -85,6 +89,17 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
 
   const actions: Command[] = [
     { id: 'go-cockpit', label: t('palette.goCockpit'), run: go('/') },
+    // Desktop and iPhone app with several servers (ADR 0092).
+    ...servers
+      .filter((server) => !server.active)
+      .map((server) => ({
+        id: `server-${server.id}`,
+        label: t('palette.switchServer', { name: server.name }),
+        keywords: t('palette.serverKeywords'),
+        run: run(() => {
+          switchServer(server.id);
+        }),
+      })),
     { id: 'go-library', label: t('palette.goLibrary'), run: go('/library') },
     {
       id: 'go-catalog',

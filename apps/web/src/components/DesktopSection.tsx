@@ -1,5 +1,4 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
 import { useEffect, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -16,10 +15,12 @@ import {
   useDesktopUpdate,
 } from '../lib/desktop-update.js';
 import { isApple } from '../lib/hotkeys.js';
+import { desktopInfoKey } from '../lib/use-desktop-info.js';
 import { Button } from './Button.js';
+import { ServerList } from './ServerList.js';
 import { useToast } from './Toast.js';
 
-const infoKey = ['desktop-info'] as const;
+const infoKey = desktopInfoKey;
 
 /** Settings of the desktop app itself (ADR 0083): server, quick-find hotkey, autostart. */
 export function DesktopSection() {
@@ -56,7 +57,7 @@ function DesktopSettings() {
   }, [queryClient]);
 
   if (!info.data) return null;
-  const { serverUrl, shortcut, defaultShortcut, autostart, version, mobile } = info.data;
+  const { servers, shortcut, defaultShortcut, autostart, version, mobile } = info.data;
 
   const saveShortcut = (next: string | null) => {
     setError(null);
@@ -96,15 +97,7 @@ function DesktopSettings() {
       <h2 id="desktop-title" className="text-lg font-semibold">
         {mobile ? t('desktop.settings.titleMobile') : t('desktop.settings.title')}
       </h2>
-      <div className="flex flex-col gap-1 text-sm">
-        <span className="font-medium">{t('desktop.settings.server')}</span>
-        <span className="flex flex-wrap items-center gap-3">
-          <span className="text-muted">{serverUrl}</span>
-          <Link to="/connect" className="text-accent underline">
-            {t('desktop.connect.change')}
-          </Link>
-        </span>
-      </div>
+      <ServerList servers={servers} />
       {/* Computers only: the iPhone app has no hotkey, autostart or self-updates (ADR 0087). */}
       {mobile ? null : (
         <>

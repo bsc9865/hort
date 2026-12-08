@@ -488,8 +488,13 @@ nur eine Kopie dessen, was du geladen hast.
   erscheinen innerhalb einer Minute.
 - Links zu anderen Seiten öffnen sich in deinem normalen Browser; Exporte und andere Downloads
   landen in deinem Download-Ordner.
-- **Anderer Server**: **Einstellungen → Apps & Geräte → Desktop-App → Server wechseln** (auch auf der
-  Anmeldeseite).
+- **Mehrere Server** (z. B. Firma und Privat): **Einstellungen → Apps & Geräte → Desktop-App → Server hinzufügen**,
+  dann dort einmal anmelden. Jeder Server behält seine eigene Anmeldung, seine Daten und seine
+  wartenden Änderungen. Bei mehr als einem zeigt die Kopfzeile **Server: …** – ein Klick darauf
+  wechselt; auch die Befehlspalette (**Zu Server „…“ wechseln**), das Symbol in der Menüleiste
+  bzw. im Infobereich und die Anmeldeseite wechseln. In der Liste kannst du einen Server
+  **Umbenennen** und **Entfernen**. Im Browser brauchst du das alles nicht: Jeder Server hat dort
+  seine eigene Adresse.
 - **Updates**: Beim ersten Start fragt die App, ob sie selbst nach neuen Versionen suchen darf.
   Mit **Ja, automatisch suchen** fragt sie einmal am Tag bei GitHub nach, mit **Nein** gar
   nicht. Gibt es eine neue Version, klickst du auf **Aktualisieren und neu starten**. Deine

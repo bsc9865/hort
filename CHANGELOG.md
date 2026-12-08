@@ -8,6 +8,10 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ### Added
 
+- Desktop and iPhone app: **several servers**, e.g. work and home (#1). Add them under
+  **Settings → Apps & devices**, switch from the header, the command palette, the tray menu or
+  the sign-in page. Each server keeps its own sign-in, cached data and waiting offline changes;
+  links shared on the iPhone while offline go to the server they were shared to.
 - **Delete collection** sits next to **Edit collection** and asks what happens to the
   bookmarks: keep them, or move them to the trash with the collection (#2, #3). The API takes
   `DELETE /api/collections/{id}?bookmarks=trash`.

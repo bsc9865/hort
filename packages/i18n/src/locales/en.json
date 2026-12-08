@@ -960,7 +960,9 @@
     "goAsk": "Ask your library",
     "askKeywords": "ask chat ai answer question",
     "ctrlK": "Ctrl K",
-    "fromCollections": "Create cockpit from collections"
+    "fromCollections": "Create cockpit from collections",
+    "switchServer": "Switch to server “{{name}}”",
+    "serverKeywords": "server switch change work home workspace"
   },
   "bulk": {
     "select": "Select",
@@ -2182,5 +2184,34 @@
     "stepConnect": "In the extension’s options, enter the key and this address:",
     "notInStores": "The extension is not in the browsers’ stores yet.",
     "guide": "Installation guide"
+  },
+  "servers": {
+    "intro": "You can use several Hort servers, e.g. for work and home. Each keeps its own sign-in and data.",
+    "current": "Server: {{name}}",
+    "active": "active",
+    "manage": "Manage servers",
+    "switch": "Switch",
+    "switchLabel": "Switch to “{{name}}”",
+    "switchFailed": "Could not switch the server.",
+    "rename": "Rename",
+    "renameLabel": "Rename “{{name}}”",
+    "nameLabel": "Name",
+    "save": "Save",
+    "cancel": "Cancel",
+    "renamed": "Name saved.",
+    "renameInvalid": "Please enter a name of at most 60 characters.",
+    "remove": "Remove",
+    "removeLabel": "Remove “{{name}}”",
+    "removeConfirm": "Remove",
+    "removeQuestion": "Remove “{{name}}” from the app? Its sign-in and stored data are deleted from this device; everything on the server itself stays.",
+    "removePending_one": "{{count}} change made without a connection still waits for this server and will be lost.",
+    "removePending_other": "{{count}} changes made without a connection still wait for this server and will be lost.",
+    "removed": "Server removed.",
+    "pending_one": "{{count}} change waiting",
+    "pending_other": "{{count}} changes waiting",
+    "add": "Add server",
+    "addTitle": "Add a server",
+    "addIntro": "For example a second server for work. You sign in there once; then you switch with one click.",
+    "nameHint": "What the server is called in the app, e.g. “Work” or “Home”. Leave empty for the name from the address."
   }
 }

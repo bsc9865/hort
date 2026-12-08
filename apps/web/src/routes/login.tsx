@@ -9,6 +9,7 @@ import { redirectSearchSchema, safeRedirect } from '../lib/redirect.js';
 import { OrDivider, SsoButton } from '../components/SsoButton.js';
 import { ssoErrorSchema, type User } from '@hort/shared';
 import { BrowserSignIn } from '../components/BrowserSignIn.js';
+import { useSwitchServer } from '../components/ServerSwitcher.js';
 import { desktopInfo, desktopNeedsServer, isDesktop } from '../lib/desktop.js';
 import { hostname } from '../lib/url.js';
 
@@ -31,6 +32,8 @@ export const Route = createFileRoute('/login')({
     return {
       status,
       server: info?.serverUrl ?? null,
+      // Other servers of the app (ADR 0092): switch to one instead of signing in here.
+      otherServers: (info?.servers ?? []).filter((each) => !each.active),
       browserSignIn: info !== null,
     };
   },
@@ -39,7 +42,8 @@ export const Route = createFileRoute('/login')({
 
 function LoginPage() {
   const { t } = useTranslation();
-  const { status, server, browserSignIn } = Route.useRouteContext();
+  const { status, server, otherServers, browserSignIn } = Route.useRouteContext();
+  const switchServer = useSwitchServer();
   const search = Route.useSearch();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -100,12 +104,26 @@ function LoginPage() {
         </p>
       ) : null}
       {server ? (
-        <p className="mt-4 text-center text-sm text-muted">
-          {t('desktop.connect.current', { server: hostname(server) })}{' '}
-          <Link to="/connect" className="text-accent underline">
-            {t('desktop.connect.change')}
-          </Link>
-        </p>
+        <div className="mt-4 flex flex-col items-center gap-1 text-center text-sm text-muted">
+          <p>{t('desktop.connect.current', { server: hostname(server) })}</p>
+          <p className="flex flex-wrap justify-center gap-x-3">
+            {otherServers.map((other) => (
+              <button
+                key={other.id}
+                type="button"
+                className="min-h-6 text-accent underline"
+                onClick={() => {
+                  switchServer(other.id);
+                }}
+              >
+                {t('servers.switchLabel', { name: other.name })}
+              </button>
+            ))}
+            <Link to="/connect" search={{ add: true }} className="min-h-6 text-accent underline">
+              {t('servers.add')}
+            </Link>
+          </p>
+        </div>
       ) : null}
     </AuthCard>
   );
