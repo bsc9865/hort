@@ -2,14 +2,7 @@ import { useNavigate, useRouterState } from '@tanstack/react-router';
 import { useCallback, useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useHotkey } from '../lib/hotkeys.js';
-
-/** True on touch screens without a fine pointer (phones, tablets). */
-function coarsePointer(): boolean {
-  return (
-    typeof globalThis.matchMedia === 'function' &&
-    globalThis.matchMedia('(pointer: coarse)').matches
-  );
-}
+import { coarsePointer } from '../lib/pointer.js';
 
 const DEBOUNCE_MS = 200;
 

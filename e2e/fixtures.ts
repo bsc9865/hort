@@ -1,5 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
-import { test as base, expect, type APIRequestContext, type Page } from '@playwright/test';
+import {
+  test as base,
+  expect,
+  type APIRequestContext,
+  type Locator,
+  type Page,
+} from '@playwright/test';
 
 /** Local website the tests bookmark (e2e/fixture-site.mjs, started by playwright.config.ts). */
 export const FIXTURE_ORIGIN = 'http://127.0.0.1:4174';
@@ -103,4 +109,14 @@ export async function expectNoA11yViolations(page: Page): Promise<void> {
     (v) => `${v.id}: ${v.help} → ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
   );
   expect(violations, `accessibility violations on ${page.url()}`).toEqual([]);
+}
+
+/**
+ * Shows the bookmark dialog's "More options" (description, note, reminder, …; ADR 0091). An
+ * edited bookmark that already uses them opens with them shown.
+ */
+export async function openMoreOptions(dialog: Locator): Promise<void> {
+  const toggle = dialog.getByRole('button', { name: /^More options/ });
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
 }

@@ -85,6 +85,9 @@ export function ChipCombobox({
     onPick(option);
     setText('');
     setActive(-1);
+    // Close the list after a choice so it does not cover what comes next (e.g. Save); typing,
+    // the arrow keys or a click on the field open it again.
+    setOpen(false);
   };
   const create = (names: string[]) => {
     if (onCreate && names.length > 0) onCreate(names);
@@ -196,6 +199,9 @@ export function ChipCombobox({
           }}
           onKeyDown={onKeyDown}
           onFocus={() => {
+            setOpen(true);
+          }}
+          onClick={() => {
             setOpen(true);
           }}
           onBlur={() => {

@@ -4,6 +4,7 @@ import {
   expect,
   expectNoA11yViolations,
   login,
+  openMoreOptions,
   test,
 } from './fixtures.js';
 
@@ -24,6 +25,7 @@ test('change detection: watch a page, see what changed, mark it seen', async ({ 
   await page.goto(`/library?q=${encodeURIComponent(`"${title}"`)}`);
   await page.getByRole('button', { name: `Edit: ${title}` }).click();
   const dialog = page.getByRole('dialog', { name: 'Edit bookmark' });
+  await openMoreOptions(dialog);
   await dialog.getByLabel('Watch the page for changes').check();
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(dialog).toBeHidden();

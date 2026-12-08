@@ -78,5 +78,11 @@ changes:
   `accent-color`, a light tile behind site icons in dark mode, "Smart List" → "Intelligente
   Liste" in German.
 
-Left for a separate decision: a shorter add dialog ("More options"), editing single cockpit
-links, a welcome screen for new accounts and picking saved bookmarks in "Add link".
+**Shorter add dialog** (decided afterwards): address, title, tags, collections and the cockpit
+group stay visible; description, note, reminder, page watching and library/catalog wait behind
+**More options**. The choice is remembered per browser (`hort.bookmarkFormMore`), and editing a
+bookmark that uses one of them opens the section. The description from the preview is still
+saved when the section stays closed.
+
+Left for a separate decision: editing single cockpit links, a welcome screen for new accounts
+and picking saved bookmarks in "Add link".

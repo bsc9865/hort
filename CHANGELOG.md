@@ -18,6 +18,9 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ### Changed
 
+- The add and edit dialog is half as long: description, note, reminder, page watching and
+  library or catalog are under **More options** (remembered; opened for bookmarks that use
+  them). Hints for tags and collections speak of tapping on phones.
 - Settings categories show their one-line description on computers too; **Notifications** and
   **AI** say when the server has not set them up instead of staying empty (#4), and **AI** is gone
   when the server switched AI off.

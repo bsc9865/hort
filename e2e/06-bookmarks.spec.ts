@@ -4,6 +4,7 @@ import {
   expect,
   expectNoA11yViolations,
   login,
+  openMoreOptions,
   test,
 } from './fixtures.js';
 
@@ -23,6 +24,8 @@ test('add a bookmark with a server-side preview', async ({ page }) => {
   await dialog.getByLabel('Address (URL)').fill(`${FIXTURE_ORIGIN}/article`);
   await expect(dialog.getByRole('status')).toHaveText('Preview loaded.');
   await expect(dialog.getByLabel('Title')).toHaveValue('A Fixture Article');
+  // Description, note and the like wait behind "More options".
+  await openMoreOptions(dialog);
   await expect(dialog.getByLabel('Description')).toHaveValue('Written for end-to-end tests');
   // Images come from Hort itself, never from the remote site.
   for (const src of await dialog

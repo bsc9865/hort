@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { coarsePointer } from '../lib/pointer.js';
 import { collectionsQuery, isSmartList } from '../api/collections.js';
 import { ChipCombobox } from './ChipCombobox.js';
 
@@ -26,7 +27,11 @@ export function CollectionPicker({ value, onChange }: CollectionPickerProps) {
   return (
     <ChipCombobox
       label={t('collections.label')}
-      hint={collections.length === 0 ? t('collections.pickerNone') : t('collections.pickerHint')}
+      hint={
+        collections.length === 0
+          ? t('collections.pickerNone')
+          : t(coarsePointer() ? 'collections.pickerHintTouch' : 'collections.pickerHint')
+      }
       chipsLabel={t('collections.selected')}
       suggestionsLabel={t('collections.suggestions')}
       removeLabel={(path) => t('collections.remove', { path })}

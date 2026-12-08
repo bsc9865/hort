@@ -18,6 +18,26 @@ import { TagInput } from './TagInput.js';
 import { TextField } from './TextField.js';
 import { fromDateInput, toDateInput } from '../lib/reminder.js';
 import { DIALOG_ACTIONS } from './Dialog.js';
+import { ChevronDownIcon } from './icons.js';
+
+const MORE_KEY = 'hort.bookmarkFormMore';
+
+function readMoreOptions(): boolean {
+  try {
+    return localStorage.getItem(MORE_KEY) === 'open';
+  } catch {
+    // Storage may be blocked: start folded.
+    return false;
+  }
+}
+
+function writeMoreOptions(open: boolean): void {
+  try {
+    localStorage.setItem(MORE_KEY, open ? 'open' : 'closed');
+  } catch {
+    // Not remembered when storage is blocked; the choice still applies to this dialog.
+  }
+}
 
 type EditableStatus = Extract<BookmarkStatus, 'active' | 'catalog'>;
 
@@ -99,6 +119,21 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
     bookmark?.status === 'catalog' ? 'catalog' : 'active',
   );
   const [urlError, setUrlError] = useState<string>();
+  // Fields most people never need wait behind "More options" (ADR 0091); the choice is
+  // remembered, and a bookmark that uses them opens with them shown.
+  const moreId = useId();
+  const filled = [
+    descriptionInput !== null && descriptionInput.trim() !== '',
+    note.trim() !== '',
+    remind !== '',
+    watch,
+    status === 'catalog',
+  ].filter(Boolean).length;
+  const [more, setMore] = useState(() => readMoreOptions() || (editing && filled > 0));
+  const showMore = (open: boolean) => {
+    setMore(open);
+    writeMoreOptions(open);
+  };
   const isLink = !bookmark || bookmark.type === 'link';
   const [groupId, setGroupId] = useState('');
   // Placing a new link in the cockpit is offered when creating only.
@@ -243,15 +278,6 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
           setTitleInput(event.target.value);
         }}
       />
-      <TextField
-        label={t('bookmarks.description')}
-        name="description"
-        value={description}
-        maxLength={2000}
-        onChange={(event) => {
-          setDescriptionInput(event.target.value);
-        }}
-      />
       <TagInput value={tags} onChange={setTags} />
       {bookmark ? (
         <FormTagSuggestions
@@ -263,93 +289,6 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
         />
       ) : null}
       <CollectionPicker value={collectionIds} onChange={setCollectionIds} />
-      {isLink ? (
-        <label className="flex items-start gap-2 text-sm">
-          <input
-            type="checkbox"
-            className="mt-1"
-            checked={watch}
-            onChange={(event) => {
-              setWatch(event.target.checked);
-            }}
-          />
-          <span>
-            {t('watch.watchLabel')}
-            <span className="block text-xs text-muted">{t('watch.watchHint')}</span>
-          </span>
-        </label>
-      ) : null}
-      <div className="flex flex-col gap-1">
-        <label htmlFor={remindId} className="text-sm font-medium">
-          {t('rediscover.remindOn')}
-        </label>
-        <div className="flex flex-wrap items-center gap-2">
-          <input
-            id={remindId}
-            type="date"
-            value={remind}
-            onChange={(event) => {
-              setRemind(event.target.value);
-            }}
-            className="rounded-md border border-border bg-surface px-3 py-2 text-base"
-          />
-          {remind !== '' ? (
-            <Button
-              variant="ghost"
-              className="px-3 py-1.5"
-              onClick={() => {
-                setRemind('');
-              }}
-            >
-              {t('rediscover.removeReminder')}
-            </Button>
-          ) : null}
-        </div>
-      </div>
-      <div className="flex flex-col gap-1">
-        <label htmlFor={noteId} className="text-sm font-medium">
-          {t('bookmarks.note')}
-        </label>
-        <textarea
-          id={noteId}
-          name="note"
-          rows={3}
-          value={note}
-          aria-describedby={noteHintId}
-          onChange={(event) => {
-            setNote(event.target.value);
-          }}
-          className="rounded-md border border-border bg-surface px-3 py-2 text-base"
-        />
-        <p id={noteHintId} className="text-sm text-muted">
-          {t('bookmarks.noteHint')}
-        </p>
-        {note.trim() !== '' ? (
-          <details className="text-sm">
-            <summary className="cursor-pointer text-muted">{t('bookmarks.notePreview')}</summary>
-            <Markdown text={note} className="mt-2 rounded-md border border-border p-3" />
-          </details>
-        ) : null}
-      </div>
-
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">{t('bookmarks.target')}</legend>
-        {(['active', 'catalog'] as const).map((value) => (
-          <label key={value} className="flex items-center gap-2 text-sm">
-            <input
-              type="radio"
-              name="status"
-              value={value}
-              checked={(groupId ? 'active' : status) === value}
-              disabled={value === 'catalog' && groupId !== ''}
-              onChange={() => {
-                setStatus(value);
-              }}
-            />
-            {value === 'active' ? t('bookmarks.targetLibrary') : t('bookmarks.targetCatalog')}
-          </label>
-        ))}
-      </fieldset>
 
       {!editing && cockpitTabs.length > 0 ? (
         <div className="flex flex-col gap-1">
@@ -379,6 +318,123 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
           <p id={groupHintId} className="text-sm text-muted">
             {t('bookmarks.cockpitGroupHint')}
           </p>
+        </div>
+      ) : null}
+
+      <Button
+        variant="ghost"
+        className="self-start px-2"
+        aria-expanded={more}
+        aria-controls={more ? moreId : undefined}
+        onClick={() => {
+          showMore(!more);
+        }}
+      >
+        <ChevronDownIcon className={`size-4 transition-transform ${more ? '' : '-rotate-90'}`} />
+        {!more && filled > 0
+          ? t('bookmarks.moreOptionsFilled', { count: filled })
+          : t('bookmarks.moreOptions')}
+      </Button>
+      {more ? (
+        <div id={moreId} className="flex flex-col gap-4">
+          <TextField
+            label={t('bookmarks.description')}
+            name="description"
+            value={description}
+            maxLength={2000}
+            onChange={(event) => {
+              setDescriptionInput(event.target.value);
+            }}
+          />
+          {isLink ? (
+            <label className="flex items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={watch}
+                onChange={(event) => {
+                  setWatch(event.target.checked);
+                }}
+              />
+              <span>
+                {t('watch.watchLabel')}
+                <span className="block text-xs text-muted">{t('watch.watchHint')}</span>
+              </span>
+            </label>
+          ) : null}
+          <div className="flex flex-col gap-1">
+            <label htmlFor={remindId} className="text-sm font-medium">
+              {t('rediscover.remindOn')}
+            </label>
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                id={remindId}
+                type="date"
+                value={remind}
+                onChange={(event) => {
+                  setRemind(event.target.value);
+                }}
+                className="rounded-md border border-border bg-surface px-3 py-2 text-base"
+              />
+              {remind !== '' ? (
+                <Button
+                  variant="ghost"
+                  className="px-3 py-1.5"
+                  onClick={() => {
+                    setRemind('');
+                  }}
+                >
+                  {t('rediscover.removeReminder')}
+                </Button>
+              ) : null}
+            </div>
+          </div>
+          <div className="flex flex-col gap-1">
+            <label htmlFor={noteId} className="text-sm font-medium">
+              {t('bookmarks.note')}
+            </label>
+            <textarea
+              id={noteId}
+              name="note"
+              rows={3}
+              value={note}
+              aria-describedby={noteHintId}
+              onChange={(event) => {
+                setNote(event.target.value);
+              }}
+              className="rounded-md border border-border bg-surface px-3 py-2 text-base"
+            />
+            <p id={noteHintId} className="text-sm text-muted">
+              {t('bookmarks.noteHint')}
+            </p>
+            {note.trim() !== '' ? (
+              <details className="text-sm">
+                <summary className="cursor-pointer text-muted">
+                  {t('bookmarks.notePreview')}
+                </summary>
+                <Markdown text={note} className="mt-2 rounded-md border border-border p-3" />
+              </details>
+            ) : null}
+          </div>
+
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-1 text-sm font-medium">{t('bookmarks.target')}</legend>
+            {(['active', 'catalog'] as const).map((value) => (
+              <label key={value} className="flex items-center gap-2 text-sm">
+                <input
+                  type="radio"
+                  name="status"
+                  value={value}
+                  checked={(groupId ? 'active' : status) === value}
+                  disabled={value === 'catalog' && groupId !== ''}
+                  onChange={() => {
+                    setStatus(value);
+                  }}
+                />
+                {value === 'active' ? t('bookmarks.targetLibrary') : t('bookmarks.targetCatalog')}
+              </label>
+            ))}
+          </fieldset>
         </div>
       ) : null}
 

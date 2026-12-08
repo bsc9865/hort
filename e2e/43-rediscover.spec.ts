@@ -4,6 +4,7 @@ import {
   expect,
   expectNoA11yViolations,
   login,
+  openMoreOptions,
   test,
 } from './fixtures.js';
 
@@ -24,6 +25,7 @@ test('rediscover: set a reminder, see it due in the cockpit, mark it done', asyn
   const dialog = page.getByRole('dialog', { name: 'Edit bookmark' });
   const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
   const value = `${String(yesterday.getFullYear())}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
+  await openMoreOptions(dialog);
   await dialog.getByLabel('Remind me on').fill(value);
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(dialog).toBeHidden();

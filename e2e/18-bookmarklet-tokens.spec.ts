@@ -4,6 +4,7 @@ import {
   expect,
   expectNoA11yViolations,
   login,
+  openMoreOptions,
   test,
 } from './fixtures.js';
 
@@ -27,6 +28,7 @@ test('bookmarklet saves the current page from a popup', async ({ page, context }
   await expect(popup.getByRole('heading', { name: 'Save to Hort' })).toBeVisible();
   await expect(popup.getByLabel('Address (URL)')).toHaveValue(`${FIXTURE_ORIGIN}/save-me`);
   await expect(popup.getByLabel('Title')).toHaveValue('Bookmarklet Target');
+  await openMoreOptions(popup.locator('form'));
   await expect(popup.getByLabel('Description')).toHaveValue('Saved with the bookmarklet');
   await expectNoA11yViolations(popup);
 

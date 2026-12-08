@@ -92,6 +92,10 @@ Drücke <kbd>N</kbd> oder **Hinzufügen**. Wähle, was du speichern willst:
   anderes eingestellt hat). Der Text von PDFs wird durchsuchbar; bei Bildern wird die
   Hauptfarbe gemessen, sodass `farbe:blau` sie findet.
 
+Der Dialog zeigt Adresse, Titel, Tags, Sammlungen und die Cockpit-Gruppe. Beschreibung, Notiz,
+Erinnerung, Seitenüberwachung und Bibliothek oder Katalog stecken unter **Mehr Optionen**; der
+Dialog merkt sich, ob du sie offen lässt, und zeigt sie bei einem Lesezeichen, das sie schon nutzt.
+
 ### Mit der Browser-Erweiterung
 
 Am Computer der bequemste Weg: Auf jeder Seite das Hort-Symbol anklicken (oder

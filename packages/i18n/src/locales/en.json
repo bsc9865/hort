@@ -196,7 +196,10 @@
     "pin": "Pin",
     "unpin": "Unpin",
     "pinned": "Pinned.",
-    "unpinned": "Unpinned."
+    "unpinned": "Unpinned.",
+    "moreOptions": "More options",
+    "moreOptionsFilled_one": "More options ({{count}} filled in)",
+    "moreOptionsFilled_other": "More options ({{count}} filled in)"
   },
   "import": {
     "title": "Import",
@@ -586,7 +589,8 @@
     "merged_one": "Merged {{count}} tag into “{{name}}” ({{bookmarks}} bookmarks changed).",
     "merged_other": "Merged {{count}} tags into “{{name}}” ({{bookmarks}} bookmarks changed).",
     "undone_one": "Restored {{count}} tag.",
-    "undone_other": "Restored {{count}} tags."
+    "undone_other": "Restored {{count}} tags.",
+    "hintTouch": "Type a tag and add it with a comma or the return key – or tap a suggestion."
   },
   "collections": {
     "label": "Collections",
@@ -629,7 +633,8 @@
     "keepBookmarks": "Keep the bookmarks – they stay in your library.",
     "trashBookmarks": "Delete the bookmarks too – they go to the trash, where you can restore them.",
     "bookmarksTrashed_one": "{{count}} bookmark moved to the trash.",
-    "bookmarksTrashed_other": "{{count}} bookmarks moved to the trash."
+    "bookmarksTrashed_other": "{{count}} bookmarks moved to the trash.",
+    "pickerHintTouch": "Type part of a collection name and tap a suggestion."
   },
   "filters": {
     "label": "Filters",

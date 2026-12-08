@@ -5,6 +5,7 @@ import {
   expect,
   expectNoA11yViolations,
   login,
+  openMoreOptions,
   test,
 } from './fixtures.js';
 
@@ -37,6 +38,7 @@ test('edit a bookmark', async ({ page }) => {
   await expect(dialog.getByLabel('Title')).toHaveValue('Draft Title');
 
   await dialog.getByLabel('Title').fill('Final Title');
+  await openMoreOptions(dialog);
   await dialog.getByLabel('Note').fill('Edited in E2E');
   await dialog.getByRole('button', { name: 'Save changes' }).click();
 

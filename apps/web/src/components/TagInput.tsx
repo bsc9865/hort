@@ -2,6 +2,7 @@ import { TAG_NAME_MAX, tagKey } from '@hort/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { coarsePointer } from '../lib/pointer.js';
 import { tagSuggestQuery } from '../api/tags.js';
 import { useDebounced } from '../lib/use-debounced.js';
 import { ChipCombobox } from './ChipCombobox.js';
@@ -39,7 +40,7 @@ export function TagInput({ value, onChange, inlineSuggestions = false }: TagInpu
   return (
     <ChipCombobox
       label={t('tags.label')}
-      hint={t('tags.hint')}
+      hint={t(coarsePointer() ? 'tags.hintTouch' : 'tags.hint')}
       chipsLabel={t('tags.selected')}
       suggestionsLabel={t('tags.suggestions')}
       removeLabel={(name) => t('tags.remove', { name })}

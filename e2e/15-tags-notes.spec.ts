@@ -4,6 +4,7 @@ import {
   expect,
   expectNoA11yViolations,
   login,
+  openMoreOptions,
   test,
 } from './fixtures.js';
 
@@ -49,6 +50,7 @@ test('tags with suggestions, Markdown note, and tag links to the search', async 
   await expect(dialog).toBeVisible();
   await tags.fill('');
 
+  await openMoreOptions(dialog);
   await dialog
     .getByLabel('Note')
     .fill('Read the **manual** at https://example.org/manual\n\n- first\n- second');

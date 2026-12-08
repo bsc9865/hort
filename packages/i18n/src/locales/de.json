@@ -196,7 +196,10 @@
     "pin": "Anheften",
     "unpin": "Lösen",
     "pinned": "Angeheftet.",
-    "unpinned": "Gelöst."
+    "unpinned": "Gelöst.",
+    "moreOptions": "Mehr Optionen",
+    "moreOptionsFilled_one": "Mehr Optionen ({{count}} ausgefüllt)",
+    "moreOptionsFilled_other": "Mehr Optionen ({{count}} ausgefüllt)"
   },
   "import": {
     "title": "Import",
@@ -586,7 +589,8 @@
     "merged_one": "{{count}} Tag in „{{name}}“ zusammengeführt ({{bookmarks}} Lesezeichen geändert).",
     "merged_other": "{{count}} Tags in „{{name}}“ zusammengeführt ({{bookmarks}} Lesezeichen geändert).",
     "undone_one": "{{count}} Tag wiederhergestellt.",
-    "undone_other": "{{count}} Tags wiederhergestellt."
+    "undone_other": "{{count}} Tags wiederhergestellt.",
+    "hintTouch": "Tag eingeben und mit Komma oder der Eingabetaste übernehmen – oder einen Vorschlag antippen."
   },
   "collections": {
     "label": "Sammlungen",
@@ -629,7 +633,8 @@
     "keepBookmarks": "Lesezeichen behalten – sie bleiben in deiner Bibliothek.",
     "trashBookmarks": "Lesezeichen auch löschen – sie kommen in den Papierkorb und lassen sich von dort wiederherstellen.",
     "bookmarksTrashed_one": "{{count}} Lesezeichen liegt jetzt im Papierkorb.",
-    "bookmarksTrashed_other": "{{count}} Lesezeichen liegen jetzt im Papierkorb."
+    "bookmarksTrashed_other": "{{count}} Lesezeichen liegen jetzt im Papierkorb.",
+    "pickerHintTouch": "Teil eines Sammlungsnamens eingeben und einen Vorschlag antippen."
   },
   "filters": {
     "label": "Filter",

@@ -90,6 +90,10 @@ Press <kbd>N</kbd> or the **Add** button. Choose what to save:
   The text of PDFs becomes searchable; images get their main color measured, so
   `color:blue` finds them.
 
+The dialog shows address, title, tags, collections and the cockpit group. Description, note,
+reminder, page watching and library or catalog are under **More options**; the dialog remembers
+whether you keep them open, and opens them for a bookmark that already uses them.
+
 ### With the browser extension
 
 The most comfortable way on a computer: click the Hort icon (or press

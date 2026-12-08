@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockFetchRoutes, renderWithQuery } from '../test/render.js';
 import { BookmarkForm } from './BookmarkForm.js';
 
@@ -28,6 +28,23 @@ function setup(previewBody: unknown = preview, previewStatus = 200) {
 }
 
 describe('BookmarkForm (create)', () => {
+  beforeEach(() => {
+    localStorage.removeItem('hort.bookmarkFormMore');
+  });
+
+  it('keeps rarely used fields behind "More options" and remembers the choice', async () => {
+    setup();
+    expect(screen.getByLabelText('Title')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Tags' })).toBeInTheDocument();
+    expect(screen.queryByLabelText('Note')).not.toBeInTheDocument();
+    const toggle = screen.getByRole('button', { name: 'More options' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByLabelText('Note')).toBeInTheDocument();
+    expect(localStorage.getItem('hort.bookmarkFormMore')).toBe('open');
+  });
+
   it('starts from a prefilled address and title and can place the link in the cockpit', async () => {
     const created: unknown[] = [];
     const placed: unknown[] = [];
@@ -76,6 +93,7 @@ describe('BookmarkForm (create)', () => {
     );
     expect(screen.getByLabelText('Address (URL)')).toHaveValue('https://example.org/article');
     expect(screen.getByLabelText('Title')).toHaveValue('From the page');
+    await userEvent.click(screen.getByRole('button', { name: 'More options' }));
     await userEvent.click(screen.getByLabelText('Catalog (rarely used links)'));
     await userEvent.selectOptions(await screen.findByLabelText('Also add to the cockpit'), 'g1');
     // Cockpit links live in the library.
@@ -96,6 +114,7 @@ describe('BookmarkForm (create)', () => {
     await waitFor(() => {
       expect(screen.getByLabelText('Title')).toHaveValue('Fetched title');
     });
+    await userEvent.click(screen.getByRole('button', { name: 'More options' }));
     expect(screen.getByLabelText('Description')).toHaveValue('Fetched description');
     expect(screen.getByRole('status')).toHaveTextContent('Preview loaded.');
   });
@@ -104,6 +123,7 @@ describe('BookmarkForm (create)', () => {
     setup();
     await userEvent.type(screen.getByLabelText('Title'), 'Mine');
     await userEvent.type(screen.getByLabelText('Address (URL)'), 'example.org/article');
+    await userEvent.click(screen.getByRole('button', { name: 'More options' }));
     await waitFor(() => {
       expect(screen.getByLabelText('Description')).toHaveValue('Fetched description');
     });
@@ -135,6 +155,7 @@ describe('BookmarkForm (create)', () => {
   it('sends the chosen target, note and the full URL', async () => {
     const { created } = setup();
     await userEvent.type(screen.getByLabelText('Address (URL)'), 'https://example.org/article');
+    await userEvent.click(screen.getByRole('button', { name: 'More options' }));
     await userEvent.type(screen.getByLabelText('Note'), 'Read later');
     await userEvent.click(screen.getByLabelText('Catalog (rarely used links)'));
     await waitFor(() => {
