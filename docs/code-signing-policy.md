@@ -6,14 +6,19 @@ not changed on the way.
 | Platform            | Signed by                                                                                        | Since |
 | ------------------- | ------------------------------------------------------------------------------------------------ | ----- |
 | macOS desktop app   | Apple Developer ID, notarized by Apple ([ADR 0084](adr/0084-macos-signing.md))                   | 1.1   |
-| Windows desktop app | SignPath Foundation (see below) – applied for; until then unsigned                               | –     |
+| Windows desktop app | not signed yet (see below)                                                                       | –     |
 | Desktop app updates | the project's own minisign key, checked by the app ([ADR 0085](adr/0085-desktop-auto-update.md)) | 1.2   |
 | iPhone app          | Apple, through TestFlight ([ADR 0087](adr/0087-iphone-app.md))                                   | 1.5   |
 
 ## Windows
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
-[SignPath Foundation](https://signpath.org).
+The Windows packages are **not signed yet**: an application for free open-source signing with
+the SignPath Foundation was declined in December 2026 (the project was too new). Windows
+SmartScreen therefore warns on the first start; choose **More info → Run anyway**. The download
+can be checked against the release on GitHub, and the app's own updates are signed with the
+minisign key above.
+
+When Windows signing is set up, these rules will apply:
 
 - **What is signed**: only files built from this repository's source code by the release
   workflow ([`.github/workflows/release.yml`](../.github/workflows/release.yml)) on
@@ -30,7 +35,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
   message); they are reviewed and committed by the maintainer.
 - **Approvers**: [bsc9865](https://github.com/bsc9865).
 
-All team members use multi-factor authentication for GitHub and SignPath.
+All team members use multi-factor authentication for GitHub (and for any signing service).
 
 ## Privacy
 
