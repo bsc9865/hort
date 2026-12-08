@@ -137,8 +137,10 @@ library bookmarks, not copies: change a title in one place and it changes everyw
   collections") turns your bookmarks into links. Choose the layout: **One tab, each collection a
   group** (good for simple folders – everything side by side on one page) or **A tab for each
   collection** (its sub-collections become the groups). Your collections stay unchanged.
-- An empty cockpit without bookmarks offers **Import bookmarks** – the quickest start is your
-  browser's bookmarks file.
+- A new account is greeted with **Welcome to Hort**: what cockpit, library and catalog are, and
+  three ways to start – **Bring your browser bookmarks** (the quickest), **Save a first page**
+  and **Start empty**. An empty cockpit with bookmarks but no collections offers **Import
+  bookmarks**.
 
 ### Arranging
 

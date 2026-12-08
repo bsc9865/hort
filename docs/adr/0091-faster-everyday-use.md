@@ -91,4 +91,8 @@ takes an address or a name: a name searches the library (`GET /bookmarks?q=`) an
 six saved bookmarks; Enter takes the first. The group dialog's delete button says "Delete
 group…".
 
-Left for a separate decision: a welcome screen for new accounts.
+**Welcome screen**: an account with no bookmarks, collections or cockpit tabs sees "Welcome to
+Hort" instead of the empty cockpit – one line each on cockpit, library and catalog, and three
+ways to start: bring the browser's bookmarks (highlighted, it is the usual start), save a first
+page (opens the add dialog through a window event the app shell listens to) and start empty
+(a new tab). It disappears as soon as anything is saved.

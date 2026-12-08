@@ -8,6 +8,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ### Added
 
+- A **welcome screen** for new accounts explains cockpit, library and catalog and offers three
+  ways to start: bring your browser bookmarks, save a first page, or start empty.
 - Every cockpit link has a **…** menu: edit, move to another group, move to the catalog and
   remove from the cockpit (with Undo) – no detour through the group dialog.
 - **Add link** in the cockpit finds saved bookmarks by name (**From your library**).

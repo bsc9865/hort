@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { meQuery } from '../api/auth.js';
 import { AddItem } from '../components/AddItem.js';
+import { useAddBookmarkRequests } from '../lib/add-request.js';
 import { AccountMenu } from '../components/AccountMenu.js';
 import { Button } from '../components/Button.js';
 import { Logo } from '../components/Logo.js';
@@ -64,6 +65,7 @@ function AppLayout() {
     setAdding(false);
   }, []);
   useHotkey('n', openAdd);
+  useAddBookmarkRequests(openAdd);
   const [palette, setPalette] = useState(false);
   const togglePalette = useCallback(() => {
     setPalette((open) => !open);

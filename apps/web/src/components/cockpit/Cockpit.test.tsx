@@ -59,10 +59,15 @@ describe('Cockpit', () => {
     dashboard: Dashboard,
     collections: unknown[] = [],
     selectedTabId?: string,
+    savedBookmarks = 5,
   ) {
     mockFetchRoutes({
       'GET /api/dashboard': () => ({ status: 200, body: dashboard }),
       'GET /api/collections': () => ({ status: 200, body: { items: collections } }),
+      'GET /api/bookmarks': () => ({
+        status: 200,
+        body: { items: [], total: savedBookmarks, nextCursor: null },
+      }),
     });
     renderWithQuery(<Cockpit selectedTabId={selectedTabId} onSelectTab={vi.fn()} />);
   }
@@ -132,6 +137,20 @@ describe('Cockpit', () => {
     expect(
       await screen.findByRole('button', { name: 'Create from collections' }),
     ).toBeInTheDocument();
+  });
+
+  it('welcomes a brand-new account with three ways to start', async () => {
+    renderCockpit({ tabs: [] }, [], undefined, 0);
+    expect(await screen.findByRole('heading', { name: 'Welcome to Hort' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Bring your browser bookmarks/ })).toHaveAttribute(
+      'href',
+      '/settings?section=data',
+    );
+    expect(screen.getByRole('button', { name: /Save a first page/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Start empty/ })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Your cockpit is empty' }),
+    ).not.toBeInTheDocument();
   });
 
   it('hides "Create from collections" without collections', async () => {

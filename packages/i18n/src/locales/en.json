@@ -417,7 +417,22 @@
     "linkField": "Address or name",
     "linkFieldHint": "Paste an address – or type a name to pick a saved bookmark.",
     "fromLibrary": "From your library",
-    "noSaved": "No saved bookmark matches. Paste an address to add a new one."
+    "noSaved": "No saved bookmark matches. Paste an address to add a new one.",
+    "welcome": {
+      "title": "Welcome to Hort",
+      "cockpit": "your start page with the links you use every day.",
+      "library": "all your bookmarks, searchable, with tags and collections.",
+      "catalog": "links you rarely need – out of the way, but always there to find.",
+      "question": "How would you like to start?",
+      "importTitle": "Bring your browser bookmarks",
+      "importText": "The quickest way: take over your bookmarks from Chrome, Firefox, Safari or Edge.",
+      "saveTitle": "Save a first page",
+      "saveText": "Paste an address – Hort fetches the title and image by itself.",
+      "emptyTitle": "Start empty",
+      "emptyText": "Create a first tab for your cockpit and add links bit by bit.",
+      "extension": "Tip: with the browser extension you save any page with one click.",
+      "extensionLink": "Set up the extension"
+    }
   },
   "export": {
     "markdownTitle": "Hort export",

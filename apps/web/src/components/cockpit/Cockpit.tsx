@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useCallback, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { bookmarkKeys } from '../../api/bookmarks.js';
+import { api, unwrap } from '../../api/client.js';
 import { collectionsQuery } from '../../api/collections.js';
 import { dashboardQuery } from '../../api/dashboard.js';
 import { filterWords, matchCounts } from '../../lib/cockpit-filter.js';
@@ -17,6 +19,7 @@ import { EditLinkBookmark } from './EditLinkBookmark.js';
 import { MoveLinkForm } from './MoveLinkForm.js';
 import { CockpitAside } from './CockpitAside.js';
 import { CockpitGreeting } from './CockpitGreeting.js';
+import { CockpitWelcome } from './CockpitWelcome.js';
 import { CockpitBoard } from './CockpitBoard.js';
 import { FromCollectionsForm } from './FromCollectionsForm.js';
 import { GroupForm } from './GroupForm.js';
@@ -53,7 +56,16 @@ export function Cockpit({
   const { t } = useTranslation();
   const toast = useToast();
   const dashboard = useQuery(dashboardQuery);
-  const collections = useQuery({ ...collectionsQuery, enabled: dashboard.data?.tabs.length === 0 });
+  const emptyCockpit = dashboard.data?.tabs.length === 0;
+  const collections = useQuery({ ...collectionsQuery, enabled: emptyCockpit });
+  // A brand-new account (nothing saved at all) gets the welcome screen instead.
+  const anything = useQuery({
+    queryKey: [...bookmarkKeys.all, 'any'],
+    queryFn: async ({ signal }) =>
+      (await unwrap(api.GET('/bookmarks', { params: { query: { limit: 1 } }, signal }))).total,
+    enabled: emptyCockpit,
+  });
+  const brandNew = anything.data === 0 && collections.data?.length === 0;
   const [dialog, setDialog] = useState<DialogState>(
     openFromCollections ? { kind: 'from-collections' } : null,
   );
@@ -303,15 +315,18 @@ export function Cockpit({
             </Button>
           </>
         ) : null}
-        <Button
-          variant="secondary"
-          className="px-3 py-1.5 md:px-4 md:py-2"
-          onClick={() => {
-            setDialog({ kind: 'tab-new' });
-          }}
-        >
-          {t('cockpit.newTab')}
-        </Button>
+        {/* The welcome screen offers this as "Start empty" already. */}
+        {brandNew ? null : (
+          <Button
+            variant="secondary"
+            className="px-3 py-1.5 md:px-4 md:py-2"
+            onClick={() => {
+              setDialog({ kind: 'tab-new' });
+            }}
+          >
+            {t('cockpit.newTab')}
+          </Button>
+        )}
       </div>
 
       {tabs.some((candidate) => candidate.groups.length > 0) ? (
@@ -397,6 +412,12 @@ export function Cockpit({
                   groupId: g.id,
                   title: item.bookmark.title || item.bookmark.url,
                 });
+              }}
+            />
+          ) : brandNew ? (
+            <CockpitWelcome
+              onNewTab={() => {
+                setDialog({ kind: 'tab-new' });
               }}
             />
           ) : (

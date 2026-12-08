@@ -1,4 +1,4 @@
-import { ADMIN, disableAutoArchive, expect, test } from './fixtures.js';
+import { ADMIN, disableAutoArchive, expect, expectNoA11yViolations, test } from './fixtures.js';
 
 test.describe('first-run setup', () => {
   test('the first visitor creates the admin account', async ({ page }) => {
@@ -25,6 +25,15 @@ test.describe('first-run setup', () => {
 
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole('heading', { name: 'Cockpit', exact: true })).toBeVisible();
+    // A brand-new account is welcomed with three ways to start.
+    const welcome = page.getByRole('region', { name: 'Welcome to Hort' });
+    await expect(welcome.getByRole('link', { name: /Bring your browser bookmarks/ })).toBeVisible();
+    await expectNoA11yViolations(page);
+    await welcome.getByRole('button', { name: /Save a first page/ }).click();
+    const add = page.getByRole('dialog', { name: 'Add bookmark' });
+    await expect(add).toBeVisible();
+    await add.getByRole('button', { name: 'Cancel' }).click();
+    await expect(add).toBeHidden();
     await page.getByRole('button', { name: 'Account' }).click();
     await expect(page.getByText(`Signed in as ${ADMIN.email}`)).toBeVisible();
     await page.keyboard.press('Escape');

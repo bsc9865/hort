@@ -141,8 +141,10 @@ den Titel, ändert er sich überall.
   erstellen“) macht aus deinen Lesezeichen Links. Wähle den Aufbau: **Ein Tab, jede Sammlung eine
   Gruppe** (gut für einfache Ordner – alles nebeneinander auf einer Seite) oder **Ein Tab pro
   Sammlung** (ihre Untersammlungen werden die Gruppen). Deine Sammlungen bleiben unverändert.
-- Ein leeres Cockpit ohne Lesezeichen bietet **Lesezeichen importieren** an – am schnellsten
-  startest du mit der Lesezeichen-Datei deines Browsers.
+- Ein neues Konto begrüßt dich mit **Willkommen bei Hort**: was Cockpit, Bibliothek und Katalog
+  sind, und drei Wege zum Start – **Lesezeichen aus dem Browser holen** (am schnellsten), **Erste
+  Seite speichern** und **Leer anfangen**. Ein leeres Cockpit mit Lesezeichen, aber ohne
+  Sammlungen bietet **Lesezeichen importieren** an.
 
 ### Anordnen
 

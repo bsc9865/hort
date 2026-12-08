@@ -417,7 +417,22 @@
     "linkField": "Adresse oder Name",
     "linkFieldHint": "Füge eine Adresse ein – oder tippe einen Namen, um ein gespeichertes Lesezeichen zu wählen.",
     "fromLibrary": "Aus deiner Bibliothek",
-    "noSaved": "Kein gespeichertes Lesezeichen passt. Füge eine Adresse ein, um ein neues anzulegen."
+    "noSaved": "Kein gespeichertes Lesezeichen passt. Füge eine Adresse ein, um ein neues anzulegen.",
+    "welcome": {
+      "title": "Willkommen bei Hort",
+      "cockpit": "deine Startseite mit den Links, die du täglich brauchst.",
+      "library": "alle deine Lesezeichen, durchsuchbar, mit Tags und Sammlungen.",
+      "catalog": "selten gebrauchte Links – aus dem Weg, aber jederzeit zu finden.",
+      "question": "Wie möchtest du anfangen?",
+      "importTitle": "Lesezeichen aus dem Browser holen",
+      "importText": "Am schnellsten: deine Lesezeichen aus Chrome, Firefox, Safari oder Edge übernehmen.",
+      "saveTitle": "Erste Seite speichern",
+      "saveText": "Eine Adresse einfügen – Titel und Bild holt Hort von selbst.",
+      "emptyTitle": "Leer anfangen",
+      "emptyText": "Einen ersten Tab für dein Cockpit anlegen und Links nach und nach hinzufügen.",
+      "extension": "Tipp: Mit der Browser-Erweiterung speicherst du jede Seite mit einem Klick.",
+      "extensionLink": "Erweiterung einrichten"
+    }
   },
   "export": {
     "markdownTitle": "Hort-Export",
