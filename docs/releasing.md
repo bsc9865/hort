@@ -51,6 +51,7 @@ A tag with a suffix (`v1.1.0-rc.1`) makes a pre-release: its image gets only its
   (A private repository's image can still be pulled after `docker login ghcr.io`.)
 - Signing the macOS app and the desktop updates: see the next sections.
 - Publishing the extension in the Chrome Web Store and on addons.mozilla.org is done by hand
+  (texts, permission justifications, privacy answers and screenshots: [store-listing.md](store-listing.md))
   with the ZIP files from the release (accounts of the maintainer).
 
 ## Signing and notarizing the macOS app

@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { fileURLToPath } from 'node:url';
 import { defaultClientConditions } from 'vite';
 import { defineConfig } from 'wxt';
 
@@ -29,6 +30,21 @@ export default defineConfig({
   zip: {
     artifactTemplate: `hort-extension${variant}-{{version}}-{{browser}}.zip`,
     sourcesTemplate: 'hort-extension-{{version}}-sources.zip',
+    // The sources for Mozilla's review (docs/store-listing.md) must build on their own: the
+    // extension plus the workspace packages it uses and the lockfile – an allowlist, so nothing
+    // else of the repository (or of a working copy) ends up in the archive.
+    sourcesRoot: fileURLToPath(new URL('../..', import.meta.url)),
+    includeSources: [
+      'package.json',
+      'pnpm-lock.yaml',
+      'pnpm-workspace.yaml',
+      'tsconfig.base.json',
+      'LICENSE',
+      'apps/extension/**',
+      'packages/shared/**',
+      'packages/i18n/**',
+    ],
+    excludeSources: ['**/dist/**', '**/.output/**', '**/.wxt/**', '**/*.tsbuildinfo'],
   },
   // Explicit imports everywhere: plain TypeScript, no generated globals needed for typecheck.
   imports: false,

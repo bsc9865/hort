@@ -21,8 +21,9 @@ There are two variants from the same code; install **one** of them:
 - **Hort – cockpit new tab** – the same, plus your cockpit as the browser's new-tab page. A
   new-tab override cannot be switched off inside an extension, hence a separate variant.
 
-Not yet in the browser stores. Build them yourself or download the `browser-extension` artifact
-of a CI run:
+Not yet in the browser stores (the listing is prepared in [store-listing.md](store-listing.md)).
+Download the ZIP files of a [release](https://github.com/bsc9865/hort/releases/latest), or build
+them yourself:
 
 ```
 pnpm install

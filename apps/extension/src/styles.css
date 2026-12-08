@@ -6,6 +6,8 @@
  */
 :root {
   color-scheme: light dark;
+  /* Checkboxes and radio buttons in Hort's accent instead of browser blue. */
+  accent-color: var(--accent);
   --bg: #f6f4ef;
   --surface: #ffffff;
   --surface-muted: #edeae2;

@@ -27,6 +27,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ### Changed
 
+- Browser extension: checkboxes and radio buttons in Hort's accent color. The store listing
+  (texts, permission reasons, privacy answers, screenshots) and a privacy policy are in `docs/`.
 - The group dialog says **Delete group…**, so it cannot be mistaken for removing a link.
 - The add and edit dialog is half as long: description, note, reminder, page watching and
   library or catalog are under **More options** (remembered; opened for bookmarks that use
@@ -41,6 +43,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ### Fixed
 
+- The extension's sources package (for Mozilla's review) now builds on its own: it contains the
+  workspace packages and the lockfile it needs.
 - iPhone app: tapping a bookmark opens it in Safari again – links meant for a new tab did
   nothing there, only a long press worked.
 - Library on phones: long titles are cut off instead of running under the **…** button and
