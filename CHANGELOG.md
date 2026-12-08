@@ -6,6 +6,18 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Changed
+
+- Phones: search results start right below the search field (syntax help hidden, the layout
+  stays compact), the cockpit's actions are in one **Edit** menu, and a fade shows that the tab
+  bar goes on.
+- The **Tools** menu says in one line what each tool does.
+- After saving, the notice offers **Show** (the library, newest first); the weekly count in the
+  cockpit updates at once.
+- Moving a cockpit link to another group by dragging can be undone from the notice.
+- Without e-mail on the server, **Forgot your password?** on the sign-in page explains that the
+  administrator can create a reset link.
+
 ## [1.8.0] – 2026-12-08
 
 ### Added

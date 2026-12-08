@@ -12,6 +12,7 @@ import { useHotkey } from '../../lib/hotkeys.js';
 import { Button } from '../Button.js';
 import { Dialog } from '../Dialog.js';
 import { ErrorAlert } from '../ErrorAlert.js';
+import { Menu, MENU_ITEM } from '../Menu.js';
 import { ShareManager } from '../ShareManager.js';
 import { useToast } from '../Toast.js';
 import { AddLinkForm } from './AddLinkForm.js';
@@ -24,6 +25,9 @@ import { CockpitBoard } from './CockpitBoard.js';
 import { FromCollectionsForm } from './FromCollectionsForm.js';
 import { GroupForm } from './GroupForm.js';
 import { TabForm } from './TabForm.js';
+
+const TOOLBAR_MENU =
+  'inline-flex min-h-11 items-center rounded-md border border-border bg-surface px-4 text-sm font-medium hover:bg-surface-muted';
 
 type DialogState =
   | { kind: 'tab-new' }
@@ -282,50 +286,111 @@ export function Cockpit({
           <h1 className="text-3xl md:text-[2.25rem]">{t('pages.cockpit.title')}</h1>
           <CockpitGreeting />
         </div>
-        {tab ? (
-          <>
+        {/* Computers: the actions side by side; phones: one menu, so the links start sooner. */}
+        <div className="hidden md:contents">
+          {tab ? (
+            <>
+              <Button
+                variant="secondary"
+                className="px-3 py-1.5 md:px-4 md:py-2"
+                onClick={() => {
+                  setDialog({ kind: 'group-new', tabId: tab.id });
+                }}
+              >
+                {t('cockpit.newGroup')}
+              </Button>
+              <Button
+                variant="secondary"
+                className="px-3 py-1.5 md:px-4 md:py-2"
+                aria-label={t('cockpit.editTabLabel', { name: tab.name })}
+                onClick={() => {
+                  setDialog({ kind: 'tab-edit', tabId: tab.id });
+                }}
+              >
+                {t('cockpit.editTab')}
+              </Button>
+              <Button
+                variant="secondary"
+                className="px-3 py-1.5 md:px-4 md:py-2"
+                aria-label={t('shares.shareTabLabel', { name: tab.name })}
+                onClick={() => {
+                  setDialog({ kind: 'tab-share', tabId: tab.id });
+                }}
+              >
+                {t('shares.share')}
+              </Button>
+            </>
+          ) : null}
+          {/* The welcome screen offers this as "Start empty" already. */}
+          {brandNew ? null : (
             <Button
               variant="secondary"
               className="px-3 py-1.5 md:px-4 md:py-2"
               onClick={() => {
-                setDialog({ kind: 'group-new', tabId: tab.id });
+                setDialog({ kind: 'tab-new' });
               }}
             >
-              {t('cockpit.newGroup')}
+              {t('cockpit.newTab')}
             </Button>
-            <Button
-              variant="secondary"
-              className="px-3 py-1.5 md:px-4 md:py-2"
-              aria-label={t('cockpit.editTabLabel', { name: tab.name })}
-              onClick={() => {
-                setDialog({ kind: 'tab-edit', tabId: tab.id });
-              }}
-            >
-              {t('cockpit.editTab')}
-            </Button>
-            <Button
-              variant="secondary"
-              className="px-3 py-1.5 md:px-4 md:py-2"
-              aria-label={t('shares.shareTabLabel', { name: tab.name })}
-              onClick={() => {
-                setDialog({ kind: 'tab-share', tabId: tab.id });
-              }}
-            >
-              {t('shares.share')}
-            </Button>
-          </>
-        ) : null}
-        {/* The welcome screen offers this as "Start empty" already. */}
+          )}
+        </div>
         {brandNew ? null : (
-          <Button
-            variant="secondary"
-            className="px-3 py-1.5 md:px-4 md:py-2"
-            onClick={() => {
-              setDialog({ kind: 'tab-new' });
-            }}
-          >
-            {t('cockpit.newTab')}
-          </Button>
+          <div className="md:hidden">
+            <Menu label={t('cockpit.toolbarMenu')} align="start" buttonClassName={TOOLBAR_MENU}>
+              {(closeMenu) => (
+                <>
+                  {tab ? (
+                    <>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className={MENU_ITEM}
+                        onClick={() => {
+                          closeMenu();
+                          setDialog({ kind: 'group-new', tabId: tab.id });
+                        }}
+                      >
+                        {t('cockpit.newGroup')}
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className={MENU_ITEM}
+                        onClick={() => {
+                          closeMenu();
+                          setDialog({ kind: 'tab-edit', tabId: tab.id });
+                        }}
+                      >
+                        {t('cockpit.editTab')}
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className={MENU_ITEM}
+                        onClick={() => {
+                          closeMenu();
+                          setDialog({ kind: 'tab-share', tabId: tab.id });
+                        }}
+                      >
+                        {t('shares.share')}
+                      </button>
+                    </>
+                  ) : null}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className={MENU_ITEM}
+                    onClick={() => {
+                      closeMenu();
+                      setDialog({ kind: 'tab-new' });
+                    }}
+                  >
+                    {t('cockpit.newTab')}
+                  </button>
+                </>
+              )}
+            </Menu>
+          </div>
         )}
       </div>
 

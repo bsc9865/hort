@@ -51,8 +51,8 @@ If your company uses single sign-on, the sign-in page shows a button such as **S
 Company account**: it takes you to your company sign-in and back. Use the same button on an
 invite link to join.
 
-Forgot your password? Use **Forgot your password?** on the sign-in page (when your server can
-send e-mail), or ask your administrator for a reset link.
+Forgot your password? Use **Forgot your password?** on the sign-in page: with e-mail set up on
+your server it sends you a reset link; otherwise it tells you to ask your administrator for one.
 
 ### Language, theme and look
 
@@ -145,7 +145,9 @@ library bookmarks, not copies: change a title in one place and it changes everyw
 ### Arranging
 
 - **Drag and drop** links within and between groups, groups between columns, and tabs in the
-  tab bar. Drop a link on another tab to move it there.
+  tab bar. Drop a link on another tab to move it there. Moving a link to another group can be
+  undone from the notice. On a phone, the cockpit's actions (new group, edit tab, share, new
+  tab) are in **Edit**.
 - Each link has a **…** menu (on hover or keyboard focus; always on touch screens): **Edit**,
   **Move to another group…**, **Move to catalog** and **Remove from the cockpit** (with Undo;
   the bookmark stays in your library).

@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { Link, Outlet, createFileRoute, redirect } from '@tanstack/react-router';
+import { Link, Outlet, createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { meQuery } from '../api/auth.js';
@@ -57,6 +57,7 @@ function AppLayout() {
   const { t } = useTranslation();
   const { data: user } = useSuspenseQuery(meQuery);
   const toast = useToast();
+  const navigate = useNavigate();
   const [adding, setAdding] = useState(false);
   const openAdd = useCallback(() => {
     setAdding(true);
@@ -178,7 +179,15 @@ function AppLayout() {
             onCancel={closeAdd}
             onSaved={() => {
               closeAdd();
-              toast(t('bookmarks.saved'));
+              // The newest bookmark is at the top of the library; the cockpit would not show it.
+              toast(t('bookmarks.saved'), {
+                action: {
+                  label: t('bookmarks.showSaved'),
+                  onClick: () => {
+                    void navigate({ to: '/library' });
+                  },
+                },
+              });
             }}
           />
         ) : null}

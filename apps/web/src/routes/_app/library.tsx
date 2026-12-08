@@ -26,6 +26,16 @@ import { SearchHelp } from '../../components/SearchHelp.js';
 import { ShareManager } from '../../components/ShareManager.js';
 import { TrashHeader } from '../../components/TrashHeader.js';
 
+const TOOLS = [
+  { key: 'duplicates', to: '/duplicates' },
+  { key: 'tags', to: '/tags' },
+  { key: 'highlights', to: '/highlights' },
+  { key: 'rules', to: '/rules' },
+  { key: 'ask', to: '/ask' },
+  { key: 'rediscover', to: '/rediscover' },
+  { key: 'tidy', to: '/tidy' },
+] as const;
+
 export const Route = createFileRoute('/_app/library')({
   // Search, view and collection live in the URL: shareable, bookmarkable, back/forward work.
   validateSearch: z.object({
@@ -234,16 +244,9 @@ function LibraryPage() {
             </div>
           ) : null}
           {searching ? (
-            <div className="flex flex-wrap items-start justify-between gap-2">
+            // Phones: the results start sooner; the syntax help is for keyboards anyway.
+            <div className="hidden sm:block">
               <SearchHelp />
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setEditing({ mode: 'create', parentId: null, smartQuery: q.trim() });
-                }}
-              >
-                {t('smartLists.saveSearch')}
-              </Button>
             </div>
           ) : smartQuery !== null ? (
             <p className="text-sm text-muted">
@@ -298,29 +301,25 @@ function LibraryPage() {
                   >
                     {() => (
                       <>
-                        <Link to="/duplicates" role="menuitem" className={MENU_ITEM}>
-                          {t('duplicates.navLink')}
-                        </Link>
-                        <Link to="/tags" role="menuitem" className={MENU_ITEM}>
-                          {t('tags.navLink')}
-                        </Link>
-                        <Link to="/highlights" role="menuitem" className={MENU_ITEM}>
-                          {t('highlights.navLink')}
-                        </Link>
-                        <Link to="/rules" role="menuitem" className={MENU_ITEM}>
-                          {t('rules.navLink')}
-                        </Link>
-                        {aiChat ? (
-                          <Link to="/ask" role="menuitem" className={MENU_ITEM}>
-                            {t('ask.navLink')}
+                        {TOOLS.filter((tool) => tool.to !== '/ask' || aiChat).map((tool) => (
+                          <Link
+                            key={tool.to}
+                            to={tool.to}
+                            role="menuitem"
+                            aria-describedby={`tool-${tool.key}`}
+                            className={`${MENU_ITEM} flex-col items-start justify-center gap-0 py-1.5`}
+                          >
+                            {t(`${tool.key}.navLink`)}
+                            {/* One line on what it does; read as the description, not the name. */}
+                            <span
+                              id={`tool-${tool.key}`}
+                              aria-hidden="true"
+                              className="text-xs font-normal text-muted"
+                            >
+                              {t(`catalog.toolHints.${tool.key}`)}
+                            </span>
                           </Link>
-                        ) : null}
-                        <Link to="/rediscover" role="menuitem" className={MENU_ITEM}>
-                          {t('rediscover.navLink')}
-                        </Link>
-                        <Link to="/tidy" role="menuitem" className={MENU_ITEM}>
-                          {t('tidy.navLink')}
-                        </Link>
+                        ))}
                       </>
                     )}
                   </Menu>
@@ -335,14 +334,26 @@ function LibraryPage() {
               context={context}
               onChange={onFilter}
               toolbar={
-                <div className="ms-auto flex items-center gap-2 text-sm">
-                  <span id="layout-label" className="sr-only sm:not-sr-only sm:text-muted">
+                <div className="ms-auto flex flex-wrap items-center justify-end gap-2 text-sm">
+                  {searching ? (
+                    <Button
+                      variant="secondary"
+                      className="px-3 py-1.5"
+                      onClick={() => {
+                        setEditing({ mode: 'create', parentId: null, smartQuery: q.trim() });
+                      }}
+                    >
+                      {t('smartLists.saveSearch')}
+                    </Button>
+                  ) : null}
+                  {/* Phones keep the compact layout; the switch is for larger screens. */}
+                  <span id="layout-label" className="hidden sm:inline sm:text-muted">
                     {t('layout.label')}
                   </span>
                   <div
                     role="group"
                     aria-labelledby="layout-label"
-                    className="inline-flex gap-1 rounded-md bg-surface-muted p-1"
+                    className="hidden gap-1 rounded-md bg-surface-muted p-1 sm:inline-flex"
                   >
                     {(['compact', 'list', 'cards'] as const).map((value) => (
                       <button

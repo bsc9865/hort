@@ -199,7 +199,8 @@
     "unpinned": "Gelöst.",
     "moreOptions": "Mehr Optionen",
     "moreOptionsFilled_one": "Mehr Optionen ({{count}} ausgefüllt)",
-    "moreOptionsFilled_other": "Mehr Optionen ({{count}} ausgefüllt)"
+    "moreOptionsFilled_other": "Mehr Optionen ({{count}} ausgefüllt)",
+    "showSaved": "Anzeigen"
   },
   "import": {
     "title": "Import",
@@ -432,7 +433,9 @@
       "emptyText": "Einen ersten Tab für dein Cockpit anlegen und Links nach und nach hinzufügen.",
       "extension": "Tipp: Mit der Browser-Erweiterung speicherst du jede Seite mit einem Klick.",
       "extensionLink": "Erweiterung einrichten"
-    }
+    },
+    "toolbarMenu": "Bearbeiten",
+    "movedTo": "„{{name}}“ nach „{{group}}“ verschoben."
   },
   "export": {
     "markdownTitle": "Hort-Export",
@@ -527,7 +530,16 @@
     "newTabOption": "+ Neuer Tab …",
     "newTabName": "Name des neuen Tabs",
     "firstTabHint": "Gruppen liegen in Tabs; das ist dein erster.",
-    "tools": "Werkzeuge"
+    "tools": "Werkzeuge",
+    "toolHints": {
+      "duplicates": "Doppelt gespeicherte Links zusammenführen",
+      "tags": "Tags umbenennen, einfärben, zusammenführen",
+      "highlights": "Alles, was du in Artikeln markiert hast",
+      "rules": "Lesezeichen automatisch einsortieren",
+      "ask": "Fragen an deine Lesezeichen stellen (KI)",
+      "rediscover": "Vergessene Schätze wiederfinden",
+      "tidy": "Lange nicht geöffnete Links aufräumen"
+    }
   },
   "trash": {
     "view": "Papierkorb",
@@ -1971,7 +1983,8 @@
     "title": "Passwort vergessen",
     "intro": "Gib die E-Mail-Adresse deines Kontos ein. Wir schicken dir einen Link, mit dem du ein neues Passwort setzt.",
     "submit": "Link schicken",
-    "sent": "Wenn es ein Konto mit dieser Adresse gibt, ist eine Mail unterwegs. Schau auch im Spam-Ordner nach."
+    "sent": "Wenn es ein Konto mit dieser Adresse gibt, ist eine Mail unterwegs. Schau auch im Spam-Ordner nach.",
+    "askAdmin": "Bitte wende dich an die Person, die Hort eingerichtet hat. Sie kann dir in der Administration einen Link zum Zurücksetzen erstellen."
   },
   "inbox": {
     "title": "Speichern per E-Mail",

@@ -52,8 +52,9 @@ Nutzt deine Firma Single Sign-on, zeigt die Anmeldeseite einen Knopf wie **Mit F
 anmelden**: Er führt dich zur Firmenanmeldung und wieder zurück. Mit demselben Knopf auf einem
 Einladungslink trittst du bei.
 
-Passwort vergessen? Nutze **Passwort vergessen?** auf der Anmeldeseite (wenn dein Server
-E-Mails versenden kann) oder bitte deinen Administrator um einen Link zum Zurücksetzen.
+Passwort vergessen? Nutze **Passwort vergessen?** auf der Anmeldeseite: Kann dein Server
+E-Mails versenden, schickt er dir einen Link zum Zurücksetzen; sonst steht dort, dass dein
+Administrator dir einen erstellen kann.
 
 ### Sprache, Farbschema und Aussehen
 
@@ -149,7 +150,9 @@ den Titel, ändert er sich überall.
 ### Anordnen
 
 - **Ziehen und Ablegen**: Links innerhalb und zwischen Gruppen, Gruppen zwischen Spalten, Tabs
-  in der Tab-Leiste. Ein Link, den du auf einen anderen Tab ziehst, landet dort.
+  in der Tab-Leiste. Ein Link, den du auf einen anderen Tab ziehst, landet dort. Das Verschieben
+  in eine andere Gruppe lässt sich im Hinweis rückgängig machen. Am Handy stecken die
+  Cockpit-Aktionen (neue Gruppe, Tab bearbeiten, Teilen, neuer Tab) in **Bearbeiten**.
 - Jeder Link hat ein **…**-Menü (beim Darüberfahren oder mit Tastaturfokus; auf Touchscreens
   immer): **Bearbeiten**, **In andere Gruppe verschieben …**, **In den Katalog** und **Aus dem
   Cockpit entfernen** (mit Rückgängig; das Lesezeichen bleibt in deiner Bibliothek).

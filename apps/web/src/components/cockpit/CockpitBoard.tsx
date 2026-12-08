@@ -187,8 +187,21 @@ export function CockpitBoard({
         groupId = tabs.find((candidate) => candidate.id === to.tabId)?.groups[0]?.id;
       }
       if (!groupId || (groupId === from.groupId && to.type !== 'item')) return;
+      const origin = groupById(from.groupId);
+      const originIndex = origin?.items.findIndex((item) => item.id === from.itemId) ?? -1;
       const moved = await moves.moveItemTo(from.itemId, groupId, index);
       if (!moved && groupId !== from.groupId) toast(t('cockpit.alreadyInTarget'));
+      // Into another group: say where it went, with a way back to its old place.
+      if (moved && groupId !== from.groupId && origin) {
+        toast(t('cockpit.movedTo', { name: from.name, group: groupById(groupId)?.name ?? '' }), {
+          action: {
+            label: t('bookmarks.undo'),
+            onClick: () => {
+              void moves.moveItemTo(from.itemId, origin.id, Math.max(originIndex, 0));
+            },
+          },
+        });
+      }
       return;
     }
 

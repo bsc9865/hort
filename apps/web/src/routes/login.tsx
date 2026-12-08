@@ -94,7 +94,13 @@ function LoginPage() {
             {t('forgot.link')}
           </Link>
         </p>
-      ) : null}
+      ) : (
+        // Without e-mail the reset goes through whoever runs Hort (admin reset link).
+        <details className="mt-4 text-center text-sm">
+          <summary className="cursor-pointer text-accent underline">{t('forgot.link')}</summary>
+          <p className="mt-2 text-muted">{t('forgot.askAdmin')}</p>
+        </details>
+      )}
       {status.registrationOpen ? (
         <p className="mt-4 text-center text-sm text-muted">
           {t('auth.noAccount')}{' '}

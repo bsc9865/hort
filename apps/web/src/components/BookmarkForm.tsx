@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { bookmarkKeys, createBookmark, previewLink, updateBookmark } from '../api/bookmarks.js';
 import { collectionKeys } from '../api/collections.js';
 import { dashboardApi, dashboardKeys, dashboardQuery } from '../api/dashboard.js';
+import { rediscoverKeys } from '../api/rediscover.js';
 import { tagKeys } from '../api/tags.js';
 import { focusField } from '../lib/form.js';
 import { Markdown } from '../lib/markdown.js';
@@ -181,6 +182,8 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
         queryClient.invalidateQueries({ queryKey: tagKeys.all }),
         queryClient.invalidateQueries({ queryKey: collectionKeys.all }),
         queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
+        // The cockpit greeting counts this week's saves.
+        queryClient.invalidateQueries({ queryKey: rediscoverKeys.all }),
       ]);
       onSaved();
     },

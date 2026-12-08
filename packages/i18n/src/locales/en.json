@@ -199,7 +199,8 @@
     "unpinned": "Unpinned.",
     "moreOptions": "More options",
     "moreOptionsFilled_one": "More options ({{count}} filled in)",
-    "moreOptionsFilled_other": "More options ({{count}} filled in)"
+    "moreOptionsFilled_other": "More options ({{count}} filled in)",
+    "showSaved": "Show"
   },
   "import": {
     "title": "Import",
@@ -432,7 +433,9 @@
       "emptyText": "Create a first tab for your cockpit and add links bit by bit.",
       "extension": "Tip: with the browser extension you save any page with one click.",
       "extensionLink": "Set up the extension"
-    }
+    },
+    "toolbarMenu": "Edit",
+    "movedTo": "Moved “{{name}}” to “{{group}}”."
   },
   "export": {
     "markdownTitle": "Hort export",
@@ -527,7 +530,16 @@
     "newTabOption": "+ New tab …",
     "newTabName": "Name of the new tab",
     "firstTabHint": "Groups live in tabs; this is your first one.",
-    "tools": "Tools"
+    "tools": "Tools",
+    "toolHints": {
+      "duplicates": "Merge links you saved twice",
+      "tags": "Rename, color and merge tags",
+      "highlights": "Everything you highlighted in articles",
+      "rules": "Sort bookmarks automatically",
+      "ask": "Ask your bookmarks questions (AI)",
+      "rediscover": "Find forgotten gems again",
+      "tidy": "Tidy up links you have not opened for a long time"
+    }
   },
   "trash": {
     "view": "Trash",
@@ -1971,7 +1983,8 @@
     "title": "Forgot your password",
     "intro": "Enter the e-mail address of your account. We will send you a link to set a new password.",
     "submit": "Send link",
-    "sent": "If there is an account with this address, a mail is on its way. Check your spam folder too."
+    "sent": "If there is an account with this address, a mail is on its way. Check your spam folder too.",
+    "askAdmin": "Please ask whoever set up Hort. They can create a reset link for you in the administration."
   },
   "inbox": {
     "title": "Save by e-mail",

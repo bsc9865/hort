@@ -212,12 +212,19 @@ export function TabBar({ tabs, selectedId, onSelect, matchCounts }: TabBarProps)
   const refs = useRef(new Map<string, HTMLButtonElement>());
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [overflowing, setOverflowing] = useState(false);
+  // More tabs to the right: a soft fade shows the bar goes on (phones cut tabs off otherwise).
+  const [atEnd, setAtEnd] = useState(true);
+  const updateEnd = () => {
+    const scroller = scrollerRef.current;
+    if (scroller) setAtEnd(scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 2);
+  };
 
   useEffect(() => {
     const scroller = scrollerRef.current;
     if (!scroller || typeof ResizeObserver === 'undefined') return;
     const measure = () => {
       setOverflowing(scroller.scrollWidth > scroller.clientWidth + 1);
+      setAtEnd(scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 2);
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -264,7 +271,10 @@ export function TabBar({ tabs, selectedId, onSelect, matchCounts }: TabBarProps)
           ref={scrollerRef}
           role="tablist"
           aria-label={t('cockpit.tabsLabel')}
-          className="flex min-w-0 gap-1.5 overflow-x-auto [scrollbar-width:thin]"
+          onScroll={updateEnd}
+          className={`flex min-w-0 gap-1.5 overflow-x-auto [scrollbar-width:thin] ${
+            atEnd ? '' : '[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)]'
+          }`}
         >
           {tabs.map((tab) => (
             <TabButton

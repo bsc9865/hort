@@ -5,6 +5,14 @@ test.beforeEach(async ({ request }) => {
 });
 
 test.describe('sign in and out', () => {
+  test('without e-mail, "Forgot your password?" points to the administrator', async ({ page }) => {
+    await page.goto('/login');
+    await page.getByText('Forgot your password?').click();
+    await expect(
+      page.getByText('Please ask whoever set up Hort. They can create a reset link for you'),
+    ).toBeVisible();
+  });
+
   test('signed-out visitors are sent to the login page', async ({ page }) => {
     await page.goto('/library');
     await expect(page).toHaveURL(/\/login\?redirect=%2Flibrary$/);
