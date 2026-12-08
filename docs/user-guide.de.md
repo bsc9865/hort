@@ -267,10 +267,13 @@ Gib einem Lesezeichen ein **Erinnerungsdatum**, und es taucht an diesem Tag unte
 ### Das Suchfeld
 
 <kbd>/</kbd> springt ins Suchfeld. Hort durchsucht Titel, Adressen, Beschreibungen, Notizen,
-Tags – und den Volltext archivierter Seiten und hochgeladener PDFs. Der Wortanfang genügt
+Tags – und den Volltext archivierter Seiten, hochgeladener PDFs und E-Books. Der Wortanfang genügt
 (`typ` findet „TypeScript“); Umlaute und Akzente spielen keine Rolle. Ab drei Buchstaben werden
 Wörter auch mitten in Titeln, Beschreibungen, Adressen und Tags gefunden (`funk` findet
 „Amateurfunk“) – nach den übrigen Treffern.
+
+**Auch gefunden** über den Treffern zeigt Sammlungen und Tags, deren Namen passen, und
+Markierungen, deren Text passt – jeweils mit einem Klick dorthin.
 
 Über den Treffern wählst du, wo gesucht wird: **Alles**, **Titel & Tags** (auch Adresse,
 Beschreibung und Notiz), **Volltext** (archivierte Seiten und PDFs) oder – mit eingeschalteter

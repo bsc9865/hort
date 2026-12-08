@@ -498,7 +498,14 @@
       "content": "Volltext",
       "meaning": "Nach Bedeutung"
     },
-    "placeholderTouch": "Suchen …"
+    "placeholderTouch": "Suchen …",
+    "also": {
+      "label": "Auch gefunden",
+      "collections": "Sammlungen",
+      "tags": "Tags",
+      "highlights": "Markierungen",
+      "allHighlights": "Alle Markierungen"
+    }
   },
   "catalog": {
     "viewsLabel": "Ansichten der Bibliothek",

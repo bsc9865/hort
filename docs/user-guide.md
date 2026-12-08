@@ -256,10 +256,13 @@ your e-mail digest if you chose one).
 ### The search box
 
 Press <kbd>/</kbd> to jump to the search box. Hort searches titles, addresses, descriptions,
-notes, tags – and the full text of archived pages and uploaded PDFs. The beginning of a word is
+notes, tags – and the full text of archived pages, uploaded PDFs and e-books. The beginning of a word is
 enough (`typ` finds "TypeScript"); umlauts and accents do not matter. From three letters on,
 words are also found inside titles, descriptions, addresses and tags (`funk` finds
 "Amateurfunk") – after the other results.
+
+**Also found** above the results lists collections and tags whose names match, and highlights
+whose text matches – each leads straight there.
 
 Above the results, choose where to look: **Everything**, **Title & tags** (also address,
 description and note), **Full text** (archived pages and PDFs) or – with AI search switched on –

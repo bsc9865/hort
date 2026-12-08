@@ -23,6 +23,7 @@ import { FilterBar } from '../../components/FilterBar.js';
 import { ChevronDownIcon, MoreIcon } from '../../components/icons.js';
 import { useToast } from '../../components/Toast.js';
 import { Menu, MENU_ITEM } from '../../components/Menu.js';
+import { SearchAlso } from '../../components/SearchAlso.js';
 import { SearchHelp } from '../../components/SearchHelp.js';
 import { ShareManager } from '../../components/ShareManager.js';
 import { TrashHeader } from '../../components/TrashHeader.js';
@@ -308,6 +309,7 @@ function LibraryPage() {
               ) : null}
             </div>
           ) : null}
+          {searching ? <SearchAlso q={q} /> : null}
           {searching ? (
             // Phones: the results start sooner; the syntax help is for keyboards anyway.
             <div className="hidden sm:block">

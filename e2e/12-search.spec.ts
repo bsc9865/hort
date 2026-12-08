@@ -124,3 +124,21 @@ test('search modes narrow where the words are looked for', async ({ page }) => {
   await modes.getByRole('button', { name: 'Everything' }).click();
   await expect(page).not.toHaveURL(/mode=/);
 });
+
+test('the search also lists matching collections and tags', async ({ page }) => {
+  await page.request.post('/api/collections', { data: { name: 'Wombat Club' } });
+  await page.request.post('/api/bookmarks', {
+    data: {
+      url: `${FIXTURE_ORIGIN}/article?wombat=1`,
+      title: 'Burrow notes',
+      tags: ['wombatfacts'],
+    },
+  });
+  await page.goto(`/library?q=wombat`);
+  const also = page.getByRole('region', { name: 'Also found' });
+  await expect(also.getByRole('link', { name: 'Wombat Club' })).toBeVisible();
+  await expect(also.getByRole('link', { name: '#wombatfacts' })).toBeVisible();
+  await expectNoA11yViolations(page);
+  await also.getByRole('link', { name: 'Wombat Club' }).click();
+  await expect(page.getByRole('heading', { name: 'Wombat Club', level: 1 })).toBeVisible();
+});

@@ -8,6 +8,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ### Added
 
+- **One search for everything:** above the results, **Also found** lists matching collections,
+  tags and highlights.
 - Uploaded **e-books (EPUB)** are searchable by their text, like PDFs.
 - A **Moodboard** layout (German: Pinnwand): preview images in columns of varying height. Each
   collection remembers its own layout.

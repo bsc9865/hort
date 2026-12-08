@@ -498,7 +498,14 @@
       "content": "Full text",
       "meaning": "By meaning"
     },
-    "placeholderTouch": "Search…"
+    "placeholderTouch": "Search…",
+    "also": {
+      "label": "Also found",
+      "collections": "Collections",
+      "tags": "Tags",
+      "highlights": "Highlights",
+      "allHighlights": "All highlights"
+    }
   },
   "catalog": {
     "viewsLabel": "Library views",
