@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { acceleratorFromEvent, deviceName, formatAccelerator, signedInPage } from './desktop.js';
+import {
+  acceleratorFromEvent,
+  deviceName,
+  formatAccelerator,
+  outsideUrl,
+  signedInPage,
+} from './desktop.js';
 
 const press = (
   code: string,
@@ -59,5 +65,22 @@ describe('deviceName', () => {
       'Hort Desktop (macOS)',
     );
     expect(deviceName('Mozilla/5.0 (Windows NT 10.0; Win64; x64)')).toBe('Hort Desktop (Windows)');
+  });
+});
+
+describe('links outside the app', () => {
+  const app = 'tauri://localhost';
+
+  it('hands web and mail links to the system browser', () => {
+    expect(outsideUrl('https://example.org/a?b=1', app)).toBe('https://example.org/a?b=1');
+    expect(outsideUrl('http://nas.local:3000/', app)).toBe('http://nas.local:3000/');
+    expect(outsideUrl('mailto:someone@example.org', app)).toBe('mailto:someone@example.org');
+  });
+
+  it("keeps the app's own pages and other schemes inside", () => {
+    expect(outsideUrl('/library', app)).toBeNull();
+    expect(outsideUrl('tauri://localhost/reader/1', app)).toBeNull();
+    expect(outsideUrl('javascript:alert(1)', app)).toBeNull();
+    expect(outsideUrl('blob:tauri://localhost/x', app)).toBeNull();
   });
 });

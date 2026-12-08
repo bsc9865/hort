@@ -6,6 +6,11 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Fixed
+
+- iPhone app: tapping a bookmark opens it in Safari again – links meant for a new tab did
+  nothing there, only a long press worked.
+
 ## [1.7.0] – 2026-12-08
 
 ### Added

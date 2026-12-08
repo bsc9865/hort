@@ -274,3 +274,49 @@ export function deviceName(agent = navigator.userAgent): string {
 export async function desktopNeedsServer(): Promise<boolean> {
   return isDesktop && !(await desktopInfo()).serverUrl;
 }
+
+/**
+ * The address a link or `window.open` should hand to the system browser instead of the app's
+ * own window: http(s) or mailto outside the app. The iPhone's web view ignores links meant for a
+ * new tab (`target="_blank"`), so the app opens them itself – there and on computers alike.
+ */
+export function outsideUrl(href: string, appOrigin: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(href, appOrigin);
+  } catch {
+    return null;
+  }
+  if (!['http:', 'https:', 'mailto:'].includes(url.protocol)) return null;
+  return url.origin === appOrigin ? null : url.href;
+}
+
+/** Sends new-tab links and `window.open` calls of the app to the system browser. */
+export function openLinksOutside(): void {
+  const origin = window.location.origin;
+  const open = (url: string) => {
+    desktop.openExternal(url).catch((error: unknown) => {
+      console.warn('Link could not be opened', error);
+    });
+  };
+  document.addEventListener(
+    'click',
+    (event) => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null;
+      if (!(anchor instanceof HTMLAnchorElement) || anchor.target !== '_blank') return;
+      const url = outsideUrl(anchor.href, origin);
+      if (url === null) return;
+      event.preventDefault();
+      open(url);
+    },
+    true,
+  );
+  const windowOpen = window.open.bind(window);
+  window.open = (target?: string | URL, name?: string, features?: string) => {
+    const url = target === undefined ? null : outsideUrl(String(target), origin);
+    if (url === null) return windowOpen(target, name, features);
+    open(url);
+    return null;
+  };
+}
