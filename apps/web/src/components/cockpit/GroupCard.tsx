@@ -2,8 +2,14 @@ import { useDroppable } from '@dnd-kit/core';
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import type { DashboardGroup, DashboardItem } from '@hort/shared';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { dashboardApi, dashboardKeys } from '../../api/dashboard.js';
+import { useMoveToCatalog } from '../../lib/use-catalog.js';
+import { MoreIcon } from '../icons.js';
+import { Menu, MENU_ITEM } from '../Menu.js';
+import { useToast } from '../Toast.js';
 import { displayItems } from '../../lib/cockpit-order.js';
 import { PALETTE_BG } from '../../lib/palette.js';
 import { FaviconTile } from '../FaviconTile.js';
@@ -29,6 +35,119 @@ interface GroupCardProps {
   filtering?: boolean;
   onAddLink: (group: DashboardGroup) => void;
   onEdit: (group: DashboardGroup) => void;
+  /** Edit the bookmark behind a link (its "…" menu). */
+  onEditLink: (item: DashboardItem) => void;
+  /** Move a link to another group (its "…" menu). */
+  onMoveLink: (item: DashboardItem, group: DashboardGroup) => void;
+}
+
+/**
+ * The "…" menu of one cockpit link: edit, move, catalog, remove – without the group dialog.
+ * Shown on hover and keyboard focus; always on touch screens.
+ */
+function LinkMenu({
+  item,
+  group,
+  title,
+  onEdit,
+  onMove,
+}: {
+  item: DashboardItem;
+  group: DashboardGroup;
+  title: string;
+  onEdit: () => void;
+  onMove: () => void;
+}) {
+  const { t } = useTranslation();
+  const toast = useToast();
+  const queryClient = useQueryClient();
+  const catalog = useMoveToCatalog();
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
+  const remove = useMutation({
+    mutationFn: () => dashboardApi.deleteItem(item.id),
+    onSuccess: async () => {
+      await invalidate();
+      toast(t('cockpit.linkRemovedKept'), {
+        action: {
+          label: t('bookmarks.undo'),
+          onClick: () => {
+            void dashboardApi
+              .createItem({ groupId: group.id, bookmarkId: item.bookmark.id })
+              .then(invalidate);
+          },
+        },
+      });
+    },
+  });
+  return (
+    // Pressing the menu must not start dragging the link (dnd-kit listens on the row); the
+    // handlers only stop that, the button inside is the interactive element.
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+    <span
+      className="shrink-0 opacity-0 group-focus-within/link:opacity-100 group-hover/link:opacity-100 has-[[aria-expanded=true]]:opacity-100 [@media(hover:none)]:opacity-100"
+      onMouseDown={(event) => {
+        event.stopPropagation();
+      }}
+      onTouchStart={(event) => {
+        event.stopPropagation();
+      }}
+    >
+      <Menu
+        label={t('cockpit.linkActions', { title })}
+        button={<MoreIcon />}
+        buttonClassName="flex size-9 items-center justify-center rounded-lg text-muted hover:bg-bg hover:text-fg"
+      >
+        {(close) => (
+          <>
+            <button
+              type="button"
+              role="menuitem"
+              className={MENU_ITEM}
+              onClick={() => {
+                close();
+                onEdit();
+              }}
+            >
+              {t('cockpit.editLink')}
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className={MENU_ITEM}
+              onClick={() => {
+                close();
+                onMove();
+              }}
+            >
+              {t('cockpit.moveLink')}
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className={MENU_ITEM}
+              onClick={() => {
+                close();
+                void catalog.moveToCatalog(item.bookmark.id);
+              }}
+            >
+              {t('catalog.toCatalog')}
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className={`${MENU_ITEM} text-danger`}
+              onClick={() => {
+                close();
+                remove.mutate();
+              }}
+            >
+              {t('cockpit.removeFromCockpit')}
+            </button>
+          </>
+        )}
+      </Menu>
+    </span>
+  );
 }
 
 /**
@@ -37,13 +156,18 @@ interface GroupCardProps {
  */
 function SortableLink({
   item,
-  groupId,
+  group,
   disabled,
+  onEditLink,
+  onMoveLink,
 }: {
   item: DashboardItem;
-  groupId: string;
+  group: DashboardGroup;
   disabled: boolean;
+  onEditLink: GroupCardProps['onEditLink'];
+  onMoveLink: GroupCardProps['onMoveLink'];
 }) {
+  const groupId = group.id;
   const { t } = useTranslation();
   const { bookmark } = item;
   const title = itemTitle(item);
@@ -64,7 +188,7 @@ function SortableLink({
       ref={setNodeRef}
       {...listeners}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={`touch-manipulation ${isDragging ? 'opacity-40' : ''}`}
+      className={`group/link flex touch-manipulation items-center gap-1 ${isDragging ? 'opacity-40' : ''}`}
     >
       <a
         href={bookmark.url}
@@ -73,7 +197,7 @@ function SortableLink({
         draggable={false}
         data-dashboard-link=""
         {...openTracking(bookmark.id)}
-        className="flex items-center gap-3 rounded-[0.625rem] px-1.5 py-2 hover:bg-bg"
+        className="flex min-w-0 flex-1 items-center gap-3 rounded-[0.625rem] px-1.5 py-2 hover:bg-bg"
       >
         <FaviconTile url={bookmark.url} faviconUrl={bookmark.faviconUrl} />
         <span className="min-w-0 flex-1">
@@ -88,11 +212,29 @@ function SortableLink({
         ) : null}
         <span className="sr-only"> {t('bookmarks.opensInNewTab')}</span>
       </a>
+      <LinkMenu
+        item={item}
+        group={group}
+        title={title}
+        onEdit={() => {
+          onEditLink(item);
+        }}
+        onMove={() => {
+          onMoveLink(item, group);
+        }}
+      />
     </li>
   );
 }
 
-export function GroupCard({ group, filtering = false, onAddLink, onEdit }: GroupCardProps) {
+export function GroupCard({
+  group,
+  filtering = false,
+  onAddLink,
+  onEdit,
+  onEditLink,
+  onMoveLink,
+}: GroupCardProps) {
   const { t, i18n } = useTranslation();
   const headingId = useId();
   const items = displayItems(group, i18n.language);
@@ -153,7 +295,14 @@ export function GroupCard({ group, filtering = false, onAddLink, onEdit }: Group
           {items.length > 0 ? (
             <ul className="flex flex-col gap-0.5">
               {items.map((item) => (
-                <SortableLink key={item.id} item={item} groupId={group.id} disabled={filtering} />
+                <SortableLink
+                  key={item.id}
+                  item={item}
+                  group={group}
+                  disabled={filtering}
+                  onEditLink={onEditLink}
+                  onMoveLink={onMoveLink}
+                />
               ))}
             </ul>
           ) : (

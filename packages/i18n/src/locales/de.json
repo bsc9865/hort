@@ -405,7 +405,19 @@
     "countGroups_one": "{{count}} Gruppe",
     "countGroups_other": "{{count}} Gruppen",
     "countLinks_one": "{{count}} Link",
-    "countLinks_other": "{{count}} Links"
+    "countLinks_other": "{{count}} Links",
+    "linkActions": "Aktionen für „{{title}}“",
+    "editLink": "Bearbeiten",
+    "moveLink": "In andere Gruppe verschieben …",
+    "removeFromCockpit": "Aus dem Cockpit entfernen",
+    "moveLinkTitle": "„{{title}}“ verschieben",
+    "moveTarget": "In die Gruppe",
+    "deleteGroup": "Gruppe löschen …",
+    "linkRemovedKept": "Aus dem Cockpit entfernt – das Lesezeichen bleibt in deiner Bibliothek.",
+    "linkField": "Adresse oder Name",
+    "linkFieldHint": "Füge eine Adresse ein – oder tippe einen Namen, um ein gespeichertes Lesezeichen zu wählen.",
+    "fromLibrary": "Aus deiner Bibliothek",
+    "noSaved": "Kein gespeichertes Lesezeichen passt. Füge eine Adresse ein, um ein neues anzulegen."
   },
   "export": {
     "markdownTitle": "Hort-Export",

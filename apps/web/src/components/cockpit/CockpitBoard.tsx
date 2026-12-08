@@ -14,7 +14,7 @@ import {
   type DragStartEvent,
 } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import type { DashboardGroup, DashboardTab } from '@hort/shared';
+import type { DashboardGroup, DashboardItem, DashboardTab } from '@hort/shared';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { filterGroups, matchCounts } from '../../lib/cockpit-filter.js';
@@ -108,6 +108,8 @@ interface CockpitBoardProps {
   onSelectTab: (tabId: string) => void;
   onAddLink: (group: DashboardGroup) => void;
   onEditGroup: (group: DashboardGroup) => void;
+  onEditLink: (item: DashboardItem) => void;
+  onMoveLink: (item: DashboardItem, group: DashboardGroup) => void;
   emptyTabText: string;
   /** Folded quick filter words; empty shows everything. */
   filter?: string[];
@@ -121,6 +123,8 @@ export function CockpitBoard({
   onSelectTab,
   onAddLink,
   onEditGroup,
+  onEditLink,
+  onMoveLink,
   emptyTabText,
   filter = [],
   noMatches = null,
@@ -257,6 +261,8 @@ export function CockpitBoard({
                       filtering={filtering}
                       onAddLink={onAddLink}
                       onEdit={onEditGroup}
+                      onEditLink={onEditLink}
+                      onMoveLink={onMoveLink}
                     />
                   ))}
                 </SortableContext>

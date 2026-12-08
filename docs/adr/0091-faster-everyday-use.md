@@ -84,5 +84,11 @@ group stay visible; description, note, reminder, page watching and library/catal
 bookmark that uses one of them opens the section. The description from the preview is still
 saved when the section stays closed.
 
-Left for a separate decision: editing single cockpit links, a welcome screen for new accounts
-and picking saved bookmarks in "Add link".
+**Cockpit links** (decided afterwards): every link has its own "…" menu (Edit, Move to another
+group…, Move to catalog, Remove from the cockpit with Undo), next to the link rather than inside
+it, so the link stays one plain anchor; pressing the menu does not start a drag. "Add link"
+takes an address or a name: a name searches the library (`GET /bookmarks?q=`) and offers up to
+six saved bookmarks; Enter takes the first. The group dialog's delete button says "Delete
+group…".
+
+Left for a separate decision: a welcome screen for new accounts.

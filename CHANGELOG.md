@@ -8,6 +8,9 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ### Added
 
+- Every cockpit link has a **…** menu: edit, move to another group, move to the catalog and
+  remove from the cockpit (with Undo) – no detour through the group dialog.
+- **Add link** in the cockpit finds saved bookmarks by name (**From your library**).
 - Desktop and iPhone app: **several servers**, e.g. work and home (#1). Add them under
   **Settings → Apps & devices**, switch from the header, the command palette, the tray menu or
   the sign-in page. Each server keeps its own sign-in, cached data and waiting offline changes;
@@ -22,6 +25,7 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ### Changed
 
+- The group dialog says **Delete group…**, so it cannot be mistaken for removing a link.
 - The add and edit dialog is half as long: description, note, reminder, page watching and
   library or catalog are under **More options** (remembered; opened for bookmarks that use
   them). Hints for tags and collections speak of tapping on phones.

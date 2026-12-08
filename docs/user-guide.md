@@ -130,7 +130,8 @@ library bookmarks, not copies: change a title in one place and it changes everyw
 
 - **New tab** – name, color and 1 to 6 columns.
 - **New group** inside a tab – name, color and column.
-- **Add link** in a group – paste an address or pick one already saved.
+- **Add link** in a group – paste an address, or type a name and pick a bookmark you already
+  saved (**From your library**; <kbd>Enter</kbd> takes the first).
 - Starting from an import? **Create from collections** (in the empty cockpit, after an import
   under **Build your cockpit from them**, or <kbd>Ctrl</kbd>+<kbd>K</kbd> → "Create cockpit from
   collections") turns your bookmarks into links. Choose the layout: **One tab, each collection a
@@ -143,8 +144,11 @@ library bookmarks, not copies: change a title in one place and it changes everyw
 
 - **Drag and drop** links within and between groups, groups between columns, and tabs in the
   tab bar. Drop a link on another tab to move it there.
+- Each link has a **…** menu (on hover or keyboard focus; always on touch screens): **Edit**,
+  **Move to another group…**, **Move to catalog** and **Remove from the cockpit** (with Undo;
+  the bookmark stays in your library).
 - Without a mouse: each link, group and tab has **Move** controls (up/down, other group,
-  position) in its edit dialog.
+  position) in its edit dialog; the group dialog deletes the group with **Delete group…**.
 - **Order of links** per group: manual or alphabetical.
 - Colors for tabs, groups and single links.
 

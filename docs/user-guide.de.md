@@ -134,8 +134,8 @@ den Titel, ändert er sich überall.
 
 - **Neuer Tab** – Name, Farbe und 1 bis 6 Spalten.
 - **Neue Gruppe** in einem Tab – Name, Farbe und Spalte.
-- **Link hinzufügen** in einer Gruppe – Adresse einfügen oder ein schon gespeichertes
-  Lesezeichen wählen.
+- **Link hinzufügen** in einer Gruppe – Adresse einfügen, oder einen Namen tippen und ein schon
+  gespeichertes Lesezeichen wählen (**Aus deiner Bibliothek**; <kbd>Enter</kbd> nimmt das erste).
 - Frisch importiert? **Aus Sammlungen übernehmen** (im leeren Cockpit, nach einem Import unter
   **Cockpit daraus erstellen** oder <kbd>Strg</kbd>+<kbd>K</kbd> → „Cockpit aus Sammlungen
   erstellen“) macht aus deinen Lesezeichen Links. Wähle den Aufbau: **Ein Tab, jede Sammlung eine
@@ -148,8 +148,11 @@ den Titel, ändert er sich überall.
 
 - **Ziehen und Ablegen**: Links innerhalb und zwischen Gruppen, Gruppen zwischen Spalten, Tabs
   in der Tab-Leiste. Ein Link, den du auf einen anderen Tab ziehst, landet dort.
+- Jeder Link hat ein **…**-Menü (beim Darüberfahren oder mit Tastaturfokus; auf Touchscreens
+  immer): **Bearbeiten**, **In andere Gruppe verschieben …**, **In den Katalog** und **Aus dem
+  Cockpit entfernen** (mit Rückgängig; das Lesezeichen bleibt in deiner Bibliothek).
 - Ohne Maus: Jeder Link, jede Gruppe und jeder Tab hat im Bearbeiten-Dialog **Verschieben**
-  (hoch/runter, andere Gruppe, Position).
+  (hoch/runter, andere Gruppe, Position); der Gruppen-Dialog löscht die Gruppe mit **Gruppe löschen …**.
 - **Reihenfolge der Links** je Gruppe: manuell oder alphabetisch.
 - Farben für Tabs, Gruppen und einzelne Links.
 

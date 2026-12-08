@@ -405,7 +405,19 @@
     "countGroups_one": "{{count}} group",
     "countGroups_other": "{{count}} groups",
     "countLinks_one": "{{count}} link",
-    "countLinks_other": "{{count}} links"
+    "countLinks_other": "{{count}} links",
+    "linkActions": "Actions for “{{title}}”",
+    "editLink": "Edit",
+    "moveLink": "Move to another group…",
+    "removeFromCockpit": "Remove from the cockpit",
+    "moveLinkTitle": "Move “{{title}}”",
+    "moveTarget": "To the group",
+    "deleteGroup": "Delete group…",
+    "linkRemovedKept": "Removed from the cockpit – the bookmark stays in your library.",
+    "linkField": "Address or name",
+    "linkFieldHint": "Paste an address – or type a name to pick a saved bookmark.",
+    "fromLibrary": "From your library",
+    "noSaved": "No saved bookmark matches. Paste an address to add a new one."
   },
   "export": {
     "markdownTitle": "Hort export",

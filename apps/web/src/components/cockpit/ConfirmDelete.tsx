@@ -7,10 +7,12 @@ interface ConfirmDeleteProps {
   question: string;
   onConfirm: () => void;
   pending?: boolean;
+  /** Text of the first button; "Delete…" by default. */
+  label?: string;
 }
 
 /** Two-step delete for destructive actions without undo. */
-export function ConfirmDelete({ question, onConfirm, pending = false }: ConfirmDeleteProps) {
+export function ConfirmDelete({ question, onConfirm, pending = false, label }: ConfirmDeleteProps) {
   const { t } = useTranslation();
   const [asking, setAsking] = useState(false);
   if (!asking) {
@@ -22,7 +24,7 @@ export function ConfirmDelete({ question, onConfirm, pending = false }: ConfirmD
           setAsking(true);
         }}
       >
-        {t('cockpit.delete')}
+        {label ?? t('cockpit.delete')}
       </Button>
     );
   }

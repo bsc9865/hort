@@ -13,6 +13,8 @@ import { ErrorAlert } from '../ErrorAlert.js';
 import { ShareManager } from '../ShareManager.js';
 import { useToast } from '../Toast.js';
 import { AddLinkForm } from './AddLinkForm.js';
+import { EditLinkBookmark } from './EditLinkBookmark.js';
+import { MoveLinkForm } from './MoveLinkForm.js';
 import { CockpitAside } from './CockpitAside.js';
 import { CockpitGreeting } from './CockpitGreeting.js';
 import { CockpitBoard } from './CockpitBoard.js';
@@ -26,6 +28,8 @@ type DialogState =
   | { kind: 'group-new'; tabId: string }
   | { kind: 'group-edit'; groupId: string }
   | { kind: 'link-add'; groupId: string }
+  | { kind: 'link-edit'; bookmarkId: string }
+  | { kind: 'link-move'; itemId: string; groupId: string; title: string }
   | { kind: 'from-collections' }
   | { kind: 'tab-share'; tabId: string }
   | null;
@@ -117,6 +121,10 @@ export function Cockpit({
         return t('cockpit.groupDialogEdit');
       case 'link-add':
         return t('cockpit.addLinkTitle', { group: findGroup(dialog.groupId)?.name ?? '' });
+      case 'link-edit':
+        return t('bookmarks.editTitle');
+      case 'link-move':
+        return t('cockpit.moveLinkTitle', { title: dialog.title });
       case 'from-collections':
         return t('cockpit.fromCollectionsTitle');
       case 'tab-share':
@@ -209,6 +217,27 @@ export function Cockpit({
               close();
               toast(t('cockpit.linkAdded'));
             }}
+          />
+        );
+      case 'link-edit':
+        return (
+          <EditLinkBookmark
+            bookmarkId={dialog.bookmarkId}
+            onCancel={close}
+            onSaved={() => {
+              close();
+              toast(t('bookmarks.saved'));
+            }}
+          />
+        );
+      case 'link-move':
+        return (
+          <MoveLinkForm
+            tabs={tabs}
+            itemId={dialog.itemId}
+            groupId={dialog.groupId}
+            onCancel={close}
+            onDone={close}
           />
         );
       case 'from-collections':
@@ -357,6 +386,17 @@ export function Cockpit({
               }}
               onEditGroup={(g) => {
                 setDialog({ kind: 'group-edit', groupId: g.id });
+              }}
+              onEditLink={(item) => {
+                setDialog({ kind: 'link-edit', bookmarkId: item.bookmark.id });
+              }}
+              onMoveLink={(item, g) => {
+                setDialog({
+                  kind: 'link-move',
+                  itemId: item.id,
+                  groupId: g.id,
+                  title: item.bookmark.title || item.bookmark.url,
+                });
               }}
             />
           ) : (

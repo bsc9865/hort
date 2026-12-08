@@ -92,7 +92,7 @@ test('create tabs, groups and links', async ({ page }) => {
   await expect(group).toContainText('No links yet.');
   await group.getByRole('button', { name: 'Add link to Daily' }).click();
   const dialog = page.getByRole('dialog', { name: 'Add link to Daily' });
-  await dialog.getByLabel('Address (URL)').fill(`${FIXTURE_ORIGIN}/recipe?cockpit=1`);
+  await dialog.getByLabel('Address or name').fill(`${FIXTURE_ORIGIN}/recipe?cockpit=1`);
   await expect(dialog.getByLabel('Title')).toHaveValue('Pancake Recipe');
   await dialog.getByRole('button', { name: 'Add link' }).click();
   await expect(dialog).toBeHidden();
@@ -113,7 +113,7 @@ test('edit a group: color, link color and removing a link', async ({ page }) => 
   const group = page.getByRole('region', { name: 'Tools' });
   await group.getByRole('button', { name: 'Add link to Tools' }).click();
   const add = page.getByRole('dialog', { name: 'Add link to Tools' });
-  await add.getByLabel('Address (URL)').fill(`${FIXTURE_ORIGIN}/article?cockpit=edit`);
+  await add.getByLabel('Address or name').fill(`${FIXTURE_ORIGIN}/article?cockpit=edit`);
   await add.getByLabel('Title').fill('Tool Link');
   await add.getByRole('button', { name: 'Add link' }).click();
   await expect(group.getByRole('link', { name: /Tool Link/ })).toBeVisible();
@@ -224,4 +224,48 @@ test('simple folders become one tab with a group each', async ({ page }) => {
   await page.getByRole('tab', { name: `Flat ${stamp}` }).click();
   await expect(page.getByRole('region', { name: `Flat News ${stamp}` })).toBeVisible();
   await expect(page.getByRole('region', { name: `Flat Shop ${stamp}` })).toBeVisible();
+});
+
+test('a link has its own menu, and saved bookmarks can be added by name', async ({ page }) => {
+  await page.request.post('/api/bookmarks', {
+    data: { url: `${FIXTURE_ORIGIN}/article?cockpit=menu`, title: 'Menu Article' },
+  });
+  await newTab(page, 'E2E Menu');
+  await newGroup(page, 'Reading');
+  await newGroup(page, 'Later', '2');
+  const reading = page.getByRole('region', { name: 'Reading' });
+  const later = page.getByRole('region', { name: 'Later' });
+
+  // Typing a name offers saved bookmarks; Enter takes the best match.
+  await reading.getByRole('button', { name: 'Add link to Reading' }).click();
+  const add = page.getByRole('dialog', { name: 'Add link to Reading' });
+  await add.getByLabel('Address or name').fill('Menu Artic');
+  const saved = add.getByRole('region', { name: 'From your library' });
+  await expect(saved.getByRole('button', { name: /Menu Article/ })).toBeVisible();
+  await expectNoA11yViolations(page);
+  await add.getByLabel('Address or name').press('Enter');
+  await expect(add).toBeHidden();
+  await expect(reading.getByRole('link', { name: /Menu Article/ })).toBeVisible();
+
+  // The link's menu moves it without the group dialog …
+  await reading.getByRole('button', { name: 'Actions for “Menu Article”' }).click();
+  await page.getByRole('menuitem', { name: 'Move to another group…' }).click();
+  const move = page.getByRole('dialog', { name: 'Move “Menu Article”' });
+  await move.getByLabel('To the group').selectOption({ label: 'Later' });
+  await move.getByRole('button', { name: 'Move' }).click();
+  await expect(later.getByRole('link', { name: /Menu Article/ })).toBeVisible();
+
+  // … and removes it from the cockpit, with Undo; the bookmark stays in the library.
+  await later.getByRole('button', { name: 'Actions for “Menu Article”' }).click();
+  await page.getByRole('menuitem', { name: 'Remove from the cockpit' }).click();
+  await expect(later.getByRole('link', { name: /Menu Article/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(later.getByRole('link', { name: /Menu Article/ })).toBeVisible();
+
+  await later.getByRole('button', { name: 'Actions for “Menu Article”' }).click();
+  await page.getByRole('menuitem', { name: 'Edit' }).click();
+  const edit = page.getByRole('dialog', { name: 'Edit bookmark' });
+  await edit.getByLabel('Title').fill('Menu Article (edited)');
+  await edit.getByRole('button', { name: 'Save changes' }).click();
+  await expect(later.getByRole('link', { name: /Menu Article \(edited\)/ })).toBeVisible();
 });

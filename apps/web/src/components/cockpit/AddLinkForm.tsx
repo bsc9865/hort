@@ -1,13 +1,16 @@
+import type { Bookmark } from '@hort/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { api, unwrap } from '../../api/client.js';
 import { bookmarkKeys, previewLink } from '../../api/bookmarks.js';
 import { dashboardApi, dashboardKeys } from '../../api/dashboard.js';
 import { focusField } from '../../lib/form.js';
-import { toHttpUrl } from '../../lib/url.js';
+import { hostname, toHttpUrl } from '../../lib/url.js';
 import { useDebounced } from '../../lib/use-debounced.js';
 import { Button } from '../Button.js';
 import { ErrorAlert } from '../ErrorAlert.js';
+import { FaviconTile } from '../FaviconTile.js';
 import { TextField } from '../TextField.js';
 import { DIALOG_ACTIONS } from '../Dialog.js';
 
@@ -17,7 +20,12 @@ interface AddLinkFormProps {
   onCancel: () => void;
 }
 
-/** Adds a link to a cockpit group; an already saved bookmark with that address is reused. */
+const SUGGESTIONS = 6;
+
+/**
+ * Adds a link to a cockpit group: paste an address (an already saved bookmark with it is
+ * reused), or type a name and pick a saved bookmark from the library.
+ */
 export function AddLinkForm({ groupId, onSaved, onCancel }: AddLinkFormProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -25,7 +33,22 @@ export function AddLinkForm({ groupId, onSaved, onCancel }: AddLinkFormProps) {
   const [titleInput, setTitleInput] = useState<string | null>(null);
   const [urlError, setUrlError] = useState<string>();
 
-  const target = toHttpUrl(useDebounced(url, 400));
+  const debounced = useDebounced(url, 400);
+  const target = toHttpUrl(debounced);
+  // Not an address: look for saved bookmarks by name instead.
+  const words = target === null ? debounced.trim() : '';
+  const saved = useQuery({
+    queryKey: ['add-link-search', words],
+    queryFn: async ({ signal }): Promise<Bookmark[]> =>
+      (
+        await unwrap(
+          api.GET('/bookmarks', { params: { query: { q: words, limit: SUGGESTIONS } }, signal }),
+        )
+      ).items,
+    enabled: words.length >= 2,
+    placeholderData: (previous) => previous,
+  });
+  const suggestions = words.length >= 2 ? (saved.data ?? []) : [];
   const preview = useQuery({
     queryKey: ['link-preview', target],
     queryFn: ({ signal }) => previewLink(target ?? '', signal),
@@ -48,9 +71,27 @@ export function AddLinkForm({ groupId, onSaved, onCancel }: AddLinkFormProps) {
     },
   });
 
+  const addSaved = useMutation({
+    mutationFn: (bookmark: Bookmark) =>
+      dashboardApi.createItem({ groupId, bookmarkId: bookmark.id }),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
+        queryClient.invalidateQueries({ queryKey: bookmarkKeys.all }),
+      ]);
+      onSaved();
+    },
+  });
+
   function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const valid = toHttpUrl(url);
+    // Enter on a name takes the best saved match.
+    const first = suggestions[0];
+    if (!valid && first && words === url.trim()) {
+      addSaved.mutate(first);
+      return;
+    }
     setUrlError(valid ? undefined : t('validation.urlInvalid'));
     if (valid) save.mutate(valid);
     else focusField(event.currentTarget, 'url');
@@ -70,24 +111,58 @@ export function AddLinkForm({ groupId, onSaved, onCancel }: AddLinkFormProps) {
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
-      <ErrorAlert error={save.error} />
+      <ErrorAlert error={save.error ?? addSaved.error} />
       <TextField
-        label={t('bookmarks.url')}
+        label={t('cockpit.linkField')}
         name="url"
-        type="url"
-        inputMode="url"
+        type="text"
+        autoComplete="off"
+        autoCapitalize="none"
+        spellCheck={false}
         required
         value={url}
         error={urlError}
-        hint={t('bookmarks.urlHint')}
+        hint={t('cockpit.linkFieldHint')}
         onChange={(event) => {
           setUrl(event.target.value);
           setUrlError(undefined);
         }}
       />
       <div role="status" className="min-h-5 text-sm text-muted">
-        {statusText}
+        {words.length >= 2 && saved.isSuccess && suggestions.length === 0
+          ? t('cockpit.noSaved')
+          : statusText}
       </div>
+      {suggestions.length > 0 ? (
+        <section aria-label={t('cockpit.fromLibrary')} className="flex flex-col gap-1">
+          <h3 className="text-sm font-medium">{t('cockpit.fromLibrary')}</h3>
+          <ul className="flex flex-col gap-0.5">
+            {suggestions.map((bookmark) => {
+              const name = bookmark.title || hostname(bookmark.url);
+              return (
+                <li key={bookmark.id}>
+                  <button
+                    type="button"
+                    disabled={addSaved.isPending}
+                    onClick={() => {
+                      addSaved.mutate(bookmark);
+                    }}
+                    className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-surface-muted"
+                  >
+                    <FaviconTile url={bookmark.url} faviconUrl={bookmark.faviconUrl} size="sm" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium">{name}</span>
+                      <span className="block truncate text-xs text-muted">
+                        {hostname(bookmark.url)}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
       <TextField
         label={t('bookmarks.title')}
         name="title"

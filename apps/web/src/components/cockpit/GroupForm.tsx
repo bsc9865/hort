@@ -360,6 +360,7 @@ export function GroupForm({ tabs, tabId, group, onSaved, onDeleted, onCancel }: 
 
       {group ? (
         <ConfirmDelete
+          label={t('cockpit.deleteGroup')}
           question={t('cockpit.deleteGroupConfirm')}
           pending={remove.isPending}
           onConfirm={() => {
