@@ -13,7 +13,7 @@ not changed on the way.
 ## Windows
 
 The Windows packages are **not signed yet**: an application for free open-source signing with
-the SignPath Foundation was declined in December 2026 (the project was too new). Windows
+the SignPath Foundation was declined in December 2026. Windows
 SmartScreen therefore warns on the first start; choose **More info → Run anyway**. The download
 can be checked against the release on GitHub, and the app's own updates are signed with the
 minisign key above.
