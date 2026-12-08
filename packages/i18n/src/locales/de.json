@@ -675,7 +675,10 @@
     "trashBookmarks": "Lesezeichen auch löschen – sie kommen in den Papierkorb und lassen sich von dort wiederherstellen.",
     "bookmarksTrashed_one": "{{count}} Lesezeichen liegt jetzt im Papierkorb.",
     "bookmarksTrashed_other": "{{count}} Lesezeichen liegen jetzt im Papierkorb.",
-    "pickerHintTouch": "Teil eines Sammlungsnamens eingeben und einen Vorschlag antippen."
+    "pickerHintTouch": "Teil eines Sammlungsnamens eingeben und einen Vorschlag antippen.",
+    "icon": "Symbol",
+    "iconNone": "Keins",
+    "iconCustom": "Oder ein anderes Emoji:"
   },
   "filters": {
     "label": "Filter",

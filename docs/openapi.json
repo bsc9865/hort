@@ -3383,6 +3383,12 @@
               null
             ]
           },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "bookmarkCount": {
             "type": "integer",
             "minimum": 0
@@ -3401,6 +3407,7 @@
           "path",
           "memberCount",
           "color",
+          "icon",
           "bookmarkCount",
           "smartQuery"
         ]
@@ -3442,6 +3449,13 @@
               "pink",
               null
             ]
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 16
           },
           "smartQuery": {
             "type": "string",
@@ -3485,6 +3499,13 @@
               "pink",
               null
             ]
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 16
           },
           "smartQuery": {
             "type": "string",

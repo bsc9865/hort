@@ -18,7 +18,11 @@ export function RouteAnnouncer() {
       const focusedAtNavigation = document.activeElement;
       // Wait for the new route to render its heading.
       requestAnimationFrame(() => {
-        const heading = document.querySelector('#main h1')?.textContent.trim();
+        const h1 = document.querySelector('#main h1');
+        // Decorations (e.g. a collection's emoji) are aria-hidden: not part of the title.
+        const copy = h1?.cloneNode(true) as HTMLElement | undefined;
+        for (const hidden of copy?.querySelectorAll('[aria-hidden="true"]') ?? []) hidden.remove();
+        const heading = copy?.textContent.trim();
         const title = heading ? `${heading} – ${t('app.name')}` : t('app.name');
         document.title = title;
         if (moveFocus) {

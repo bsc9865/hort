@@ -20,6 +20,7 @@ import { validateRequired } from '../lib/validation.js';
 import { Button } from './Button.js';
 import { ConfirmDelete } from './cockpit/ConfirmDelete.js';
 import { DeleteCollection } from './DeleteCollection.js';
+import { IconPicker } from './IconPicker.js';
 import { CollectionMembers } from './CollectionMembers.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { TextField } from './TextField.js';
@@ -59,6 +60,7 @@ export function CollectionForm({
   const [name, setName] = useState(collection?.name ?? '');
   const [parentId, setParentId] = useState<string | null>(collection?.parentId ?? initialParent);
   const [color, setColor] = useState<DashboardColor | null>(collection?.color ?? null);
+  const [icon, setIcon] = useState<string | null>(collection?.icon ?? null);
   const [nameError, setNameError] = useState<string>();
   const initialSearch = collection ? collection.smartQuery : (initialQuery ?? null);
   const smart = initialSearch !== null;
@@ -87,6 +89,7 @@ export function CollectionForm({
         name: name.trim(),
         parentId,
         color,
+        icon,
         ...(smart ? { smartQuery: search.trim() } : {}),
       };
       return collection
@@ -192,6 +195,7 @@ export function CollectionForm({
           ))}
         </select>
       </div>
+      <IconPicker value={icon} onChange={setIcon} />
       {collection && !smart ? (
         <CollectionMembers collectionId={collection.id} name={collection.name} />
       ) : null}

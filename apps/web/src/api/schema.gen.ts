@@ -10549,6 +10549,7 @@ export interface components {
             memberCount: number;
             /** @enum {string|null} */
             color: "slate" | "red" | "orange" | "amber" | "green" | "teal" | "blue" | "indigo" | "purple" | "pink" | null;
+            icon: string | null;
             bookmarkCount: number;
             smartQuery: string | null;
         };
@@ -10562,6 +10563,7 @@ export interface components {
             parentId?: string | null;
             /** @enum {string|null} */
             color?: "slate" | "red" | "orange" | "amber" | "green" | "teal" | "blue" | "indigo" | "purple" | "pink" | null;
+            icon?: string | null;
             smartQuery?: string;
         };
         UpdateCollectionRequest: {
@@ -10569,6 +10571,7 @@ export interface components {
             parentId?: string | null;
             /** @enum {string|null} */
             color?: "slate" | "red" | "orange" | "amber" | "green" | "teal" | "blue" | "indigo" | "purple" | "pink" | null;
+            icon?: string | null;
             smartQuery?: string;
         };
         DeleteCollectionResponse: {

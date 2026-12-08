@@ -7,6 +7,23 @@ export const COLLECTIONS_PER_BOOKMARK_MAX = 100;
 
 const collectionNameSchema = z.string().trim().min(1).max(COLLECTION_NAME_MAX);
 
+/** An emoji as a collection's symbol (one grapheme, e.g. "📚" or "👩‍💻"). */
+export const COLLECTION_ICON_MAX = 16;
+const PICTOGRAPHIC = /\p{Extended_Pictographic}/u;
+/** True for a stored icon that is an emoji (older or imported values may be words). */
+const graphemes = (value: string) =>
+  [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(value)].length;
+export const isCollectionIcon = (value: string | null | undefined): value is string =>
+  typeof value === 'string' &&
+  value.length <= COLLECTION_ICON_MAX &&
+  PICTOGRAPHIC.test(value) &&
+  graphemes(value) === 1;
+export const collectionIconSchema = z
+  .string()
+  .trim()
+  .max(COLLECTION_ICON_MAX)
+  .refine((value) => isCollectionIcon(value), { error: 'One emoji is expected' });
+
 /** Longest saved search of a smart list (same as the library's search box). */
 export const SMART_QUERY_MAX = 1000;
 /** A saved search in the search language (docs/search.md); it must contain something. */
@@ -22,6 +39,8 @@ export const collectionSummarySchema = z
     /** People this collection is shared with (ADR 0043); 0 when not shared. */
     memberCount: z.number().int().min(0),
     color: dashboardColorSchema.nullable(),
+    /** An emoji shown before the name; null for none. */
+    icon: z.string().nullable(),
     /** Bookmarks directly in this collection (trash excluded); for smart lists: the matches. */
     bookmarkCount: z.number().int().nonnegative(),
     /**
@@ -48,6 +67,7 @@ export const createCollectionRequestSchema = z
     /** Omitted or null: top level. */
     parentId: z.string().nullable().optional(),
     color: dashboardColorSchema.nullable().optional(),
+    icon: collectionIconSchema.nullable().optional(),
     /** Makes it a smart list showing the results of this search (cannot be changed later). */
     smartQuery: smartQuerySchema.optional(),
   })
@@ -60,6 +80,7 @@ export const updateCollectionRequestSchema = z
     /** Moves the collection (with its sub-collections); null = top level. */
     parentId: z.string().nullable(),
     color: dashboardColorSchema.nullable(),
+    icon: collectionIconSchema.nullable(),
     /** Changes the saved search; only for smart lists. */
     smartQuery: smartQuerySchema,
   })

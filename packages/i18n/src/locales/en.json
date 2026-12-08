@@ -675,7 +675,10 @@
     "trashBookmarks": "Delete the bookmarks too – they go to the trash, where you can restore them.",
     "bookmarksTrashed_one": "{{count}} bookmark moved to the trash.",
     "bookmarksTrashed_other": "{{count}} bookmarks moved to the trash.",
-    "pickerHintTouch": "Type part of a collection name and tap a suggestion."
+    "pickerHintTouch": "Type part of a collection name and tap a suggestion.",
+    "icon": "Symbol",
+    "iconNone": "None",
+    "iconCustom": "Or another emoji:"
   },
   "filters": {
     "label": "Filters",

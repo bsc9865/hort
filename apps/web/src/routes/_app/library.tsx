@@ -175,6 +175,11 @@ function LibraryPage() {
       ) : (
         <div className="flex min-w-0 flex-col gap-4">
           <h1 className="text-3xl md:text-[1.875rem]">
+            {!searching && current?.icon ? (
+              <span aria-hidden="true" className="me-2">
+                {current.icon}
+              </span>
+            ) : null}
             {searching ? t('search.resultsTitle') : current ? current.path : viewTitle}
           </h1>
           {searching ? (

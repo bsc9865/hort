@@ -219,8 +219,8 @@ Link-Prüfung und Markierungen.
 ### Sammlungen
 
 Sammlungen sind Ordner, die sich verschachteln lassen – und anders als Ordner kann ein
-Lesezeichen in mehreren davon liegen. Leg sie in der Seitenleiste an, gib ihnen Symbol und
-Farbe und zieh Lesezeichen hinein. **Intelligente Listen** sind Sammlungen, die durch eine Suche
+Lesezeichen in mehreren davon liegen. Leg sie in der Seitenleiste an, gib ihnen ein **Symbol** (eines der vorgeschlagenen
+Emojis oder ein beliebiges anderes) und eine Farbe und zieh Lesezeichen hinein. **Intelligente Listen** sind Sammlungen, die durch eine Suche
 festgelegt sind (z. B. `tag:rezept is:unread`) und sich selbst füllen.
 
 **Sammlung löschen** (über der Liste, wenn eine Sammlung gewählt ist) löscht sie mit allen

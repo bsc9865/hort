@@ -6,6 +6,11 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Added
+
+- Collections can have a **symbol**: one of the suggested emoji or any other, shown in the
+  sidebar and above the list. The API takes `icon`.
+
 ## [1.8.1] – 2026-12-08
 
 ### Changed

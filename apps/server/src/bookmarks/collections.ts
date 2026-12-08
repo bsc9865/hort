@@ -15,6 +15,7 @@ export interface CollectionNode {
   parentId: string | null;
   name: string;
   color: string | null;
+  icon: string | null;
   sortOrder: number;
   /** Saved search of a smart list (ADR 0044), null for normal collections. */
   smartQuery: string | null;
@@ -28,6 +29,7 @@ export function loadCollectionTree(db: DbExecutor, userId: string) {
       parentId: collections.parentId,
       name: collections.name,
       color: collections.color,
+      icon: collections.icon,
       sortOrder: collections.sortOrder,
       smartQuery: collections.smartQuery,
     })

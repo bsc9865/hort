@@ -209,8 +209,8 @@ also shows its cockpit places, archive state, link check result and highlights.
 ### Collections
 
 Collections are folders that can be nested and – unlike folders – a bookmark can be in several
-of them. Create them in the sidebar, give them an icon and a color, and drag bookmarks onto
-them. **Smart lists** are collections defined by a search (e.g. `tag:recipe is:unread`) and
+of them. Create them in the sidebar, give them a **Symbol** (one of the suggested emoji or any other)
+and a color, and drag bookmarks onto them. **Smart lists** are collections defined by a search (e.g. `tag:recipe is:unread`) and
 fill themselves.
 
 **Delete collection** (above the list when a collection is selected) deletes it with all its

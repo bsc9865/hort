@@ -16,6 +16,7 @@ import {
   createCollectionRequestSchema,
   dashboardColorSchema,
   deleteCollectionQuerySchema,
+  isCollectionIcon,
   deleteCollectionResponseSchema,
   updateCollectionRequestSchema,
   type CollectionSummary,
@@ -150,6 +151,7 @@ export function listing(db: Db, userId: string) {
       name: node.name,
       path: node.path,
       color: colorOf(node.color),
+      icon: isCollectionIcon(node.icon) ? node.icon : null,
       bookmarkCount:
         node.smartQuery === null
           ? (countById.get(node.id) ?? 0)
@@ -196,6 +198,7 @@ export function collectionRoutes() {
           parentId,
           name: body.name,
           color: body.color ?? null,
+          icon: body.icon ?? null,
           sortOrder,
           isSmart: body.smartQuery !== undefined,
           smartQuery: body.smartQuery ?? null,

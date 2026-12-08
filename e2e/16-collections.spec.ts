@@ -82,9 +82,13 @@ test('create nested collections, assign a bookmark, browse, rename and delete', 
   await page.getByRole('button', { name: 'Edit collection' }).click();
   dialog = page.getByRole('dialog', { name: 'Edit collection' });
   await dialog.getByLabel('Name').fill('Aerials');
+  // A symbol from the choice; it shows before the name in the tree.
+  await dialog.getByText('📻', { exact: true }).click();
+  await expect(dialog.getByLabel('📻')).toBeChecked();
   await dialog.getByLabel('Inside').selectOption({ label: '(top level)' });
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('heading', { name: 'Aerials', level: 1 })).toBeVisible();
+  await expect(tree(page).getByRole('link', { name: /^Aerials/ })).toContainText('📻');
 
   // Delete: the bookmark stays in the library.
   await page.getByRole('button', { name: 'Edit collection' }).click();

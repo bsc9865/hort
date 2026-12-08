@@ -212,6 +212,7 @@ export function draftCollection(
     path: parent ? `${parent.path} / ${name}` : name,
     memberCount: 0,
     color: (body.color as CollectionSummary['color'] | undefined) ?? null,
+    icon: typeof body.icon === 'string' ? body.icon : null,
     bookmarkCount: 0,
     smartQuery: typeof body.smartQuery === 'string' ? body.smartQuery : null,
   };

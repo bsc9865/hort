@@ -73,6 +73,20 @@ describe('collections', () => {
     expect(await paths()).toEqual(['A', 'Bee']);
   });
 
+  it('keeps an emoji as the symbol and rejects anything else', async () => {
+    const { client, create } = await signedIn();
+    const a = await create('A');
+    const patch = (body: unknown) => client.patch(`/api/collections/${a.id}`, body);
+    const set = collectionSummarySchema.parse(await (await patch({ icon: '📚' })).json());
+    expect(set.icon).toBe('📚');
+    expect((await patch({ icon: 'books' })).status).toBe(400);
+    expect((await patch({ icon: '📚📚📚📚📚📚📚📚📚' })).status).toBe(400);
+    const cleared = collectionSummarySchema.parse(await (await patch({ icon: null })).json());
+    expect(cleared.icon).toBeNull();
+    const created = await client.post('/api/collections', { name: 'B', icon: '👩‍💻' });
+    expect(collectionSummarySchema.parse(await created.json()).icon).toBe('👩‍💻');
+  });
+
   it('deletes a collection with its sub-collections but keeps the bookmarks', async () => {
     const { client, create, save, paths } = await signedIn();
     const a = await create('A');

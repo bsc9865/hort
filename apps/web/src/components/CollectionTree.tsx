@@ -109,6 +109,11 @@ export function CollectionTree({ collections, selectedId, view }: CollectionTree
                     ⌕
                   </span>
                 ) : null}
+                {c.icon ? (
+                  <span aria-hidden="true" className="shrink-0 text-base leading-none">
+                    {c.icon}
+                  </span>
+                ) : null}
                 <span className="truncate">{c.name}</span>
                 {c.smartQuery !== null ? (
                   <span className="sr-only">{t('smartLists.badge')}</span>
