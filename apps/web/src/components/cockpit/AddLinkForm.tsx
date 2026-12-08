@@ -3,6 +3,7 @@ import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { bookmarkKeys, previewLink } from '../../api/bookmarks.js';
 import { dashboardApi, dashboardKeys } from '../../api/dashboard.js';
+import { focusField } from '../../lib/form.js';
 import { toHttpUrl } from '../../lib/url.js';
 import { useDebounced } from '../../lib/use-debounced.js';
 import { Button } from '../Button.js';
@@ -52,6 +53,7 @@ export function AddLinkForm({ groupId, onSaved, onCancel }: AddLinkFormProps) {
     const valid = toHttpUrl(url);
     setUrlError(valid ? undefined : t('validation.urlInvalid'));
     if (valid) save.mutate(valid);
+    else focusField(event.currentTarget, 'url');
   }
 
   const statusText = !target
@@ -80,6 +82,7 @@ export function AddLinkForm({ groupId, onSaved, onCancel }: AddLinkFormProps) {
         hint={t('bookmarks.urlHint')}
         onChange={(event) => {
           setUrl(event.target.value);
+          setUrlError(undefined);
         }}
       />
       <div role="status" className="min-h-5 text-sm text-muted">

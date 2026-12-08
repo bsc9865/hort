@@ -221,7 +221,7 @@ const inboxQuery = queryOptions({
   queryKey: ['admin-mail-inbox'] as const,
   queryFn: ({ signal }): Promise<InboxSettings> => unwrap(api.GET('/admin/mail/inbox', { signal })),
 });
-const myInboxQuery = queryOptions({
+export const myInboxQuery = queryOptions({
   queryKey: ['my-inbox-address'] as const,
   queryFn: ({ signal }) => unwrap(api.GET('/settings/inbox', { signal })),
 });

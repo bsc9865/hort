@@ -6,10 +6,33 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Added
+
+- **Settings → Apps & devices → Browser extension**: where to get the extension and what to
+  enter, with this server's address.
+- The import explains how to export bookmarks from Chrome, Edge, Firefox and Safari; the other
+  services are folded under **Other services**.
+
+### Changed
+
+- Settings categories show their one-line description on computers too; **Notifications** and
+  **AI** say when the server has not set them up instead of staying empty, and **AI** is gone
+  when the server switched AI off.
+- A site's entry page that moves within the site (deepl.com → deepl.com/en) no longer counts
+  as a redirect; the trash shows no link check notes.
+- Checkboxes and radio buttons use Hort's accent color; site icons stay visible in dark mode.
+- German: "Smart List" is now "Intelligente Liste".
+
 ### Fixed
 
 - iPhone app: tapping a bookmark opens it in Safari again – links meant for a new tab did
   nothing there, only a long press worked.
+- Library on phones: long titles are cut off instead of running under the **…** button and
+  widening the page.
+- The address error in the add dialogs disappears as soon as you type, and a failed save
+  brings the field into view.
+- "Created 1 tabs" and an "Empty trash" question that stayed open after the trash became
+  empty (it now also closes with Escape).
 
 ## [1.7.0] – 2026-12-08
 

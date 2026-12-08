@@ -32,6 +32,9 @@ export function TrashHeader() {
     },
   });
 
+  // Nothing left to delete (e.g. the last one was restored): the question is moot.
+  if (asking && count === 0 && listing.isSuccess) setAsking(false);
+
   const days = settings.data?.trashRetentionDays;
   return (
     <div className="flex flex-col gap-3">
@@ -45,8 +48,15 @@ export function TrashHeader() {
       )}
       <ErrorAlert error={empty.error} />
       {asking ? (
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Escape is a shortcut for its own Cancel button
         <div
           role="alert"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              event.stopPropagation();
+              setAsking(false);
+            }
+          }}
           className="flex flex-col gap-2 rounded-md border border-danger bg-danger-bg p-3 text-sm"
         >
           <p>{t('trash.emptyQuestion', { count })}</p>

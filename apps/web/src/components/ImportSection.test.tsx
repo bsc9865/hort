@@ -16,7 +16,7 @@ describe('ImportSection', () => {
     renderWithQuery(<ImportSection />);
     await userEvent.click(screen.getByRole('button', { name: 'Import' }));
     expect(
-      screen.getByLabelText('Export file (HTML, CSV, JSON or ZIP)'),
+      screen.getByLabelText('File with your bookmarks (HTML, CSV, JSON or ZIP)'),
     ).toHaveAccessibleDescription('Please choose a file.');
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -42,7 +42,10 @@ describe('ImportSection', () => {
       },
     });
     renderWithQuery(<ImportSection />);
-    await userEvent.upload(screen.getByLabelText('Export file (HTML, CSV, JSON or ZIP)'), file());
+    await userEvent.upload(
+      screen.getByLabelText('File with your bookmarks (HTML, CSV, JSON or ZIP)'),
+      file(),
+    );
     await userEvent.click(screen.getByLabelText('Skip addresses that are already saved'));
     await userEvent.click(screen.getByRole('button', { name: 'Import' }));
 
@@ -52,7 +55,7 @@ describe('ImportSection', () => {
       screen.getByText('1 entry skipped (no web address, e.g. a bookmarklet or text note)'),
     ).toBeInTheDocument();
     expect(screen.getByText('112 collections created')).toBeInTheDocument();
-    expect(screen.getByText('Recognized format: Netscape HTML')).toBeInTheDocument();
+    expect(screen.getByText('Recognized format: Browser bookmarks (HTML)')).toBeInTheDocument();
     expect(screen.queryByText(/already saved – skipped/)).not.toBeInTheDocument(); // zero counts hidden
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
@@ -65,7 +68,10 @@ describe('ImportSection', () => {
       }),
     });
     renderWithQuery(<ImportSection />);
-    await userEvent.upload(screen.getByLabelText('Export file (HTML, CSV, JSON or ZIP)'), file());
+    await userEvent.upload(
+      screen.getByLabelText('File with your bookmarks (HTML, CSV, JSON or ZIP)'),
+      file(),
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Import' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'This file is not a bookmarks export.',
@@ -77,7 +83,10 @@ describe('ImportSection', () => {
     renderWithQuery(<ImportSection />);
     const big = file();
     Object.defineProperty(big, 'size', { value: IMPORT_MAX_BYTES + 1 });
-    await userEvent.upload(screen.getByLabelText('Export file (HTML, CSV, JSON or ZIP)'), big);
+    await userEvent.upload(
+      screen.getByLabelText('File with your bookmarks (HTML, CSV, JSON or ZIP)'),
+      big,
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Import' }));
     expect(screen.getByRole('alert')).toHaveTextContent('The file is too large (maximum 50 MB).');
     expect(fetchMock).not.toHaveBeenCalled();

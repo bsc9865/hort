@@ -59,7 +59,7 @@ test('semantic search: set up the model server, find by meaning, find similar', 
   await expectNoA11yViolations(page);
 
   // Everything gets indexed in the background; the personal section shows the progress.
-  await page.getByRole('link', { name: 'AI' }).click();
+  await page.getByRole('link', { name: /^AI\b/ }).click();
   const personal = page.getByRole('region', { name: 'AI features' });
   await expect(personal.getByLabel('Semantic search')).toBeChecked();
   await expect(personal.getByText(/Indexed: (\d+) of \1 bookmarks\./)).toBeVisible({
@@ -122,7 +122,7 @@ test('tag suggestions: accept, reject and ask again', async ({ page }) => {
       .getByRole('region', { name: 'AI (for everyone on this instance)' })
       .getByLabel('Tag suggestions'),
   ).toBeChecked();
-  await page.getByRole('link', { name: 'AI' }).click();
+  await page.getByRole('link', { name: /^AI\b/ }).click();
   await expect(
     page.getByRole('region', { name: 'AI features' }).getByLabel('Tag suggestions'),
   ).toBeChecked();

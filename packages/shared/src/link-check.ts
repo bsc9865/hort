@@ -52,3 +52,25 @@ export const runLinkChecksResponseSchema = z
     scheduled: z.number().int().min(0),
   })
   .meta({ id: 'RunLinkChecksResponse' });
+
+const siteHost = (url: URL) => url.hostname.toLowerCase().replace(/^www\./, '');
+
+/**
+ * A redirect not worth reporting: a site's entry page (`/`) that moves somewhere on the same
+ * site – a language or home path such as deepl.com → deepl.com/en. A deep link that lands
+ * elsewhere (often a dead page sent to the home page) is still reported.
+ */
+export function isEntryPageRedirect(from: string, to: string): boolean {
+  try {
+    const before = new URL(from);
+    const after = new URL(to);
+    return (
+      siteHost(before) === siteHost(after) &&
+      (before.pathname === '/' || before.pathname === '') &&
+      before.search === ''
+    );
+  } catch {
+    // Not a parsable address: report it as before.
+    return false;
+  }
+}

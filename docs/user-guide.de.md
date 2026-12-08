@@ -208,7 +208,7 @@ Link-Prüfung und Markierungen.
 
 Sammlungen sind Ordner, die sich verschachteln lassen – und anders als Ordner kann ein
 Lesezeichen in mehreren davon liegen. Leg sie in der Seitenleiste an, gib ihnen Symbol und
-Farbe und zieh Lesezeichen hinein. **Smart Lists** sind Sammlungen, die durch eine Suche
+Farbe und zieh Lesezeichen hinein. **Intelligente Listen** sind Sammlungen, die durch eine Suche
 festgelegt sind (z. B. `tag:rezept is:unread`) und sich selbst füllen.
 
 ### Vieles auf einmal
@@ -380,7 +380,7 @@ Die **Vorschau** zeigt vor dem Speichern, welche Lesezeichen eine Regel treffen 
 - **Mit Personen teilen** (im Bearbeiten-Dialog einer Sammlung) für andere Konten auf demselben
   Server: Betrachter lesen; Bearbeiter fügen außerdem hinzu, ändern und entfernen; Admins
   verwalten zusätzlich die Personen. Geteilte Sammlungen erscheinen unter **Geteilt mit mir**.
-- **RSS-Feed** für eine Sammlung oder Smart List, um ihr in jedem Feedreader zu folgen.
+- **RSS-Feed** für eine Sammlung oder intelligente Liste, um ihr in jedem Feedreader zu folgen.
 - Dein Administrator kann öffentliche Links und Feeds für den ganzen Server abschalten; der
   Teilen-Dialog weist dann darauf hin.
 
@@ -409,6 +409,7 @@ Jede dieser Funktionen kannst du für dich unter **Einstellungen → KI → KI-F
 Für Chrome, Edge und Firefox (Installation: [Erweiterung](extension.md), englisch). Beim ersten
 Start gibst du deine Hort-Adresse und ein API-Token ein (**Einstellungen → Sicherheit & API → API-Tokens → Token
 erstellen**).
+**Einstellungen → Apps & Geräte → Browser-Erweiterung** zeigt diese Schritte mit deiner Adresse und den Links.
 
 | Funktion                                | So geht's                                                                                                                       |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -494,7 +495,9 @@ Deine Daten gehören dir – du kannst sie jederzeit vollständig mitnehmen.
 
 ### Import (Einstellungen → Import)
 
-Hort erkennt das Format selbst:
+Hort erkennt das Format selbst. **So bekommst du die Datei aus deinem Browser** (zum Aufklappen
+unter der Einleitung) zeigt, wo Chrome, Edge, Firefox und Safari ihre Lesezeichen exportieren;
+die anderen Dienste und die Hacker-News-Favoriten stehen unter **Andere Dienste**.
 
 | Von                                      | Datei                                                                |
 | ---------------------------------------- | -------------------------------------------------------------------- |

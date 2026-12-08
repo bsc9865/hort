@@ -1,9 +1,12 @@
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute, Link, useLocation } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
-import { meQuery } from '../../api/auth.js';
+import { aiStatusQuery } from '../../api/ai.js';
+import { authStatusQuery, meQuery } from '../../api/auth.js';
+import { ExtensionSection } from '../../components/ExtensionSection.js';
+import { NotSetUp } from '../../components/NotSetUp.js';
 import { Button } from '../../components/Button.js';
 import { useLogout } from '../../lib/use-logout.js';
 import { ApiTokensSection } from '../../components/ApiTokensSection.js';
@@ -30,6 +33,7 @@ import {
   InboxAddressSection,
   InboxAdminSection,
   MailAdminSection,
+  myInboxQuery,
   NotificationSettings,
 } from '../../components/MailSection.js';
 import { AppearanceOptions, CustomCssEditor } from '../../components/AppearanceOptions.js';
@@ -58,6 +62,7 @@ export const SECTION_OF_ANCHOR: Record<string, SettingsSection> = {
   import: 'data',
   export: 'data',
   bookmarklet: 'apps',
+  extension: 'apps',
   install: 'apps',
   'api-tokens': 'security',
   'shared-links': 'sharing',
@@ -82,7 +87,14 @@ function SettingsPage() {
   const { section: chosen } = Route.useSearch();
   const anchor = useLocation({ select: (location) => location.hash });
   const isAdmin = user?.role === 'admin';
-  const sections = SECTIONS.filter((each) => each !== 'admin' || isAdmin);
+  const mailEnabled = useQuery(authStatusQuery).data?.mailEnabled;
+  const inbox = useQuery(myInboxQuery);
+  const ai = useQuery(aiStatusQuery).data;
+  // AI switched off on the server removes all AI interface, this category included.
+  const sections = SECTIONS.filter(
+    (each) => (each !== 'admin' || isAdmin) && (each !== 'ai' || !ai?.disabledByServer),
+  );
+  const aiOffered = ai ? Object.values(ai.offered).some(Boolean) : undefined;
   const fromAnchor = anchor ? SECTION_OF_ANCHOR[anchor] : undefined;
   const section: SettingsSection = chosen ?? fromAnchor ?? 'appearance';
   // Phones: the overview first, a category only once one was chosen.
@@ -114,16 +126,33 @@ function SettingsPage() {
         <ExportSection />
       </>
     ),
-    notifications: (
-      <>
-        <NotificationSettings />
-        <InboxAddressSection />
-      </>
-    ),
-    ai: <AiPersonalSection />,
+    notifications:
+      mailEnabled === false && inbox.isSuccess && !inbox.data.address ? (
+        <NotSetUp
+          title={t('pages.settings.sections.notifications')}
+          text={t('pages.settings.notSetUp.notifications')}
+          isAdmin={isAdmin}
+        />
+      ) : (
+        <>
+          <NotificationSettings />
+          <InboxAddressSection />
+        </>
+      ),
+    ai:
+      aiOffered === false ? (
+        <NotSetUp
+          title={t('pages.settings.sections.ai')}
+          text={t('pages.settings.notSetUp.ai')}
+          isAdmin={isAdmin}
+        />
+      ) : (
+        <AiPersonalSection />
+      ),
     apps: (
       <>
         <DesktopSection />
+        <ExtensionSection />
         <InstallSection />
         <OfflineSection />
         <BookmarkletSection />
@@ -194,7 +223,7 @@ function SettingsPage() {
                   className="flex min-h-11 flex-col justify-center rounded-[0.625rem] px-3 py-2 text-sm text-fg-secondary hover:bg-surface-muted aria-[current=page]:bg-accent-soft aria-[current=page]:font-semibold aria-[current=page]:text-accent-ink"
                 >
                   {t(`pages.settings.sections.${each}`)}
-                  <span className="text-xs font-normal text-muted md:hidden">
+                  <span className="text-xs font-normal text-muted">
                     {t(`pages.settings.hints.${each}`)}
                   </span>
                 </Link>

@@ -220,9 +220,9 @@ export function Cockpit({
               if (result.firstTabId) onSelectTab(result.firstTabId);
               toast(
                 t('cockpit.fromCollectionsResult', {
-                  tabs: result.tabsCreated,
-                  groups: result.groupsCreated,
-                  links: result.itemsCreated,
+                  tabs: t('cockpit.countTabs', { count: result.tabsCreated }),
+                  groups: t('cockpit.countGroups', { count: result.groupsCreated }),
+                  links: t('cockpit.countLinks', { count: result.itemsCreated }),
                 }),
               );
             }}

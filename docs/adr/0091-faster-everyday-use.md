@@ -55,3 +55,28 @@ buttons; the library had nine tabs mixing views and tools.
   fixture option sets the layout per spec, and `59-compact-library` covers the compact one.
 - Tags and collections in the compact line are at least 24 px high (WCAG 2.2 target size).
 - The search performance budget includes an inside-words-only query.
+
+## Follow-up: usability review (2026-12-08)
+
+A walkthrough as a computer novice and as a power user (desktop and phone) led to these
+changes:
+
+- **Browser extension** gets its own block under Settings → Apps & devices (download, token,
+  the address to enter); before, it was only mentioned next to API tokens.
+- **Import** explains how to export from Chrome, Edge, Firefox and Safari; the other services
+  and Hacker News are folded away. "Netscape HTML" is shown as "Browser bookmarks (HTML)".
+- **Empty categories** (Notifications, AI) say that the server has not set the feature up and
+  point admins to the administration; with AI switched off on the server, the AI category is
+  gone, as the principle "disabling AI removes all AI UI" asks.
+- **Link check**: an entry page (`/`, no query) that moves within its own site (ignoring
+  `www.`) counts as ok, so deepl.com → deepl.com/en no longer shows a redirect note. A deep
+  link that lands elsewhere on the site is still reported – often a removed page sent to the
+  home page. The web app applies the same rule to results stored before.
+- **iPhone app**: links for a new tab and `window.open` go to the system browser through the
+  app (WKWebView on iOS ignores them).
+- Smaller fixes: titles truncate on phones, address errors clear while typing, plurals,
+  `accent-color`, a light tile behind site icons in dark mode, "Smart List" → "Intelligente
+  Liste" in German.
+
+Left for a separate decision: a shorter add dialog ("More options"), editing single cockpit
+links, a welcome screen for new accounts and picking saved bookmarks in "Add link".

@@ -1,4 +1,4 @@
-import { normalizeUrl, type LinkCheckState } from '@hort/shared';
+import { isEntryPageRedirect, normalizeUrl, type LinkCheckState } from '@hort/shared';
 
 /** What happened when the link was requested (see `checkUrl`). */
 export type CheckOutcome =
@@ -32,7 +32,10 @@ export function classify(outcome: CheckOutcome, url: string, previousFailures: n
   };
   switch (outcome.kind) {
     case 'response': {
-      const moved = normalizeUrl(outcome.finalUrl) !== normalizeUrl(url);
+      // An entry page moving within its own site (deepl.com → deepl.com/en) is no news.
+      const moved =
+        normalizeUrl(outcome.finalUrl) !== normalizeUrl(url) &&
+        !isEntryPageRedirect(url, outcome.finalUrl);
       return {
         state: moved ? 'redirect' : 'ok',
         httpStatus: outcome.status,

@@ -68,7 +68,7 @@ test('build a cockpit from imported collections', async ({ page }) => {
     await dialog.getByRole('button', { name: 'Create tabs' }).click();
     // Other tests may have imported more collections (all are preselected but "Import Reading").
     await expect(
-      page.getByText(/^Created \d+ tabs with \d+ groups and \d+ links\.$/),
+      page.getByText(/^Created \d+ tabs? with \d+ groups? and \d+ links?\.$/),
     ).toBeVisible();
     await page.getByRole('tab', { name: 'Import Work' }).last().click();
   } else {
@@ -220,7 +220,7 @@ test('simple folders become one tab with a group each', async ({ page }) => {
   await dialog.getByLabel('Name of the tab').fill(`Flat ${stamp}`);
   await expectNoA11yViolations(page);
   await dialog.getByRole('button', { name: 'Create tab' }).click();
-  await expect(page.getByText('Created 1 tabs with 2 groups and 2 links.')).toBeVisible();
+  await expect(page.getByText('Created 1 tab with 2 groups and 2 links.')).toBeVisible();
   await page.getByRole('tab', { name: `Flat ${stamp}` }).click();
   await expect(page.getByRole('region', { name: `Flat News ${stamp}` })).toBeVisible();
   await expect(page.getByRole('region', { name: `Flat Shop ${stamp}` })).toBeVisible();

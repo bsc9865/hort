@@ -40,7 +40,10 @@ export function FaviconTile({
   return (
     <span
       aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center font-semibold uppercase ${box} ${tintFor(url)}`}
+      // A light tile behind real icons in dark mode: many are black and would vanish otherwise.
+      className={`flex shrink-0 items-center justify-center font-semibold uppercase ${box} ${tintFor(url)} ${
+        faviconUrl ? 'dark:bg-fg/85' : ''
+      }`}
     >
       {faviconUrl ? (
         <img src={faviconUrl} alt="" draggable={false} loading="lazy" className="size-4" />

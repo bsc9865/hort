@@ -6,6 +6,7 @@ import { bookmarkKeys, createBookmark, previewLink, updateBookmark } from '../ap
 import { collectionKeys } from '../api/collections.js';
 import { dashboardApi, dashboardKeys, dashboardQuery } from '../api/dashboard.js';
 import { tagKeys } from '../api/tags.js';
+import { focusField } from '../lib/form.js';
 import { Markdown } from '../lib/markdown.js';
 import { toHttpUrl } from '../lib/url.js';
 import { useDebounced } from '../lib/use-debounced.js';
@@ -155,7 +156,11 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
     // Notes and uploads keep their internal address (ADR 0060).
     const valid = isLink ? toHttpUrl(url) : url;
     setUrlError(valid ? undefined : t('validation.urlInvalid'));
-    if (!valid) return;
+    if (!valid) {
+      // The field may be scrolled out of a long dialog: bring it (and its message) into view.
+      focusField(event.currentTarget, 'url');
+      return;
+    }
     save.mutate({
       url: valid,
       title,
@@ -202,6 +207,7 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
             value={url}
             onChange={(event) => {
               setUrl(event.target.value);
+              setUrlError(undefined);
             }}
             hint={editing ? undefined : t('bookmarks.urlHint')}
             error={urlError}

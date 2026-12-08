@@ -73,7 +73,7 @@ test('the HTML export can use the cockpit structure', async ({ page }) => {
 test('a downloaded JSON export can be imported again', async ({ page }) => {
   const json = await download(page, 'Download JSON');
   const section = page.getByRole('region', { name: 'Import', exact: true });
-  await section.getByLabel('Export file (HTML, CSV, JSON or ZIP)').setInputFiles({
+  await section.getByLabel('File with your bookmarks (HTML, CSV, JSON or ZIP)').setInputFiles({
     name: json.name,
     mimeType: 'application/json',
     buffer: Buffer.from(json.content),

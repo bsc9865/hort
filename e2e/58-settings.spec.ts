@@ -23,6 +23,12 @@ test('settings are grouped in categories with their own address', async ({ page 
   await expect(page.getByRole('region', { name: 'Export' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Appearance' })).toHaveCount(0);
 
+  // The browser extension: how to get it and what to enter, with this server's address.
+  await categories.getByRole('link', { name: 'Apps & devices' }).click();
+  const extension = page.getByRole('region', { name: 'Browser extension' });
+  await expect(extension.getByRole('link', { name: 'Create an API token' })).toBeVisible();
+  await expect(extension.getByText(new URL(page.url()).origin)).toBeVisible();
+
   // Administrators get their own category.
   await categories.getByRole('link', { name: 'Administration' }).click();
   await expect(page.getByRole('region', { name: 'Backups' })).toBeVisible();

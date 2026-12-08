@@ -19,12 +19,14 @@ test.beforeEach(async ({ request, page }) => {
 
 test('import a bookmarks file, then re-import without duplicates', async ({ page }) => {
   const section = page.getByRole('region', { name: 'Import', exact: true });
-  await section.getByLabel('Export file (HTML, CSV, JSON or ZIP)').setInputFiles(EXPORT_FILE);
+  await section
+    .getByLabel('File with your bookmarks (HTML, CSV, JSON or ZIP)')
+    .setInputFiles(EXPORT_FILE);
   await section.getByRole('button', { name: 'Import' }).click();
 
   const status = section.getByRole('status');
   await expect(status).toContainText('Import finished');
-  await expect(status).toContainText('Recognized format: Netscape HTML');
+  await expect(status).toContainText('Recognized format: Browser bookmarks (HTML)');
   await expect(status).toContainText('2 bookmarks imported');
   await expect(status).toContainText('1 duplicate in the file merged');
   await expect(status).toContainText(
@@ -32,11 +34,13 @@ test('import a bookmarks file, then re-import without duplicates', async ({ page
   );
   await expect(status).toContainText('4 collections created');
   await expect(status).toContainText(
-    'Favicons and preview images are now loaded in the background.',
+    'Site icons and preview images are now loading in the background.',
   );
 
   // Second import: everything is already there.
-  await section.getByLabel('Export file (HTML, CSV, JSON or ZIP)').setInputFiles(EXPORT_FILE);
+  await section
+    .getByLabel('File with your bookmarks (HTML, CSV, JSON or ZIP)')
+    .setInputFiles(EXPORT_FILE);
   await section.getByRole('button', { name: 'Import' }).click();
   await expect(status).toContainText('0 bookmarks imported');
   await expect(status).toContainText('2 already saved – skipped');
@@ -55,7 +59,7 @@ test('import a bookmarks file, then re-import without duplicates', async ({ page
 
 test('a Raindrop.io CSV export keeps collections, tags and favorites', async ({ page }) => {
   const section = page.getByRole('region', { name: 'Import', exact: true });
-  await section.getByLabel('Export file (HTML, CSV, JSON or ZIP)').setInputFiles({
+  await section.getByLabel('File with your bookmarks (HTML, CSV, JSON or ZIP)').setInputFiles({
     name: 'raindrop.csv',
     mimeType: 'text/csv',
     buffer: Buffer.from(
@@ -92,7 +96,7 @@ test('a file that is not a bookmarks export shows a translated error', async ({
 }) => {
   consoleGuard.allow(/status of 422/);
   const section = page.getByRole('region', { name: 'Import', exact: true });
-  await section.getByLabel('Export file (HTML, CSV, JSON or ZIP)').setInputFiles({
+  await section.getByLabel('File with your bookmarks (HTML, CSV, JSON or ZIP)').setInputFiles({
     name: 'notes.html',
     mimeType: 'text/html',
     buffer: Buffer.from('<html><body><p>Just notes</p></body></html>'),
@@ -105,7 +109,7 @@ test('the import section is accessible', async ({ page }) => {
   const section = page.getByRole('region', { name: 'Import', exact: true });
   await section.getByRole('button', { name: 'Import' }).click();
   await expect(
-    section.getByLabel('Export file (HTML, CSV, JSON or ZIP)'),
+    section.getByLabel('File with your bookmarks (HTML, CSV, JSON or ZIP)'),
   ).toHaveAccessibleDescription('Please choose a file.');
   await expectNoA11yViolations(page);
 });
@@ -154,7 +158,7 @@ test('imports YouTube playlists from Google Takeout and Hacker News favorites', 
 }) => {
   await page.goto('/settings?section=data');
   const section = page.getByRole('region', { name: 'Import' });
-  await section.getByLabel('Export file (HTML, CSV, JSON or ZIP)').setInputFiles({
+  await section.getByLabel('File with your bookmarks (HTML, CSV, JSON or ZIP)').setInputFiles({
     name: 'takeout.zip',
     mimeType: 'application/zip',
     buffer: storedZip([
@@ -167,6 +171,7 @@ test('imports YouTube playlists from Google Takeout and Hacker News favorites', 
   await section.getByRole('button', { name: 'Import', exact: true }).click();
   await expect(section.getByText('Recognized format: YouTube (Google Takeout)')).toBeVisible();
 
+  await section.getByText('Other services').click();
   await section.getByLabel('Hacker News favorites (user name)').fill('e2e');
   await section.getByRole('button', { name: 'Fetch favorites' }).click();
   await expect(section.getByText('Recognized format: Hacker News')).toBeVisible();
@@ -186,7 +191,7 @@ test('after an import, the next steps lead to the cockpit and the library', asyn
 <DT><H3>Next Steps ${stamp}</H3><DL><p><DT><A HREF="${FIXTURE_ORIGIN}/article?next=${stamp}">Next Steps Link</A></DL><p>
 </DL><p>`;
   const section = page.getByRole('region', { name: 'Import', exact: true });
-  await section.getByLabel('Export file (HTML, CSV, JSON or ZIP)').setInputFiles({
+  await section.getByLabel('File with your bookmarks (HTML, CSV, JSON or ZIP)').setInputFiles({
     name: 'next.html',
     mimeType: 'text/html',
     buffer: Buffer.from(file),

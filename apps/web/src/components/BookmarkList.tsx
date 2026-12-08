@@ -1,6 +1,7 @@
 import { splitHighlight } from '@hort/search';
 import {
   colorBucket,
+  isEntryPageRedirect,
   tagKey,
   type Bookmark,
   type BookmarkListResponse,
@@ -165,6 +166,16 @@ function LinkCheckBadge({
   const [error, setError] = useState<unknown>(null);
   const check = bookmark.linkCheck;
   if (!check || (check.state !== 'broken' && check.state !== 'redirect')) return null;
+  // Nothing to act on in the trash; an entry page moving within its site (checked before this
+  // rule) is no news either.
+  if (bookmark.status === 'trashed') return null;
+  if (
+    check.state === 'redirect' &&
+    check.finalUrl !== null &&
+    isEntryPageRedirect(bookmark.url, check.finalUrl)
+  ) {
+    return null;
+  }
   const archived = bookmark.archive?.state === 'done';
   // The click is the confirmation: the new address replaces the old one (ADR 0054).
   const applyRedirect = (finalUrl: string) => {
@@ -712,7 +723,7 @@ function CompactItem({
   );
   const canPlace = bookmark.cockpitPlacements.length === 0 && bookmark.type === 'link';
   const broken = bookmark.linkCheck?.state === 'broken';
-  const chip = 'rounded-full px-2 py-px text-[0.6875rem] font-semibold whitespace-nowrap';
+  const chip = 'shrink-0 rounded-full px-2 py-px text-[0.6875rem] font-semibold whitespace-nowrap';
   return (
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- a mouse shortcut only: the title link inside is the focusable, keyboard way to open it
     <li
@@ -747,7 +758,7 @@ function CompactItem({
               target="_blank"
               rel="noopener noreferrer"
               data-bookmark-title=""
-              className="min-w-0 shrink-0 truncate text-[0.9375rem] font-semibold group-hover:underline sm:max-w-[60%]"
+              className="min-w-0 truncate text-[0.9375rem] font-semibold group-hover:underline sm:max-w-[60%] sm:shrink-0"
               {...openTracking(bookmark.id)}
             >
               {highlight?.title ? <Highlighted text={highlight.title} /> : name}

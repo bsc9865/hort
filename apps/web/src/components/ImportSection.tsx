@@ -78,6 +78,15 @@ export function ImportSection() {
         {t('import.title')}
       </h2>
       <p className="text-sm text-muted">{t('import.intro')}</p>
+      <details className="rounded-lg border border-border px-4 py-2 text-sm">
+        <summary className="cursor-pointer py-1 font-medium">{t('import.howTo.title')}</summary>
+        <ul className="mt-2 flex flex-col gap-1.5">
+          {(['chrome', 'edge', 'firefox', 'safari'] as const).map((browser) => (
+            <li key={browser}>{t(`import.howTo.${browser}`)}</li>
+          ))}
+        </ul>
+        <p className="mt-2 mb-1 text-muted">{t('import.howTo.then')}</p>
+      </details>
 
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
         <ErrorAlert error={clientError ?? mutation.error} />
@@ -110,39 +119,43 @@ export function ImportSection() {
         </Button>
       </form>
 
-      <form
-        noValidate
-        className="flex flex-col gap-2 border-t border-border pt-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (hnUser.trim() !== '') hackerNews.mutate(hnUser.trim());
-        }}
-      >
-        <ErrorAlert error={hackerNews.error} />
-        <label htmlFor={hnId} className="text-sm font-medium">
-          {t('import.hackerNews')}
-        </label>
-        <p className="text-xs text-muted">{t('import.hackerNewsHint')}</p>
-        <div className="flex flex-wrap gap-2">
-          <input
-            id={hnId}
-            value={hnUser}
-            autoComplete="off"
-            maxLength={15}
-            onChange={(event) => {
-              setHnUser(event.target.value);
-            }}
-            className="rounded-md border border-border bg-surface px-3 py-1.5 text-sm"
-          />
-          <Button
-            type="submit"
-            variant="secondary"
-            disabled={hackerNews.isPending || hnUser.trim() === ''}
-          >
-            {hackerNews.isPending ? t('import.importing') : t('import.hackerNewsSubmit')}
-          </Button>
-        </div>
-      </form>
+      <details className="border-t border-border pt-3 text-sm">
+        <summary className="cursor-pointer py-1 font-medium">{t('import.otherSources')}</summary>
+        <p className="mt-2 text-muted">{t('import.otherIntro')}</p>
+        <form
+          noValidate
+          className="mt-4 flex flex-col gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (hnUser.trim() !== '') hackerNews.mutate(hnUser.trim());
+          }}
+        >
+          <ErrorAlert error={hackerNews.error} />
+          <label htmlFor={hnId} className="text-sm font-medium">
+            {t('import.hackerNews')}
+          </label>
+          <p className="text-xs text-muted">{t('import.hackerNewsHint')}</p>
+          <div className="flex flex-wrap gap-2">
+            <input
+              id={hnId}
+              value={hnUser}
+              autoComplete="off"
+              maxLength={15}
+              onChange={(event) => {
+                setHnUser(event.target.value);
+              }}
+              className="rounded-md border border-border bg-surface px-3 py-1.5 text-sm"
+            />
+            <Button
+              type="submit"
+              variant="secondary"
+              disabled={hackerNews.isPending || hnUser.trim() === ''}
+            >
+              {hackerNews.isPending ? t('import.importing') : t('import.hackerNewsSubmit')}
+            </Button>
+          </div>
+        </form>
+      </details>
 
       <div role="status">
         {result ? (

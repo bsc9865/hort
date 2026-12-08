@@ -120,11 +120,17 @@
         "data": "Bring bookmarks in, take everything out",
         "notifications": "E-mail digests, saving by e-mail",
         "ai": "Suggestions, summaries, search by meaning",
-        "apps": "Desktop and phone app, install, offline, bookmarklet",
+        "apps": "Browser extension, install, offline, bookmarklet",
         "sharing": "Your public links",
         "security": "Two-factor sign-in, API tokens, webhooks",
         "account": "Who is signed in, sign out",
         "admin": "Users, backups, mail, single sign-on"
+      },
+      "notSetUp": {
+        "notifications": "Email is not set up on this server yet. Once it is, Hort can send you digests and accept bookmarks by email.",
+        "ai": "AI is not set up on this server yet. It is optional – Hort works fine without it.",
+        "adminLink": "Set it up in the administration",
+        "askAdmin": "Whoever runs Hort can switch it on in the administration."
       }
     },
     "notFound": {
@@ -194,8 +200,8 @@
   },
   "import": {
     "title": "Import",
-    "intro": "Import bookmarks from your browser and from Bookmark Ninja, Raindrop.io, Pocket, Pinboard, Instapaper, Linkwarden, Karakeep or Omnivore – and from the data exports of X (bookmarks and likes), Reddit (saved items) and YouTube via Google Takeout (playlists and Watch later). The format is recognized by its content. Folders become collections, read state and favorites are kept.",
-    "file": "Export file (HTML, CSV, JSON or ZIP)",
+    "intro": "Bring in your bookmarks from your browser or from another service. Folders become collections; read state and favorites are kept.",
+    "file": "File with your bookmarks (HTML, CSV, JSON or ZIP)",
     "skipDuplicates": "Skip addresses that are already saved",
     "submit": "Import",
     "importing": "Importing…",
@@ -213,12 +219,12 @@
     "collectionsCreated_other": "{{count}} collections created",
     "tagsCreated_one": "{{count}} tag created",
     "tagsCreated_other": "{{count}} tags created",
-    "backgroundHint": "Favicons and preview images are now loaded in the background.",
+    "backgroundHint": "Site icons and preview images are now loading in the background.",
     "tabsCreated_one": "{{count}} cockpit tab restored",
     "tabsCreated_other": "{{count}} cockpit tabs restored",
     "format": "Recognized format: {{name}}",
     "formats": {
-      "netscape": "Netscape HTML",
+      "netscape": "Browser bookmarks (HTML)",
       "hort": "Hort JSON",
       "raindrop": "Raindrop.io",
       "pocket": "Pocket",
@@ -236,7 +242,17 @@
     "hackerNewsHint": "Hacker News has no export: Hort reads your public favorites from news.ycombinator.com (up to 300).",
     "hackerNewsSubmit": "Fetch favorites",
     "nextCockpit": "Build your cockpit from them",
-    "nextLibrary": "Show in the library"
+    "nextLibrary": "Show in the library",
+    "howTo": {
+      "title": "How to get the file from your browser",
+      "chrome": "Chrome: menu ⋮ → Bookmarks and lists → Bookmark manager, then ⋮ at the top right → Export bookmarks.",
+      "edge": "Edge: press Ctrl+Shift+O, then … → Export favorites.",
+      "firefox": "Firefox: press Ctrl+Shift+O (Mac: ⌘+Shift+O), then Import and Backup → Export Bookmarks to HTML.",
+      "safari": "Safari (Mac): File → Export → Bookmarks.",
+      "then": "The browser saves a file, usually in your Downloads folder. Pick it below."
+    },
+    "otherSources": "Other services",
+    "otherIntro": "Hort also reads the exports of Bookmark Ninja, Raindrop.io, Pocket, Pinboard, Instapaper, Linkwarden, Karakeep and Omnivore – and the data exports of X (bookmarks and likes), Reddit (saved items) and YouTube via Google Takeout (playlists and Watch later). Just pick the file above; the format is recognized from its content."
   },
   "cockpit": {
     "tabsLabel": "Cockpit tabs",
@@ -292,7 +308,7 @@
     "fromCollectionsIntro": "Your bookmarks in these collections become cockpit links. Your collections stay unchanged.",
     "fromCollectionsSubmit": "Create tabs",
     "fromCollectionsNone": "Choose at least one collection.",
-    "fromCollectionsResult": "Created {{tabs}} tabs with {{groups}} groups and {{links}} links.",
+    "fromCollectionsResult": "Created {{tabs}} with {{groups}} and {{links}}.",
     "bookmarkCount_one": "{{count}} bookmark",
     "bookmarkCount_other": "{{count}} bookmarks",
     "tabSaved": "Tab saved.",
@@ -380,7 +396,13 @@
     "fromCollectionsTabName": "Name of the tab",
     "fromCollectionsTabNameDefault": "Start",
     "fromCollectionsSubmitOne": "Create tab",
-    "importBookmarks": "Import bookmarks"
+    "importBookmarks": "Import bookmarks",
+    "countTabs_one": "{{count}} tab",
+    "countTabs_other": "{{count}} tabs",
+    "countGroups_one": "{{count}} group",
+    "countGroups_other": "{{count}} groups",
+    "countLinks_one": "{{count}} link",
+    "countLinks_other": "{{count}} links"
   },
   "export": {
     "markdownTitle": "Hort export",
@@ -2139,5 +2161,16 @@
   },
   "account": {
     "menu": "Account"
+  },
+  "extensionSection": {
+    "title": "Browser extension",
+    "intro": "The easiest way to save: one click on the Hort icon in Chrome, Edge or Firefox saves the page you are looking at.",
+    "stepDownload": "Download the extension for your browser and install it.",
+    "download": "Go to the download",
+    "stepToken": "Create a key (API token) with read and write access.",
+    "token": "Create an API token",
+    "stepConnect": "In the extension’s options, enter the key and this address:",
+    "notInStores": "The extension is not in the browsers’ stores yet.",
+    "guide": "Installation guide"
   }
 }

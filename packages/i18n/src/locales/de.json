@@ -120,11 +120,17 @@
         "data": "Lesezeichen übernehmen, alles mitnehmen",
         "notifications": "E-Mail-Zusammenfassungen, Speichern per E-Mail",
         "ai": "Vorschläge, Zusammenfassungen, Suche nach Bedeutung",
-        "apps": "Desktop- und Handy-App, installieren, offline, Bookmarklet",
+        "apps": "Browser-Erweiterung, installieren, offline, Bookmarklet",
         "sharing": "Deine öffentlichen Links",
         "security": "Zwei-Faktor-Anmeldung, API-Tokens, Webhooks",
         "account": "Wer angemeldet ist, abmelden",
         "admin": "Nutzer, Backups, E-Mail, Single Sign-on"
+      },
+      "notSetUp": {
+        "notifications": "E-Mail ist auf diesem Server noch nicht eingerichtet. Danach kann Hort dir Zusammenfassungen schicken und Lesezeichen per E-Mail annehmen.",
+        "ai": "KI ist auf diesem Server noch nicht eingerichtet. Sie ist freiwillig – Hort funktioniert auch ganz ohne.",
+        "adminLink": "In der Administration einrichten",
+        "askAdmin": "Die Person, die Hort betreibt, kann das in der Administration einschalten."
       }
     },
     "notFound": {
@@ -194,8 +200,8 @@
   },
   "import": {
     "title": "Import",
-    "intro": "Importiere Lesezeichen aus deinem Browser und aus Bookmark Ninja, Raindrop.io, Pocket, Pinboard, Instapaper, Linkwarden, Karakeep oder Omnivore – und aus den Datenexporten von X (Lesezeichen und Likes), Reddit (Gespeichertes) und YouTube über Google Takeout (Playlists und „Später ansehen“). Das Format wird am Inhalt erkannt. Ordner werden zu Sammlungen, Lesestatus und Favoriten bleiben erhalten.",
-    "file": "Exportdatei (HTML, CSV, JSON oder ZIP)",
+    "intro": "Hol deine Lesezeichen aus deinem Browser oder aus einem anderen Dienst. Ordner werden zu Sammlungen, Lesestatus und Favoriten bleiben erhalten.",
+    "file": "Datei mit deinen Lesezeichen (HTML, CSV, JSON oder ZIP)",
     "skipDuplicates": "Bereits gespeicherte Adressen überspringen",
     "submit": "Importieren",
     "importing": "Wird importiert …",
@@ -213,12 +219,12 @@
     "collectionsCreated_other": "{{count}} Sammlungen angelegt",
     "tagsCreated_one": "{{count}} Tag angelegt",
     "tagsCreated_other": "{{count}} Tags angelegt",
-    "backgroundHint": "Favicons und Vorschaubilder werden jetzt im Hintergrund geladen.",
+    "backgroundHint": "Website-Symbole und Vorschaubilder werden jetzt im Hintergrund geladen.",
     "tabsCreated_one": "{{count}} Cockpit-Tab wiederhergestellt",
     "tabsCreated_other": "{{count}} Cockpit-Tabs wiederhergestellt",
     "format": "Erkanntes Format: {{name}}",
     "formats": {
-      "netscape": "Netscape HTML",
+      "netscape": "Browser-Lesezeichen (HTML)",
       "hort": "Hort JSON",
       "raindrop": "Raindrop.io",
       "pocket": "Pocket",
@@ -236,7 +242,17 @@
     "hackerNewsHint": "Hacker News hat keinen Export: Hort liest deine öffentlichen Favoriten von news.ycombinator.com (bis zu 300).",
     "hackerNewsSubmit": "Favoriten holen",
     "nextCockpit": "Cockpit daraus erstellen",
-    "nextLibrary": "In der Bibliothek ansehen"
+    "nextLibrary": "In der Bibliothek ansehen",
+    "howTo": {
+      "title": "So bekommst du die Datei aus deinem Browser",
+      "chrome": "Chrome: Menü ⋮ → Lesezeichen und Listen → Lesezeichen-Manager, dort oben rechts ⋮ → Lesezeichen exportieren.",
+      "edge": "Edge: Strg+Umschalt+O drücken, dann … → Favoriten exportieren.",
+      "firefox": "Firefox: Strg+Umschalt+O (Mac: ⌘+Umschalt+O) drücken, dann Importieren und Sichern → Lesezeichen nach HTML exportieren.",
+      "safari": "Safari (Mac): Ablage → Exportieren → Lesezeichen.",
+      "then": "Der Browser speichert eine Datei, meist im Ordner „Downloads“. Die wählst du hier unten aus."
+    },
+    "otherSources": "Andere Dienste",
+    "otherIntro": "Hort liest auch die Exporte von Bookmark Ninja, Raindrop.io, Pocket, Pinboard, Instapaper, Linkwarden, Karakeep und Omnivore – und die Datenexporte von X (Lesezeichen und Likes), Reddit (Gespeichertes) und YouTube über Google Takeout (Playlists und „Später ansehen“). Wähl die Datei einfach oben aus; das Format wird am Inhalt erkannt."
   },
   "cockpit": {
     "tabsLabel": "Cockpit-Tabs",
@@ -292,7 +308,7 @@
     "fromCollectionsIntro": "Deine Lesezeichen in diesen Sammlungen werden Links im Cockpit. Deine Sammlungen bleiben unverändert.",
     "fromCollectionsSubmit": "Tabs erstellen",
     "fromCollectionsNone": "Wähle mindestens eine Sammlung aus.",
-    "fromCollectionsResult": "{{tabs}} Tabs mit {{groups}} Gruppen und {{links}} Links erstellt.",
+    "fromCollectionsResult": "{{tabs}} mit {{groups}} und {{links}} erstellt.",
     "bookmarkCount_one": "{{count}} Lesezeichen",
     "bookmarkCount_other": "{{count}} Lesezeichen",
     "tabSaved": "Tab gespeichert.",
@@ -380,7 +396,13 @@
     "fromCollectionsTabName": "Name des Tabs",
     "fromCollectionsTabNameDefault": "Start",
     "fromCollectionsSubmitOne": "Tab erstellen",
-    "importBookmarks": "Lesezeichen importieren"
+    "importBookmarks": "Lesezeichen importieren",
+    "countTabs_one": "{{count}} Tab",
+    "countTabs_other": "{{count}} Tabs",
+    "countGroups_one": "{{count}} Gruppe",
+    "countGroups_other": "{{count}} Gruppen",
+    "countLinks_one": "{{count}} Link",
+    "countLinks_other": "{{count}} Links"
   },
   "export": {
     "markdownTitle": "Hort-Export",
@@ -1023,7 +1045,7 @@
   },
   "linkCheck": {
     "title": "Tote Links",
-    "intro": "Hort prüft deine gespeicherten Links etwa einmal im Monat im Hintergrund (nur die Header, pro Website immer nur eine Anfrage). Kaputte Links bekommen ein Badge; mit „Nur kaputte Links“ in den Filtern listest du sie auf.",
+    "intro": "Hort prüft deine gespeicherten Links etwa einmal im Monat im Hintergrund (eine kurze Anfrage, pro Website immer nur eine auf einmal). Kaputte Links bekommen eine Markierung; mit „Nur kaputte Links“ in den Filtern listest du sie auf.",
     "enabled": "Meine Links automatisch prüfen",
     "unavailable": "Die Linkprüfung ist auf diesem Server ausgeschaltet.",
     "summaryLabel": "Ergebnisse der Linkprüfung",
@@ -1487,17 +1509,17 @@
     "titleField": "Titel"
   },
   "smartLists": {
-    "badge": "Smart List",
-    "edit": "Smart List bearbeiten",
-    "saveSearch": "Als Smart List speichern",
-    "created": "Smart List angelegt.",
+    "badge": "Intelligente Liste",
+    "edit": "Intelligente Liste bearbeiten",
+    "saveSearch": "Als intelligente Liste speichern",
+    "created": "Intelligente Liste angelegt.",
     "query": "Gespeicherte Suche",
     "queryHint": "Suchsyntax wie im Suchfeld, z. B. tag:rezept is:unread. Die Liste zeigt immer die aktuellen Treffer.",
-    "shows": "Smart List – zeigt alle Treffer der Suche",
+    "shows": "Intelligente Liste – zeigt alle Treffer der Suche",
     "empty": "Gerade passt kein Lesezeichen zu dieser Suche.",
-    "createTitle": "Neue Smart List",
-    "editTitle": "Smart List bearbeiten",
-    "deleteQuestion": "Smart List „{{name}}“ löschen? Die Lesezeichen bleiben in deiner Bibliothek."
+    "createTitle": "Neue intelligente Liste",
+    "editTitle": "Intelligente Liste bearbeiten",
+    "deleteQuestion": "Intelligente Liste „{{name}}“ löschen? Die Lesezeichen bleiben in deiner Bibliothek."
   },
   "rules": {
     "title": "Regeln",
@@ -2139,5 +2161,16 @@
   },
   "account": {
     "menu": "Konto"
+  },
+  "extensionSection": {
+    "title": "Browser-Erweiterung",
+    "intro": "Der bequemste Weg zum Speichern: Ein Klick auf das Hort-Symbol in Chrome, Edge oder Firefox speichert die Seite, die du gerade ansiehst.",
+    "stepDownload": "Lade die Erweiterung für deinen Browser herunter und installiere sie.",
+    "download": "Zum Download",
+    "stepToken": "Erstelle einen Schlüssel (API-Token) mit Lesen und Schreiben.",
+    "token": "API-Token erstellen",
+    "stepConnect": "Trag in den Optionen der Erweiterung den Schlüssel und diese Adresse ein:",
+    "notInStores": "Die Erweiterung ist noch nicht in den Stores der Browser.",
+    "guide": "Anleitung zur Installation"
   }
 }

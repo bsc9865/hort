@@ -392,6 +392,7 @@ Turn any of these off for yourself under **Settings → AI → AI features**.
 
 Available for Chrome, Edge and Firefox (installation: [extension guide](extension.md)). On first
 use, enter your Hort address and an API token (**Settings → Security & API → API tokens → New token**).
+**Settings → Apps & devices → Browser extension** lists these steps with your address and links.
 
 | Feature                     | How                                                                                                          |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -470,7 +471,9 @@ Your data belongs to you – you can take all of it with you at any time.
 
 ### Import (Settings → Import)
 
-Hort recognizes the format by itself:
+Hort recognizes the format by itself. **How to get the file from your browser** (a fold-out
+below the introduction) shows where Chrome, Edge, Firefox and Safari export their bookmarks;
+the other services and the Hacker News favorites are under **Other services**.
 
 | From                                     | File                                                |
 | ---------------------------------------- | --------------------------------------------------- |

@@ -51,6 +51,21 @@ describe('classify', () => {
     });
   });
 
+  it('does not report an entry page moving within its own site', () => {
+    const home = (finalUrl: string) =>
+      classify({ kind: 'response', status: 200, finalUrl }, 'https://deepl.com/', 0).state;
+    expect(home('https://www.deepl.com/en/translator')).toBe('ok');
+    expect(home('https://example.org/')).toBe('redirect');
+    // A deep link sent to the home page is how many sites answer a removed page: keep it.
+    expect(
+      classify(
+        { kind: 'response', status: 200, finalUrl: 'https://deepl.com/' },
+        'https://deepl.com/old?id=1',
+        0,
+      ).state,
+    ).toBe('redirect');
+  });
+
   it('marks gone pages and unknown hosts broken at once', () => {
     expect(run({ kind: 'http_error', status: 404 }).state).toBe('broken');
     expect(run({ kind: 'http_error', status: 410 }).state).toBe('broken');

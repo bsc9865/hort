@@ -227,6 +227,10 @@ html.dark[data-contrast='more'] {
   html.dark {
     color-scheme: dark;
   }
+  /* Checkboxes, radio buttons, sliders and date pickers in Hort's accent instead of browser blue. */
+  html {
+    accent-color: var(--accent);
+  }
   body {
     @apply bg-bg font-sans text-fg antialiased;
   }
