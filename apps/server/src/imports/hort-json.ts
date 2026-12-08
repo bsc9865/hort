@@ -29,6 +29,7 @@ import {
   type RuleAction,
 } from '@hort/shared';
 import { FETCH_METADATA } from '../bookmarks/fetch-metadata-job.js';
+import { EPUB_MIME } from '../uploads/epub-text.js';
 import { EXTRACT_PDF_TEXT } from '../uploads/pdf-text.js';
 import { nextSortOrder } from '../dashboard/service.js';
 import { listRules } from '../rules/engine.js';
@@ -277,12 +278,16 @@ export function applyHortImport(
     for (const rows of chunks(tagLinks)) tx.insert(bookmarkTags).values(rows).run();
     for (const rows of chunks(collectionLinks)) tx.insert(bookmarkCollections).values(rows).run();
     for (const rows of chunks(summaryRows)) tx.insert(summaries).values(rows).run();
-    // Uploaded PDFs get their text extracted again for search (ADR 0067).
+    // Uploaded PDFs and e-books get their text extracted again for search (ADR 0067).
     enqueueJobs(
       tx,
       EXTRACT_PDF_TEXT,
       bookmarkRows
-        .filter((row) => row.type === 'pdf' && row.fileId)
+        .filter(
+          (row) =>
+            (row.type === 'pdf' || (row.type === 'file' && row.fileMime === EPUB_MIME)) &&
+            row.fileId,
+        )
         .map((row) => ({
           payload: { bookmarkId: row.id },
           dedupeKey: `${EXTRACT_PDF_TEXT}:${row.id ?? ''}`,

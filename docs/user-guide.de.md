@@ -90,7 +90,7 @@ Drücke <kbd>N</kbd> oder **Hinzufügen**. Wähle, was du speichern willst:
   mitgeben. Ist die Adresse schon gespeichert, sagt Hort dir das, statt sie doppelt anzulegen.
 - **Notiz** – Titel und Markdown-Text ohne Web-Adresse.
 - **Datei** – Bilder, PDFs und andere Dateien (bis 25 MB, sofern dein Administrator nichts
-  anderes eingestellt hat). Der Text von PDFs wird durchsuchbar; bei Bildern wird die
+  anderes eingestellt hat). Der Text von PDFs und E-Books (EPUB) wird durchsuchbar; bei Bildern wird die
   Hauptfarbe gemessen, sodass `farbe:blau` sie findet.
 
 Der Dialog zeigt Adresse, Titel, Tags, Sammlungen und die Cockpit-Gruppe. Beschreibung, Notiz,

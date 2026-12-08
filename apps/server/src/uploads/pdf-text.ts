@@ -4,6 +4,7 @@ import { defineJob, enqueueJob, PermanentJobError } from '@hort/jobs';
 import { extractText } from 'unpdf';
 import { z } from 'zod';
 import type { Logger } from '../logger.js';
+import { EPUB_MIME, epubText } from './epub-text.js';
 import type { UploadStore } from './store.js';
 
 export const EXTRACT_PDF_TEXT = 'extract-pdf-text';
@@ -25,7 +26,7 @@ export function enqueuePdfText(db: Db, bookmarkId: string): void {
   );
 }
 
-/** Extracts the text of an uploaded PDF for search (ADR 0067). */
+/** Extracts the text of an uploaded PDF or EPUB for search (ADR 0067). */
 export function pdfTextJob(deps: { db: Db; uploads: UploadStore; logger: Logger }) {
   return defineJob({
     type: EXTRACT_PDF_TEXT,
@@ -33,12 +34,15 @@ export function pdfTextJob(deps: { db: Db; uploads: UploadStore; logger: Logger 
     timeoutMs: 120_000,
     async handler({ bookmarkId }) {
       const row = deps.db.select().from(bookmarks).where(eq(bookmarks.id, bookmarkId)).get();
-      if (row?.type !== 'pdf' || !row.fileId || !deps.uploads.has(row.fileId)) return;
+      if (!row?.fileId || !deps.uploads.has(row.fileId)) return;
+      const epub = row.type === 'file' && row.fileMime === EPUB_MIME;
+      if (row.type !== 'pdf' && !epub) return;
       let text: string;
       try {
-        text = await pdfText(await readFile(deps.uploads.path(row.fileId)));
+        const data = await readFile(deps.uploads.path(row.fileId));
+        text = epub ? epubText(data) : await pdfText(data);
       } catch (error) {
-        // A broken or encrypted PDF stays unsearchable; retrying does not help.
+        // A broken or encrypted file stays unsearchable; retrying does not help.
         throw new PermanentJobError(error instanceof Error ? error.message : String(error), {
           cause: error,
         });

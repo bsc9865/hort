@@ -87,7 +87,7 @@ Press <kbd>N</kbd> or the **Add** button. Choose what to save:
   group right away. If the address is already saved, Hort tells you instead of saving it twice.
 - **Note** – a title and Markdown text without a web address.
 - **File** – images, PDFs and other files (up to 25 MB unless your administrator changed it).
-  The text of PDFs becomes searchable; images get their main color measured, so
+  The text of PDFs and e-books (EPUB) becomes searchable; images get their main color measured, so
   `color:blue` finds them.
 
 The dialog shows address, title, tags, collections and the cockpit group. Description, note,

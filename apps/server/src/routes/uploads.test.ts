@@ -3,6 +3,7 @@ import { bookmarkSchema, exportV1Schema } from '@hort/shared';
 import { describe, expect, it } from 'vitest';
 import { setRegistrationOpen } from '../auth/instance.js';
 import { PNG_1X1 } from '../test/images.js';
+import { textEpub } from '../test/epub.js';
 import { textPdf } from '../test/pdf.js';
 import { ORIGIN, createClient, createTestApp, expectApiError } from '../test/harness.js';
 
@@ -165,6 +166,28 @@ describe('search inside uploaded PDFs', () => {
     while ((await services.worker.runDue()) > 0);
     expect(await search('quantum gardening')).toEqual([pdf.id]);
     expect(await search('gardening archive:only')).toEqual([pdf.id]);
+  });
+
+  it('finds an uploaded e-book by its text, in reading order', async () => {
+    const { client, upload, services, db } = await setup();
+    const book = bookmarkSchema.parse(
+      await (
+        await upload(
+          textEpub(['Chapter about quokka islands', 'Preface &amp; thanks']),
+          'novel.epub',
+        )
+      ).json(),
+    );
+    expect(book).toMatchObject({ type: 'file', file: { name: 'novel.epub' } });
+    while ((await services.worker.runDue()) > 0);
+    const found = (await (
+      await client.get(`/api/bookmarks?q=${encodeURIComponent('quokka islands')}`)
+    ).json()) as { items: { id: string }[] };
+    expect(found.items.map((b) => b.id)).toEqual([book.id]);
+    // The spine lists the second chapter first; markup and styles are gone.
+    expect(db.select().from(bookmarks).where(eq(bookmarks.id, book.id)).get()?.fileText).toBe(
+      'Preface & thanks Chapter about quokka islands',
+    );
   });
 
   it('leaves broken PDFs unsearchable without failing the upload', async () => {

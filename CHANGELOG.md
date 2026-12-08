@@ -8,6 +8,7 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ### Added
 
+- Uploaded **e-books (EPUB)** are searchable by their text, like PDFs.
 - A **Moodboard** layout (German: Pinnwand): preview images in columns of varying height. Each
   collection remembers its own layout.
 - **Merge** a collection into another (bookmarks and sub-collections move along), **sort all

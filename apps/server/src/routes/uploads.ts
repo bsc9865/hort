@@ -21,6 +21,7 @@ import { toApiBookmark } from '../bookmarks/serialize.js';
 import { setBookmarkTags } from '../bookmarks/tags.js';
 import { enqueueAiIndex } from '../ai/job.js';
 import { AppError } from '../errors.js';
+import { EPUB_MIME } from '../uploads/epub-text.js';
 import { enqueuePdfText } from '../uploads/pdf-text.js';
 import { showsInline, uploadKind } from '../uploads/store.js';
 import { emitBookmarkEvent } from '../webhooks/service.js';
@@ -246,7 +247,8 @@ export function uploadRoutes(maxBytes: number) {
       if (form.collectionId) setBookmarkCollections(tx, user.id, id, [form.collectionId]);
     });
     // PDFs become searchable once their text is extracted (ADR 0067).
-    if (kind.type === 'pdf') enqueuePdfText(db, id);
+    // PDFs and e-books: their text goes into the full-text search.
+    if (kind.type === 'pdf' || mimeType === EPUB_MIME) enqueuePdfText(db, id);
     enqueueAiIndex(db, config);
     services.worker.notify();
     return c.json(created(db, user.id, id), 201);

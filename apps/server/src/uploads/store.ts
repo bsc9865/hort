@@ -10,6 +10,7 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 import { isNotNull, bookmarks, type Db } from '@hort/db';
+import { EPUB_MIME, isEpub } from './epub-text.js';
 
 /**
  * Uploaded files (ADR 0060) under DATA_DIR/uploads, content-addressed like assets but served
@@ -99,5 +100,7 @@ export function uploadKind(
   if (data.subarray(0, 5).toString('latin1') === '%PDF-') {
     return { type: 'pdf', mimeType: 'application/pdf' };
   }
+  // E-books stay files, but with their type known: their text becomes searchable.
+  if (isEpub(data)) return { type: 'file', mimeType: EPUB_MIME };
   return { type: 'file', mimeType: null };
 }
