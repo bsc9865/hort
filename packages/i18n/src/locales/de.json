@@ -678,7 +678,18 @@
     "pickerHintTouch": "Teil eines Sammlungsnamens eingeben und einen Vorschlag antippen.",
     "icon": "Symbol",
     "iconNone": "Keins",
-    "iconCustom": "Oder ein anderes Emoji:"
+    "iconCustom": "Oder ein anderes Emoji:",
+    "mergeInto": "Mit einer anderen Sammlung zusammenführen",
+    "mergeChoose": "Sammlung wählen …",
+    "merge": "Zusammenführen …",
+    "mergeConfirm": "Zusammenführen",
+    "mergeQuestion": "„{{name}}“ in „{{target}}“ zusammenführen? Lesezeichen und Unter-Sammlungen kommen nach „{{target}}“, „{{name}}“ wird danach gelöscht.",
+    "merged": "„{{name}}“ ist jetzt Teil von „{{target}}“.",
+    "treeActions": "Weitere Aktionen für Sammlungen",
+    "expandAll": "Alle aufklappen",
+    "collapseAll": "Alle zuklappen",
+    "sortByName": "Nach Namen sortieren",
+    "sorted": "Sammlungen nach Namen sortiert."
   },
   "filters": {
     "label": "Filter",

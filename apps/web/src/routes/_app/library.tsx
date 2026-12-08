@@ -1,6 +1,6 @@
 import { formatOperator } from '@hort/search';
 import { SEARCH_MODES, type CollectionSummary, type SearchMode } from '@hort/shared';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +8,7 @@ import { z } from 'zod';
 import type { LibraryView } from '../../api/bookmarks.js';
 import { bookmarkQuery } from '../../api/bookmarks.js';
 import { aiStatusQuery } from '../../api/ai.js';
-import { collectionsQuery } from '../../api/collections.js';
+import { collectionApi, collectionKeys, collectionsQuery } from '../../api/collections.js';
 import { settingsQuery } from '../../api/settings.js';
 import { useLibraryLayout } from '../../lib/use-layout.js';
 import { BookmarkList } from '../../components/BookmarkList.js';
@@ -20,7 +20,8 @@ import { CollectionTree } from '../../components/CollectionTree.js';
 import { Dialog } from '../../components/Dialog.js';
 import { FeedManager } from '../../components/FeedManager.js';
 import { FilterBar } from '../../components/FilterBar.js';
-import { ChevronDownIcon } from '../../components/icons.js';
+import { ChevronDownIcon, MoreIcon } from '../../components/icons.js';
+import { useToast } from '../../components/Toast.js';
 import { Menu, MENU_ITEM } from '../../components/Menu.js';
 import { SearchHelp } from '../../components/SearchHelp.js';
 import { ShareManager } from '../../components/ShareManager.js';
@@ -83,6 +84,16 @@ function LibraryPage() {
   const [sharing, setSharing] = useState(false);
   const [feedOpen, setFeedOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [treeCommand, setTreeCommand] = useState<{ kind: 'expand' | 'collapse'; at: number }>();
+  const queryClient = useQueryClient();
+  const toast = useToast();
+  const sortByName = useMutation({
+    mutationFn: collectionApi.sortByName,
+    onSuccess: (sorted) => {
+      queryClient.setQueryData(collectionKeys.all, sorted.items);
+      toast(t('collections.sorted'));
+    },
+  });
   const closeFeed = useCallback(() => {
     setFeedOpen(false);
   }, []);
@@ -146,6 +157,50 @@ function LibraryPage() {
           <h2 className="px-1.5 text-xs font-semibold tracking-[0.06em] text-muted uppercase">
             {t('collections.title')}
           </h2>
+          <span className="flex-1" />
+          <Menu
+            label={t('collections.treeActions')}
+            button={<MoreIcon />}
+            buttonClassName="flex size-8 items-center justify-center rounded-lg text-muted hover:bg-surface-muted hover:text-fg"
+          >
+            {(close) => (
+              <>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={MENU_ITEM}
+                  onClick={() => {
+                    close();
+                    setTreeCommand({ kind: 'expand', at: Date.now() });
+                  }}
+                >
+                  {t('collections.expandAll')}
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={MENU_ITEM}
+                  onClick={() => {
+                    close();
+                    setTreeCommand({ kind: 'collapse', at: Date.now() });
+                  }}
+                >
+                  {t('collections.collapseAll')}
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={MENU_ITEM}
+                  onClick={() => {
+                    close();
+                    sortByName.mutate();
+                  }}
+                >
+                  {t('collections.sortByName')}
+                </button>
+              </>
+            )}
+          </Menu>
           <Button
             variant="ghost"
             className="px-2.5 py-1 text-xs whitespace-nowrap"
@@ -157,7 +212,12 @@ function LibraryPage() {
           </Button>
         </div>
         {collections.data ? (
-          <CollectionTree collections={collections.data} selectedId={collectionId} view={view} />
+          <CollectionTree
+            collections={collections.data}
+            selectedId={collectionId}
+            view={view}
+            command={treeCommand}
+          />
         ) : null}
         <SharedNav />
       </aside>
@@ -456,7 +516,12 @@ function LibraryPage() {
           }}
         >
           {collections.data ? (
-            <CollectionTree collections={collections.data} selectedId={collectionId} view={view} />
+            <CollectionTree
+              collections={collections.data}
+              selectedId={collectionId}
+              view={view}
+              command={treeCommand}
+            />
           ) : null}
           <SharedNav />
         </div>

@@ -18,6 +18,8 @@ import {
   deleteCollectionQuerySchema,
   isCollectionIcon,
   deleteCollectionResponseSchema,
+  mergeCollectionRequestSchema,
+  mergeCollectionResponseSchema,
   updateCollectionRequestSchema,
   type CollectionSummary,
 } from '@hort/shared';
@@ -103,6 +105,39 @@ const deleteCollection = createRoute({
     200: json(deleteCollectionResponseSchema, 'How many collections were deleted.'),
     401: jsonError('Not signed in (UNAUTHORIZED).'),
     404: jsonError('No such collection (NOT_FOUND).'),
+  },
+});
+
+const mergeCollection = createRoute({
+  method: 'post',
+  path: '/collections/{id}/merge',
+  tags,
+  summary: 'Merge a collection into another',
+  description:
+    "Every bookmark of the collection is added to the target (bookmarks already there stay once), its sub-collections move below the target, then the collection is deleted. Smart lists cannot be merged. The collection's shares end with it.",
+  security,
+  request: { params: idParam, ...jsonBody(mergeCollectionRequestSchema) },
+  responses: {
+    200: json(mergeCollectionResponseSchema, 'The target and how many bookmarks were added.'),
+    400: jsonError(
+      'The target is the collection itself, one of its sub-collections or a smart list (VALIDATION_FAILED).',
+    ),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+    404: jsonError('No such collection (NOT_FOUND).'),
+  },
+});
+
+const sortCollections = createRoute({
+  method: 'post',
+  path: '/collections/sort-by-name',
+  tags,
+  summary: 'Sort all collections by name',
+  description:
+    "Sets the order of every level of the tree alphabetically (in the user's language, ignoring case).",
+  security,
+  responses: {
+    200: json(collectionListResponseSchema, 'Collections in their new order.'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
   },
 });
 
@@ -253,6 +288,81 @@ export function collectionRoutes() {
         .run();
     });
     return c.json(summaryOf(db, user.id, id), 200);
+  });
+
+  router.openapi(mergeCollection, (c) => {
+    const user = requireUser(c);
+    const { db } = c.var.deps;
+    const { id } = c.req.valid('param');
+    const { targetId } = c.req.valid('json');
+    const moved = db.transaction((tx) => {
+      const tree = loadCollectionTree(tx, user.id);
+      const source = tree.byId.get(id);
+      const target = tree.byId.get(targetId);
+      if (!source || !target) throw new AppError('NOT_FOUND', 'Collection not found');
+      if (tree.descendants(id).includes(targetId)) {
+        throw new AppError(
+          'VALIDATION_FAILED',
+          'A collection cannot be merged into itself or one of its sub-collections',
+          [{ path: ['targetId'], code: 'invalid_value' }],
+        );
+      }
+      if (source.smartQuery !== null || target.smartQuery !== null) {
+        throw new AppError('VALIDATION_FAILED', 'Smart lists cannot be merged', [
+          { path: ['targetId'], code: 'invalid_value' },
+        ]);
+      }
+      const inside = tx
+        .select({ bookmarkId: bookmarkCollections.bookmarkId })
+        .from(bookmarkCollections)
+        .where(eq(bookmarkCollections.collectionId, id))
+        .all()
+        .map((row) => row.bookmarkId);
+      let added = 0;
+      for (const part of chunks(inside)) {
+        added += tx
+          .insert(bookmarkCollections)
+          .values(part.map((bookmarkId) => ({ bookmarkId, collectionId: targetId })))
+          // Already in the target: it stays there once.
+          .onConflictDoNothing()
+          .run().changes;
+      }
+      // Sub-collections go to the end of the target, in their order.
+      const below = tree.children.get(targetId) ?? [];
+      let next = below.reduce((max, s) => Math.max(max, s.sortOrder), -1) + 1;
+      for (const child of tree.children.get(id) ?? []) {
+        tx.update(collections)
+          .set({ parentId: targetId, sortOrder: next })
+          .where(and(eq(collections.id, child.id), eq(collections.userId, user.id)))
+          .run();
+        next += 1;
+      }
+      tx.delete(collections)
+        .where(and(eq(collections.id, id), eq(collections.userId, user.id)))
+        .run();
+      return added;
+    });
+    return c.json({ target: summaryOf(db, user.id, targetId), bookmarksMoved: moved }, 200);
+  });
+
+  router.openapi(sortCollections, (c) => {
+    const user = requireUser(c);
+    const { db } = c.var.deps;
+    const collator = new Intl.Collator(user.locale, { sensitivity: 'base', numeric: true });
+    db.transaction((tx) => {
+      const tree = loadCollectionTree(tx, user.id);
+      for (const siblings of tree.children.values()) {
+        const sorted = [...siblings].sort((a, b) => collator.compare(a.name, b.name));
+        sorted.forEach((node, index) => {
+          if (node.sortOrder === index) return;
+          tx.update(collections)
+            .set({ sortOrder: index })
+            .where(and(eq(collections.id, node.id), eq(collections.userId, user.id)))
+            .run();
+        });
+      }
+    });
+    return c.json({ items: listing(db, user.id) }, 200);
   });
 
   router.openapi(deleteCollection, (c) => {

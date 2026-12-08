@@ -213,6 +213,11 @@ of them. Create them in the sidebar, give them a **Symbol** (one of the suggeste
 and a color, and drag bookmarks onto them. **Smart lists** are collections defined by a search (e.g. `tag:recipe is:unread`) and
 fill themselves.
 
+**Edit collection → Merge with another collection** moves all its bookmarks and sub-collections
+into the chosen one and then deletes it – handy after an import with similar folders. The **…**
+menu next to **New collection** has **Expand all**, **Collapse all** and **Sort by name** (every
+level, alphabetically).
+
 **Delete collection** (above the list when a collection is selected) deletes it with all its
 sub-collections. You choose what happens to the bookmarks: **Keep the bookmarks** (they stay in
 the library) or **Delete the bookmarks too** (they go to the trash, where you can restore

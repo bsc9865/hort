@@ -102,6 +102,22 @@ export const deleteCollectionQuerySchema = z.object({
   bookmarks: z.enum(['keep', 'trash']).default('keep'),
 });
 
+/** Merging a collection into another (ADR 0091): its bookmarks and sub-collections move there. */
+export const mergeCollectionRequestSchema = z
+  .object({ targetId: z.string().min(1) })
+  .meta({ id: 'MergeCollectionRequest' });
+export type MergeCollectionRequest = z.infer<typeof mergeCollectionRequestSchema>;
+
+export const mergeCollectionResponseSchema = z
+  .object({
+    /** The collection everything went to. */
+    target: collectionSummarySchema,
+    /** Bookmarks newly added to the target (those already in it are not counted). */
+    bookmarksMoved: z.number().int().nonnegative(),
+  })
+  .meta({ id: 'MergeCollectionResponse' });
+export type MergeCollectionResponse = z.infer<typeof mergeCollectionResponseSchema>;
+
 export type DeleteCollectionResponse = z.infer<typeof deleteCollectionResponseSchema>;
 
 /** Collection ids for a bookmark; duplicates are dropped. */

@@ -5,6 +5,7 @@ import {
   collectionListResponseSchema,
   collectionSummarySchema,
   deleteCollectionResponseSchema,
+  mergeCollectionResponseSchema,
 } from '@hort/shared';
 import { describe, expect, it } from 'vitest';
 import { setRegistrationOpen } from '../auth/instance.js';
@@ -85,6 +86,44 @@ describe('collections', () => {
     expect(cleared.icon).toBeNull();
     const created = await client.post('/api/collections', { name: 'B', icon: '👩‍💻' });
     expect(collectionSummarySchema.parse(await created.json()).icon).toBe('👩‍💻');
+  });
+
+  it('merges a collection into another: bookmarks and sub-collections move', async () => {
+    const { client, create, save, paths } = await signedIn();
+    const old = await create('Old');
+    const child = await create('Child', old.id);
+    const target = await create('Target');
+    const both = await save('both', [old.id, target.id]);
+    const only = await save('only', [old.id]);
+
+    const res = await client.post(`/api/collections/${old.id}/merge`, { targetId: target.id });
+    expect(res.status).toBe(200);
+    const body = mergeCollectionResponseSchema.parse(await res.json());
+    expect(body.bookmarksMoved).toBe(1);
+    expect(body.target.bookmarkCount).toBe(2);
+    expect(await paths()).toEqual(['Target', 'Target / Child']);
+    const lookup = async (id: string) =>
+      bookmarkSchema.parse(await (await client.get(`/api/bookmarks/${id}`)).json()).collections;
+    expect(await lookup(both.id)).toEqual([{ id: target.id, path: 'Target' }]);
+    expect(await lookup(only.id)).toEqual([{ id: target.id, path: 'Target' }]);
+
+    // Not into itself or below itself.
+    const into = await client.post(`/api/collections/${target.id}/merge`, { targetId: child.id });
+    expect(into.status).toBe(400);
+    expect((await client.post(`/api/collections/nope/merge`, { targetId: target.id })).status).toBe(
+      404,
+    );
+  });
+
+  it('sorts every level of the tree by name', async () => {
+    const { client, create, paths } = await signedIn();
+    const b = await create('beta');
+    await create('Alpha');
+    await create('zwei', b.id);
+    await create('Eins', b.id);
+    const res = await client.post('/api/collections/sort-by-name', {});
+    expect(res.status).toBe(200);
+    expect(await paths()).toEqual(['Alpha', 'beta', 'beta / Eins', 'beta / zwei']);
   });
 
   it('deletes a collection with its sub-collections but keeps the bookmarks', async () => {

@@ -678,7 +678,18 @@
     "pickerHintTouch": "Type part of a collection name and tap a suggestion.",
     "icon": "Symbol",
     "iconNone": "None",
-    "iconCustom": "Or another emoji:"
+    "iconCustom": "Or another emoji:",
+    "mergeInto": "Merge with another collection",
+    "mergeChoose": "Choose a collection…",
+    "merge": "Merge…",
+    "mergeConfirm": "Merge",
+    "mergeQuestion": "Merge “{{name}}” into “{{target}}”? Its bookmarks and sub-collections go to “{{target}}”, then “{{name}}” is deleted.",
+    "merged": "“{{name}}” is now part of “{{target}}”.",
+    "treeActions": "More actions for collections",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "sortByName": "Sort by name",
+    "sorted": "Collections sorted by name."
   },
   "filters": {
     "label": "Filters",

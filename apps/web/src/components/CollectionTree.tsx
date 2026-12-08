@@ -9,6 +9,8 @@ interface CollectionTreeProps {
   collections: CollectionSummary[];
   selectedId: string | undefined;
   view: LibraryView;
+  /** A request from the sidebar menu to expand or collapse every collection. */
+  command?: { kind: 'expand' | 'collapse'; at: number } | undefined;
 }
 
 /** Ids of the collection and all its ancestors. */
@@ -24,9 +26,19 @@ function ancestorsOf(collections: CollectionSummary[], id: string | undefined): 
 }
 
 /** Collection navigation: nested lists with expand/collapse buttons and links to the views. */
-export function CollectionTree({ collections, selectedId, view }: CollectionTreeProps) {
+export function CollectionTree({ collections, selectedId, view, command }: CollectionTreeProps) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState<Set<string>>(() => ancestorsOf(collections, selectedId));
+  // "Expand all" / "Collapse all" from the sidebar's menu (each request once).
+  const [lastCommand, setLastCommand] = useState(command?.at);
+  if (command && command.at !== lastCommand) {
+    setLastCommand(command.at);
+    setExpanded(
+      command.kind === 'expand'
+        ? new Set(collections.filter((c) => c.parentId !== null).map((c) => c.parentId ?? ''))
+        : ancestorsOf(collections, selectedId),
+    );
+  }
   // Selecting a collection elsewhere (e.g. after creating one) opens its ancestors.
   const [lastSelected, setLastSelected] = useState(selectedId);
   if (lastSelected !== selectedId) {

@@ -130,3 +130,38 @@ test('deleting a collection can move its bookmarks to the trash', async ({ page 
   await page.goto('/library?view=trash');
   await expect(list(page).getByText('Old Plan')).toBeVisible();
 });
+
+test('merge a collection into another and sort the tree by name', async ({ page }) => {
+  const make = async (name: string) =>
+    (
+      (await (await page.request.post('/api/collections', { data: { name } })).json()) as {
+        id: string;
+      }
+    ).id;
+  const zulu = await make('Zulu Imports');
+  await make('Mike Links');
+  await page.request.post('/api/bookmarks', {
+    data: { url: `${FIXTURE_ORIGIN}/article?merge=1`, title: 'Merged Item', collectionIds: [zulu] },
+  });
+
+  await page.goto(`/library?collection=${zulu}`);
+  await page.getByRole('button', { name: 'Edit collection' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Edit collection' });
+  await dialog.getByLabel('Merge with another collection').selectOption({ label: 'Mike Links' });
+  await dialog.getByRole('button', { name: 'Merge…' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('Merge “Zulu Imports” into “Mike Links”?');
+  await dialog.getByRole('button', { name: 'Merge', exact: true }).click();
+  await expect(page.getByText('“Zulu Imports” is now part of “Mike Links”.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Mike Links', level: 1 })).toBeVisible();
+  await expect(list(page).getByRole('link', { name: /^Merged Item/ })).toBeVisible();
+  await expect(tree(page).getByRole('link', { name: /^Zulu Imports/ })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'More actions for collections' }).click();
+  await page.getByRole('menuitem', { name: 'Sort by name' }).click();
+  await expect(page.getByText('Collections sorted by name.')).toBeVisible();
+  const names = await tree(page).getByRole('link').allTextContents();
+  const collections = names.slice(1).map((name) => name.replace(/\d+$/, '').trim());
+  expect(collections).toEqual(
+    [...collections].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })),
+  );
+});

@@ -8,6 +8,9 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ### Added
 
+- **Merge** a collection into another (bookmarks and sub-collections move along), **sort all
+  collections by name**, and **expand or collapse all** from the sidebar's **…** menu. The API
+  takes `POST /api/collections/{id}/merge` and `POST /api/collections/sort-by-name`.
 - Collections can have a **symbol**: one of the suggested emoji or any other, shown in the
   sidebar and above the list. The API takes `icon`.
 

@@ -3514,6 +3514,34 @@
           }
         }
       },
+      "MergeCollectionResponse": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "$ref": "#/components/schemas/CollectionSummary"
+          },
+          "bookmarksMoved": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "target",
+          "bookmarksMoved"
+        ]
+      },
+      "MergeCollectionRequest": {
+        "type": "object",
+        "properties": {
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "targetId"
+        ]
+      },
       "DeleteCollectionResponse": {
         "type": "object",
         "properties": {
@@ -11010,6 +11038,125 @@
           },
           "404": {
             "description": "No such collection (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collections/{id}/merge": {
+      "post": {
+        "tags": [
+          "Collections"
+        ],
+        "summary": "Merge a collection into another",
+        "description": "Every bookmark of the collection is added to the target (bookmarks already there stay once), its sub-collections move below the target, then the collection is deleted. Smart lists cannot be merged. The collection's shares end with it.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeCollectionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The target and how many bookmarks were added.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MergeCollectionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The target is the collection itself, one of its sub-collections or a smart list (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such collection (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collections/sort-by-name": {
+      "post": {
+        "tags": [
+          "Collections"
+        ],
+        "summary": "Sort all collections by name",
+        "description": "Sets the order of every level of the tree alphabetically (in the user's language, ignoring case).",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Collections in their new order.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
             "content": {
               "application/json": {
                 "schema": {

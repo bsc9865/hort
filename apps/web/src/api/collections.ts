@@ -1,7 +1,9 @@
 import type {
+  CollectionListResponse,
   CollectionSummary,
   CreateCollectionRequest,
   DeleteCollectionResponse,
+  MergeCollectionResponse,
   UpdateCollectionRequest,
 } from '@hort/shared';
 import { queryOptions } from '@tanstack/react-query';
@@ -25,6 +27,11 @@ export const collectionApi = {
     unwrap(api.POST('/collections', { body: { ...omitUndefined(body), name: body.name } })),
   update: (id: string, body: UpdateCollectionRequest): Promise<CollectionSummary> =>
     unwrap(api.PATCH('/collections/{id}', { ...path(id), body: omitUndefined(body) })),
+  /** Bookmarks and sub-collections move to `targetId`, then the collection is deleted. */
+  merge: (id: string, targetId: string): Promise<MergeCollectionResponse> =>
+    unwrap(api.POST('/collections/{id}/merge', { ...path(id), body: { targetId } })),
+  /** Every level of the tree alphabetically. */
+  sortByName: (): Promise<CollectionListResponse> => unwrap(api.POST('/collections/sort-by-name')),
   /** `trash`: the bookmarks inside (sub-collections included) go to the trash as well. */
   remove: (id: string, bookmarks: 'keep' | 'trash' = 'keep'): Promise<DeleteCollectionResponse> =>
     unwrap(api.DELETE('/collections/{id}', { params: { path: { id }, query: { bookmarks } } })),
