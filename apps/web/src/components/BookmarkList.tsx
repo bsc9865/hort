@@ -1313,9 +1313,13 @@ export function BookmarkList({
       ) : null}
       {searching ? (
         // Announced politely, so screen reader users hear how many results their typing found.
-        <p role="status" className="text-sm text-muted">
+        // The time is for the curious (hover), not part of what everyone reads.
+        <p
+          role="status"
+          className="text-sm text-muted"
+          title={tookMs === undefined ? undefined : t('search.took', { ms: tookMs })}
+        >
           {t('search.count', { count: total ?? items.length })}
-          {tookMs === undefined ? null : ` · ${t('search.took', { ms: tookMs })}`}
         </p>
       ) : null}
       {items.length === 0 ? (

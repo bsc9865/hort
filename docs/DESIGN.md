@@ -146,7 +146,7 @@ Schriften von Google Fonts (für Self-Hosting lokal einbinden, z. B. über Fonts
 - **Dialog** mittig über abgedunkeltem Hintergrund, max. 720 px breit, Radius 22 px.
 - **Eingabezeile:** Lupe in Petrol, großes Suchfeld (19 px), Hinweis „Esc“.
 - **Suchart-Umschalter:** Alles · Titel & Tags · Volltext · Nach Bedeutung.
-- **Trefferliste** mit Laufzeit („Treffer · 23 ms“): Favicon-Kachel, Titel, Ausschnitt oder Metadaten, rechts ein Badge mit der Treffer-Art – **Titel** (Petrol), **Volltext** (Bernstein), **Bedeutung** (Violett). Die aktive Zeile ist hinterlegt.
+- **Trefferliste** mit Trefferzahl (die Laufzeit, z. B. „23 ms“, steht im Tooltip): Favicon-Kachel, Titel, Ausschnitt oder Metadaten, rechts ein Badge mit der Treffer-Art – **Titel** (Petrol), **Volltext** (Bernstein), **Bedeutung** (Violett). Die aktive Zeile ist hinterlegt.
 - **Befehle:** z. B. „Als smarte Liste speichern“ (Strg S) und „Frag deinen Hort: …“ (Tab).
 - **Fußzeile:** Tastenhinweise (↑ ↓ auswählen, Enter öffnen, Strg Enter Archivkopie) und Suchoperatoren (tag: site: in: is:unread).
 

@@ -31,6 +31,7 @@ test('appearance: accent colors and more contrast stay accessible, custom CSS ap
   await expectNoA11yViolations(page);
 
   // Own CSS is loaded as a stylesheet; ?nocss skips it.
+  await appearance.getByText('Advanced', { exact: true }).click();
   await appearance.getByLabel('Custom CSS').fill('main { outline: 3px solid rgb(1, 2, 3); }');
   await appearance.getByRole('button', { name: 'Save CSS' }).click();
   await expect(page.getByText('CSS saved.')).toBeVisible();

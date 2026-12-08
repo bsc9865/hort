@@ -176,7 +176,9 @@ function LinkCheckLine() {
         className={`size-2 rounded-full ${broken > 0 ? 'bg-amber' : 'bg-success'}`}
       />
       {t('cockpit.side.linkChecks', { count: checked })}
-      {broken > 0 ? ` · ${t('cockpit.side.broken', { count: broken })}` : ''}
+      {broken > 0
+        ? ` · ${t('cockpit.side.broken', { count: broken })}`
+        : ` – ${t('cockpit.side.allReachable')}`}
     </p>
   );
 }

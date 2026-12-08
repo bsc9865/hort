@@ -379,7 +379,8 @@
       "linkChecks_one": "1 Link geprüft",
       "linkChecks_other": "{{count}} Links geprüft",
       "broken_one": "1 defekt",
-      "broken_other": "{{count}} defekt"
+      "broken_other": "{{count}} defekt",
+      "allReachable": "alle erreichbar"
     },
     "greeting": {
       "morning": "Guten Morgen",
@@ -683,7 +684,7 @@
     "readState": "Lesestatus",
     "from": "Gespeichert ab",
     "to": "Gespeichert bis",
-    "pinned": "Nur angepinnte",
+    "pinned": "Nur angeheftete",
     "any": "Alle",
     "clear": "Filter zurücksetzen",
     "types": {
@@ -1239,9 +1240,9 @@
     "notAvailable": "Für dieses Lesezeichen gibt es noch keine Leseansicht.",
     "notAvailableHint": "Archiviere die Seite zuerst; Seiten ohne erkennbaren Artikel haben keine Leseansicht.",
     "toArchive": "Archiv öffnen",
-    "read": "Lesen",
-    "readLabel": "Lesen: {{title}}",
-    "readProgress": "Lesen ({{percent}} %)"
+    "read": "Leseansicht",
+    "readLabel": "Leseansicht: {{title}}",
+    "readProgress": "Leseansicht ({{percent}} %)"
   },
   "highlights": {
     "title": "Markierungen",
@@ -1876,7 +1877,8 @@
     "customCss": "Eigenes CSS",
     "customCssHint": "Wird nach Horts Styles geladen und gilt für dein Konto auf allen Geräten. Bilder und Schriften von anderen Servern bleiben blockiert. Falls etwas kaputtgeht: ?nocss an die Adresse hängen.",
     "saveCss": "CSS speichern",
-    "cssSaved": "CSS gespeichert."
+    "cssSaved": "CSS gespeichert.",
+    "advanced": "Für Fortgeschrittene"
   },
   "add": {
     "kindLabel": "Was möchtest du speichern?",

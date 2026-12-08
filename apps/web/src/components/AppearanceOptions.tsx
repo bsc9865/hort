@@ -88,39 +88,45 @@ export function CustomCssEditor() {
       toast(t('appearance.cssSaved'));
     },
   });
+  // Most people never need it: folded away unless a stylesheet is set (ADR 0091).
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium">
-        {t('appearance.customCss')}
-      </label>
-      <textarea
-        id={id}
-        rows={5}
-        spellCheck={false}
-        maxLength={CUSTOM_CSS_MAX}
-        value={value}
-        aria-describedby={hintId}
-        onChange={(event) => {
-          setDraft(event.target.value);
-        }}
-        className="rounded-md border border-border bg-surface px-3 py-2 font-mono text-xs"
-        placeholder=":root { --accent: #0f766e; }"
-      />
-      <p id={hintId} className="text-xs text-muted">
-        {t('appearance.customCssHint')}
-      </p>
-      <ErrorAlert error={save.error} />
-      <Button
-        variant="secondary"
-        className="self-start px-3 py-1.5"
-        disabled={save.isPending || draft === null}
-        onClick={() => {
-          save.mutate(value);
-        }}
-      >
-        {t('appearance.saveCss')}
-      </Button>
-    </div>
+    <details className="text-sm" open={(settings.data?.customCss ?? '') !== ''}>
+      <summary className="cursor-pointer py-1 font-medium text-fg-secondary">
+        {t('appearance.advanced')}
+      </summary>
+      <div className="mt-2 flex flex-col gap-1">
+        <label htmlFor={id} className="text-sm font-medium">
+          {t('appearance.customCss')}
+        </label>
+        <textarea
+          id={id}
+          rows={5}
+          spellCheck={false}
+          maxLength={CUSTOM_CSS_MAX}
+          value={value}
+          aria-describedby={hintId}
+          onChange={(event) => {
+            setDraft(event.target.value);
+          }}
+          className="rounded-md border border-border bg-surface px-3 py-2 font-mono text-xs"
+          placeholder=":root { --accent: #0f766e; }"
+        />
+        <p id={hintId} className="text-xs text-muted">
+          {t('appearance.customCssHint')}
+        </p>
+        <ErrorAlert error={save.error} />
+        <Button
+          variant="secondary"
+          className="self-start px-3 py-1.5"
+          disabled={save.isPending || draft === null}
+          onClick={() => {
+            save.mutate(value);
+          }}
+        >
+          {t('appearance.saveCss')}
+        </Button>
+      </div>
+    </details>
   );
 }
 

@@ -8,6 +8,9 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ### Changed
 
+- Plainer wording: the search time moved into a tooltip, the cockpit says "all reachable" after
+  the link check, custom CSS is folded under **Advanced**, and the reader button is called
+  **Reader view** (German: "Leseansicht", filter "Nur angeheftete").
 - Phones: search results start right below the search field (syntax help hidden, the layout
   stays compact), the cockpit's actions are in one **Edit** menu, and a fade shows that the tab
   bar goes on.

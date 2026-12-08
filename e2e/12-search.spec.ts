@@ -40,10 +40,10 @@ test('typing shows ranked, highlighted results and keeps focus', async ({ page }
   await searchBox(page).fill('quok');
   await expect(page).toHaveURL(/\/library\?q=quok$/);
   await expect(page.getByRole('heading', { name: 'Search results' })).toBeVisible();
-  // The count, and how long the server took (docs/DESIGN.md).
-  await expect(page.getByRole('status').filter({ hasText: 'match' })).toHaveText(
-    /^1 match · \d+ ms$/,
-  );
+  // The count; how long the server took is in the tooltip (docs/DESIGN.md).
+  const count = page.getByRole('status').filter({ hasText: 'match' });
+  await expect(count).toHaveText('1 match');
+  await expect(count).toHaveAttribute('title', /^\d+ ms$/);
   // How it was found: in its own title.
   await expect(item_(page).getByText('Title & tags', { exact: true })).toBeVisible();
   const item = results(page).getByRole('listitem').first();

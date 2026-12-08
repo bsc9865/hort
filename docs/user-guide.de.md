@@ -64,7 +64,7 @@ Kategorien geordnet – am Computer links, am Handy zuerst als Liste. Unter **Da
 - **Sprache**: Deutsch oder Englisch.
 - **Farbschema**: hell, dunkel oder wie das System.
 - **Aussehen**: Akzentfarbe (Standard **Petrol**) und **Mehr Kontrast**; Fortgeschrittene
-  können eigenes CSS hinterlegen (**Eigenes CSS**; geht etwas schief, hilft `?nocss` an der
+  können eigenes CSS hinterlegen (**Für Fortgeschrittene → Eigenes CSS**; geht etwas schief, hilft `?nocss` an der
   Adresse).
 
 Abmelden kannst du dich über den runden Knopf mit deinem Anfangsbuchstaben oben rechts
@@ -327,7 +327,7 @@ am Lesezeichen. Verschwindet das Original, bleibt deine Kopie. Du kannst Domains
 
 ### Leseansicht
 
-**Lesen** öffnet den Artikel ohne Werbung und Ablenkung. Wähle Schrift, Größe (<kbd>+</kbd> /
+**Leseansicht** öffnet den Artikel ohne Werbung und Ablenkung. Wähle Schrift, Größe (<kbd>+</kbd> /
 <kbd>-</kbd>), Breite und Farbschema. Hort merkt sich, wo du aufgehört hast, und markiert den
 Artikel als gelesen, wenn du das Ende erreichst.
 

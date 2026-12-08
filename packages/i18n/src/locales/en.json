@@ -379,7 +379,8 @@
       "linkChecks_one": "1 link checked",
       "linkChecks_other": "{{count}} links checked",
       "broken_one": "1 broken",
-      "broken_other": "{{count}} broken"
+      "broken_other": "{{count}} broken",
+      "allReachable": "all reachable"
     },
     "greeting": {
       "morning": "Good morning",
@@ -1239,9 +1240,9 @@
     "notAvailable": "There is no reader view for this bookmark yet.",
     "notAvailableHint": "Archive the page first; pages without a recognizable article have no reader view.",
     "toArchive": "Open the archive",
-    "read": "Read",
-    "readLabel": "Read: {{title}}",
-    "readProgress": "Read ({{percent}} %)"
+    "read": "Reader view",
+    "readLabel": "Reader view: {{title}}",
+    "readProgress": "Reader view ({{percent}} %)"
   },
   "highlights": {
     "title": "Highlights",
@@ -1876,7 +1877,8 @@
     "customCss": "Custom CSS",
     "customCssHint": "Loaded after Hort’s styles, for your account on every device. Images and fonts from other servers stay blocked. If something breaks: add ?nocss to the address.",
     "saveCss": "Save CSS",
-    "cssSaved": "CSS saved."
+    "cssSaved": "CSS saved.",
+    "advanced": "Advanced"
   },
   "add": {
     "kindLabel": "What do you want to save?",

@@ -62,7 +62,7 @@ categories – on the left on a computer, as a list first on a phone. Under **Ap
 - **Language**: English or German.
 - **Theme**: light, dark or following your system.
 - **Appearance**: accent color (default **Petrol**) and more contrast; advanced users can add
-  their own CSS (**Custom CSS**; add `?nocss` to the address if something breaks).
+  their own CSS (**Advanced → Custom CSS**; add `?nocss` to the address if something breaks).
 
 To sign out, use the round button with your initial at the top right (**Account**); it also
 shows which account you are signed in with.
@@ -315,7 +315,7 @@ that ask not to be archived be skipped.
 
 ### Reader view
 
-**Read** opens the article without ads and clutter. Choose font, size (<kbd>+</kbd> /
+**Reader view** opens the article without ads and clutter. Choose font, size (<kbd>+</kbd> /
 <kbd>-</kbd>), width and color theme. Hort remembers where you stopped and marks the article as
 read when you reach the end.
 

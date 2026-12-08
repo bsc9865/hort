@@ -35,7 +35,7 @@ test('reader view with typography settings, progress and read state', async ({ p
   await page.goto('/library');
   await page
     .locator(`[data-bookmark-id="${bookmark.id}"]`)
-    .getByRole('link', { name: /^Read: / })
+    .getByRole('link', { name: /^Reader view: / })
     .click();
   await expect(page.getByRole('heading', { name: 'The Long Read', level: 1 })).toBeVisible();
   await expect(page.getByText('Paragraph 40: archived pages stay readable')).toBeVisible();
