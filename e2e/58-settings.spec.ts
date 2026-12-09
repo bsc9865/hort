@@ -31,7 +31,7 @@ test('settings are grouped in categories with their own address', async ({ page 
 
   // Administrators get their own category.
   await categories.getByRole('link', { name: 'Administration' }).click();
-  await expect(page.getByRole('region', { name: 'Backups' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Automatic backups', exact: true })).toBeVisible();
 
   // Older links to a section anchor open its category.
   await page.goto('/settings#api-tokens');
