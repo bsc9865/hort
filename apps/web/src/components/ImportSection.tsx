@@ -62,7 +62,8 @@ export function ImportSection() {
   // A finished import: shown right away (it may be below the fold) and announced.
   useEffect(() => {
     if (!last) return;
-    resultRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- jsdom (tests) has no scrollIntoView
+    resultRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
     toast(t('import.created', { count: last.created }));
   }, [last, t, toast]);
 
