@@ -8,6 +8,7 @@ import { createLinkChecker, type LinkChecker } from './link-check/checker.js';
 import { linkCheckJob } from './link-check/job.js';
 import { backupJob } from './backup/job.js';
 import { userBackupJob } from './user-backup/job.js';
+import { checkFeedJob } from './subscriptions/job.js';
 import { aiIndexJob, suggestTagsJob } from './ai/job.js';
 import { VectorCache } from './ai/semantic.js';
 import { applyRulesJob, scheduledRulesJob } from './rules/job.js';
@@ -49,6 +50,8 @@ export interface Services {
   uploads: UploadStore;
   /** E-mail (ADR 0065) and saving by e-mail (ADR 0066). */
   mail: { send: MailSender; inbox: MailInbox };
+  /** Which addresses outgoing requests started by users may reach (SSRF policy). */
+  fetchPolicy: { isAllowedAddress: ((address: string) => boolean) | undefined };
 }
 
 export interface ServiceOverrides {
@@ -121,6 +124,7 @@ export function createServices(
       watchPagesJob({ db, fetchPage, logger }),
       mailDigestJob({ db, send: sendMail, origin: config.publicOrigin, logger }),
       inboxJob({ db, inbox, archiveAvailable: browser !== null, logger }),
+      checkFeedJob({ db, archiveAvailable: browser !== null, logger, isAllowedAddress }),
       pdfTextJob({ db, uploads, logger }),
       waybackLookupJob({
         db,
@@ -160,5 +164,6 @@ export function createServices(
     watch: { fetchPage },
     uploads,
     mail: { send: sendMail, inbox },
+    fetchPolicy: { isAllowedAddress },
   };
 }

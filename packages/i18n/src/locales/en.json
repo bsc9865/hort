@@ -2308,5 +2308,33 @@
     "allow": "People may set up their own backups",
     "allowHint": "Everyone can have their export put into a WebDAV folder of their choice automatically. Addresses in private networks only with ALLOW_PRIVATE_NETWORKS.",
     "policySaved": "Saved."
+  },
+  "subscriptions": {
+    "title": "Subscribe to feeds",
+    "intro": "New articles of an RSS or Atom feed arrive in Hort as bookmarks by themselves, about hourly – from a blog, a news site or a YouTube channel, for example.",
+    "url": "Feed address",
+    "urlHint": "Often behind an RSS icon; it usually ends in /feed, /rss or .xml.",
+    "collection": "Into the collection",
+    "noCollection": "Library only",
+    "add": "Subscribe",
+    "adding": "Checking the feed…",
+    "added_one": "Subscribed to “{{title}}” – {{count}} article saved.",
+    "added_other": "Subscribed to “{{title}}” – {{count}} articles saved.",
+    "removed": "Unsubscribed – the saved bookmarks stay.",
+    "checking": "Checking the feed…",
+    "listLabel": "Subscribed feeds",
+    "saved_one": "{{count}} article saved",
+    "saved_other": "{{count}} articles saved",
+    "paused": "paused",
+    "lastOk": "Last checked: {{when}}",
+    "lastFailed": "Last check failed ({{when}}): {{error}}",
+    "check": "Check now",
+    "checkLabel": "Check now: {{name}}",
+    "pause": "Pause",
+    "pauseLabel": "Pause: {{name}}",
+    "resume": "Resume",
+    "resumeLabel": "Resume: {{name}}",
+    "remove": "Unsubscribe",
+    "removeLabel": "Unsubscribe: {{name}}"
   }
 }

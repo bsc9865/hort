@@ -529,6 +529,14 @@ Importing twice does not create duplicates. Details: [import guide](import.md).
 - **CSV** – for spreadsheets.
 - **Markdown** and **Obsidian** – one note per bookmark, with highlights.
 
+### Subscribing to feeds (Settings → Import & export)
+
+**Subscribe to feeds** follows an RSS or Atom feed – a blog, a news site, a YouTube channel:
+paste the **Feed address**, choose a collection and tags if you like, and **Subscribe**. Hort
+saves the newest five articles right away and then every new one, about hourly. Each feed can
+be checked at once (**Check now**), paused or ended (**Unsubscribe**); the saved bookmarks stay.
+An article you delete does not come back.
+
 ### Automatic backup (Settings → Import & export)
 
 **Automatic backup** puts your JSON export into a WebDAV folder of yours – daily or weekly, e.g.

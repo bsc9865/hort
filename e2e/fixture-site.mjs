@@ -37,6 +37,16 @@ const routes = {
 <article><h1>The Long Read</h1><p class="byline">By Ada Example</p>
 ${Array.from({ length: 40 }, (_, i) => `<p>Paragraph ${String(i + 1)}: archived pages stay readable long after the original disappears, and the reader view shows just the text.</p>`).join('\n')}
 </article><footer>Footer links</footer></body></html>`),
+  // A small RSS feed for subscriptions (ADR 0094): two entries pointing at fixture pages.
+  '/feed.xml': (res) =>
+    res
+      .writeHead(200, { 'content-type': 'application/rss+xml' })
+      .end(
+        '<?xml version="1.0"?><rss version="2.0"><channel><title>Fixture Feed</title>' +
+          '<item><title>Feed Recipe</title><link>/recipe?feed=1</link><guid>r1</guid><pubDate>Tue, 01 Dec 2026 10:00:00 GMT</pubDate></item>' +
+          '<item><title>Feed Article</title><link>/article?feed=1</link><guid>a1</guid><pubDate>Wed, 02 Dec 2026 10:00:00 GMT</pubDate></item>' +
+          '</channel></rss>',
+      ),
   '/cover.png': (res) => res.writeHead(200, { 'content-type': 'image/png' }).end(PNG),
   '/icon.png': (res) => res.writeHead(200, { 'content-type': 'image/png' }).end(PNG),
 };

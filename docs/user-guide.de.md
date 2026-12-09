@@ -553,6 +553,14 @@ Zweimal importieren erzeugt keine Duplikate. Einzelheiten: [Import](import.md) (
 - **CSV** – für Tabellenkalkulationen.
 - **Markdown** und **Obsidian** – eine Notiz je Lesezeichen, mit Markierungen.
 
+### Feeds abonnieren (Einstellungen → Import & Export)
+
+**Feeds abonnieren** folgt einem RSS- oder Atom-Feed – einem Blog, einer Nachrichtenseite, einem
+YouTube-Kanal: **Adresse des Feeds** einfügen, auf Wunsch Sammlung und Tags wählen und
+**Abonnieren**. Hort speichert sofort die neuesten fünf Artikel und danach jeden neuen, etwa
+stündlich. Jeden Feed kannst du sofort prüfen (**Jetzt prüfen**), pausieren oder beenden (**Abo
+beenden**); die gespeicherten Lesezeichen bleiben. Ein Artikel, den du löschst, kommt nicht wieder.
+
 ### Automatische Sicherung (Einstellungen → Import & Export)
 
 **Automatische Sicherung** legt deinen JSON-Export in einen WebDAV-Ordner von dir – täglich oder

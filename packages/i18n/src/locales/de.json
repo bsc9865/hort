@@ -2308,5 +2308,33 @@
     "allow": "Nutzer dürfen eigene Sicherungen einrichten",
     "allowHint": "Jede Person kann ihren Export automatisch in einen WebDAV-Ordner ihrer Wahl legen. Adressen im privaten Netz nur mit ALLOW_PRIVATE_NETWORKS.",
     "policySaved": "Gespeichert."
+  },
+  "subscriptions": {
+    "title": "Feeds abonnieren",
+    "intro": "Neue Artikel eines RSS- oder Atom-Feeds landen etwa stündlich von selbst als Lesezeichen in Hort – zum Beispiel von einem Blog, einer Nachrichtenseite oder einem YouTube-Kanal.",
+    "url": "Adresse des Feeds",
+    "urlHint": "Oft steht sie hinter einem RSS-Symbol; meist endet sie auf /feed, /rss oder .xml.",
+    "collection": "In die Sammlung",
+    "noCollection": "Nur Bibliothek",
+    "add": "Abonnieren",
+    "adding": "Prüfe den Feed …",
+    "added_one": "„{{title}}“ abonniert – {{count}} Artikel gespeichert.",
+    "added_other": "„{{title}}“ abonniert – {{count}} Artikel gespeichert.",
+    "removed": "Abo beendet – die gespeicherten Lesezeichen bleiben.",
+    "checking": "Feed wird geprüft …",
+    "listLabel": "Abonnierte Feeds",
+    "saved_one": "{{count}} Artikel gespeichert",
+    "saved_other": "{{count}} Artikel gespeichert",
+    "paused": "pausiert",
+    "lastOk": "Zuletzt geprüft: {{when}}",
+    "lastFailed": "Letzte Prüfung fehlgeschlagen ({{when}}): {{error}}",
+    "check": "Jetzt prüfen",
+    "checkLabel": "Jetzt prüfen: {{name}}",
+    "pause": "Pausieren",
+    "pauseLabel": "Pausieren: {{name}}",
+    "resume": "Fortsetzen",
+    "resumeLabel": "Fortsetzen: {{name}}",
+    "remove": "Abo beenden",
+    "removeLabel": "Abo beenden: {{name}}"
   }
 }

@@ -40,3 +40,4 @@ export * from './app-grant.js';
 export * from './sync.js';
 export * from './client-id.js';
 export * from './user-backup.js';
+export * from './subscription.js';

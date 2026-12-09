@@ -227,6 +227,58 @@ export const userBackups = sqliteTable('user_backups', {
   updatedAt: updatedAt(),
 });
 
+/**
+ * Subscribed RSS/Atom feeds (ADR 0094): new entries become bookmarks, checked about hourly.
+ * Bookmarks keep the source `import`; `feedSubscriptionItems` remembers what was seen.
+ */
+export const feedSubscriptions = sqliteTable(
+  'feed_subscriptions',
+  {
+    id: id(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    url: text('url').notNull(),
+    title: text('title').notNull().default(''),
+    /** Where new entries go; null: only the library. */
+    collectionId: text('collection_id').references(() => collections.id, {
+      onDelete: 'set null',
+    }),
+    /** Tags every new entry gets (JSON array of names). */
+    tags: text('tags', { mode: 'json' })
+      .$type<string[]>()
+      .notNull()
+      .default(sql`'[]'`),
+    enabled: bool('enabled').notNull().default(true),
+    etag: text('etag'),
+    lastModified: text('last_modified'),
+    lastCheckedAt: timestamp('last_checked_at'),
+    lastOk: bool('last_ok'),
+    lastError: text('last_error'),
+    /** Entries saved from this feed so far. */
+    savedCount: integer('saved_count').notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('feed_subscriptions_user_idx').on(t.userId),
+    uniqueIndex('feed_subscriptions_user_url_unique').on(t.userId, t.url),
+  ],
+);
+
+/** Entries of a subscribed feed already seen (saved or skipped), so they are not added again. */
+export const feedSubscriptionItems = sqliteTable(
+  'feed_subscription_items',
+  {
+    subscriptionId: text('subscription_id')
+      .notNull()
+      .references(() => feedSubscriptions.id, { onDelete: 'cascade' }),
+    /** The entry's guid/id, or its link when it has none. */
+    itemKey: text('item_key').notNull(),
+    seenAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.subscriptionId, t.itemKey] })],
+);
+
 // ---------- assets ----------
 
 /**

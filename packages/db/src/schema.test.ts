@@ -53,6 +53,8 @@ describe('migrations', () => {
       'dashboard_items',
       'dashboard_tabs',
       'embeddings',
+      'feed_subscription_items',
+      'feed_subscriptions',
       'feeds',
       'floccus_files',
       'floccus_ids',

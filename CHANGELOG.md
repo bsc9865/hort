@@ -6,6 +6,11 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Added
+
+- **Subscribe to feeds** (RSS/Atom): new articles become bookmarks about hourly, into a
+  collection and with tags of your choice. API: `/api/subscriptions`.
+
 ## [1.9.0] – 2026-12-09
 
 ### Added

@@ -1,4 +1,11 @@
-import { ensureAdmin, expect, expectNoA11yViolations, login, test } from './fixtures.js';
+import {
+  FIXTURE_ORIGIN,
+  ensureAdmin,
+  expect,
+  expectNoA11yViolations,
+  login,
+  test,
+} from './fixtures.js';
 
 test.beforeEach(async ({ request, page }) => {
   await ensureAdmin(request);
@@ -75,4 +82,22 @@ test('a personal backup to WebDAV keeps its password hidden; admins can switch i
   await expect(backup).toContainText('Personal backups are switched off on this server.');
   // Back on, for the tests after this one.
   await page.request.put('/api/admin/user-backups', { data: { allowed: true } });
+});
+
+test('subscribe to a feed: its entries arrive as bookmarks', async ({ page }) => {
+  await page.goto('/settings?section=data');
+  const section = page.getByRole('region', { name: 'Subscribe to feeds' });
+  await section.getByLabel('Feed address').fill(`${FIXTURE_ORIGIN}/feed.xml`);
+  await section.getByRole('button', { name: 'Subscribe' }).click();
+  await expect(page.getByText('Subscribed to “Fixture Feed” – 2 articles saved.')).toBeVisible();
+  const list = section.getByRole('list', { name: 'Subscribed feeds' });
+  await expect(list).toContainText('Fixture Feed');
+  await expectNoA11yViolations(page);
+
+  await page.goto(`/library?q=${encodeURIComponent('"Feed Recipe"')}`);
+  await expect(page.getByRole('link', { name: /^Feed Recipe/ }).first()).toBeVisible();
+
+  await page.goto('/settings?section=data');
+  await list.getByRole('button', { name: 'Unsubscribe: Fixture Feed' }).click();
+  await expect(page.getByText('Unsubscribed – the saved bookmarks stay.')).toBeVisible();
 });
