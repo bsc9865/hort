@@ -553,6 +553,15 @@ Zweimal importieren erzeugt keine Duplikate. Einzelheiten: [Import](import.md) (
 - **CSV** – für Tabellenkalkulationen.
 - **Markdown** und **Obsidian** – eine Notiz je Lesezeichen, mit Markierungen.
 
+### Automatische Sicherung (Einstellungen → Import & Export)
+
+**Automatische Sicherung** legt deinen JSON-Export in einen WebDAV-Ordner von dir – täglich oder
+wöchentlich, z. B. in deiner Nextcloud (`https://deine-cloud/remote.php/dav/files/NAME/Hort`). Trag
+den Ordner, deinen Benutzernamen und am besten ein App-Passwort ein (es wird nie wieder angezeigt),
+wähle, wie viele Sicherungen du **Behalten** willst, und **Speichern**; **Jetzt sichern** probiert es
+sofort. Adressen im Heimnetz funktionieren nur, wenn dein Administrator sie erlaubt, und
+Administratoren können eigene Sicherungen abschalten.
+
 ---
 
 ## 14. Konto und Sicherheit

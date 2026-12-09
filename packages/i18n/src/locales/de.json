@@ -2279,5 +2279,34 @@
     "addTitle": "Server hinzufügen",
     "addIntro": "Zum Beispiel ein zweiter Server für die Arbeit. Du meldest dich dort einmal an; danach wechselst du mit einem Klick.",
     "nameHint": "Wie der Server in der App heißt, z. B. „Firma“ oder „Privat“. Leer lassen: der Name aus der Adresse."
+  },
+  "userBackup": {
+    "title": "Automatische Sicherung",
+    "intro": "Hort legt deinen kompletten Export (JSON) täglich oder wöchentlich in einem WebDAV-Ordner ab, z. B. in deiner Nextcloud. Ältere Sicherungen werden aufgeräumt.",
+    "notAllowed": "Eigene Sicherungen sind auf diesem Server abgeschaltet. Deinen Export kannst du jederzeit oben herunterladen.",
+    "enabled": "Automatisch sichern",
+    "url": "WebDAV-Ordner",
+    "urlHint": "Nextcloud: https://deine-cloud/remote.php/dav/files/NAME/Hort. Adressen im Heimnetz funktionieren nur, wenn der Administrator sie erlaubt.",
+    "username": "Benutzername",
+    "password": "Passwort",
+    "passwordStored": "gespeichert – leer lassen, um es zu behalten",
+    "passwordHint": "Am besten ein App-Passwort, das nur für Hort gilt. Es wird nie wieder angezeigt.",
+    "frequency": "Wie oft",
+    "frequencies": {
+      "daily": "Täglich",
+      "weekly": "Wöchentlich"
+    },
+    "keep": "Behalten",
+    "lastOk": "Zuletzt gesichert: {{when}} ({{file}})",
+    "lastFailed": "Letzte Sicherung fehlgeschlagen ({{when}}): {{error}}",
+    "never": "Noch keine Sicherung.",
+    "save": "Speichern",
+    "saved": "Sicherung gespeichert.",
+    "runNow": "Jetzt sichern",
+    "started": "Sicherung läuft …",
+    "adminTitle": "Eigene Sicherungen der Nutzer",
+    "allow": "Nutzer dürfen eigene Sicherungen einrichten",
+    "allowHint": "Jede Person kann ihren Export automatisch in einen WebDAV-Ordner ihrer Wahl legen. Adressen im privaten Netz nur mit ALLOW_PRIVATE_NETWORKS.",
+    "policySaved": "Gespeichert."
   }
 }

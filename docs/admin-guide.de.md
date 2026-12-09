@@ -363,6 +363,15 @@ Person und den hochgeladenen Dateien. **Archivierte Seiten und zwischengespeiche
 nicht enthalten** (sie können groß sein) – dafür ab und zu das ganze Volume sichern (unten)
 oder Personen neu archivieren lassen.
 
+### Eigene Sicherungen der Nutzer
+
+Neben dem Server-Backup kann jede Person ihren eigenen JSON-Export in einen WebDAV-Ordner legen
+lassen (**Einstellungen → Import & Export → Automatische Sicherung**). Ihr Passwort liegt wie die
+Backup-Zugangsdaten oben in der Datenbank und wird nie wieder angezeigt. Adressen im privaten Netz
+werden abgelehnt, außer bei `ALLOW_PRIVATE_NETWORKS=true`. Um eigene Sicherungen zu verbieten,
+entferne den Haken bei **Nutzer dürfen eigene Sicherungen einrichten** unter **Einstellungen →
+Administration → Eigene Sicherungen der Nutzer**; die Einstellungen der Leute bleiben erhalten.
+
 ### Das ganze Volume sichern
 
 ```sh

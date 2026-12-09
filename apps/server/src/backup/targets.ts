@@ -120,12 +120,15 @@ export function webdavStore(options: WebDavOptions): BackupStore {
 }
 
 /** Hort backups in a PROPFIND multistatus answer (namespace prefixes vary by server). */
-export function parseWebDavListing(xml: string): StoredFile[] {
+export function parseWebDavListing(
+  xml: string,
+  pattern: RegExp = BACKUP_FILE_PATTERN,
+): StoredFile[] {
   const files: StoredFile[] = [];
   for (const [block] of xml.matchAll(/<(?:[\w-]+:)?response\b[\s\S]*?<\/(?:[\w-]+:)?response>/gi)) {
     const href = /<(?:[\w-]+:)?href>([^<]*)<\/(?:[\w-]+:)?href>/i.exec(block)?.[1] ?? '';
     const name = decodeURIComponent(href.replace(/\/$/, '').split('/').pop() ?? '');
-    if (!BACKUP_FILE_PATTERN.test(name)) continue;
+    if (!pattern.test(name)) continue;
     const size = Number(/<(?:[\w-]+:)?getcontentlength>(\d+)</i.exec(block)?.[1] ?? '0');
     files.push({ name, size });
   }

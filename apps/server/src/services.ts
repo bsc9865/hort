@@ -7,6 +7,7 @@ import type { Config } from './config.js';
 import { createLinkChecker, type LinkChecker } from './link-check/checker.js';
 import { linkCheckJob } from './link-check/job.js';
 import { backupJob } from './backup/job.js';
+import { userBackupJob } from './user-backup/job.js';
 import { aiIndexJob, suggestTagsJob } from './ai/job.js';
 import { VectorCache } from './ai/semantic.js';
 import { applyRulesJob, scheduledRulesJob } from './rules/job.js';
@@ -137,6 +138,7 @@ export function createServices(
           : { spacingMs: overrides.linkCheckSpacingMs }),
       }),
       backupJob({ db, dataDir: config.dataDir, version: readVersion(), logger }),
+      userBackupJob({ db, version: readVersion(), logger, isAllowedAddress }),
       webhookDeliveryJob({ db, isAllowedAddress }),
       archiveJob({
         db,

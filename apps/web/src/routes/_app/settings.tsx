@@ -22,6 +22,7 @@ import { OfflineSection } from '../../components/OfflineSection.js';
 import { SharedLinksSection } from '../../components/SharedLinksSection.js';
 import { ExportSection } from '../../components/ExportSection.js';
 import { ImportSection } from '../../components/ImportSection.js';
+import { UserBackupAdminSection, UserBackupSection } from '../../components/UserBackupSection.js';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher.js';
 import { ThemeSwitcher } from '../../components/ThemeSwitcher.js';
 import { TrashSettings } from '../../components/TrashSettings.js';
@@ -124,6 +125,7 @@ function SettingsPage() {
       <>
         <ImportSection />
         <ExportSection />
+        <UserBackupSection />
       </>
     ),
     notifications:
@@ -196,6 +198,7 @@ function SettingsPage() {
           </Link>
         </section>
         <BackupSection />
+        <UserBackupAdminSection />
         <AiAdminSection />
         <MailAdminSection />
         <SsoAdminSection />

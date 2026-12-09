@@ -344,6 +344,15 @@ Each backup is one ZIP with a consistent copy of the database, one JSON export p
 uploaded files. **Archived pages and cached images are not included** (they can be large) – for
 those, back up the whole volume (below) from time to time, or let people archive again.
 
+### Personal backups
+
+Besides the server backup, everyone can have their own JSON export put into a WebDAV folder of
+theirs (**Settings → Import & export → Automatic backup**). Their password is stored in the
+database like the backup secrets above and never shown again. Addresses in private networks are
+refused unless `ALLOW_PRIVATE_NETWORKS=true`. To forbid personal backups, untick **People may set
+up their own backups** under **Settings → Administration → Personal backups**; the settings
+people made are kept.
+
 ### Backing up the whole volume
 
 ```sh

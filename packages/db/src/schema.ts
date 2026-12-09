@@ -204,6 +204,29 @@ export const instanceSettings = sqliteTable('instance_settings', {
   updatedAt: updatedAt(),
 });
 
+/**
+ * A person's own automatic backup to a WebDAV folder (ADR 0093): their JSON export, daily or
+ * weekly. The password is stored like the instance backup's secrets and never returned.
+ */
+export const userBackups = sqliteTable('user_backups', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  enabled: bool('enabled').notNull().default(false),
+  url: text('url').notNull().default(''),
+  username: text('username').notNull().default(''),
+  password: text('password').notNull().default(''),
+  frequency: text('frequency', { enum: ['daily', 'weekly'] })
+    .notNull()
+    .default('daily'),
+  keep: integer('keep').notNull().default(7),
+  lastRunAt: timestamp('last_run_at'),
+  lastOk: bool('last_ok'),
+  lastFile: text('last_file'),
+  lastError: text('last_error'),
+  updatedAt: updatedAt(),
+});
+
 // ---------- assets ----------
 
 /**

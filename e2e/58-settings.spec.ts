@@ -41,3 +41,38 @@ test('settings are grouped in categories with their own address', async ({ page 
     'page',
   );
 });
+
+test('a personal backup to WebDAV keeps its password hidden; admins can switch it off', async ({
+  page,
+}) => {
+  await page.goto('/settings?section=data');
+  const backup = page.getByRole('region', { name: 'Automatic backup' });
+  await backup.getByLabel('Back up automatically').check();
+  await backup
+    .getByLabel('WebDAV folder')
+    .fill('https://cloud.example.org/remote.php/dav/files/ada/Hort');
+  await backup.getByLabel('User name').fill('ada');
+  await backup.getByLabel('Password').fill('app-password');
+  await backup.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Backup saved.')).toBeVisible();
+  await page.reload();
+  await expect(backup.getByLabel('Password')).toHaveValue('');
+  await expect(backup.getByLabel('Password')).toHaveAttribute(
+    'placeholder',
+    'stored – leave empty to keep it',
+  );
+  await expectNoA11yViolations(page);
+
+  await page.goto('/settings?section=admin');
+  // The box follows the server's answer (a click, then the saved state).
+  const allow = page
+    .getByRole('region', { name: 'Personal backups' })
+    .getByLabel('People may set up their own backups');
+  await allow.click();
+  await expect(page.getByText('Saved.')).toBeVisible();
+  await expect(allow).not.toBeChecked();
+  await page.goto('/settings?section=data');
+  await expect(backup).toContainText('Personal backups are switched off on this server.');
+  // Back on, for the tests after this one.
+  await page.request.put('/api/admin/user-backups', { data: { allowed: true } });
+});

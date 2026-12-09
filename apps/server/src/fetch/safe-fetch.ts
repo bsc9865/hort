@@ -18,8 +18,8 @@ export interface SafeFetchOptions {
   maxRedirects?: number;
   accept?: string;
   signal?: AbortSignal;
-  /** `HEAD` asks for headers only; default `GET`. `POST` sends `body` (webhooks). */
-  method?: 'GET' | 'HEAD' | 'POST';
+  /** `HEAD` asks for headers only; default `GET`. `POST`/`PUT` send `body` (webhooks, WebDAV). */
+  method?: 'GET' | 'HEAD' | 'POST' | 'PUT' | 'DELETE' | 'MKCOL' | 'PROPFIND';
   /** Request body for `POST`. */
   body?: Buffer;
   /** Extra request headers (override the defaults). */

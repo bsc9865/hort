@@ -47,6 +47,7 @@ import { appGrantRoutes } from './routes/app-grants.js';
 import { syncRoutes } from './routes/sync.js';
 import { idempotency } from './sync/idempotency.js';
 import { adminSharingRoutes } from './routes/admin-sharing.js';
+import { userBackupRoutes } from './routes/user-backup.js';
 import { mountWebApp } from './static.js';
 
 export interface AppDeps {
@@ -157,6 +158,7 @@ export function createApp(deps: AppDeps) {
 
   api.route('/', healthRoutes(version));
   api.route('/', adminSharingRoutes());
+  api.route('/', userBackupRoutes());
   api.route('/', oidcRoutes());
   api.route('/', appGrantRoutes());
   api.route('/', authRoutes());

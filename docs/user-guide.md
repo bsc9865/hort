@@ -529,6 +529,14 @@ Importing twice does not create duplicates. Details: [import guide](import.md).
 - **CSV** – for spreadsheets.
 - **Markdown** and **Obsidian** – one note per bookmark, with highlights.
 
+### Automatic backup (Settings → Import & export)
+
+**Automatic backup** puts your JSON export into a WebDAV folder of yours – daily or weekly, e.g.
+in your Nextcloud (`https://your-cloud/remote.php/dav/files/NAME/Hort`). Enter the folder, your
+user name and preferably an app password (it is never shown again), choose how many backups to
+**Keep**, and **Save**; **Back up now** tries it right away. Addresses in your home network only
+work if your administrator allows them, and administrators can switch personal backups off.
+
 ---
 
 ## 14. Account and security

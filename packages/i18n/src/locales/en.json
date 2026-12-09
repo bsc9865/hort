@@ -2279,5 +2279,34 @@
     "addTitle": "Add a server",
     "addIntro": "For example a second server for work. You sign in there once; then you switch with one click.",
     "nameHint": "What the server is called in the app, e.g. “Work” or “Home”. Leave empty for the name from the address."
+  },
+  "userBackup": {
+    "title": "Automatic backup",
+    "intro": "Hort puts your complete export (JSON) into a WebDAV folder daily or weekly, e.g. in your Nextcloud. Older backups are cleaned up.",
+    "notAllowed": "Personal backups are switched off on this server. You can always download your export above.",
+    "enabled": "Back up automatically",
+    "url": "WebDAV folder",
+    "urlHint": "Nextcloud: https://your-cloud/remote.php/dav/files/NAME/Hort. Addresses in your home network only work if the administrator allows them.",
+    "username": "User name",
+    "password": "Password",
+    "passwordStored": "stored – leave empty to keep it",
+    "passwordHint": "Best an app password just for Hort. It is never shown again.",
+    "frequency": "How often",
+    "frequencies": {
+      "daily": "Daily",
+      "weekly": "Weekly"
+    },
+    "keep": "Keep",
+    "lastOk": "Last backup: {{when}} ({{file}})",
+    "lastFailed": "Last backup failed ({{when}}): {{error}}",
+    "never": "No backup yet.",
+    "save": "Save",
+    "saved": "Backup saved.",
+    "runNow": "Back up now",
+    "started": "Backing up…",
+    "adminTitle": "Personal backups",
+    "allow": "People may set up their own backups",
+    "allowHint": "Everyone can have their export put into a WebDAV folder of their choice automatically. Addresses in private networks only with ALLOW_PRIVATE_NETWORKS.",
+    "policySaved": "Saved."
   }
 }

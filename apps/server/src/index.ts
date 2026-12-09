@@ -20,6 +20,7 @@ import { sweepArchiveFiles } from './archive/service.js';
 import { purgeExpiredTrash } from './trash/service.js';
 import { readVersion } from './version.js';
 import { enqueueDueBackup } from './backup/job.js';
+import { enqueueDueUserBackups } from './user-backup/job.js';
 import { enqueueAiIndex } from './ai/job.js';
 import { enqueueDueRules } from './rules/job.js';
 import { enqueueWatchPages } from './watch/job.js';
@@ -108,12 +109,14 @@ function main() {
   // Daily rules (ADR 0045) are checked on the same timer.
   const checkBackup = () => {
     const backup = enqueueDueBackup(database.db);
+    // Personal backups (ADR 0093) on the same timer.
+    const personal = enqueueDueUserBackups(database.db);
     const rulesDue = enqueueDueRules(database.db);
     // Saving by e-mail (ADR 0066): new mails every five minutes.
     const inbox = enqueueInbox(database.db);
     // Semantic index (ADR 0047): picks up new and changed bookmarks.
     const index = enqueueAiIndex(database.db, config);
-    if (backup || rulesDue || index || inbox) services.worker.notify();
+    if (backup || personal || rulesDue || index || inbox) services.worker.notify();
   };
   checkBackup();
   const backupTimer = setInterval(checkBackup, 5 * 60 * 1000);

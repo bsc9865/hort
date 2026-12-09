@@ -8,6 +8,9 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ### Added
 
+- **Automatic backup** of your own export to a WebDAV folder (e.g. Nextcloud), daily or weekly,
+  under **Settings → Import & export**; administrators can switch it off. API:
+  `/api/settings/backup`, `/api/admin/user-backups`.
 - **One search for everything:** above the results, **Also found** lists matching collections,
   tags and highlights.
 - Uploaded **e-books (EPUB)** are searchable by their text, like PDFs.
