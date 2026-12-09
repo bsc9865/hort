@@ -1,6 +1,6 @@
 {
   "name": "@hort/desktop",
-  "version": "1.8.1",
+  "version": "1.9.0",
   "private": true,
   "description": "Hort desktop app (Tauri): the web app with a global quick-find hotkey and tray icon.",
   "license": "AGPL-3.0-only",
