@@ -43,8 +43,8 @@ ${Array.from({ length: 40 }, (_, i) => `<p>Paragraph ${String(i + 1)}: archived 
       .writeHead(200, { 'content-type': 'application/rss+xml' })
       .end(
         '<?xml version="1.0"?><rss version="2.0"><channel><title>Fixture Feed</title>' +
-          '<item><title>Feed Recipe</title><link>/recipe?feed=1</link><guid>r1</guid><pubDate>Tue, 01 Dec 2026 10:00:00 GMT</pubDate></item>' +
-          '<item><title>Feed Article</title><link>/article?feed=1</link><guid>a1</guid><pubDate>Wed, 02 Dec 2026 10:00:00 GMT</pubDate></item>' +
+          '<item><title>Feed Recipe</title><link>/recipe?subscribed=1</link><guid>r1</guid><pubDate>Tue, 01 Dec 2026 10:00:00 GMT</pubDate></item>' +
+          '<item><title>Feed Article</title><link>/article?subscribed=1</link><guid>a1</guid><pubDate>Wed, 02 Dec 2026 10:00:00 GMT</pubDate></item>' +
           '</channel></rss>',
       ),
   '/cover.png': (res) => res.writeHead(200, { 'content-type': 'image/png' }).end(PNG),
