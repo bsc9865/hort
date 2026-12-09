@@ -4087,6 +4087,19 @@
           "lastCheckedAt"
         ]
       },
+      "ArchivePageRequest": {
+        "type": "object",
+        "properties": {
+          "html": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3900000
+          }
+        },
+        "required": [
+          "html"
+        ]
+      },
       "SnapshotListResponse": {
         "type": "object",
         "properties": {
@@ -12701,6 +12714,89 @@
         "responses": {
           "202": {
             "description": "Queued."
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such bookmark, or it is in the trash (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Archiving is not available on this server (CONFLICT).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookmarks/{id}/archive/page": {
+      "post": {
+        "tags": [
+          "Archive"
+        ],
+        "summary": "Archive a page as the browser shows it",
+        "description": "For pages behind a login (ADR 0095): the browser extension sends the page it has loaded, and the capture uses it instead of fetching the address. Images and styles are still loaded by the server. Replaces the previous archive copy.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchivePageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Queued."
+          },
+          "400": {
+            "description": "Empty or too large (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           },
           "401": {
             "description": "Not signed in (UNAUTHORIZED).",

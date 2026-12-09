@@ -1,3 +1,4 @@
+import { ARCHIVE_PAGE_MAX } from '@hort/shared';
 import type { Bookmark, CollectionSummary, Dashboard } from '@hort/shared';
 import { useEffect, useId, useRef, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -31,6 +32,8 @@ export interface PopupDeps {
   openWindow: (urls: string[]) => void;
   /** Starts highlighting on the current page (ADR 0071); optional where scripting is missing. */
   highlightPage?: () => Promise<void>;
+  /** The current page as the browser shows it (ADR 0095); optional where scripting is missing. */
+  pageHtml?: () => Promise<string | null>;
 }
 
 interface Loaded {
@@ -224,6 +227,9 @@ function SaveForm({ data, deps }: { data: Loaded; deps: PopupDeps }) {
     existing?.status === 'catalog' ? 'catalog' : 'active',
   );
   const [groupId, setGroupId] = useState('');
+  // Pages behind a login: send the page from this browser to be archived (ADR 0095).
+  const [keepAsSeen, setKeepAsSeen] = useState(false);
+  const [archiveFailed, setArchiveFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [done, setDone] = useState(false);
@@ -268,6 +274,16 @@ function SaveForm({ data, deps }: { data: Loaded; deps: PopupDeps }) {
         ? await client.updateBookmark(existing.id, fields)
         : await client.createBookmark({ url: tab.url, ...fields, source: 'extension' });
       if (groupId) await client.addToGroup(groupId, saved.id);
+      if (keepAsSeen && deps.pageHtml) {
+        // The bookmark is saved either way; a failed archive copy is only reported.
+        try {
+          const html = await deps.pageHtml();
+          if (html === null || html.length > ARCHIVE_PAGE_MAX) throw new Error('No page');
+          await client.archivePage(saved.id, html);
+        } catch {
+          setArchiveFailed(true);
+        }
+      }
       setDone(true);
     } catch (caught) {
       setError(caught);
@@ -280,6 +296,7 @@ function SaveForm({ data, deps }: { data: Loaded; deps: PopupDeps }) {
     return (
       <p role="status" className="rounded-md border border-accent p-3 text-sm">
         {existing ? t('extension.updated') : t('extension.saved')}
+        {archiveFailed ? ` ${t('extension.archiveFailed')}` : ''}
       </p>
     );
   }
@@ -359,6 +376,22 @@ function SaveForm({ data, deps }: { data: Loaded; deps: PopupDeps }) {
           </label>
         ))}
       </fieldset>
+      {deps.pageHtml ? (
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={keepAsSeen}
+            onChange={(event) => {
+              setKeepAsSeen(event.target.checked);
+            }}
+          />
+          <span>
+            {t('extension.keepAsSeen')}
+            <span className="block text-xs text-muted">{t('extension.keepAsSeenHint')}</span>
+          </span>
+        </label>
+      ) : null}
       {tabs.length > 0 ? (
         <div className="flex flex-col gap-1">
           <label htmlFor={`${id}-group`} className="text-sm font-medium">

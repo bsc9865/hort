@@ -164,16 +164,21 @@ export async function archiveBookmark(deps: ArchiveDeps, bookmarkId: string): Pr
   // The row exists for bookmarks queued before; make sure it does for direct calls too.
   db.insert(archives).values({ bookmarkId, state: 'pending' }).onConflictDoNothing().run();
   const settings = parseUserSettings(row.settings);
-  if (isExcluded(row.url, settings.archiveExcludedDomains)) {
+  // The page as the person's browser showed it (ADR 0095): asked for explicitly, so the
+  // exclusion list and the address check (the page itself is not fetched) do not apply.
+  const providedHtml = files.takeIncoming(bookmarkId);
+  if (providedHtml === null && isExcluded(row.url, settings.archiveExcludedDomains)) {
     record(db, bookmarkId, 'skipped', 'excluded');
     return;
   }
-  try {
-    await resolveAllowed(new URL(row.url).hostname, deps.isAllowedAddress);
-  } catch (error) {
-    if (error instanceof BlockedAddressError) record(db, bookmarkId, 'skipped', 'blocked');
-    else record(db, bookmarkId, 'failed', 'network');
-    return;
+  if (providedHtml === null) {
+    try {
+      await resolveAllowed(new URL(row.url).hostname, deps.isAllowedAddress);
+    } catch (error) {
+      if (error instanceof BlockedAddressError) record(db, bookmarkId, 'skipped', 'blocked');
+      else record(db, bookmarkId, 'failed', 'network');
+      return;
+    }
   }
   if (!browser) {
     record(db, bookmarkId, 'failed', 'browser');
@@ -189,6 +194,7 @@ export async function archiveBookmark(deps: ArchiveDeps, bookmarkId: string): Pr
         pdf: settings.archivePdf,
         lang: row.locale,
         respectNoarchive: settings.archiveRespectNoarchive,
+        ...(providedHtml === null ? {} : { providedHtml }),
       });
       blocked = browser.takeBlocked();
       return captured;

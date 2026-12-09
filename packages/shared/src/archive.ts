@@ -94,3 +94,12 @@ export type ArchiveSummary = z.infer<typeof archiveSummarySchema>;
 export const runArchiveResponseSchema = z
   .object({ scheduled: z.number().int().min(0) })
   .meta({ id: 'RunArchiveResponse' });
+
+/** Largest page the extension may send (the JSON request limit is 4 MB). */
+export const ARCHIVE_PAGE_MAX = 3_900_000;
+
+/** A page as the browser shows it, for pages behind a login (ADR 0095). */
+export const archivePageRequestSchema = z
+  .object({ html: z.string().min(1).max(ARCHIVE_PAGE_MAX) })
+  .meta({ id: 'ArchivePageRequest' });
+export type ArchivePageRequest = z.infer<typeof archivePageRequestSchema>;

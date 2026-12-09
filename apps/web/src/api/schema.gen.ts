@@ -4589,6 +4589,85 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/bookmarks/{id}/archive/page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive a page as the browser shows it
+         * @description For pages behind a login (ADR 0095): the browser extension sends the page it has loaded, and the capture uses it instead of fetching the address. Images and styles are still loaded by the server. Replaces the previous archive copy.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ArchivePageRequest"];
+                };
+            };
+            responses: {
+                /** @description Queued. */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Empty or too large (VALIDATION_FAILED). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No such bookmark, or it is in the trash (NOT_FOUND). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Archiving is not available on this server (CONFLICT). */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/bookmarks/{id}/snapshots": {
         parameters: {
             query?: never;
@@ -11353,6 +11432,9 @@ export interface components {
             };
             /** Format: date-time */
             lastCheckedAt: string | null;
+        };
+        ArchivePageRequest: {
+            html: string;
         };
         SnapshotListResponse: {
             archive: components["schemas"]["ArchiveInfo"];

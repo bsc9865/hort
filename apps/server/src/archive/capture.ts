@@ -56,11 +56,39 @@ const ROBOTS_META_SCRIPT = `[...document.querySelectorAll('meta[name="robots" i]
 export async function capturePage(
   context: BrowserContext,
   url: string,
-  options: { pdf: boolean; lang: string; respectNoarchive: boolean; timeoutMs?: number },
+  options: {
+    pdf: boolean;
+    lang: string;
+    respectNoarchive: boolean;
+    timeoutMs?: number;
+    /**
+     * The page as the person's browser showed it (ADR 0095): served instead of fetching the
+     * address, so pages behind a login can be kept. Images and styles still load through the
+     * SSRF proxy.
+     */
+    providedHtml?: string;
+  },
 ): Promise<CaptureResult> {
   const timeout = options.timeoutMs ?? CAPTURE_TIMEOUT_MS;
   const page = await context.newPage();
   page.setDefaultTimeout(timeout);
+  const provided = options.providedHtml;
+  if (provided !== undefined) {
+    let served = false;
+    await page.route('**/*', async (route) => {
+      const request = route.request();
+      if (!served && request.isNavigationRequest() && request.frame() === page.mainFrame()) {
+        served = true;
+        await route.fulfill({
+          status: 200,
+          contentType: 'text/html; charset=utf-8',
+          body: provided,
+        });
+      } else {
+        await route.continue();
+      }
+    });
+  }
   const resources = new Map<string, Resource>();
   const pending: Promise<void>[] = [];
   let resourceBytes = 0;

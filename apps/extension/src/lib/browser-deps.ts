@@ -53,6 +53,15 @@ export const popupDeps: PopupDeps = {
   openWindow: (urls) => {
     void browser.windows.create({ url: urls, focused: true });
   },
+  pageHtml: async () => {
+    const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+    if (tab?.id === undefined) return null;
+    const [result] = await browser.scripting.executeScript({
+      target: { tabId: tab.id },
+      func: () => `<!doctype html>${document.documentElement.outerHTML}`,
+    });
+    return typeof result?.result === 'string' ? result.result : null;
+  },
 };
 
 /** Wiring of the quick-find window (ADR 0046). */

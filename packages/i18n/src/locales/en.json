@@ -890,7 +890,10 @@
     "syncNow": "Sync now",
     "syncRunning": "Syncing …",
     "syncStop": "Stop syncing",
-    "highlightPage": "Highlight on this page"
+    "highlightPage": "Highlight on this page",
+    "keepAsSeen": "Archive the page as I see it",
+    "keepAsSeenHint": "For pages behind a login or paywall: Hort gets the page from your browser instead of fetching it itself.",
+    "archiveFailed": "The page could not be archived, though."
   },
   "pwa": {
     "offline": "You are offline. Hort shows what is loaded; saving and searching need the connection.",

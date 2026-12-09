@@ -8,6 +8,9 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ### Added
 
+- **Pages behind a login:** the browser extension can send the page as you see it
+  (**Archive the page as I see it**); the archive copy, reader view and full text are made from
+  it. API: `POST /api/bookmarks/{id}/archive/page`.
 - **Subscribe to feeds** (RSS/Atom): new articles become bookmarks about hourly, into a
   collection and with tags of your choice. API: `/api/subscriptions`.
 

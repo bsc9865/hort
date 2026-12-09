@@ -36,6 +36,7 @@ function setup({
   currentTab = tab,
   windowTabs = [] as { url: string; title: string }[],
   tabsGranted = true,
+  pageHtml = undefined as (() => Promise<string | null>) | undefined,
 } = {}) {
   const { fetchImpl, calls } = fakeFetch({
     'GET /bookmarks/lookup': () => ({ status: 200, body: { bookmark: existing } }),
@@ -69,6 +70,7 @@ function setup({
     }),
     'PATCH /bookmarks/b1': () => ({ status: 200, body: sampleBookmark() }),
     'POST /dashboard/items': () => ({ status: 201, body: {} }),
+    'POST /bookmarks/new/archive/page': () => ({ status: 202, body: null }),
     'POST /bookmarks/lookup': () => ({
       status: 200,
       body: { matches: [{ url: 'https://example.org/known', bookmarkId: 'k1' }] },
@@ -92,6 +94,7 @@ function setup({
     windowTabs: () => Promise.resolve(windowTabs),
     requestTabsPermission: vi.fn(() => Promise.resolve(tabsGranted)),
     openWindow: vi.fn(),
+    ...(pageHtml ? { pageHtml } : {}),
   };
   render(<Popup deps={deps} />);
   return { deps, calls };
@@ -131,6 +134,26 @@ describe('Popup', () => {
     await waitFor(() => {
       expect(deps.close).toHaveBeenCalled();
     });
+  });
+
+  it('can send the page as the browser shows it, for pages behind a login', async () => {
+    const pageHtml = vi.fn(() =>
+      Promise.resolve('<!doctype html><html><body>Members only</body></html>'),
+    );
+    const { calls } = setup({ pageHtml });
+    await userEvent.click(await screen.findByLabelText(/^Archive the page as I see it/));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('Saved.')).toBeInTheDocument();
+    expect(pageHtml).toHaveBeenCalled();
+    expect(calls.find((c) => c.path === '/bookmarks/new/archive/page')?.body).toEqual({
+      html: '<!doctype html><html><body>Members only</body></html>',
+    });
+  });
+
+  it('offers no page copy where the browser cannot read the page', async () => {
+    setup();
+    await screen.findByLabelText('Title');
+    expect(screen.queryByLabelText(/^Archive the page as I see it/)).not.toBeInTheDocument();
   });
 
   it('saves with Ctrl+Enter, also from the tag field', async () => {

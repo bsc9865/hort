@@ -3,6 +3,7 @@ import { Readable } from 'node:stream';
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { and, archives, asc, bookmarks, eq, ne, readingProgress, snapshots } from '@hort/db';
 import {
+  archivePageRequestSchema,
   archiveSummarySchema,
   readerResponseSchema,
   readingProgressRequestSchema,
@@ -48,6 +49,24 @@ const archiveNowRoute = createRoute({
   request: { params: idParam('id') },
   responses: {
     202: { description: 'Queued.' },
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+    404: jsonError('No such bookmark, or it is in the trash (NOT_FOUND).'),
+    409: jsonError('Archiving is not available on this server (CONFLICT).'),
+  },
+});
+
+const archivePageRoute = createRoute({
+  method: 'post',
+  path: '/bookmarks/{id}/archive/page',
+  tags: ['Archive'],
+  summary: 'Archive a page as the browser shows it',
+  description:
+    'For pages behind a login (ADR 0095): the browser extension sends the page it has loaded, and the capture uses it instead of fetching the address. Images and styles are still loaded by the server. Replaces the previous archive copy.',
+  security,
+  request: { params: idParam('id'), ...jsonBody(archivePageRequestSchema) },
+  responses: {
+    202: { description: 'Queued.' },
+    400: jsonError('Empty or too large (VALIDATION_FAILED).'),
     401: jsonError('Not signed in (UNAUTHORIZED).'),
     404: jsonError('No such bookmark, or it is in the trash (NOT_FOUND).'),
     409: jsonError('Archiving is not available on this server (CONFLICT).'),
@@ -165,6 +184,28 @@ export function archiveRoutes() {
       .get();
     if (!row) throw new AppError('NOT_FOUND', 'Bookmark not found');
     // Asked for explicitly: ahead of the backlog.
+    enqueueArchive(db, row.id, 0);
+    services.worker.notify();
+    return c.body(null, 202);
+  });
+
+  router.openapi(archivePageRoute, (c) => {
+    const user = requireUser(c);
+    const { db, services } = c.var.deps;
+    if (!services.archive.available) throw new AppError('CONFLICT', 'Archiving is not available');
+    const row = db
+      .select({ id: bookmarks.id, type: bookmarks.type })
+      .from(bookmarks)
+      .where(
+        and(
+          eq(bookmarks.id, c.req.valid('param').id),
+          eq(bookmarks.userId, user.id),
+          ne(bookmarks.status, 'trashed'),
+        ),
+      )
+      .get();
+    if (row?.type !== 'link') throw new AppError('NOT_FOUND', 'Bookmark not found');
+    services.archive.files.putIncoming(row.id, c.req.valid('json').html);
     enqueueArchive(db, row.id, 0);
     services.worker.notify();
     return c.body(null, 202);

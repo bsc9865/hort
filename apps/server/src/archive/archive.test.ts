@@ -169,6 +169,31 @@ describe.skipIf(!chromium)('archiving with a browser', () => {
     await services.archive.browser?.close();
   });
 
+  it(
+    'archives a page as the browser showed it, for pages behind a login',
+    { timeout: 60_000 },
+    async () => {
+      const { client, save, drain, snapshots, services } = await setup();
+      // The server would only get the login page; the browser sends what the person saw.
+      const bookmark = await save('/article?behind-login=1');
+      await drain();
+      const res = await client.post(`/api/bookmarks/${bookmark.id}/archive/page`, {
+        html: '<!doctype html><html><head><title>Members only</title></head><body><article><h1>Members only</h1><p>Secret quokka research that only signed-in members can read, with enough words to make a proper article for the reader view to keep.</p></article></body></html>',
+      });
+      expect(res.status).toBe(202);
+      await drain();
+      const result = await snapshots(bookmark.id);
+      expect(result.archive?.state).toBe('done');
+      const html = result.items.find((item) => item.kind === 'html');
+      expect(await (await client.get(html?.url ?? '')).text()).toContain('Secret quokka research');
+      const found = (await (await client.get('/api/bookmarks?q=quokka')).json()) as {
+        items: { id: string }[];
+      };
+      expect(found.items.map((b) => b.id)).toEqual([bookmark.id]);
+      await services.archive.browser?.close();
+    },
+  );
+
   it('skips noarchive pages and records failures', { timeout: 60_000 }, async () => {
     const { save, drain, snapshots, services } = await setup();
     const secret = await save('/private');

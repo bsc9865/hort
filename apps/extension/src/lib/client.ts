@@ -164,6 +164,13 @@ export class HortClient {
     return this.request('POST', '/bookmarks', bookmarkSchema, body);
   }
 
+  /** Archives the page as the browser shows it – pages behind a login (ADR 0095). */
+  archivePage(id: string, html: string): Promise<void> {
+    return this.request('POST', `/bookmarks/${encodeURIComponent(id)}/archive/page`, null, {
+      html,
+    });
+  }
+
   updateBookmark(id: string, changes: UpdateBookmarkRequest): Promise<Bookmark> {
     return this.request('PATCH', `/bookmarks/${encodeURIComponent(id)}`, bookmarkSchema, changes);
   }

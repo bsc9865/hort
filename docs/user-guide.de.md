@@ -442,6 +442,7 @@ erstellen**).
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | Aktuelle Seite speichern                | Symbol in der Symbolleiste oder <kbd>Alt</kbd>+<kbd>Umschalt</kbd>+<kbd>S</kbd>; Tags, Notiz, Sammlung, Cockpit-Gruppe, Katalog |
 | „Schon gespeichert“                     | Das Popup zeigt es und lässt dich stattdessen das vorhandene Lesezeichen bearbeiten                                             |
+| Seiten mit Anmeldung                    | **Seite archivieren, wie ich sie sehe** ankreuzen: Die Archivkopie entsteht aus der Seite in deinem Browser                     |
 | Alle Tabs eines Fensters speichern      | **Alle Tabs speichern**, wahlweise in eine neue Sammlung                                                                        |
 | Sitzung wiederherstellen                | Öffnet alle Lesezeichen einer Sammlung als Tabs in einem neuen Fenster                                                          |
 | Schnellsuche                            | `hort` + Leerzeichen in der Adresszeile, oder <kbd>Alt</kbd>+<kbd>Umschalt</kbd>+<kbd>F</kbd>                                   |

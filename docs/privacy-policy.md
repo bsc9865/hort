@@ -19,6 +19,9 @@ or to any third party. There is no analytics, no tracking and no advertising.
 - **Your browser bookmarks**, only when you switch on the bookmark sync in the options (the
   browser asks for the "bookmarks" permission); one folder is kept the same as one collection.
 - **Text you highlight** on a page, only when you start "Highlight on this page".
+- **The whole page as your browser shows it**, only when you tick "Archive the page as I see it"
+  while saving (for pages behind a login); it goes to your Hort server to become the archive
+  copy and may contain what that page shows you personally.
 - **Searches** you type after `hort` in the address bar or in quick find go to your server to
   find matching bookmarks.
 

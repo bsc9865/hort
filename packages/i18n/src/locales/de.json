@@ -890,7 +890,10 @@
     "syncNow": "Jetzt synchronisieren",
     "syncRunning": "Synchronisiere …",
     "syncStop": "Sync beenden",
-    "highlightPage": "Auf dieser Seite markieren"
+    "highlightPage": "Auf dieser Seite markieren",
+    "keepAsSeen": "Seite archivieren, wie ich sie sehe",
+    "keepAsSeenHint": "Für Seiten mit Anmeldung oder Bezahlschranke: Hort bekommt die Seite aus deinem Browser statt sie selbst abzurufen.",
+    "archiveFailed": "Die Seite konnte aber nicht archiviert werden."
   },
   "pwa": {
     "offline": "Du bist offline. Hort zeigt, was geladen ist; Speichern und Suchen brauchen die Verbindung.",

@@ -51,7 +51,10 @@ permanent install needs a signed package).
 
 ### Use
 
-Click the toolbar icon or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>. Title, tags,
+Click the toolbar icon or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>. For pages behind a
+login or paywall, tick **Archive the page as I see it**: the extension sends the page as your
+browser shows it, and the archive copy is made from that instead of the server fetching the
+address (which would only get the login page). Title, tags,
 note, collections, library or catalog, and optionally a cockpit group. Save with the button or
 <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd>. Pages you already saved are recognized; saving
 then updates the existing bookmark.

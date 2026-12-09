@@ -425,6 +425,7 @@ use, enter your Hort address and an API token (**Settings → Security & API →
 | --------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Save the current page       | Toolbar icon or <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>; tags, note, collection, cockpit group, catalog |
 | "Already saved"             | The popup shows it and lets you edit the existing bookmark instead                                           |
+| Pages behind a login        | Tick **Archive the page as I see it**: the archive copy is made from the page in your browser                |
 | Save all tabs of a window   | **Save all tabs**, optionally into a new collection                                                          |
 | Restore a session           | Opens all bookmarks of a collection as tabs in a new window                                                  |
 | Quick find                  | `hort` + space in the address bar, or <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>                           |

@@ -3,6 +3,7 @@ import {
   existsSync,
   mkdirSync,
   readdirSync,
+  readFileSync,
   renameSync,
   rmSync,
   statSync,
@@ -23,6 +24,30 @@ export interface StoredFile {
  */
 export class ArchiveFiles {
   constructor(readonly root: string) {}
+
+  private incomingPath(bookmarkId: string): string {
+    if (!/^[\w-]{1,64}$/.test(bookmarkId)) throw new Error('Invalid bookmark id');
+    return join(this.root, '.incoming', `${bookmarkId}.html`);
+  }
+
+  /**
+   * A page as the person's browser showed it (pages behind a login, ADR 0095), waiting for the
+   * next capture of that bookmark. Left over files are removed by `sweep` after an hour.
+   */
+  putIncoming(bookmarkId: string, html: string): void {
+    const path = this.incomingPath(bookmarkId);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, html);
+  }
+
+  /** The waiting page of a bookmark, removed once taken; null when there is none. */
+  takeIncoming(bookmarkId: string): string | null {
+    const path = this.incomingPath(bookmarkId);
+    if (!existsSync(path)) return null;
+    const html = readFileSync(path, 'utf8');
+    rmSync(path, { force: true });
+    return html;
+  }
 
   write(data: Buffer, extension: string): StoredFile {
     const contentHash = createHash('sha256').update(data).digest('hex');
