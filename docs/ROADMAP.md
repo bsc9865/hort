@@ -82,7 +82,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 - [x] P2 Reader view with typography settings, progress, read state
 - [x] P2 Highlights with colors and notes; highlight list per bookmark and global
 - [x] P2 Full-text search inside archived content
-- [x] P3 Optional Wayback Machine snapshot on save (per-collection setting) – opt-in lookup of copies for dead links (ADR 0061); saving to archive.org deliberately left out
+- [x] P3 Optional Wayback Machine snapshot on save (per-collection setting) – opt-in lookup of copies for dead links (ADR 0061); opt-in sending of new bookmarks to archive.org per person (ADR 0097)
 - [x] P3 Dead link → automatically offer archived copy; redirect detection updates URL (with confirmation)
 - [x] P3 Content-change detection (snapshot hash diff) with notification
 
@@ -105,6 +105,8 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 - [x] P2 Multi-user instance; shared collections with roles (viewer, editor, admin)
 - [x] P4 RSS feed per collection / smart list
 - [x] P4 Subscribe to RSS/Atom feeds – new entries become bookmarks (ADR 0094)
+- [x] P4 E-books (EPUB) of an article or a collection for e-readers (ADR 0096); OPDS still open
+- [x] P4 Archive pages behind a login from the browser extension (ADR 0095)
 
 **Platform & integration**
 
