@@ -9,6 +9,7 @@ import { linkCheckJob } from './link-check/job.js';
 import { backupJob } from './backup/job.js';
 import { userBackupJob } from './user-backup/job.js';
 import { checkFeedJob } from './subscriptions/job.js';
+import { waybackSaveJob } from './wayback/save.js';
 import { aiIndexJob, suggestTagsJob } from './ai/job.js';
 import { VectorCache } from './ai/semantic.js';
 import { applyRulesJob, scheduledRulesJob } from './rules/job.js';
@@ -125,6 +126,7 @@ export function createServices(
       mailDigestJob({ db, send: sendMail, origin: config.publicOrigin, logger }),
       inboxJob({ db, inbox, archiveAvailable: browser !== null, logger }),
       checkFeedJob({ db, archiveAvailable: browser !== null, logger, isAllowedAddress }),
+      waybackSaveJob({ db, saveUrl: config.waybackSaveUrl, logger, isAllowedAddress }),
       pdfTextJob({ db, uploads, logger }),
       waybackLookupJob({
         db,

@@ -8,6 +8,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ### Added
 
+- **Send new bookmarks to the Wayback Machine** (opt-in under Dead links): archive.org keeps a
+  public copy; addresses in private networks and excluded domains are never sent.
 - **E-books (EPUB)** for e-readers: one article from the reader view, or a whole collection
   from its **…** menu. API: `/api/bookmarks/{id}/epub`, `/api/collections/{id}/epub`.
 - **Pages behind a login:** the browser extension can send the page as you see it

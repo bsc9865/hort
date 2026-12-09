@@ -1165,7 +1165,9 @@
     "wayback": "Look up dead links at the Wayback Machine",
     "waybackHint": "When a dead link has no archived copy of its own, Hort asks archive.org once for one. Only the address is sent to archive.org.",
     "openWayback": "Copy at archive.org",
-    "openWaybackLabel": "Copy at archive.org: “{{title}}”"
+    "openWaybackLabel": "Copy at archive.org: “{{title}}”",
+    "waybackSave": "Also send new bookmarks to the Wayback Machine",
+    "waybackSaveHint": "The Internet Archive (archive.org) then keeps a public copy of the page – for everyone. Addresses in your home network or intranet and domains on your exclusion list are never sent."
   },
   "archive": {
     "title": "Archive",

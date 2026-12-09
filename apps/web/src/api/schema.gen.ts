@@ -12366,6 +12366,8 @@ export interface components {
             linkCheckEnabled: boolean;
             /** @default false */
             waybackLookup: boolean;
+            /** @default false */
+            waybackSave: boolean;
             /** @default true */
             archiveOnSave: boolean;
             /** @default true */
@@ -12417,6 +12419,7 @@ export interface components {
             trashRetentionDays?: number;
             linkCheckEnabled?: boolean;
             waybackLookup?: boolean;
+            waybackSave?: boolean;
             archiveOnSave?: boolean;
             archiveRespectNoarchive?: boolean;
             archivePdf?: boolean;

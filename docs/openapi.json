@@ -7277,6 +7277,10 @@
             "type": "boolean",
             "default": false
           },
+          "waybackSave": {
+            "type": "boolean",
+            "default": false
+          },
           "archiveOnSave": {
             "type": "boolean",
             "default": true
@@ -7390,6 +7394,9 @@
             "type": "boolean"
           },
           "waybackLookup": {
+            "type": "boolean"
+          },
+          "waybackSave": {
             "type": "boolean"
           },
           "archiveOnSave": {

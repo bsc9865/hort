@@ -242,7 +242,9 @@ notes and collections of all.
 Hort checks your links in the background (you can switch it off in **Settings → Bookmarks → Dead links**).
 Broken links get a badge; for those, Hort offers the **archived copy** – and, if you allow it,
 a copy from the Wayback Machine. Links that moved elsewhere show the new address with **Use new
-address**. "Show broken links" lists them all.
+address**. "Show broken links" lists them all. With **Also send new bookmarks to the Wayback
+Machine** (same place, off by default), archive.org keeps a public copy of every new page –
+never of addresses in your home network or intranet.
 
 ### Reminders
 

@@ -7,6 +7,7 @@ import type { MetadataService } from '../metadata/service.js';
 import { enqueueTagSuggestions } from '../ai/job.js';
 import type { Config } from '../config.js';
 import { enqueueApplyRules } from '../rules/job.js';
+import { enqueueWaybackSave } from '../wayback/save.js';
 
 export const FETCH_METADATA = 'fetch-metadata';
 
@@ -58,6 +59,8 @@ export function fetchMetadataJob(deps: {
         enqueueApplyRules(db, bookmarkId);
         // AI tag suggestions (ADR 0048) read the loaded title and description.
         enqueueTagSuggestions(db, deps.config, bookmarkId);
+        // A public copy at the Wayback Machine, if the person opted in (ADR 0097).
+        enqueueWaybackSave(db, bookmarkId);
       };
 
       try {

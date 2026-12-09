@@ -253,7 +253,10 @@ machen.
 Hort prüft deine Links im Hintergrund (abschaltbar unter **Einstellungen → Lesezeichen → Tote Links**).
 Kaputte Links bekommen ein Abzeichen; für sie bietet Hort die **archivierte Kopie** an – und,
 wenn du es erlaubst, eine Kopie aus der Wayback Machine. Links, die umgezogen sind, zeigen die
-neue Adresse mit **Neue Adresse übernehmen**. „Kaputte Links anzeigen“ listet alle.
+neue Adresse mit **Neue Adresse übernehmen**. „Kaputte Links anzeigen“ listet alle. Mit **Neue
+Lesezeichen auch an die Wayback Machine senden** (an derselben Stelle, standardmäßig aus) legt
+archive.org eine öffentliche Kopie jeder neuen Seite an – nie von Adressen aus deinem Heimnetz
+oder Intranet.
 
 ### Erinnerungen
 

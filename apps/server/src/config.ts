@@ -26,6 +26,7 @@ const envSchema = z.object({
   AI_DISABLED: z.stringbool().default(false),
   /** Wayback Machine availability API (ADR 0061); only asked for users who opted in. */
   WAYBACK_API_URL: z.url().default('https://archive.org/wayback/available'),
+  WAYBACK_SAVE_URL: z.url().default('https://web.archive.org/save'),
   /** Where Hacker News favorites are read from (ADR 0068; tests point it elsewhere). */
   HACKERNEWS_URL: z.url().default('https://news.ycombinator.com'),
   /** Largest file upload in MB (ADR 0060). */
@@ -50,6 +51,8 @@ export interface Config {
   aiDisabled: boolean;
   uploadMaxBytes: number;
   waybackApiUrl: string;
+  /** Save Page Now of the Wayback Machine (ADR 0097). */
+  waybackSaveUrl: string;
   hackerNewsUrl: string;
 }
 
@@ -85,6 +88,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     AI_DISABLED,
     UPLOAD_MAX_MB,
     WAYBACK_API_URL,
+    WAYBACK_SAVE_URL,
     HACKERNEWS_URL,
   } = result.data;
   return {
@@ -102,6 +106,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     aiDisabled: AI_DISABLED,
     uploadMaxBytes: UPLOAD_MAX_MB * 1024 * 1024,
     waybackApiUrl: WAYBACK_API_URL,
+    waybackSaveUrl: WAYBACK_SAVE_URL,
     hackerNewsUrl: HACKERNEWS_URL.replace(/\/+$/, ''),
   };
 }

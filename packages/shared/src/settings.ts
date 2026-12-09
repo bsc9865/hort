@@ -34,6 +34,8 @@ export const userSettingsSchema = z
     linkCheckEnabled: z.boolean().default(true),
     /** Look up dead links without an own copy at the Wayback Machine (ADR 0061). */
     waybackLookup: z.boolean().default(false),
+    /** Ask the Wayback Machine to keep a copy of every new bookmark (ADR 0097); off by default. */
+    waybackSave: z.boolean().default(false),
     /** Archive new bookmarks automatically (ADR 0032). */
     archiveOnSave: z.boolean().default(true),
     /** Skip pages that ask not to be archived (`noarchive` meta tag or X-Robots-Tag). */
@@ -80,6 +82,7 @@ export const updateUserSettingsSchema = z
     trashRetentionDays: z.number().int().min(0).max(TRASH_RETENTION_MAX_DAYS).optional(),
     linkCheckEnabled: z.boolean().optional(),
     waybackLookup: z.boolean().optional(),
+    waybackSave: z.boolean().optional(),
     archiveOnSave: z.boolean().optional(),
     archiveRespectNoarchive: z.boolean().optional(),
     archivePdf: z.boolean().optional(),

@@ -71,7 +71,8 @@ export function LinkCheckSettings() {
             />
             {t('linkCheck.enabled')}
           </label>
-          <WaybackToggle />
+          <WaybackToggle setting="waybackLookup" />
+          <WaybackToggle setting="waybackSave" />
           <dl
             aria-label={t('linkCheck.summaryLabel')}
             className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3"
@@ -120,15 +121,18 @@ export function LinkCheckSettings() {
   );
 }
 
-/** Opt-in lookup of dead links at the Wayback Machine (ADR 0061). */
-function WaybackToggle() {
+/**
+ * Opt-in Wayback Machine features: looking up dead links (ADR 0061) and sending new bookmarks
+ * there to be kept (ADR 0097).
+ */
+function WaybackToggle({ setting }: { setting: 'waybackLookup' | 'waybackSave' }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const toast = useToast();
   const settings = useQuery(settingsQuery);
   const [pending, setPending] = useState<boolean | null>(null);
   const toggle = useMutation({
-    mutationFn: (enabled: boolean) => updateSettings({ waybackLookup: enabled }),
+    mutationFn: (enabled: boolean) => updateSettings({ [setting]: enabled }),
     onSettled: () => {
       setPending(null);
     },
@@ -142,7 +146,7 @@ function WaybackToggle() {
       <input
         type="checkbox"
         className="mt-1"
-        checked={pending ?? settings.data?.waybackLookup ?? false}
+        checked={pending ?? settings.data?.[setting] ?? false}
         disabled={toggle.isPending || !settings.data}
         onChange={(event) => {
           setPending(event.target.checked);
@@ -150,8 +154,12 @@ function WaybackToggle() {
         }}
       />
       <span>
-        {t('linkCheck.wayback')}
-        <span className="block text-xs text-muted">{t('linkCheck.waybackHint')}</span>
+        {setting === 'waybackLookup' ? t('linkCheck.wayback') : t('linkCheck.waybackSave')}
+        <span className="block text-xs text-muted">
+          {setting === 'waybackLookup'
+            ? t('linkCheck.waybackHint')
+            : t('linkCheck.waybackSaveHint')}
+        </span>
       </span>
     </label>
   );
