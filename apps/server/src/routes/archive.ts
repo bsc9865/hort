@@ -21,6 +21,8 @@ import {
 } from '../archive/service.js';
 import { parseReaderDocument, sanitizeArticle } from '../archive/sanitize.js';
 import { AppError } from '../errors.js';
+import { buildEpub } from '../export/epub.js';
+import { epubFileName, readerChapters } from '../export/epub-service.js';
 import { json, jsonBody, jsonError, security } from './openapi.js';
 
 /**
@@ -70,6 +72,24 @@ const archivePageRoute = createRoute({
     401: jsonError('Not signed in (UNAUTHORIZED).'),
     404: jsonError('No such bookmark, or it is in the trash (NOT_FOUND).'),
     409: jsonError('Archiving is not available on this server (CONFLICT).'),
+  },
+});
+
+const epubRoute = createRoute({
+  method: 'get',
+  path: '/bookmarks/{id}/epub',
+  tags: ['Archive'],
+  summary: 'The reader view as an e-book (EPUB)',
+  description: 'For e-readers (ADR 0096); needs an archived reader view.',
+  security,
+  request: { params: idParam('id') },
+  responses: {
+    200: {
+      description: 'The EPUB file.',
+      content: { 'application/epub+zip': { schema: z.string() } },
+    },
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+    404: jsonError('No such bookmark, or no reader view yet (NOT_FOUND).'),
   },
 });
 
@@ -209,6 +229,20 @@ export function archiveRoutes() {
     enqueueArchive(db, row.id, 0);
     services.worker.notify();
     return c.body(null, 202);
+  });
+
+  router.openapi(epubRoute, (c) => {
+    const user = requireUser(c);
+    const { db, services } = c.var.deps;
+    const [chapter] = readerChapters(db, services.archive.files, user.id, [
+      c.req.valid('param').id,
+    ]);
+    if (!chapter) throw new AppError('NOT_FOUND', 'No reader view');
+    const book = buildEpub({ title: chapter.title, lang: user.locale, chapters: [chapter] });
+    return c.body(new Uint8Array(book), 200, {
+      'Content-Type': 'application/epub+zip',
+      'Content-Disposition': `attachment; filename="${epubFileName(chapter.title)}"`,
+    });
   });
 
   router.openapi(listRoute, (c) => {

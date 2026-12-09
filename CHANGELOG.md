@@ -8,6 +8,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ### Added
 
+- **E-books (EPUB)** for e-readers: one article from the reader view, or a whole collection
+  from its **…** menu. API: `/api/bookmarks/{id}/epub`, `/api/collections/{id}/epub`.
 - **Pages behind a login:** the browser extension can send the page as you see it
   (**Archive the page as I see it**); the archive copy, reader view and full text are made from
   it. API: `POST /api/bookmarks/{id}/archive/page`.
@@ -16,6 +18,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ### Changed
 
+- A collection's RSS feed and **Delete collection** moved into a **…** menu next to its other
+  actions.
 - The language you choose in the settings is saved in your account, so it stays after signing in
   again (and e-mails and exports use it). API: `PUT /api/settings/locale`.
 - After an import, an empty cockpit offers **Create from collections** first; the import result

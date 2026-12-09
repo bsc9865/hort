@@ -553,6 +553,8 @@ Zweimal importieren erzeugt keine Duplikate. Einzelheiten: [Import](import.md) (
   das vollständige Backup deines Kontos.
 - **CSV** – für Tabellenkalkulationen.
 - **Markdown** und **Obsidian** – eine Notiz je Lesezeichen, mit Markierungen.
+- **E-Book (EPUB)** für E-Reader: in der Leseansicht für einen Artikel, oder im **…**-Menü einer
+  Sammlung für alle ihre Artikel mit Leseansicht (neueste zuerst, mit Unter-Sammlungen).
 
 ### Feeds abonnieren (Einstellungen → Import & Export)
 

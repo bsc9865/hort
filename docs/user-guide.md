@@ -529,6 +529,8 @@ Importing twice does not create duplicates. Details: [import guide](import.md).
   the complete backup of your account.
 - **CSV** – for spreadsheets.
 - **Markdown** and **Obsidian** – one note per bookmark, with highlights.
+- **E-book (EPUB)** for e-readers: in the reader view for one article, or in a collection's
+  **…** menu for all its articles with a reader view (newest first, sub-collections included).
 
 ### Subscribing to feeds (Settings → Import & export)
 

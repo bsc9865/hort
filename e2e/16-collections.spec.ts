@@ -117,7 +117,8 @@ test('deleting a collection can move its bookmarks to the trash', async ({ page 
   });
 
   await page.goto(`/library?collection=${id}`);
-  await page.getByRole('button', { name: 'Delete collection' }).click();
+  await page.getByRole('button', { name: /^More actions:/ }).click();
+  await page.getByRole('menuitem', { name: 'Delete collection' }).click();
   const dialog = page.getByRole('dialog', { name: 'Delete collection' });
   await dialog
     .getByLabel('Delete the bookmarks too – they go to the trash, where you can restore them.')

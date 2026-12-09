@@ -230,6 +230,14 @@ function Reader({ bookmarkId, data }: { bookmarkId: string; data: ReaderResponse
           ← {t('reader.back')}
         </Link>
         <span className="mr-auto" />
+        {/* For e-readers (ADR 0096): the session cookie authorizes the download. */}
+        <a
+          href={`/api/bookmarks/${bookmarkId}/epub`}
+          download
+          className="inline-flex min-h-11 items-center rounded-md border px-3"
+        >
+          {t('reader.epub')}
+        </a>
         <a
           href={data.url}
           target="_blank"

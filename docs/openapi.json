@@ -11885,6 +11885,66 @@
         }
       }
     },
+    "/collections/{id}/epub": {
+      "get": {
+        "tags": [
+          "Collections"
+        ],
+        "summary": "A collection as an e-book (EPUB)",
+        "description": "One chapter per bookmark with an archived reader view (sub-collections included, newest first, at most 300) – for e-readers (ADR 0096).",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The EPUB file.",
+            "content": {
+              "application/epub+zip": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such collection, or none of its bookmarks has a reader view (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/collections/{id}/merge": {
       "post": {
         "tags": [
@@ -12820,6 +12880,66 @@
           },
           "409": {
             "description": "Archiving is not available on this server (CONFLICT).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookmarks/{id}/epub": {
+      "get": {
+        "tags": [
+          "Archive"
+        ],
+        "summary": "The reader view as an e-book (EPUB)",
+        "description": "For e-readers (ADR 0096); needs an archived reader view.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The EPUB file.",
+            "content": {
+              "application/epub+zip": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such bookmark, or no reader view yet (NOT_FOUND).",
             "content": {
               "application/json": {
                 "schema": {

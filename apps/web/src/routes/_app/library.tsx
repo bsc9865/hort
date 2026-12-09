@@ -275,26 +275,6 @@ function LibraryPage() {
                 {smartQuery === null ? t('collections.edit') : t('smartLists.edit')}
               </Button>
               {smartQuery === null ? (
-                <Button
-                  variant="secondary"
-                  className="text-danger"
-                  onClick={() => {
-                    setDeleting(true);
-                  }}
-                >
-                  {t('collections.delete')}
-                </Button>
-              ) : null}
-              <Button
-                variant="secondary"
-                aria-label={t('feeds.buttonLabel', { name: current.path })}
-                onClick={() => {
-                  setFeedOpen(true);
-                }}
-              >
-                {t('feeds.button')}
-              </Button>
-              {smartQuery === null ? (
                 <>
                   <Button
                     variant="secondary"
@@ -315,6 +295,54 @@ function LibraryPage() {
                   </Button>
                 </>
               ) : null}
+              {/* Less frequent: feed, e-book and deleting, in one menu (calmer header). */}
+              <Menu
+                label={t('collections.moreActions', { name: current.path })}
+                button={<MoreIcon />}
+                buttonClassName="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border bg-surface hover:bg-surface-muted"
+              >
+                {(close) => (
+                  <>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className={MENU_ITEM}
+                      onClick={() => {
+                        close();
+                        setFeedOpen(true);
+                      }}
+                    >
+                      {t('feeds.button')}
+                    </button>
+                    {smartQuery === null ? (
+                      <>
+                        <a
+                          role="menuitem"
+                          href={`/api/collections/${current.id}/epub`}
+                          download
+                          className={MENU_ITEM}
+                          onClick={() => {
+                            close();
+                          }}
+                        >
+                          {t('collections.epub')}
+                        </a>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className={`${MENU_ITEM} text-danger`}
+                          onClick={() => {
+                            close();
+                            setDeleting(true);
+                          }}
+                        >
+                          {t('collections.delete')}
+                        </button>
+                      </>
+                    ) : null}
+                  </>
+                )}
+              </Menu>
             </div>
           ) : null}
           {searching ? <SearchAlso q={q} /> : null}

@@ -25,7 +25,8 @@ test('RSS feed of a collection: turn on, read without sign-in, new address', asy
   });
 
   await page.goto(`/library?collection=${id}`);
-  await page.getByRole('button', { name: `RSS feed of “${name}”` }).click();
+  await page.getByRole('button', { name: `More actions: ${name}` }).click();
+  await page.getByRole('menuitem', { name: 'RSS feed' }).click();
   const dialog = page.getByRole('dialog', { name: `RSS feed: ${name}` });
   await dialog.getByRole('button', { name: 'Turn feed on' }).click();
   const address = dialog.getByLabel('Feed address');

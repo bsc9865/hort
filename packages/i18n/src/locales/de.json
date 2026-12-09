@@ -697,7 +697,9 @@
     "expandAll": "Alle aufklappen",
     "collapseAll": "Alle zuklappen",
     "sortByName": "Nach Namen sortieren",
-    "sorted": "Sammlungen nach Namen sortiert."
+    "sorted": "Sammlungen nach Namen sortiert.",
+    "epub": "E-Book (EPUB)",
+    "moreActions": "Weitere Aktionen: {{name}}"
   },
   "filters": {
     "label": "Filter",
@@ -1270,7 +1272,8 @@
     "toArchive": "Archiv öffnen",
     "read": "Leseansicht",
     "readLabel": "Leseansicht: {{title}}",
-    "readProgress": "Leseansicht ({{percent}} %)"
+    "readProgress": "Leseansicht ({{percent}} %)",
+    "epub": "E-Book (EPUB)"
   },
   "highlights": {
     "title": "Markierungen",

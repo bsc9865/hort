@@ -129,20 +129,22 @@ export class ZipFileWriter {
  * A small ZIP archive in memory (exports of Markdown notes): sizes and checksums go into the
  * local headers, no data descriptors. Same 4 GiB limit as above.
  */
-export function zipInMemory(files: { name: string; data: Buffer }[]): Buffer {
+/** `store`: kept uncompressed (an EPUB's `mimetype` must be). */
+export function zipInMemory(files: { name: string; data: Buffer; store?: boolean }[]): Buffer {
   const parts: Buffer[] = [];
   const central: Buffer[] = [];
   let offset = 0;
   for (const file of files) {
     const name = Buffer.from(file.name, 'utf8');
-    const compressed = deflateRawSync(file.data);
+    const compressed = file.store ? file.data : deflateRawSync(file.data);
+    const method = file.store ? 0 : 8;
     const crc = crc32(file.data);
     if (offset + compressed.length > LIMIT) throw new Error('Export too large for a ZIP');
     const header = Buffer.alloc(30);
     header.writeUInt32LE(0x04034b50, 0);
     header.writeUInt16LE(20, 4);
     header.writeUInt16LE(0x0800, 6); // UTF-8 names
-    header.writeUInt16LE(8, 8);
+    header.writeUInt16LE(method, 8);
     header.writeUInt32LE(crc, 14);
     header.writeUInt32LE(compressed.length, 18);
     header.writeUInt32LE(file.data.length, 22);
@@ -152,7 +154,7 @@ export function zipInMemory(files: { name: string; data: Buffer }[]): Buffer {
     entry.writeUInt16LE(20, 4);
     entry.writeUInt16LE(20, 6);
     entry.writeUInt16LE(0x0800, 8);
-    entry.writeUInt16LE(8, 10);
+    entry.writeUInt16LE(method, 10);
     entry.writeUInt32LE(crc, 16);
     entry.writeUInt32LE(compressed.length, 20);
     entry.writeUInt32LE(file.data.length, 24);

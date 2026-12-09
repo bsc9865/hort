@@ -3,6 +3,7 @@ import { bookmarkSchema, snapshotListResponseSchema, archiveSummarySchema } from
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { setRegistrationOpen } from '../auth/instance.js';
 import { startFixtureServer, onlyLoopbackV4 } from '../test/http-fixture.js';
+import { epubText, isEpub } from '../uploads/epub-text.js';
 import { createClient, createTestApp, expectApiError } from '../test/harness.js';
 import { findChromium } from './browser.js';
 import { forbidsArchiving } from './capture.js';
@@ -190,6 +191,37 @@ describe.skipIf(!chromium)('archiving with a browser', () => {
         items: { id: string }[];
       };
       expect(found.items.map((b) => b.id)).toEqual([bookmark.id]);
+      await services.archive.browser?.close();
+    },
+  );
+
+  it(
+    'exports reader views as e-books, one article or a whole collection',
+    { timeout: 60_000 },
+    async () => {
+      const { client, save, drain, services } = await setup();
+      const bookmark = await save('/article');
+      await drain();
+      const one = await client.get(`/api/bookmarks/${bookmark.id}/epub`);
+      expect(one.status).toBe(200);
+      expect(one.headers.get('content-type')).toBe('application/epub+zip');
+      const book = Buffer.from(await one.arrayBuffer());
+      expect(isEpub(book)).toBe(true);
+      expect(epubText(book)).toContain('Long read');
+
+      const collection = (await (
+        await client.post('/api/collections', { name: 'Reading' })
+      ).json()) as {
+        id: string;
+      };
+      await client.patch(`/api/bookmarks/${bookmark.id}`, { collectionIds: [collection.id] });
+      const all = await client.get(`/api/collections/${collection.id}/epub`);
+      expect(all.status).toBe(200);
+      expect(all.headers.get('content-disposition')).toContain('Reading.epub');
+      const empty = (await (await client.post('/api/collections', { name: 'Empty' })).json()) as {
+        id: string;
+      };
+      expect((await client.get(`/api/collections/${empty.id}/epub`)).status).toBe(404);
       await services.archive.browser?.close();
     },
   );
