@@ -16,6 +16,8 @@ interface MenuProps {
   buttonClassName?: string;
   /** Which edge of the button the menu lines up with. */
   align?: 'start' | 'end';
+  /** Opens above the button (e.g. at the bottom of a dialog). */
+  up?: boolean;
   /** The items: elements with role="menuitem"; `close` closes the menu (e.g. after a choice). */
   children: (close: () => void) => ReactNode;
 }
@@ -30,7 +32,14 @@ export const MENU_ITEM =
  * A menu button (WAI-ARIA menu pattern): the button toggles a list of actions; arrow keys move
  * between them, Escape closes and returns to the button, a click outside or Tab closes it.
  */
-export function Menu({ label, button, buttonClassName = '', align = 'end', children }: MenuProps) {
+export function Menu({
+  label,
+  button,
+  buttonClassName = '',
+  align = 'end',
+  up = false,
+  children,
+}: MenuProps) {
   // `refocus`: return focus to the button after closing (not after a click outside or Tab).
   const [{ open, refocus }, setState] = useState({ open: false, refocus: false });
   const id = useId();
@@ -108,7 +117,7 @@ export function Menu({ label, button, buttonClassName = '', align = 'end', child
           aria-label={label}
           tabIndex={-1}
           onKeyDown={onKeyDown}
-          className={`absolute top-full z-30 mt-1 flex w-60 flex-col gap-0.5 rounded-xl border border-border bg-surface p-1.5 shadow-lg ${
+          className={`absolute ${up ? 'bottom-full mb-1' : 'top-full mt-1'} z-30 flex w-60 flex-col gap-0.5 rounded-xl border border-border bg-surface p-1.5 shadow-lg ${
             align === 'end' ? 'right-0' : 'left-0'
           }`}
         >

@@ -1,6 +1,11 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { eq, users } from '@hort/db';
-import { parseUserSettings, updateUserSettingsSchema, userSettingsSchema } from '@hort/shared';
+import {
+  localeSchema,
+  parseUserSettings,
+  updateUserSettingsSchema,
+  userSettingsSchema,
+} from '@hort/shared';
 import type { AppEnv } from '../app.js';
 import { enqueueAiIndex } from '../ai/job.js';
 import { requireUser } from '../auth/require-user.js';
@@ -49,6 +54,22 @@ const customCssRoute = createRoute({
   },
 });
 
+const localeRoute = createRoute({
+  method: 'put',
+  path: '/settings/locale',
+  tags: ['Account'],
+  summary: 'Change your language',
+  description:
+    'The language of the interface after signing in, of e-mails, exports and AI answers. The web app also remembers it in the browser.',
+  security,
+  request: jsonBody(z.object({ locale: localeSchema })),
+  responses: {
+    200: json(z.object({ locale: localeSchema }), 'The language.'),
+    400: jsonError('Not a supported language (VALIDATION_FAILED).'),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+  },
+});
+
 export function settingsRoutes() {
   const router = new OpenAPIHono<AppEnv>();
   const stored = (c: Parameters<typeof requireUser>[0], userId: string) =>
@@ -69,6 +90,13 @@ export function settingsRoutes() {
       'Cache-Control': 'private, max-age=31536000, immutable',
       'X-Content-Type-Options': 'nosniff',
     });
+  });
+
+  router.openapi(localeRoute, (c) => {
+    const user = requireUser(c);
+    const { locale } = c.req.valid('json');
+    c.var.deps.db.update(users).set({ locale }).where(eq(users.id, user.id)).run();
+    return c.json({ locale }, 200);
   });
 
   router.openapi(updateSettingsRoute, (c) => {

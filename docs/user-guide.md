@@ -319,7 +319,7 @@ With the extension:
 
 Hort keeps a copy of every page you save (if you leave **Settings → Bookmarks → Archive → Archive new
 bookmarks automatically** on): the complete page as one file, a **reader view**, a
-**screenshot** and optionally a **PDF**. Open it with **Archive** on a bookmark. When the
+**screenshot** and optionally a **PDF**. Open it with **Page copy** on a bookmark. When the
 original disappears, your copy stays. You can exclude domains (e.g. your bank) and let pages
 that ask not to be archived be skipped.
 

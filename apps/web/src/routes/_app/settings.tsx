@@ -110,7 +110,7 @@ function SettingsPage() {
         </h2>
         <ThemeSwitcher />
         <AppearanceOptions />
-        <LanguageSwitcher />
+        <LanguageSwitcher saveToAccount />
         <CustomCssEditor />
       </section>
     ),

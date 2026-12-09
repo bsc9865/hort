@@ -1,13 +1,15 @@
 import { IMPORT_MAX_BYTES, type ImportResult } from '@hort/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useId, useRef, useState, type SubmitEvent } from 'react';
+import { useEffect, useId, useRef, useState, type SubmitEvent } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { bookmarkKeys } from '../api/bookmarks.js';
 import { api, ApiRequestError, unwrap } from '../api/client.js';
+import { collectionKeys } from '../api/collections.js';
 import { importBookmarks } from '../api/imports.js';
 import { Button } from './Button.js';
 import { ErrorAlert } from './ErrorAlert.js';
+import { useToast } from './Toast.js';
 
 const RESULT_KEYS = [
   'created',
@@ -34,7 +36,10 @@ export function ImportSection() {
       importBookmarks(file, skipDuplicates),
     onSuccess: async (data) => {
       setLast(data);
-      await queryClient.invalidateQueries({ queryKey: bookmarkKeys.all });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: bookmarkKeys.all }),
+        queryClient.invalidateQueries({ queryKey: collectionKeys.all }),
+      ]);
     },
   });
   // Hacker News has no export file: its favorites are read by user name (ADR 0068).
@@ -45,10 +50,21 @@ export function ImportSection() {
       unwrap(api.POST('/imports/hackernews', { body: { username, skipDuplicates: true } })),
     onSuccess: async (data) => {
       setLast(data);
-      await queryClient.invalidateQueries({ queryKey: bookmarkKeys.all });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: bookmarkKeys.all }),
+        queryClient.invalidateQueries({ queryKey: collectionKeys.all }),
+      ]);
     },
   });
   const [last, setLast] = useState<ImportResult | null>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
+  const toast = useToast();
+  // A finished import: shown right away (it may be below the fold) and announced.
+  useEffect(() => {
+    if (!last) return;
+    resultRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    toast(t('import.created', { count: last.created }));
+  }, [last, t, toast]);
 
   function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -119,45 +135,8 @@ export function ImportSection() {
         </Button>
       </form>
 
-      <details className="border-t border-border pt-3 text-sm">
-        <summary className="cursor-pointer py-1 font-medium">{t('import.otherSources')}</summary>
-        <p className="mt-2 text-muted">{t('import.otherIntro')}</p>
-        <form
-          noValidate
-          className="mt-4 flex flex-col gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (hnUser.trim() !== '') hackerNews.mutate(hnUser.trim());
-          }}
-        >
-          <ErrorAlert error={hackerNews.error} />
-          <label htmlFor={hnId} className="text-sm font-medium">
-            {t('import.hackerNews')}
-          </label>
-          <p className="text-xs text-muted">{t('import.hackerNewsHint')}</p>
-          <div className="flex flex-wrap gap-2">
-            <input
-              id={hnId}
-              value={hnUser}
-              autoComplete="off"
-              maxLength={15}
-              onChange={(event) => {
-                setHnUser(event.target.value);
-              }}
-              className="rounded-md border border-border bg-surface px-3 py-1.5 text-sm"
-            />
-            <Button
-              type="submit"
-              variant="secondary"
-              disabled={hackerNews.isPending || hnUser.trim() === ''}
-            >
-              {hackerNews.isPending ? t('import.importing') : t('import.hackerNewsSubmit')}
-            </Button>
-          </div>
-        </form>
-      </details>
-
-      <div role="status">
+      {/* Right below the button, scrolled into view: the result is not missed. */}
+      <div role="status" ref={resultRef} className="scroll-mt-4">
         {result ? (
           <div className="rounded-lg border border-border p-4">
             <h3 className="mb-2 font-semibold">{t('import.resultTitle')}</h3>
@@ -195,6 +174,44 @@ export function ImportSection() {
           </div>
         ) : null}
       </div>
+
+      <details className="border-t border-border pt-3 text-sm">
+        <summary className="cursor-pointer py-1 font-medium">{t('import.otherSources')}</summary>
+        <p className="mt-2 text-muted">{t('import.otherIntro')}</p>
+        <form
+          noValidate
+          className="mt-4 flex flex-col gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (hnUser.trim() !== '') hackerNews.mutate(hnUser.trim());
+          }}
+        >
+          <ErrorAlert error={hackerNews.error} />
+          <label htmlFor={hnId} className="text-sm font-medium">
+            {t('import.hackerNews')}
+          </label>
+          <p className="text-xs text-muted">{t('import.hackerNewsHint')}</p>
+          <div className="flex flex-wrap gap-2">
+            <input
+              id={hnId}
+              value={hnUser}
+              autoComplete="off"
+              maxLength={15}
+              onChange={(event) => {
+                setHnUser(event.target.value);
+              }}
+              className="rounded-md border border-border bg-surface px-3 py-1.5 text-sm"
+            />
+            <Button
+              type="submit"
+              variant="secondary"
+              disabled={hackerNews.isPending || hnUser.trim() === ''}
+            >
+              {hackerNews.isPending ? t('import.importing') : t('import.hackerNewsSubmit')}
+            </Button>
+          </div>
+        </form>
+      </details>
     </section>
   );
 }

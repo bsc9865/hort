@@ -331,7 +331,7 @@ Mit der Erweiterung:
 
 Hort bewahrt eine Kopie jeder gespeicherten Seite auf (wenn **Einstellungen → Lesezeichen → Archiv → Neue
 Lesezeichen automatisch archivieren** an ist): die komplette Seite als eine Datei, eine
-**Leseansicht**, einen **Screenshot** und auf Wunsch ein **PDF**. Du öffnest sie mit **Archiv**
+**Leseansicht**, einen **Screenshot** und auf Wunsch ein **PDF**. Du öffnest sie mit **Seitenkopie**
 am Lesezeichen. Verschwindet das Original, bleibt deine Kopie. Du kannst Domains ausnehmen
 (z. B. deine Bank) und Seiten überspringen lassen, die nicht archiviert werden wollen.
 

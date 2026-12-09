@@ -437,7 +437,8 @@
     },
     "toolbarMenu": "Edit",
     "movedTo": "Moved “{{name}}” to “{{group}}”.",
-    "emptyColumn": "Empty column – drag a group here or choose the column in the group dialog."
+    "emptyColumn": "Empty column – drag a group here or choose the column in the group dialog.",
+    "filterPlaceholderTouch": "Filter links…"
   },
   "export": {
     "markdownTitle": "Hort export",
@@ -1172,8 +1173,8 @@
     "badgePending": "Archiving…",
     "badgeFailed": "Archive failed",
     "badgeSkipped": "Not archived",
-    "openArchive": "Archive",
-    "openArchiveLabel": "Archive: {{title}}",
+    "openArchive": "Page copy",
+    "openArchiveLabel": "Page copy: {{title}}",
     "original": "Original page",
     "readable": "Reader view",
     "snapshot": "Archived page",

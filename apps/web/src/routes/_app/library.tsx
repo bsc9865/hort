@@ -20,7 +20,7 @@ import { CollectionTree } from '../../components/CollectionTree.js';
 import { Dialog } from '../../components/Dialog.js';
 import { FeedManager } from '../../components/FeedManager.js';
 import { FilterBar } from '../../components/FilterBar.js';
-import { ChevronDownIcon, MoreIcon } from '../../components/icons.js';
+import { AddIcon, ChevronDownIcon, MoreIcon } from '../../components/icons.js';
 import { useToast } from '../../components/Toast.js';
 import { Menu, MENU_ITEM } from '../../components/Menu.js';
 import { SearchAlso } from '../../components/SearchAlso.js';
@@ -139,6 +139,54 @@ function LibraryPage() {
         ? t('trash.title')
         : t('pages.library.title');
 
+  // Expand/collapse all and sort by name – in the sidebar and in the phone's collection panel.
+  const treeMenu = (up = false) => (
+    <Menu
+      label={t('collections.treeActions')}
+      up={up}
+      button={<MoreIcon />}
+      buttonClassName="-ms-1 flex size-8 items-center justify-center rounded-lg text-muted hover:bg-surface-muted hover:text-fg"
+    >
+      {(close) => (
+        <>
+          <button
+            type="button"
+            role="menuitem"
+            className={MENU_ITEM}
+            onClick={() => {
+              close();
+              setTreeCommand({ kind: 'expand', at: Date.now() });
+            }}
+          >
+            {t('collections.expandAll')}
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className={MENU_ITEM}
+            onClick={() => {
+              close();
+              setTreeCommand({ kind: 'collapse', at: Date.now() });
+            }}
+          >
+            {t('collections.collapseAll')}
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className={MENU_ITEM}
+            onClick={() => {
+              close();
+              sortByName.mutate();
+            }}
+          >
+            {t('collections.sortByName')}
+          </button>
+        </>
+      )}
+    </Menu>
+  );
+
   return (
     <div className="grid gap-8 md:grid-cols-[16.5rem_minmax(0,1fr)]">
       <Button
@@ -159,58 +207,18 @@ function LibraryPage() {
           <h2 className="px-1.5 text-xs font-semibold tracking-[0.06em] text-muted uppercase">
             {t('collections.title')}
           </h2>
-          <Button
-            variant="ghost"
-            className="ms-auto px-2.5 py-1 text-xs whitespace-nowrap"
+          <button
+            type="button"
+            aria-label={t('collections.new')}
+            title={t('collections.new')}
+            className="ms-auto flex size-8 items-center justify-center rounded-lg text-muted hover:bg-surface-muted hover:text-fg"
             onClick={() => {
               setEditing({ mode: 'create', parentId: null });
             }}
           >
-            {t('collections.new')}
-          </Button>
-          <Menu
-            label={t('collections.treeActions')}
-            button={<MoreIcon />}
-            buttonClassName="-ms-1 flex size-8 items-center justify-center rounded-lg text-muted hover:bg-surface-muted hover:text-fg"
-          >
-            {(close) => (
-              <>
-                <button
-                  type="button"
-                  role="menuitem"
-                  className={MENU_ITEM}
-                  onClick={() => {
-                    close();
-                    setTreeCommand({ kind: 'expand', at: Date.now() });
-                  }}
-                >
-                  {t('collections.expandAll')}
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  className={MENU_ITEM}
-                  onClick={() => {
-                    close();
-                    setTreeCommand({ kind: 'collapse', at: Date.now() });
-                  }}
-                >
-                  {t('collections.collapseAll')}
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  className={MENU_ITEM}
-                  onClick={() => {
-                    close();
-                    sortByName.mutate();
-                  }}
-                >
-                  {t('collections.sortByName')}
-                </button>
-              </>
-            )}
-          </Menu>
+            <AddIcon className="size-4" />
+          </button>
+          {treeMenu()}
         </div>
         {collections.data ? (
           <CollectionTree
@@ -321,7 +329,7 @@ function LibraryPage() {
             </p>
           ) : (
             <nav aria-label={t('catalog.viewsLabel')}>
-              <ul className="inline-flex max-w-full gap-1 rounded-md bg-surface-muted p-1">
+              <ul className="inline-flex max-w-full flex-wrap gap-1 rounded-md bg-surface-muted p-1">
                 <li>
                   <Link
                     to="/library"
@@ -537,6 +545,7 @@ function LibraryPage() {
           >
             {t('collections.new')}
           </Button>
+          {treeMenu(true)}
           <Button onClick={closePicker}>{t('collections.close')}</Button>
         </div>
       </Dialog>

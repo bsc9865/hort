@@ -16,6 +16,27 @@ test.describe('language', () => {
     await expect(page.getByLabel('Passwort')).toBeVisible();
   });
 
+  test('the language chosen in the settings stays after signing in again', async ({
+    page,
+    browser,
+  }) => {
+    await login(page);
+    await page.goto('/settings?section=appearance');
+    await page.getByLabel('Language').selectOption('de');
+    await expect(page.getByRole('heading', { name: 'Einstellungen', level: 1 })).toBeVisible();
+    // A fresh browser (nothing remembered there): the account brings German back.
+    const context = await browser.newContext({ locale: 'en-US' });
+    try {
+      const other = await context.newPage();
+      await login(other);
+      await expect(other.locator('html')).toHaveAttribute('lang', 'de');
+    } finally {
+      // Back to English for the tests after this one (they share the account).
+      await page.request.put('/api/settings/locale', { data: { locale: 'en' } });
+      await context.close();
+    }
+  });
+
   test('the browser language is used by default', async ({ browser }) => {
     const context = await browser.newContext({ locale: 'de-DE' });
     const page = await context.newPage();

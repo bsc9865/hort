@@ -31,7 +31,7 @@ test('archives a page and shows reader view, archived page and screenshot', asyn
 
   await page.goto('/library');
   const item = page.locator(`[data-bookmark-id="${bookmark.id}"]`);
-  await item.getByRole('link', { name: 'Archive: Archive Me' }).click();
+  await item.getByRole('link', { name: 'Page copy: Archive Me' }).click();
   await expect(page.getByRole('heading', { name: 'Archive: Archive Me', level: 1 })).toBeVisible();
   await expect(page.getByText('This bookmark has not been archived yet.')).toBeVisible();
 

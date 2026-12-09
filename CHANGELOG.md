@@ -14,6 +14,23 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 - **Subscribe to feeds** (RSS/Atom): new articles become bookmarks about hourly, into a
   collection and with tags of your choice. API: `/api/subscriptions`.
 
+### Changed
+
+- The language you choose in the settings is saved in your account, so it stays after signing in
+  again (and e-mails and exports use it). API: `PUT /api/settings/locale`.
+- After an import, an empty cockpit offers **Create from collections** first; the import result
+  appears right below the button and is announced.
+- The archive action is called **Page copy** (German: Seitenkopie), so it is not mistaken for the
+  catalog.
+
+### Fixed
+
+- Phones: the library tabs wrap instead of widening the page; the collection panel has the
+  expand/collapse/sort menu; the cockpit filter shows no keyboard hint.
+- The sidebar's **…** menu was cut off on computers; **New collection** is a **+** there now.
+- **Edit** no longer sticks out of narrow cockpit groups; collection counts update after the
+  trash; Escape closes the **Empty trash** question.
+
 ## [1.9.0] – 2026-12-09
 
 ### Added

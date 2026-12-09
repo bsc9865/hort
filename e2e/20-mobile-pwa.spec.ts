@@ -113,3 +113,29 @@ test('works offline: banner while running, app shell on reload', async ({
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByRole('heading', { name: 'Cockpit', exact: true })).toBeVisible();
 });
+
+test.describe('no sideways scrolling on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test('the main pages fit the screen width', async ({ page, request }) => {
+    await ensureAdmin(request);
+    await login(page);
+    for (const path of [
+      '/',
+      '/library',
+      '/library?view=catalog',
+      '/library?view=trash',
+      '/library?q=e2e',
+      '/settings',
+      '/settings?section=data',
+    ]) {
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+      const [scrollWidth, innerWidth] = await page.evaluate(() => [
+        document.documentElement.scrollWidth,
+        window.innerWidth,
+      ]);
+      expect(scrollWidth, path).toBeLessThanOrEqual(innerWidth);
+    }
+  });
+});

@@ -9,6 +9,7 @@ import { collectionsQuery } from '../../api/collections.js';
 import { dashboardQuery } from '../../api/dashboard.js';
 import { filterWords, matchCounts } from '../../lib/cockpit-filter.js';
 import { useHotkey } from '../../lib/hotkeys.js';
+import { coarsePointer } from '../../lib/pointer.js';
 import { Button } from '../Button.js';
 import { Dialog } from '../Dialog.js';
 import { ErrorAlert } from '../ErrorAlert.js';
@@ -404,7 +405,10 @@ export function Cockpit({
             id={filterId}
             type="search"
             value={filter}
-            placeholder={t('cockpit.filterPlaceholder')}
+            // Touch screens have no F key to press.
+            placeholder={t(
+              coarsePointer() ? 'cockpit.filterPlaceholderTouch' : 'cockpit.filterPlaceholder',
+            )}
             aria-describedby={filterHintId}
             onChange={(event) => {
               setFilter(event.target.value);
@@ -490,23 +494,27 @@ export function Cockpit({
               <h2 className="text-lg font-semibold">{t('cockpit.emptyTitle')}</h2>
               <p className="max-w-prose text-muted">{t('cockpit.emptyText')}</p>
               <div className="flex flex-wrap justify-center gap-2">
-                <Button
-                  onClick={() => {
-                    setDialog({ kind: 'tab-new' });
-                  }}
-                >
-                  {t('cockpit.newTab')}
-                </Button>
+                {/* After an import, building from its folders is the usual next step. */}
                 {collections.data && collections.data.length > 0 ? (
                   <Button
-                    variant="secondary"
                     onClick={() => {
                       setDialog({ kind: 'from-collections' });
                     }}
                   >
                     {t('cockpit.fromCollections')}
                   </Button>
-                ) : (
+                ) : null}
+                <Button
+                  variant={
+                    collections.data && collections.data.length > 0 ? 'secondary' : 'primary'
+                  }
+                  onClick={() => {
+                    setDialog({ kind: 'tab-new' });
+                  }}
+                >
+                  {t('cockpit.newTab')}
+                </Button>
+                {collections.data && collections.data.length > 0 ? null : (
                   // Nothing saved yet: most people start by bringing their browser bookmarks.
                   <Link
                     to="/settings"

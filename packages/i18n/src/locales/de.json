@@ -437,7 +437,8 @@
     },
     "toolbarMenu": "Bearbeiten",
     "movedTo": "„{{name}}“ nach „{{group}}“ verschoben.",
-    "emptyColumn": "Leere Spalte – zieh eine Gruppe hierher oder wähle die Spalte im Gruppen-Dialog."
+    "emptyColumn": "Leere Spalte – zieh eine Gruppe hierher oder wähle die Spalte im Gruppen-Dialog.",
+    "filterPlaceholderTouch": "Links filtern …"
   },
   "export": {
     "markdownTitle": "Hort-Export",
@@ -1172,8 +1173,8 @@
     "badgePending": "Wird archiviert…",
     "badgeFailed": "Archivierung fehlgeschlagen",
     "badgeSkipped": "Nicht archiviert",
-    "openArchive": "Archiv",
-    "openArchiveLabel": "Archiv: {{title}}",
+    "openArchive": "Seitenkopie",
+    "openArchiveLabel": "Seitenkopie: {{title}}",
     "original": "Originalseite",
     "readable": "Leseansicht",
     "snapshot": "Archivierte Seite",

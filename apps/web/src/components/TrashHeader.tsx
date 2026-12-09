@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { bookmarkKeys, bookmarkListQuery, emptyTrash } from '../api/bookmarks.js';
 import { dashboardKeys } from '../api/dashboard.js';
@@ -19,6 +19,11 @@ export function TrashHeader() {
   const listing = useInfiniteQuery(bookmarkListQuery('', 'trash'));
   const count = listing.data?.pages[0]?.total ?? 0;
   const [asking, setAsking] = useState(false);
+  const question = useRef<HTMLDivElement>(null);
+  // Focus moves into the question (its Cancel button), so Escape and Enter work right away.
+  useEffect(() => {
+    if (asking) question.current?.querySelector('button')?.focus();
+  }, [asking]);
 
   const empty = useMutation({
     mutationFn: emptyTrash,
@@ -50,6 +55,7 @@ export function TrashHeader() {
       {asking ? (
         // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Escape is a shortcut for its own Cancel button
         <div
+          ref={question}
           role="alert"
           onKeyDown={(event) => {
             if (event.key === 'Escape') {

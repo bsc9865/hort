@@ -7,13 +7,13 @@ import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../api/client.js';
 import { collectionsQuery } from '../api/collections.js';
 import { dashboardQuery } from '../api/dashboard.js';
-import { changeLocale } from '../i18n.js';
 import { fuzzyScore } from '../lib/fuzzy.js';
 import { THEMES, setTheme } from '../lib/theme.js';
 import { useDebounced } from '../lib/use-debounced.js';
 import { recordOpen } from '../lib/opens.js';
 import { aiStatusQuery } from '../api/ai.js';
 import { hostname } from '../lib/url.js';
+import { useChooseLocale } from '../lib/use-choose-locale.js';
 import { useDesktopInfo } from '../lib/use-desktop-info.js';
 import { useSwitchServer } from './ServerSwitcher.js';
 
@@ -64,6 +64,7 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
   const tabs = useQuery(dashboardQuery).data?.tabs ?? [];
   const servers = useDesktopInfo().data?.servers ?? [];
   const switchServer = useSwitchServer();
+  const chooseLocale = useChooseLocale();
   const search = useDebounced(query.trim(), 200);
   const bookmarks = useQuery({
     queryKey: ['palette-bookmarks', search],
@@ -214,7 +215,7 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
       label: t('palette.language', { language: t(`language.${locale}`) }),
       keywords: 'language sprache',
       run: run(() => {
-        void changeLocale(locale);
+        chooseLocale(locale);
       }),
     })),
     { id: 'sign-out', label: t('auth.logout'), keywords: 'logout abmelden', run: run(onSignOut) },

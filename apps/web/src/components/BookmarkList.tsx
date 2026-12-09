@@ -1243,13 +1243,18 @@ export function BookmarkList({
     const previousStatus = bookmark.status === 'catalog' ? 'catalog' : 'active';
     trashBookmark(bookmark.id).then(
       () => {
+        // The sidebar's counts per collection change too.
+        void queryClient.invalidateQueries({ queryKey: collectionKeys.all });
         toast(t('bookmarks.movedToTrash'), {
           action: {
             label: t('bookmarks.undo'),
             onClick: () => {
               void restoreBookmark(bookmark.id, previousStatus).then(
                 async () => {
-                  await queryClient.invalidateQueries({ queryKey: bookmarkKeys.all });
+                  await Promise.all([
+                    queryClient.invalidateQueries({ queryKey: bookmarkKeys.all }),
+                    queryClient.invalidateQueries({ queryKey: collectionKeys.all }),
+                  ]);
                   toast(t('bookmarks.restored'));
                 },
                 (error: unknown) => {

@@ -310,7 +310,7 @@ export function GroupCard({
           )}
         </SortableContext>
       </div>
-      <div className="flex gap-1 pt-1.5">
+      <div className="flex flex-wrap gap-1 pt-1.5">
         <Button
           variant="ghost"
           className="min-h-9 gap-1 px-2.5 py-1 text-xs whitespace-nowrap"
