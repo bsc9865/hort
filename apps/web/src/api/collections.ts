@@ -30,6 +30,9 @@ export const collectionApi = {
   /** Bookmarks and sub-collections move to `targetId`, then the collection is deleted. */
   merge: (id: string, targetId: string): Promise<MergeCollectionResponse> =>
     unwrap(api.POST('/collections/{id}/merge', { ...path(id), body: { targetId } })),
+  /** Moves a collection under `parentId` (null = top level) at `index` (drag and drop). */
+  position: (id: string, parentId: string | null, index: number): Promise<CollectionListResponse> =>
+    unwrap(api.PUT('/collections/{id}/position', { ...path(id), body: { parentId, index } })),
   /** Every level of the tree alphabetically. */
   sortByName: (): Promise<CollectionListResponse> => unwrap(api.POST('/collections/sort-by-name')),
   /** `trash`: the bookmarks inside (sub-collections included) go to the trash as well. */

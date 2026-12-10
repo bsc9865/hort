@@ -192,3 +192,51 @@ test('merge a collection into another and sort the tree by name', async ({ page 
     [...collections].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })),
   );
 });
+
+test('collections move by drag and drop and with Alt + arrow keys', async ({ page }) => {
+  const stamp = String(Date.now()).slice(-6);
+  const make = async (name: string) =>
+    (
+      (await (await page.request.post('/api/collections', { data: { name } })).json()) as {
+        id: string;
+      }
+    ).id;
+  // A long tree, as in daily use (the sidebar scrolls).
+  for (let i = 0; i < 40; i++) await make(`Dnd filler ${stamp} ${String(i)}`);
+  const a = await make(`Dnd A ${stamp}`);
+  const b = await make(`Dnd B ${stamp}`);
+  const parentOf = async (id: string) =>
+    (
+      (await (await page.request.get('/api/collections')).json()) as {
+        items: { id: string; parentId: string | null }[];
+      }
+    ).items.find((c) => c.id === id)?.parentId;
+
+  await page.goto('/library');
+  const from = tree(page).getByRole('link', { name: new RegExp(`^Dnd B ${stamp}`) });
+  const to = tree(page).getByRole('link', { name: new RegExp(`^Dnd A ${stamp}`) });
+  // Dragging B onto the middle of A puts it inside A. Both are the newest top-level collections,
+  // next to each other at the end of a possibly long list: bring them into view first.
+  // Centred, so dragging does not start the tree's automatic scrolling at its edges.
+  await to.evaluate((link) => {
+    link.scrollIntoView({ block: 'center' });
+  });
+  await expect(from).toBeInViewport();
+  const start = await from.boundingBox();
+  const end = await to.boundingBox();
+  if (!start || !end) throw new Error('tree rows not laid out');
+  await page.mouse.move(start.x + 20, start.y + start.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(start.x + 30, start.y + start.height / 2 + 10, { steps: 5 });
+  await page.mouse.move(end.x + 30, end.y + end.height / 2, { steps: 10 });
+  await page.mouse.up();
+  await expect(page.getByText(`Moved “Dnd B ${stamp}”.`)).toBeVisible();
+  await expect.poll(() => parentOf(b)).toBe(a);
+
+  // Alt + Left takes it out again, keeping the focus on it.
+  await from.focus();
+  await page.keyboard.press('Alt+ArrowLeft');
+  await expect.poll(() => parentOf(b)).toBeNull();
+  await expect(from).toBeFocused();
+  await expectNoA11yViolations(page);
+});

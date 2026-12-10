@@ -12,6 +12,7 @@ import {
 } from '@hort/db';
 import {
   collectionListResponseSchema,
+  collectionPositionRequestSchema,
   collectionSummarySchema,
   createCollectionRequestSchema,
   dashboardColorSchema,
@@ -121,6 +122,25 @@ const mergeCollection = createRoute({
   request: { params: idParam, ...jsonBody(mergeCollectionRequestSchema) },
   responses: {
     200: json(mergeCollectionResponseSchema, 'The target and how many bookmarks were added.'),
+    400: jsonError(
+      'The target is the collection itself, one of its sub-collections or a smart list (VALIDATION_FAILED).',
+    ),
+    401: jsonError('Not signed in (UNAUTHORIZED).'),
+    404: jsonError('No such collection (NOT_FOUND).'),
+  },
+});
+
+const positionCollection = createRoute({
+  method: 'put',
+  path: '/collections/{id}/position',
+  tags,
+  summary: 'Move a collection to a place in the tree',
+  description:
+    'Puts the collection (with everything below it) under `parentId` (null = top level) at `index` among its new siblings – drag and drop in the tree. Not into itself, one of its sub-collections or a smart list.',
+  security,
+  request: { params: idParam, ...jsonBody(collectionPositionRequestSchema) },
+  responses: {
+    200: json(collectionListResponseSchema, 'Collections in their new order.'),
     400: jsonError(
       'The target is the collection itself, one of its sub-collections or a smart list (VALIDATION_FAILED).',
     ),
@@ -399,6 +419,48 @@ export function collectionRoutes() {
       return added;
     });
     return c.json({ target: summaryOf(db, user.id, targetId), bookmarksMoved: moved }, 200);
+  });
+
+  router.openapi(positionCollection, (c) => {
+    const user = requireUser(c);
+    const { db } = c.var.deps;
+    const { id } = c.req.valid('param');
+    const { parentId, index } = c.req.valid('json');
+    db.transaction((tx) => {
+      const tree = loadCollectionTree(tx, user.id);
+      if (!tree.byId.has(id)) throw new AppError('NOT_FOUND', 'Collection not found');
+      if (parentId !== null) {
+        const parent = tree.byId.get(parentId);
+        if (!parent) {
+          throw new AppError('VALIDATION_FAILED', 'Unknown parent collection', [
+            { path: ['parentId'], code: 'invalid_value' },
+          ]);
+        }
+        if (parent.smartQuery !== null) throw smartParentError();
+        if (tree.descendants(id).includes(parentId)) {
+          throw new AppError(
+            'VALIDATION_FAILED',
+            'A collection cannot be moved into itself or one of its sub-collections',
+            [{ path: ['parentId'], code: 'invalid_value' }],
+          );
+        }
+      }
+      // The new siblings in their order, with the moved one at its place; numbered afresh.
+      const siblings = (tree.children.get(parentId) ?? [])
+        .filter((node) => node.id !== id)
+        .sort((a, b) => a.sortOrder - b.sortOrder)
+        .map((node) => node.id);
+      siblings.splice(Math.min(index, siblings.length), 0, id);
+      siblings.forEach((siblingId, order) => {
+        const node = tree.byId.get(siblingId);
+        if (siblingId !== id && node?.sortOrder === order) return;
+        tx.update(collections)
+          .set(siblingId === id ? { parentId, sortOrder: order } : { sortOrder: order })
+          .where(and(eq(collections.id, siblingId), eq(collections.userId, user.id)))
+          .run();
+      });
+    });
+    return c.json({ items: listing(db, user.id) }, 200);
   });
 
   router.openapi(sortCollections, (c) => {

@@ -3874,6 +3874,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/collections/{id}/position": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Move a collection to a place in the tree
+         * @description Puts the collection (with everything below it) under `parentId` (null = top level) at `index` among its new siblings – drag and drop in the tree. Not into itself, one of its sub-collections or a smart list.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CollectionPositionRequest"];
+                };
+            };
+            responses: {
+                /** @description Collections in their new order. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CollectionList"];
+                    };
+                };
+                /** @description The target is the collection itself, one of its sub-collections or a smart list (VALIDATION_FAILED). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not signed in (UNAUTHORIZED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No such collection (NOT_FOUND). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/collections/sort-by-name": {
         parameters: {
             query?: never;
@@ -11551,6 +11623,10 @@ export interface components {
         };
         MergeCollectionRequest: {
             targetId: string;
+        };
+        CollectionPositionRequest: {
+            parentId: string | null;
+            index: number;
         };
         DeleteCollectionResponse: {
             collectionsDeleted: number;

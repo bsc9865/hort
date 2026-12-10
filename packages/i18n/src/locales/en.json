@@ -713,7 +713,10 @@
     "epubNone": "None of the bookmarks in this collection has a reader view yet – it appears once Hort archives the page (page copy). Then the e-book works.",
     "epubFailed": "The e-book could not be created. Please try again later.",
     "epubPartial_one": "E-book with {{articles}} of {{count}} bookmark – the others have no reader view yet.",
-    "epubPartial_other": "E-book with {{articles}} of {{count}} bookmarks – the others have no reader view yet."
+    "epubPartial_other": "E-book with {{articles}} of {{count}} bookmarks – the others have no reader view yet.",
+    "moved": "Moved “{{name}}”.",
+    "moveHint": "Drag to move, or use Alt and the arrow keys: up and down to reorder, right into the collection above, left out of its parent.",
+    "dropTopLevel": "Drop here: top level"
   },
   "filters": {
     "label": "Filters",

@@ -115,6 +115,30 @@ describe('collections', () => {
     );
   });
 
+  it('moves a collection to a place in the tree (drag and drop)', async () => {
+    const { client, create, paths } = await signedIn();
+    const a = await create('A');
+    const b = await create('B');
+    const c = await create('C');
+    const child = await create('Child', a.id);
+    const put = (id: string, parentId: string | null, index: number) =>
+      client.put(`/api/collections/${id}/position`, { parentId, index });
+
+    // Reorder at the top: C first.
+    expect((await put(c.id, null, 0)).status).toBe(200);
+    expect(await paths()).toEqual(['C', 'A', 'A / Child', 'B']);
+    // Into another collection, before its child.
+    expect((await put(b.id, a.id, 0)).status).toBe(200);
+    expect(await paths()).toEqual(['C', 'A', 'A / B', 'A / Child']);
+    // Out again, to the end.
+    expect((await put(b.id, null, 99)).status).toBe(200);
+    expect(await paths()).toEqual(['C', 'A', 'A / Child', 'B']);
+    // Not into itself or below itself.
+    expect((await put(a.id, child.id, 0)).status).toBe(400);
+    expect((await put(a.id, a.id, 0)).status).toBe(400);
+    expect((await put('nope', null, 0)).status).toBe(404);
+  });
+
   it('sorts every level of the tree by name', async () => {
     const { client, create, paths } = await signedIn();
     const b = await create('beta');

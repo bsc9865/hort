@@ -713,7 +713,10 @@
     "epubNone": "Noch keins der Lesezeichen dieser Sammlung hat eine Leseansicht – sie entsteht, wenn Hort die Seite archiviert (Seitenkopie). Danach klappt das E-Book.",
     "epubFailed": "Das E-Book konnte nicht erstellt werden. Versuch es später noch einmal.",
     "epubPartial_one": "E-Book mit {{articles}} von {{count}} Lesezeichen – die übrigen haben noch keine Leseansicht.",
-    "epubPartial_other": "E-Book mit {{articles}} von {{count}} Lesezeichen – die übrigen haben noch keine Leseansicht."
+    "epubPartial_other": "E-Book mit {{articles}} von {{count}} Lesezeichen – die übrigen haben noch keine Leseansicht.",
+    "moved": "„{{name}}“ verschoben.",
+    "moveHint": "Zum Verschieben ziehen, oder Alt und Pfeiltasten: hoch und runter zum Umsortieren, rechts in die Sammlung darüber, links heraus.",
+    "dropTopLevel": "Hierher: oberste Ebene"
   },
   "filters": {
     "label": "Filter",

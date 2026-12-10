@@ -3799,6 +3799,25 @@
           "targetId"
         ]
       },
+      "CollectionPositionRequest": {
+        "type": "object",
+        "properties": {
+          "parentId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "parentId",
+          "index"
+        ]
+      },
       "DeleteCollectionResponse": {
         "type": "object",
         "properties": {
@@ -11999,6 +12018,86 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MergeCollectionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The target is the collection itself, one of its sub-collections or a smart list (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such collection (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collections/{id}/position": {
+      "put": {
+        "tags": [
+          "Collections"
+        ],
+        "summary": "Move a collection to a place in the tree",
+        "description": "Puts the collection (with everything below it) under `parentId` (null = top level) at `index` among its new siblings – drag and drop in the tree. Not into itself, one of its sub-collections or a smart list.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollectionPositionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Collections in their new order.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionList"
                 }
               }
             }

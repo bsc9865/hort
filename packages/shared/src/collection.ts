@@ -89,6 +89,15 @@ export const updateCollectionRequestSchema = z
   .meta({ id: 'UpdateCollectionRequest' });
 export type UpdateCollectionRequest = z.infer<typeof updateCollectionRequestSchema>;
 
+/** Where a collection goes: under `parentId` (null = top level), at `index` among its siblings. */
+export const collectionPositionRequestSchema = z
+  .object({
+    parentId: z.string().nullable(),
+    index: z.number().int().min(0),
+  })
+  .meta({ id: 'CollectionPositionRequest' });
+export type CollectionPositionRequest = z.infer<typeof collectionPositionRequestSchema>;
+
 export const deleteCollectionResponseSchema = z
   .object({
     /** The collection and its sub-collections. */
