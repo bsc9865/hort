@@ -6,6 +6,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+## [1.10.0] – 2026-12-10
+
 ### Added
 
 - **Did you mean …?** – a search without results tries the front part of the words (typos).
@@ -316,7 +318,8 @@ archive and a finder.
   English interface.
 - One Docker image (amd64 and arm64), SQLite in one data volume.
 
-[Unreleased]: https://github.com/bsc9865/hort/compare/v1.9.0...HEAD
+[Unreleased]: https://github.com/bsc9865/hort/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/bsc9865/hort/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/bsc9865/hort/compare/v1.8.1...v1.9.0
 [1.8.1]: https://github.com/bsc9865/hort/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/bsc9865/hort/compare/v1.7.0...v1.8.0
