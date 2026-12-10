@@ -6,6 +6,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+## [1.11.0] – 2026-12-10
+
 ### Added
 
 - **Safari extension on the Mac:** the macOS desktop app brings the browser extension for Safari
@@ -347,7 +349,8 @@ archive and a finder.
   English interface.
 - One Docker image (amd64 and arm64), SQLite in one data volume.
 
-[Unreleased]: https://github.com/bsc9865/hort/compare/v1.10.1...HEAD
+[Unreleased]: https://github.com/bsc9865/hort/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/bsc9865/hort/compare/v1.10.1...v1.11.0
 [1.10.1]: https://github.com/bsc9865/hort/compare/v1.10.0...v1.10.1
 [1.10.0]: https://github.com/bsc9865/hort/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/bsc9865/hort/compare/v1.8.1...v1.9.0
