@@ -84,9 +84,16 @@ test('a personal backup to WebDAV keeps its password hidden; admins can switch i
   await page.request.put('/api/admin/user-backups', { data: { allowed: true } });
 });
 
-test('subscribe to a feed: its entries arrive as bookmarks', async ({ page }) => {
+test('subscribe to a feed: its entries arrive as bookmarks', async ({ page, consoleGuard }) => {
   await page.goto('/settings?section=data');
   const section = page.getByRole('region', { name: 'Subscribe to feeds' });
+  // A page without a feed: said at the field, in plain words (the API answers 400).
+  consoleGuard.allow(/status of 400/);
+  await section.getByLabel('Feed address').fill(`${FIXTURE_ORIGIN}/article?no-feed=1`);
+  await section.getByRole('button', { name: 'Subscribe' }).click();
+  await expect(section.getByLabel('Feed address')).toHaveAccessibleDescription(
+    /There is no RSS or Atom feed at this address/,
+  );
   await section.getByLabel('Feed address').fill(`${FIXTURE_ORIGIN}/feed.xml`);
   await section.getByRole('button', { name: 'Subscribe' }).click();
   await expect(page.getByText('Subscribed to “Fixture Feed” – 2 articles saved.')).toBeVisible();

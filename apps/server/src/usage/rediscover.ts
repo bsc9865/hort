@@ -27,6 +27,7 @@ export function rediscover(
   userId: string,
   utcOffset: number,
   now = Date.now(),
+  round = 0,
 ): Rediscover {
   const client = db.$client;
   const ids = (query: string, params: unknown[]) =>
@@ -71,7 +72,7 @@ export function rediscover(
   const random = settled
     ? dailyPick(
         ids(`SELECT id FROM bookmarks b WHERE ${live}`, [userId]),
-        local.toISOString().slice(0, 10),
+        `${local.toISOString().slice(0, 10)}:${String(round)}`,
         REDISCOVER_RANDOM_COUNT,
       )
     : [];

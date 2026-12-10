@@ -201,15 +201,18 @@ function RediscoverPage() {
               <h2 id="rediscover-random" className="text-lg font-semibold">
                 {t('rediscover.randomTitle')}
               </h2>
-              <Button
-                variant="secondary"
-                className="px-3 py-1.5"
-                onClick={() => {
-                  setRound((current) => current + 1);
-                }}
-              >
-                {t('rediscover.randomAgain')}
-              </Button>
+              {/* Nothing to shuffle while there are no random finds yet. */}
+              {result.random.length > 0 ? (
+                <Button
+                  variant="secondary"
+                  className="px-3 py-1.5"
+                  onClick={() => {
+                    setRound((current) => current + 1);
+                  }}
+                >
+                  {t('rediscover.randomAgain')}
+                </Button>
+              ) : null}
             </div>
             {result.random.length === 0 ? (
               <p className="text-sm text-muted">{t('rediscover.randomEmpty')}</p>

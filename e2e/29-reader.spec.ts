@@ -67,7 +67,12 @@ test('reader view with typography settings, progress and read state', async ({ p
   // Scrolling to the end marks it as read; the position is saved.
   await page.mouse.wheel(0, 100_000);
   await expect(page.getByText('You reached the end – marked as read.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Mark as unread' })).toBeVisible();
+  await page.getByRole('button', { name: 'More actions' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Mark as unread' })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'E-book (EPUB)' })).toHaveAttribute(
+    'href',
+    `/api/bookmarks/${bookmark.id}/epub`,
+  );
   await expect(page.getByRole('progressbar', { name: 'Reading progress' })).toHaveAttribute(
     'aria-valuenow',
     '100',
@@ -82,7 +87,7 @@ test('reader view with typography settings, progress and read state', async ({ p
     })
     .toEqual(['read', true]);
 
-  await page.getByRole('button', { name: 'Mark as unread' }).click();
+  await page.getByRole('menuitem', { name: 'Mark as unread' }).click();
   await expect(page.getByText('Marked as unread.')).toBeVisible();
 
   // The archived text is searchable, with an excerpt.

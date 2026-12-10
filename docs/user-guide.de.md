@@ -566,7 +566,8 @@ Zweimal importieren erzeugt keine Duplikate. Einzelheiten: [Import](import.md) (
 ### Feeds abonnieren (Einstellungen → Import & Export)
 
 **Feeds abonnieren** folgt einem RSS- oder Atom-Feed – einem Blog, einer Nachrichtenseite, einem
-YouTube-Kanal: **Adresse des Feeds** einfügen, auf Wunsch Sammlung und Tags wählen und
+YouTube-Kanal: **Adresse des Feeds** einfügen (die Adresse der Website geht auch – Hort findet den Feed, den sie
+nennt), auf Wunsch Sammlung und Tags wählen und
 **Abonnieren**. Hort speichert sofort die neuesten fünf Artikel und danach jeden neuen, etwa
 stündlich. Jeden Feed kannst du sofort prüfen (**Jetzt prüfen**), pausieren oder beenden (**Abo
 beenden**); die gespeicherten Lesezeichen bleiben. Ein Artikel, den du löschst, kommt nicht wieder.
@@ -627,7 +628,7 @@ du behalten, aber selten nutzen willst; der Papierkorb ist für Links, die weg s
 automatisch geleert.
 
 **Eine Seite wurde nicht archiviert.** Manche Seiten blockieren automatische Besuche oder
-wollen nicht archiviert werden. Versuch **Neu archivieren**; scheitert es weiter, sind
+wollen nicht archiviert werden. Versuch **Kopie aktualisieren**; scheitert es weiter, sind
 Leseansicht und Screenshot für diese Website womöglich nicht verfügbar.
 
 **Warum ist der Titel direkt nach dem Speichern leer?** Der Server holt Titel und Vorschau im

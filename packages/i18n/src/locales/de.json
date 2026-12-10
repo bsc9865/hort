@@ -199,7 +199,12 @@
     "moreOptions": "Mehr Optionen",
     "moreOptionsFilled_one": "Mehr Optionen ({{count}} ausgefüllt)",
     "moreOptionsFilled_other": "Mehr Optionen ({{count}} ausgefüllt)",
-    "showSaved": "Anzeigen"
+    "showSaved": "Anzeigen",
+    "alreadySavedTrashed": "Diese Adresse liegt in deinem Papierkorb.",
+    "restoreExisting": "Wiederherstellen und ergänzen",
+    "updateExisting": "Vorhandenes Lesezeichen ergänzen",
+    "saveAgainHint": "„Speichern“ legt ein zweites an.",
+    "existingUpdated": "Vorhandenes Lesezeichen ergänzt."
   },
   "import": {
     "title": "Import",
@@ -703,7 +708,12 @@
     "sorted": "Sammlungen nach Namen sortiert.",
     "epub": "E-Book (EPUB)",
     "moreActions": "Aktionen der Sammlung: {{name}}",
-    "deleteEmptyQuestion": "„{{name}}“ löschen?"
+    "deleteEmptyQuestion": "„{{name}}“ löschen?",
+    "epubPreparing": "E-Book wird erstellt …",
+    "epubNone": "Noch keins der Lesezeichen dieser Sammlung hat eine Leseansicht – sie entsteht, wenn Hort die Seite archiviert (Seitenkopie). Danach klappt das E-Book.",
+    "epubFailed": "Das E-Book konnte nicht erstellt werden. Versuch es später noch einmal.",
+    "epubPartial_one": "E-Book mit {{articles}} von {{count}} Lesezeichen – die übrigen haben noch keine Leseansicht.",
+    "epubPartial_other": "E-Book mit {{articles}} von {{count}} Lesezeichen – die übrigen haben noch keine Leseansicht."
   },
   "filters": {
     "label": "Filter",
@@ -1175,9 +1185,9 @@
   },
   "archive": {
     "title": "Archiv",
-    "pageTitle": "Archiv: {{title}}",
+    "pageTitle": "Seitenkopie: {{title}}",
     "back": "Zurück zur Bibliothek",
-    "badgeDone": "Archiviert",
+    "badgeDone": "Kopie gespeichert",
     "badgePending": "Wird archiviert…",
     "badgeFailed": "Archivierung fehlgeschlagen",
     "badgeSkipped": "Nicht archiviert",
@@ -1195,7 +1205,7 @@
     "pending": "Die Seite wird archiviert. Das dauert meist ein paar Sekunden.",
     "noReadable": "Keine Leseansicht: Die Seite hat keinen erkennbaren Artikel.",
     "archiveNow": "Jetzt archivieren",
-    "rearchive": "Neu archivieren",
+    "rearchive": "Kopie aktualisieren",
     "queued": "Archivierung gestartet.",
     "unavailable": "Archivieren ist auf diesem Server nicht verfügbar.",
     "frameTitle": "Archivierte Kopie von {{title}}",
@@ -1279,7 +1289,8 @@
     "read": "Leseansicht",
     "readLabel": "Leseansicht: {{title}}",
     "readProgress": "Leseansicht ({{percent}} %)",
-    "epub": "E-Book (EPUB)"
+    "epub": "E-Book (EPUB)",
+    "moreActions": "Weitere Aktionen"
   },
   "highlights": {
     "title": "Markierungen",
@@ -1823,7 +1834,7 @@
     "savedYearsAgo_other": "heute vor {{count}} Jahren gespeichert",
     "randomTitle": "Zufallsfunde",
     "randomAgain": "Andere zeigen",
-    "randomEmpty": "Noch keine Lesezeichen."
+    "randomEmpty": "Zufallsfunde gibt es, sobald deine Lesezeichen ein paar Wochen in Hort liegen."
   },
   "watch": {
     "watchLabel": "Seite auf Änderungen überwachen",
@@ -2320,13 +2331,14 @@
     "adminTitle": "Eigene Sicherungen der Nutzer",
     "allow": "Nutzer dürfen eigene Sicherungen einrichten",
     "allowHint": "Jede Person kann ihren Export automatisch in einen WebDAV-Ordner ihrer Wahl legen. Adressen im privaten Netz nur mit ALLOW_PRIVATE_NETWORKS.",
-    "policySaved": "Gespeichert."
+    "policySaved": "Gespeichert.",
+    "runNeedsFolder": "„Jetzt sichern“ geht, sobald ein WebDAV-Ordner gespeichert ist."
   },
   "subscriptions": {
     "title": "Feeds abonnieren",
     "intro": "Neue Artikel eines RSS- oder Atom-Feeds landen etwa stündlich von selbst als Lesezeichen in Hort – zum Beispiel von einem Blog, einer Nachrichtenseite oder einem YouTube-Kanal.",
     "url": "Adresse des Feeds",
-    "urlHint": "Oft steht sie hinter einem RSS-Symbol; meist endet sie auf /feed, /rss oder .xml.",
+    "urlHint": "Die Adresse des Feeds – oder einfach die der Website: Hort sucht den Feed dann selbst.",
     "collection": "In die Sammlung",
     "noCollection": "Nur Bibliothek",
     "add": "Abonnieren",
@@ -2348,6 +2360,12 @@
     "resume": "Fortsetzen",
     "resumeLabel": "Fortsetzen: {{name}}",
     "remove": "Abo beenden",
-    "removeLabel": "Abo beenden: {{name}}"
+    "removeLabel": "Abo beenden: {{name}}",
+    "errors": {
+      "not_a_feed": "Unter dieser Adresse ist kein RSS- oder Atom-Feed, und die Seite nennt auch keinen. Tipp: Auf der Website nach „RSS“ oder einem Feed-Symbol suchen und dessen Adresse einfügen.",
+      "unreachable": "Die Adresse ist gerade nicht erreichbar. Prüfe sie oder versuch es später noch einmal.",
+      "private_address": "Diese Adresse liegt in einem privaten Netz (z. B. Heimnetz). Das hat dein Administrator nicht erlaubt.",
+      "already_following": "Diesen Feed hast du schon abonniert."
+    }
   }
 }

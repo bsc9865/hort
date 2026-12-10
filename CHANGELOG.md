@@ -6,6 +6,24 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Changed
+
+- Third usability review: the reader view's bar keeps **Mark as read** and **E-book (EPUB)** in a
+  **…** menu (it overflowed on phones); the cockpit's side column takes no room while empty; the
+  page copy is called the same everywhere (**Page copy**, **Update the copy**, **Copy saved**); a
+  feed subscription also takes a website's own address and finds its feed; e-book chapters carry
+  the bookmark's own title; phones show the search's “also found” rows as one scrolling line.
+- Adding an address that is already saved offers **Complete the saved bookmark** (or restores it
+  from the trash) instead of only a hint.
+
+### Fixed
+
+- A collection's e-book without reader views explains why instead of downloading an error file,
+  and a partial one says how many articles it holds.
+- Destructive menu items (delete, trash, remove) are red again.
+- **Show others** under Random finds shows others again; it says when random finds start.
+- Feed subscription errors are translated and shown at the address field.
+
 ## [1.10.0] – 2026-12-10
 
 ### Added

@@ -14,6 +14,14 @@ async function feedServer() {
       res.writeHead(200, { 'content-type': 'text/html' }).end('<html><title>x</title></html>');
       return;
     }
+    if (req.url === '/blog') {
+      res
+        .writeHead(200, { 'content-type': 'text/html' })
+        .end(
+          '<html><head><link rel="stylesheet" href="/s.css"><link rel="alternate" type="application/rss+xml" title="Feed" href="/feed.xml"></head></html>',
+        );
+      return;
+    }
     if (req.headers['if-none-match'] === etag()) {
       res.writeHead(304).end();
       return;
@@ -104,12 +112,26 @@ describe('subscribed feeds (ADR 0094)', () => {
     feed.state.items = [{ id: 'x', title: 'X' }];
     const page = await client.post('/api/subscriptions', { url: `${feed.base}/page` });
     expect(page.status).toBe(400);
-    expect(JSON.stringify(await page.json())).toContain('not an RSS or Atom feed');
+    const body = JSON.stringify(await page.json());
+    expect(body).toContain('not an RSS or Atom feed');
+    // A code the app translates at the address field.
+    expect(body).toContain('not_a_feed');
     expect((await client.post('/api/subscriptions', { url: `${feed.base}/feed.xml` })).status).toBe(
       201,
     );
-    expect((await client.post('/api/subscriptions', { url: `${feed.base}/feed.xml` })).status).toBe(
-      400,
-    );
+    const again = await client.post('/api/subscriptions', { url: `${feed.base}/feed.xml` });
+    expect(again.status).toBe(400);
+    expect(JSON.stringify(await again.json())).toContain('already_following');
+    // Through the blog's page it is the same feed.
+    const viaPage = await client.post('/api/subscriptions', { url: `${feed.base}/blog` });
+    expect(JSON.stringify(await viaPage.json())).toContain('already_following');
+  });
+
+  it('finds the feed a web page points to', async () => {
+    const { client, feed } = await setup();
+    feed.state.items = [{ id: 'y', title: 'Y' }];
+    const created = await client.post('/api/subscriptions', { url: `${feed.base}/blog` });
+    expect(created.status).toBe(201);
+    expect(((await created.json()) as { url: string }).url).toBe(`${feed.base}/feed.xml`);
   });
 });

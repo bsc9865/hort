@@ -1,4 +1,4 @@
-import { devices } from '@playwright/test';
+import { devices, type Page } from '@playwright/test';
 import {
   FIXTURE_ORIGIN,
   ensureAdmin,
@@ -129,13 +129,45 @@ test.describe('no sideways scrolling on a phone', () => {
       '/settings',
       '/settings?section=data',
     ]) {
-      await page.goto(path);
-      await page.waitForLoadState('networkidle');
-      const [scrollWidth, innerWidth] = await page.evaluate(() => [
-        document.documentElement.scrollWidth,
-        window.innerWidth,
-      ]);
-      expect(scrollWidth, path).toBeLessThanOrEqual(innerWidth);
+      await expectFits(page, path);
+    }
+  });
+
+  test('the reader view and the page copy fit too', async ({ page, request, consoleGuard }) => {
+    test.setTimeout(150_000);
+    // The archived page runs in a sandboxed frame (see 28-archive).
+    consoleGuard.allow(/Blocked script execution in '.*\/api\/snapshots\/.*sandboxed/);
+    await ensureAdmin(request);
+    await login(page);
+    const bookmark = (await (
+      await page.request.post('/api/bookmarks', {
+        data: { url: `${FIXTURE_ORIGIN}/long-read?phone=1` },
+      })
+    ).json()) as { id: string };
+    await page.request.post(`/api/bookmarks/${bookmark.id}/archive`);
+    await expect
+      .poll(
+        async () =>
+          (
+            (await (await page.request.get(`/api/bookmarks/${bookmark.id}/snapshots`)).json()) as {
+              archive: { state: string } | null;
+            }
+          ).archive?.state,
+        { timeout: 90_000 },
+      )
+      .toBe('done');
+    for (const path of [`/read/${bookmark.id}`, `/archive/${bookmark.id}`]) {
+      await expectFits(page, path);
     }
   });
 });
+
+async function expectFits(page: Page, path: string) {
+  await page.goto(path);
+  await page.waitForLoadState('networkidle');
+  const [scrollWidth, innerWidth] = await page.evaluate(() => [
+    document.documentElement.scrollWidth,
+    window.innerWidth,
+  ]);
+  expect(scrollWidth, path).toBeLessThanOrEqual(innerWidth);
+}

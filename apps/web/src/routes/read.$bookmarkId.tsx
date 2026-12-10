@@ -16,6 +16,8 @@ import { bookmarkKeys, updateBookmark } from '../api/bookmarks.js';
 import { settingsKeys, settingsQuery, updateSettings } from '../api/settings.js';
 import { ApiRequestError } from '../api/client.js';
 import { ErrorAlert } from '../components/ErrorAlert.js';
+import { MoreIcon } from '../components/icons.js';
+import { Menu, MENU_ITEM } from '../components/Menu.js';
 import { HighlightedArticle } from '../components/HighlightedArticle.js';
 import { highlightsQuery } from '../api/highlights.js';
 import { useHotkey } from '../lib/hotkeys.js';
@@ -222,7 +224,7 @@ function Reader({ bookmarkId, data }: { bookmarkId: string; data: ReaderResponse
       >
         <div className="reader-bar h-full bg-accent" style={{ width: `${String(percent)}%` }} />
       </div>
-      <header className="reader-chrome sticky top-0 z-20 flex items-center gap-2 border-b px-4 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] text-sm md:px-8">
+      <header className="reader-chrome sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b px-4 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] text-sm md:px-8">
         <Link
           to="/library"
           className="inline-flex min-h-11 items-center rounded-md px-3 hover:bg-surface-muted"
@@ -230,14 +232,6 @@ function Reader({ bookmarkId, data }: { bookmarkId: string; data: ReaderResponse
           ← {t('reader.back')}
         </Link>
         <span className="mr-auto" />
-        {/* For e-readers (ADR 0096): the session cookie authorizes the download. */}
-        <a
-          href={`/api/bookmarks/${bookmarkId}/epub`}
-          download
-          className="inline-flex min-h-11 items-center rounded-md border px-3"
-        >
-          {t('reader.epub')}
-        </a>
         <a
           href={data.url}
           target="_blank"
@@ -246,18 +240,6 @@ function Reader({ bookmarkId, data }: { bookmarkId: string; data: ReaderResponse
         >
           {t('reader.original')}
         </a>
-        <button
-          type="button"
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border px-3"
-          disabled={setRead.isPending}
-          onClick={() => {
-            const next = readState === 'read' ? 'unread' : 'read';
-            setRead.mutate(next);
-            setAnnounce(next === 'read' ? t('reader.markedRead') : t('reader.markedUnread'));
-          }}
-        >
-          {readState === 'read' ? t('reader.markUnread') : t('reader.markRead')}
-        </button>
         <button
           type="button"
           aria-expanded={highlightsOpen}
@@ -279,7 +261,9 @@ function Reader({ bookmarkId, data }: { bookmarkId: string; data: ReaderResponse
             }}
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border px-3"
           >
-            <span aria-hidden="true">Aa </span>
+            <span aria-hidden="true" className="mr-1.5">
+              Aa
+            </span>
             {t('reader.settings')}
           </button>
           <div
@@ -358,6 +342,43 @@ function Reader({ bookmarkId, data }: { bookmarkId: string; data: ReaderResponse
             <ErrorAlert error={saveSetting.error} />
           </div>
         </div>
+        {/* Rarer actions in a menu: the bar fits a phone (it overflowed with every button). */}
+        <Menu
+          label={t('reader.moreActions')}
+          button={<MoreIcon />}
+          buttonClassName="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border"
+        >
+          {(close) => (
+            <>
+              <button
+                type="button"
+                role="menuitem"
+                className={MENU_ITEM}
+                disabled={setRead.isPending}
+                onClick={() => {
+                  close();
+                  const next = readState === 'read' ? 'unread' : 'read';
+                  setRead.mutate(next);
+                  setAnnounce(next === 'read' ? t('reader.markedRead') : t('reader.markedUnread'));
+                }}
+              >
+                {readState === 'read' ? t('reader.markUnread') : t('reader.markRead')}
+              </button>
+              {/* For e-readers (ADR 0096): the session cookie authorizes the download. */}
+              <a
+                role="menuitem"
+                href={`/api/bookmarks/${bookmarkId}/epub`}
+                download
+                className={MENU_ITEM}
+                onClick={() => {
+                  close();
+                }}
+              >
+                {t('reader.epub')}
+              </a>
+            </>
+          )}
+        </Menu>
       </header>
 
       <main

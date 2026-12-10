@@ -32,7 +32,9 @@ test('archives a page and shows reader view, archived page and screenshot', asyn
   await page.goto('/library');
   const item = page.locator(`[data-bookmark-id="${bookmark.id}"]`);
   await item.getByRole('link', { name: 'Page copy: Archive Me' }).click();
-  await expect(page.getByRole('heading', { name: 'Archive: Archive Me', level: 1 })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Page copy: Archive Me', level: 1 }),
+  ).toBeVisible();
   await expect(page.getByText('This bookmark has not been archived yet.')).toBeVisible();
 
   await page.getByRole('button', { name: 'Archive now' }).click();
@@ -69,7 +71,7 @@ test('archives a page and shows reader view, archived page and screenshot', asyn
 
   // The list shows the badge.
   await page.goto('/library');
-  await expect(item.getByRole('link', { name: 'Archived: Archive Me' })).toBeVisible();
+  await expect(item.getByRole('link', { name: 'Copy saved: Archive Me' })).toBeVisible();
 
   // Settings: status and the switches.
   await page.goto('/settings#archive-settings');

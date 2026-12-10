@@ -199,7 +199,12 @@
     "moreOptions": "More options",
     "moreOptionsFilled_one": "More options ({{count}} filled in)",
     "moreOptionsFilled_other": "More options ({{count}} filled in)",
-    "showSaved": "Show"
+    "showSaved": "Show",
+    "alreadySavedTrashed": "This address is in your trash.",
+    "restoreExisting": "Restore and complete it",
+    "updateExisting": "Complete the saved bookmark",
+    "saveAgainHint": "“Save” makes a second one.",
+    "existingUpdated": "Saved bookmark completed."
   },
   "import": {
     "title": "Import",
@@ -703,7 +708,12 @@
     "sorted": "Collections sorted by name.",
     "epub": "E-book (EPUB)",
     "moreActions": "Collection actions: {{name}}",
-    "deleteEmptyQuestion": "Delete “{{name}}”?"
+    "deleteEmptyQuestion": "Delete “{{name}}”?",
+    "epubPreparing": "Creating the e-book …",
+    "epubNone": "None of the bookmarks in this collection has a reader view yet – it appears once Hort archives the page (page copy). Then the e-book works.",
+    "epubFailed": "The e-book could not be created. Please try again later.",
+    "epubPartial_one": "E-book with {{articles}} of {{count}} bookmark – the others have no reader view yet.",
+    "epubPartial_other": "E-book with {{articles}} of {{count}} bookmarks – the others have no reader view yet."
   },
   "filters": {
     "label": "Filters",
@@ -1175,9 +1185,9 @@
   },
   "archive": {
     "title": "Archive",
-    "pageTitle": "Archive: {{title}}",
+    "pageTitle": "Page copy: {{title}}",
     "back": "Back to the library",
-    "badgeDone": "Archived",
+    "badgeDone": "Copy saved",
     "badgePending": "Archiving…",
     "badgeFailed": "Archive failed",
     "badgeSkipped": "Not archived",
@@ -1195,7 +1205,7 @@
     "pending": "The page is being archived. This usually takes a few seconds.",
     "noReadable": "No reader view: the page has no recognizable article.",
     "archiveNow": "Archive now",
-    "rearchive": "Archive again",
+    "rearchive": "Update the copy",
     "queued": "Archiving started.",
     "unavailable": "Archiving is not available on this server.",
     "frameTitle": "Archived copy of {{title}}",
@@ -1279,7 +1289,8 @@
     "read": "Reader view",
     "readLabel": "Reader view: {{title}}",
     "readProgress": "Reader view ({{percent}} %)",
-    "epub": "E-book (EPUB)"
+    "epub": "E-book (EPUB)",
+    "moreActions": "More actions"
   },
   "highlights": {
     "title": "Highlights",
@@ -1823,7 +1834,7 @@
     "savedYearsAgo_other": "saved {{count}} years ago today",
     "randomTitle": "Random finds",
     "randomAgain": "Show others",
-    "randomEmpty": "No bookmarks yet."
+    "randomEmpty": "Random finds start once your bookmarks have been in Hort for a few weeks."
   },
   "watch": {
     "watchLabel": "Watch the page for changes",
@@ -2320,13 +2331,14 @@
     "adminTitle": "Personal backups",
     "allow": "People may set up their own backups",
     "allowHint": "Everyone can have their export put into a WebDAV folder of their choice automatically. Addresses in private networks only with ALLOW_PRIVATE_NETWORKS.",
-    "policySaved": "Saved."
+    "policySaved": "Saved.",
+    "runNeedsFolder": "“Back up now” works once a WebDAV folder is saved."
   },
   "subscriptions": {
     "title": "Subscribe to feeds",
     "intro": "New articles of an RSS or Atom feed arrive in Hort as bookmarks by themselves, about hourly – from a blog, a news site or a YouTube channel, for example.",
     "url": "Feed address",
-    "urlHint": "Often behind an RSS icon; it usually ends in /feed, /rss or .xml.",
+    "urlHint": "The feed’s address – or simply the website’s: Hort then looks for the feed itself.",
     "collection": "Into the collection",
     "noCollection": "Library only",
     "add": "Subscribe",
@@ -2348,6 +2360,12 @@
     "resume": "Resume",
     "resumeLabel": "Resume: {{name}}",
     "remove": "Unsubscribe",
-    "removeLabel": "Unsubscribe: {{name}}"
+    "removeLabel": "Unsubscribe: {{name}}",
+    "errors": {
+      "not_a_feed": "There is no RSS or Atom feed at this address, and the page names none. Tip: look for “RSS” or a feed symbol on the website and paste its address.",
+      "unreachable": "The address cannot be reached right now. Check it or try again later.",
+      "private_address": "This address is in a private network (e.g. a home network). Your administrator has not allowed that.",
+      "already_following": "You already follow this feed."
+    }
   }
 }

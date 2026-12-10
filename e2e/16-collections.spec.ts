@@ -105,6 +105,32 @@ test('create nested collections, assign a bookmark, browse, rename and delete', 
   await expect(list(page).getByRole('link', { name: /^Dipole Guide/ })).toBeVisible();
 });
 
+test('an empty collection explains its e-book and asks a plain question when deleted', async ({
+  page,
+  consoleGuard,
+}) => {
+  const created = await page.request.post('/api/collections', {
+    data: { name: `Empty ${String(Date.now())}` },
+  });
+  const { id, name } = (await created.json()) as { id: string; name: string };
+  await page.goto(`/library?collection=${id}`);
+  await expect(page.getByText(/^This collection is empty\./)).toBeVisible();
+  await page.getByRole('button', { name: `Collection actions: ${name}` }).click();
+  // No reader views: the API answers 404, the app explains it.
+  consoleGuard.allow(/status of 404/);
+  await page.getByRole('menuitem', { name: 'E-book (EPUB)' }).click();
+  await expect(
+    page.getByText(/^None of the bookmarks in this collection has a reader view yet/),
+  ).toBeVisible();
+  await page.getByRole('button', { name: `Collection actions: ${name}` }).click();
+  await page.getByRole('menuitem', { name: 'Delete collection' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Delete collection' });
+  await expect(dialog.getByText(`Delete “${name}”?`)).toBeVisible();
+  await expect(dialog.getByRole('radio')).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(page.getByText('Collection deleted.')).toBeVisible();
+});
+
 test('deleting a collection can move its bookmarks to the trash', async ({ page }) => {
   const created = await page.request.post('/api/collections', { data: { name: 'Old Projects' } });
   const { id } = (await created.json()) as { id: string };

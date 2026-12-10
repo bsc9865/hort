@@ -104,3 +104,30 @@ export function parseFeed(xml: string, feedUrl: string): ParsedFeed {
   entries.sort((a, b) => b.published - a.published);
   return { title, entries };
 }
+
+/**
+ * The feed a web page points to (`<link rel="alternate" type="application/rss+xml" href>`), so
+ * a blog's normal address can be subscribed to; null when the page names none.
+ */
+export function findFeedLink(html: string, pageUrl: string): string | null {
+  for (const match of html.matchAll(/<link\b[^>]*>/gi)) {
+    const tag = match[0];
+    const attr = (name: string) =>
+      new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i').exec(tag);
+    const value = (name: string) => {
+      const found = attr(name);
+      return found ? (found[1] ?? found[2] ?? found[3] ?? '') : '';
+    };
+    if (!/\balternate\b/i.test(value('rel'))) continue;
+    if (!/^application\/(rss|atom)\+xml$/i.test(value('type').trim())) continue;
+    const href = value('href').trim();
+    if (href === '') continue;
+    try {
+      const url = new URL(href, pageUrl);
+      if (url.protocol === 'http:' || url.protocol === 'https:') return url.href;
+    } catch {
+      continue; // A broken address: try the next link.
+    }
+  }
+  return null;
+}

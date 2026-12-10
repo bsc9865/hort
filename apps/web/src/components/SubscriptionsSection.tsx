@@ -7,6 +7,7 @@ import { api, unwrap } from '../api/client.js';
 import { collectionsQuery, isSmartList } from '../api/collections.js';
 import { Button } from './Button.js';
 import { ErrorAlert } from './ErrorAlert.js';
+import { ApiRequestError } from '../api/client.js';
 import { TagInput } from './TagInput.js';
 import { TextField } from './TextField.js';
 import { useToast } from './Toast.js';
@@ -88,6 +89,14 @@ export function SubscriptionsSection() {
     );
   const pathOf = (id: string | null) => collections.find((c) => c.id === id)?.path;
 
+  // What was wrong with the address, said at the field (not a feed, unreachable, …).
+  const issue =
+    add.error instanceof ApiRequestError
+      ? add.error.issues.find((candidate) => candidate.path[0] === 'url')?.code
+      : undefined;
+  const URL_ISSUES = ['not_a_feed', 'unreachable', 'private_address', 'already_following'] as const;
+  const urlIssue = URL_ISSUES.find((known) => known === issue);
+
   return (
     <section
       aria-labelledby="subscriptions-title"
@@ -98,7 +107,7 @@ export function SubscriptionsSection() {
       </h2>
       <p className="text-sm text-muted">{t('subscriptions.intro')}</p>
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-3">
-        <ErrorAlert error={add.error} />
+        {urlIssue ? null : <ErrorAlert error={add.error} />}
         <TextField
           label={t('subscriptions.url')}
           name="feed"
@@ -107,8 +116,10 @@ export function SubscriptionsSection() {
           autoComplete="off"
           value={url}
           hint={t('subscriptions.urlHint')}
+          error={urlIssue ? t(`subscriptions.errors.${urlIssue}`) : undefined}
           onChange={(event) => {
             setUrl(event.target.value);
+            add.reset();
           }}
         />
         <div className="flex flex-col gap-1">

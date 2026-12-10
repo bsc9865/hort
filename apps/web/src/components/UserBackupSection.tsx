@@ -197,6 +197,10 @@ function UserBackupForm({ data }: { data: UserBackup }) {
           {t('userBackup.runNow')}
         </Button>
       </div>
+      {data.url === '' ? (
+        // Why "Back up now" cannot be pressed yet.
+        <p className="-mt-2 text-xs text-muted">{t('userBackup.runNeedsFolder')}</p>
+      ) : null}
     </form>
   );
 }

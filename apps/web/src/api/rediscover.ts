@@ -16,7 +16,7 @@ export function rediscoverQuery(round: number) {
       unwrap(
         api.GET('/rediscover', {
           // getTimezoneOffset is minutes *behind* UTC; the API wants the offset from UTC.
-          params: { query: { utcOffset: -new Date().getTimezoneOffset() } },
+          params: { query: { utcOffset: -new Date().getTimezoneOffset(), round } },
           signal,
         }),
       ),

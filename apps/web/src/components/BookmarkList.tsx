@@ -301,6 +301,8 @@ function formatSize(bytes: number, locale: string): string {
  * line).
  */
 const ShownCollection = createContext('');
+/** While selecting for a bulk action, the per-entry "…" menus step aside. */
+const Selecting = createContext(false);
 
 export type Layout = 'compact' | 'list' | 'cards' | 'moodboard';
 
@@ -792,6 +794,8 @@ function ItemMenu({
   onUpdate,
 }: ItemMenuProps) {
   const { t } = useTranslation();
+  const selecting = useContext(Selecting);
+  if (selecting) return null;
   return (
     <Menu
       label={t('bookmarks.moreActions', { title: name })}
@@ -1478,155 +1482,161 @@ export function BookmarkList({
 
   return (
     <ShownCollection.Provider value={collectionId}>
-      <div className="flex flex-col gap-4">
-        {selecting ? (
-          <BulkBar
-            view={view}
-            selected={selectedIds}
-            loaded={items.length}
-            onSelectAll={() => {
-              setSelected(new Set(items.map((b) => b.id)));
-            }}
-            onSelectNone={() => {
-              setSelected(new Set());
-            }}
-            onFinish={() => {
-              setSelecting(false);
-              setSelected(new Set());
-              anchor.current = null;
-            }}
-          />
-        ) : items.length > 0 && !controlled ? (
-          <div className="flex justify-end">
+      <Selecting.Provider value={selecting}>
+        <div className="flex flex-col gap-4">
+          {selecting ? (
+            <BulkBar
+              view={view}
+              selected={selectedIds}
+              loaded={items.length}
+              onSelectAll={() => {
+                setSelected(new Set(items.map((b) => b.id)));
+              }}
+              onSelectNone={() => {
+                setSelected(new Set());
+              }}
+              onFinish={() => {
+                setSelecting(false);
+                setSelected(new Set());
+                anchor.current = null;
+              }}
+            />
+          ) : items.length > 0 && !controlled ? (
+            <div className="flex justify-end">
+              <Button
+                variant="secondary"
+                className="px-3 py-1.5"
+                onClick={() => {
+                  setSelecting(true);
+                }}
+              >
+                {t('bulk.select')}
+              </Button>
+            </div>
+          ) : null}
+          {searching ? (
+            // Announced politely, so screen reader users hear how many results their typing found.
+            // The time is for the curious (hover), not part of what everyone reads.
+            <p
+              role="status"
+              className="text-sm text-muted"
+              title={tookMs === undefined ? undefined : t('search.took', { ms: tookMs })}
+            >
+              {t('search.count', { count: total ?? items.length })}
+            </p>
+          ) : null}
+          {items.length === 0 ? (
+            <p className="rounded-xl border border-dashed border-border p-8 text-center text-muted">
+              {searching ? t('search.noResults', { q: q.trim() }) : emptyText}
+            </p>
+          ) : null}
+          {items.length === 0 && searching ? <DidYouMean q={q} mode={mode} /> : null}
+          <ErrorAlert error={actionError} />
+          <ul
+            aria-label={searching ? t('search.resultsLabel') : t('bookmarks.listLabel')}
+            aria-busy={query.isFetching && query.isPlaceholderData}
+            className={
+              layout === 'cards'
+                ? 'grid gap-5 sm:grid-cols-2 xl:grid-cols-3'
+                : layout === 'moodboard'
+                  ? 'columns-2 gap-4 sm:columns-3 xl:columns-4 [&>li]:mb-4'
+                  : layout === 'compact'
+                    ? items.length > 0
+                      ? 'flex flex-col rounded-xl border border-border bg-surface'
+                      : ''
+                    : 'flex flex-col gap-3'
+            }
+          >
+            {items.map((bookmark) =>
+              layout === 'moodboard' ? (
+                <MoodboardItem
+                  key={bookmark.id}
+                  bookmark={bookmark}
+                  canFindSimilar={canFindSimilar}
+                  onEdit={setEditing}
+                  onTrash={onTrash}
+                  onSetStatus={onSetStatus}
+                  onAddToCockpit={setPlacing}
+                  onUpdate={onUpdate}
+                />
+              ) : layout === 'compact' ? (
+                <CompactItem
+                  key={bookmark.id}
+                  bookmark={bookmark}
+                  highlight={highlights[bookmark.id]}
+                  matchKind={matchKinds[bookmark.id]}
+                  canFindSimilar={canFindSimilar}
+                  onEdit={setEditing}
+                  onTrash={onTrash}
+                  onSetStatus={onSetStatus}
+                  onAddToCockpit={setPlacing}
+                  onUpdate={onUpdate}
+                  selection={selecting ? { checked: selected.has(bookmark.id), onToggle } : null}
+                />
+              ) : (
+                <BookmarkItem
+                  key={bookmark.id}
+                  bookmark={bookmark}
+                  highlight={highlights[bookmark.id]}
+                  matchKind={matchKinds[bookmark.id]}
+                  canFindSimilar={canFindSimilar}
+                  onEdit={setEditing}
+                  onTrash={onTrash}
+                  onSetStatus={onSetStatus}
+                  onAddToCockpit={setPlacing}
+                  onDeleteForever={onDeleteForever}
+                  onUpdate={onUpdate}
+                  retentionDays={retentionDays}
+                  layout={layout}
+                  onRecheck={onRecheck}
+                  checking={checking === bookmark.id}
+                  selection={selecting ? { checked: selected.has(bookmark.id), onToggle } : null}
+                />
+              ),
+            )}
+          </ul>
+          <Dialog open={editing !== null} onClose={closeEdit} title={t('bookmarks.editTitle')}>
+            {editing ? (
+              <BookmarkForm
+                bookmark={editing}
+                onCancel={closeEdit}
+                onSaved={() => {
+                  closeEdit();
+                  toast(t('bookmarks.updated'));
+                }}
+              />
+            ) : null}
+          </Dialog>
+          <Dialog
+            open={placing !== null}
+            onClose={closePlace}
+            title={t('catalog.addToCockpitTitle')}
+          >
+            {placing ? (
+              <AddToCockpitForm
+                bookmark={placing}
+                onCancel={closePlace}
+                onAdded={() => {
+                  closePlace();
+                  toast(t('catalog.added'));
+                }}
+              />
+            ) : null}
+          </Dialog>
+          {query.hasNextPage ? (
             <Button
               variant="secondary"
-              className="px-3 py-1.5"
+              className="self-center"
+              disabled={query.isFetchingNextPage}
               onClick={() => {
-                setSelecting(true);
+                void query.fetchNextPage();
               }}
             >
-              {t('bulk.select')}
+              {query.isFetchingNextPage ? t('bookmarks.loadingMore') : t('bookmarks.loadMore')}
             </Button>
-          </div>
-        ) : null}
-        {searching ? (
-          // Announced politely, so screen reader users hear how many results their typing found.
-          // The time is for the curious (hover), not part of what everyone reads.
-          <p
-            role="status"
-            className="text-sm text-muted"
-            title={tookMs === undefined ? undefined : t('search.took', { ms: tookMs })}
-          >
-            {t('search.count', { count: total ?? items.length })}
-          </p>
-        ) : null}
-        {items.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-border p-8 text-center text-muted">
-            {searching ? t('search.noResults', { q: q.trim() }) : emptyText}
-          </p>
-        ) : null}
-        {items.length === 0 && searching ? <DidYouMean q={q} mode={mode} /> : null}
-        <ErrorAlert error={actionError} />
-        <ul
-          aria-label={searching ? t('search.resultsLabel') : t('bookmarks.listLabel')}
-          aria-busy={query.isFetching && query.isPlaceholderData}
-          className={
-            layout === 'cards'
-              ? 'grid gap-5 sm:grid-cols-2 xl:grid-cols-3'
-              : layout === 'moodboard'
-                ? 'columns-2 gap-4 sm:columns-3 xl:columns-4 [&>li]:mb-4'
-                : layout === 'compact'
-                  ? items.length > 0
-                    ? 'flex flex-col rounded-xl border border-border bg-surface'
-                    : ''
-                  : 'flex flex-col gap-3'
-          }
-        >
-          {items.map((bookmark) =>
-            layout === 'moodboard' ? (
-              <MoodboardItem
-                key={bookmark.id}
-                bookmark={bookmark}
-                canFindSimilar={canFindSimilar}
-                onEdit={setEditing}
-                onTrash={onTrash}
-                onSetStatus={onSetStatus}
-                onAddToCockpit={setPlacing}
-                onUpdate={onUpdate}
-              />
-            ) : layout === 'compact' ? (
-              <CompactItem
-                key={bookmark.id}
-                bookmark={bookmark}
-                highlight={highlights[bookmark.id]}
-                matchKind={matchKinds[bookmark.id]}
-                canFindSimilar={canFindSimilar}
-                onEdit={setEditing}
-                onTrash={onTrash}
-                onSetStatus={onSetStatus}
-                onAddToCockpit={setPlacing}
-                onUpdate={onUpdate}
-                selection={selecting ? { checked: selected.has(bookmark.id), onToggle } : null}
-              />
-            ) : (
-              <BookmarkItem
-                key={bookmark.id}
-                bookmark={bookmark}
-                highlight={highlights[bookmark.id]}
-                matchKind={matchKinds[bookmark.id]}
-                canFindSimilar={canFindSimilar}
-                onEdit={setEditing}
-                onTrash={onTrash}
-                onSetStatus={onSetStatus}
-                onAddToCockpit={setPlacing}
-                onDeleteForever={onDeleteForever}
-                onUpdate={onUpdate}
-                retentionDays={retentionDays}
-                layout={layout}
-                onRecheck={onRecheck}
-                checking={checking === bookmark.id}
-                selection={selecting ? { checked: selected.has(bookmark.id), onToggle } : null}
-              />
-            ),
-          )}
-        </ul>
-        <Dialog open={editing !== null} onClose={closeEdit} title={t('bookmarks.editTitle')}>
-          {editing ? (
-            <BookmarkForm
-              bookmark={editing}
-              onCancel={closeEdit}
-              onSaved={() => {
-                closeEdit();
-                toast(t('bookmarks.updated'));
-              }}
-            />
           ) : null}
-        </Dialog>
-        <Dialog open={placing !== null} onClose={closePlace} title={t('catalog.addToCockpitTitle')}>
-          {placing ? (
-            <AddToCockpitForm
-              bookmark={placing}
-              onCancel={closePlace}
-              onAdded={() => {
-                closePlace();
-                toast(t('catalog.added'));
-              }}
-            />
-          ) : null}
-        </Dialog>
-        {query.hasNextPage ? (
-          <Button
-            variant="secondary"
-            className="self-center"
-            disabled={query.isFetchingNextPage}
-            onClick={() => {
-              void query.fetchNextPage();
-            }}
-          >
-            {query.isFetchingNextPage ? t('bookmarks.loadingMore') : t('bookmarks.loadMore')}
-          </Button>
-        ) : null}
-      </div>
+        </div>
+      </Selecting.Provider>
     </ShownCollection.Provider>
   );
 }

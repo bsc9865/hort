@@ -528,10 +528,9 @@ export function Cockpit({
             </div>
           )}
         </div>
-        {/* Rediscovering next to the cockpit on wide screens (docs/DESIGN.md). */}
-        <div className="hidden min-w-0 flex-[1_1_18.75rem] lg:block">
-          <CockpitAside />
-        </div>
+        {/* Rediscovering next to the cockpit on wide screens (docs/DESIGN.md); takes no room
+            while it has nothing to show (the groups need it, e.g. right after an import). */}
+        <CockpitAside className="hidden min-w-0 flex-[1_1_18.75rem] flex-col gap-5 lg:not-empty:flex" />
       </div>
 
       <Dialog open={dialog !== null} onClose={close} title={dialogTitle}>

@@ -278,8 +278,10 @@ export const linkPreviewResponseSchema = z
     description: z.string().nullable(),
     faviconUrl: z.string().nullable(),
     previewImageUrl: z.string().nullable(),
-    /** Set when the user already saved this URL (normalized comparison, trash excluded). */
+    /** Set when the user already saved this URL (normalized comparison, also in the trash). */
     existingBookmarkId: z.string().nullable(),
+    /** The saved one is in the trash (it can be restored instead of saved twice). */
+    existingInTrash: z.boolean().default(false),
   })
   .meta({ id: 'LinkPreview' });
 export type LinkPreviewResponse = z.infer<typeof linkPreviewResponseSchema>;

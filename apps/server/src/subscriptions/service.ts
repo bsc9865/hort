@@ -14,9 +14,9 @@ import type { CreateSubscription, Subscription, UpdateSubscription } from '@hort
 import { archivesOnSave, enqueueArchive } from '../archive/service.js';
 import { createBookmarksBatch, chunks } from './helpers.js';
 import { AppError } from '../errors.js';
-import { FetchFailedError, safeFetch, UrlNotAllowedError } from '../fetch/safe-fetch.js';
+import { safeFetch, UrlNotAllowedError } from '../fetch/safe-fetch.js';
 import { emitBookmarkEvent } from '../webhooks/service.js';
-import { NotAFeedError, parseFeed, type ParsedFeed } from './parse.js';
+import { findFeedLink, NotAFeedError, parseFeed, type ParsedFeed } from './parse.js';
 
 /** About hourly (ADR 0094). */
 export const CHECK_EVERY_MS = 60 * 60 * 1000;
@@ -91,9 +91,17 @@ async function fetchFeed(
     etag: null,
     lastModified: null,
   },
+  discover = false,
 ): Promise<
   | { notModified: true }
-  | { notModified: false; feed: ParsedFeed; etag: string | null; lastModified: string | null }
+  | {
+      notModified: false;
+      feed: ParsedFeed;
+      etag: string | null;
+      lastModified: string | null;
+      /** The feed's own address when `url` was a web page that points to it. */
+      url: string;
+    }
 > {
   const response = await safeFetch(url, {
     maxBytes: MAX_FEED_BYTES,
@@ -112,20 +120,36 @@ async function fetchFeed(
     const value = response.headers[name];
     return typeof value === 'string' ? value : null;
   };
+  const text = response.body.toString('utf8');
+  let feed: ParsedFeed;
+  try {
+    feed = parseFeed(text, response.url);
+  } catch (error) {
+    // A normal web page: follow the feed it names (once).
+    const linked =
+      discover && error instanceof NotAFeedError ? findFeedLink(text, response.url) : null;
+    if (!linked) throw error;
+    return fetchFeed(deps, linked, { etag: null, lastModified: null }, false);
+  }
   return {
     notModified: false,
-    feed: parseFeed(response.body.toString('utf8'), response.url),
+    feed,
     etag: header('etag'),
     lastModified: header('last-modified'),
+    url,
   };
 }
 
-const describe = (error: unknown) =>
+/** Why subscribing failed: a message, and a code the app translates at the address field. */
+const describe = (error: unknown): { message: string; code: string } =>
   error instanceof UrlNotAllowedError
-    ? 'The address is in a private network; the administrator has not allowed that'
-    : error instanceof NotAFeedError || error instanceof FetchFailedError || error instanceof Error
-      ? error.message
-      : String(error);
+    ? {
+        message: 'The address is in a private network; the administrator has not allowed that',
+        code: 'private_address',
+      }
+    : error instanceof NotAFeedError
+      ? { message: error.message, code: 'not_a_feed' }
+      : { message: error instanceof Error ? error.message : String(error), code: 'unreachable' };
 
 /** Subscribes after checking that the address really is a feed; saves its newest entries. */
 export async function createSubscription(
@@ -142,23 +166,39 @@ export async function createSubscription(
     .get();
   if (exists) {
     throw new AppError('VALIDATION_FAILED', 'You already follow this feed', [
-      { path: ['url'], code: 'invalid_value' },
+      { path: ['url'], code: 'already_following' },
     ]);
   }
   let fetched;
   try {
-    fetched = await fetchFeed(deps, body.url);
+    fetched = await fetchFeed(deps, body.url, { etag: null, lastModified: null }, true);
   } catch (error) {
-    throw new AppError('VALIDATION_FAILED', describe(error), [
-      { path: ['url'], code: 'invalid_value' },
+    const { message, code } = describe(error);
+    throw new AppError('VALIDATION_FAILED', message, [{ path: ['url'], code }]);
+  }
+  if (fetched.notModified) {
+    throw new AppError('VALIDATION_FAILED', 'The feed sent no content', [
+      { path: ['url'], code: 'unreachable' },
     ]);
   }
-  if (fetched.notModified) throw new AppError('VALIDATION_FAILED', 'The feed sent no content');
+  // Found through a web page: the feed's own address is the one to check from now on.
+  if (fetched.url !== body.url) {
+    const followed = db
+      .select({ id: feedSubscriptions.id })
+      .from(feedSubscriptions)
+      .where(and(eq(feedSubscriptions.userId, userId), eq(feedSubscriptions.url, fetched.url)))
+      .get();
+    if (followed) {
+      throw new AppError('VALIDATION_FAILED', 'You already follow this feed', [
+        { path: ['url'], code: 'already_following' },
+      ]);
+    }
+  }
   const row = db
     .insert(feedSubscriptions)
     .values({
       userId,
-      url: body.url,
+      url: fetched.url,
       title: fetched.feed.title,
       collectionId: body.collectionId ?? null,
       tags: body.tags ?? [],
@@ -291,7 +331,7 @@ export async function checkSubscription(
       saved: applyEntries(deps, row, fetched.feed, fetched.etag, fetched.lastModified),
     };
   } catch (error) {
-    const message = describe(error);
+    const { message } = describe(error);
     db.update(feedSubscriptions)
       .set({ lastCheckedAt: new Date(), lastOk: false, lastError: message })
       .where(eq(feedSubscriptions.id, id))

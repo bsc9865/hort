@@ -81,6 +81,10 @@ test('saving the same address again shows a hint', async ({ page }) => {
       await expect(dialog).toBeHidden();
     } else {
       await expect(dialog.getByRole('status')).toHaveText('You already saved this address.');
+      // Instead of a second bookmark, the saved one can be completed.
+      await dialog.getByRole('button', { name: 'Complete the saved bookmark' }).click();
+      await expect(dialog).toBeHidden();
+      await expect(page.getByText('Saved bookmark completed.')).toBeVisible();
     }
   }
 });

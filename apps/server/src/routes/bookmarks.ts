@@ -380,17 +380,13 @@ export function bookmarkRoutes() {
       throw error;
     }
 
-    const existing = db
-      .select({ id: bookmarks.id })
+    // A live one first; one in the trash can be restored instead of saving the address twice.
+    const matches = db
+      .select({ id: bookmarks.id, status: bookmarks.status })
       .from(bookmarks)
-      .where(
-        and(
-          eq(bookmarks.userId, user.id),
-          eq(bookmarks.normalizedUrl, normalizeUrl(url)),
-          ne(bookmarks.status, 'trashed'),
-        ),
-      )
-      .get();
+      .where(and(eq(bookmarks.userId, user.id), eq(bookmarks.normalizedUrl, normalizeUrl(url))))
+      .all();
+    const existing = matches.find((row) => row.status !== 'trashed') ?? matches[0];
 
     return c.json(
       {
@@ -400,6 +396,7 @@ export function bookmarkRoutes() {
         faviconUrl: assetUrl(meta.faviconAssetId),
         previewImageUrl: assetUrl(meta.previewImageAssetId),
         existingBookmarkId: existing?.id ?? null,
+        existingInTrash: existing?.status === 'trashed',
       },
       200,
     );

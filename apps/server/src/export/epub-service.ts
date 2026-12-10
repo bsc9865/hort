@@ -44,7 +44,8 @@ export function readerChapters(
     }
     const parsed = parseReaderDocument(stored);
     chapters.push({
-      title: row.archivedTitle ?? (row.title || row.url),
+      // The bookmark's own name first: page titles are often just "Home".
+      title: row.title !== '' ? row.title : (row.archivedTitle ?? row.url),
       url: row.url,
       byline: parsed.byline,
       html: sanitizeArticle(parsed.body),

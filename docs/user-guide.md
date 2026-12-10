@@ -540,7 +540,8 @@ Importing twice does not create duplicates. Details: [import guide](import.md).
 ### Subscribing to feeds (Settings → Import & export)
 
 **Subscribe to feeds** follows an RSS or Atom feed – a blog, a news site, a YouTube channel:
-paste the **Feed address**, choose a collection and tags if you like, and **Subscribe**. Hort
+paste the **Feed address** (the website's own address works too – Hort finds the feed it
+names), choose a collection and tags if you like, and **Subscribe**. Hort
 saves the newest five articles right away and then every new one, about hourly. Each feed can
 be checked at once (**Check now**), paused or ended (**Unsubscribe**); the saved bookmarks stay.
 An article you delete does not come back.
@@ -597,7 +598,7 @@ bookmarks; they stay in the library.
 rarely use; the trash is for links you want to get rid of and is emptied automatically.
 
 **A page was not archived.** Some pages block automated visits or ask not to be archived. Try
-**Archive again**; if it keeps failing, the reader view and screenshot may be unavailable for
+**Update the copy**; if it keeps failing, the reader view and screenshot may be unavailable for
 that site.
 
 **Why is the title empty right after saving?** The server fetches title and preview in the

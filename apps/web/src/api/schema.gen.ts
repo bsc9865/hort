@@ -3752,7 +3752,7 @@ export interface paths {
         };
         /**
          * A collection as an e-book (EPUB)
-         * @description One chapter per bookmark with an archived reader view (sub-collections included, newest first, at most 300) – for e-readers (ADR 0096).
+         * @description The headers X-Hort-Epub-Articles and X-Hort-Epub-Bookmarks say how many articles made it in. One chapter per bookmark with an archived reader view (sub-collections included, newest first, at most 300) – for e-readers (ADR 0096).
          */
         get: {
             parameters: {
@@ -7577,6 +7577,7 @@ export interface paths {
             parameters: {
                 query?: {
                     utcOffset?: number | null;
+                    round?: number | null;
                 };
                 header?: never;
                 path?: never;
@@ -10929,6 +10930,8 @@ export interface components {
             faviconUrl: string | null;
             previewImageUrl: string | null;
             existingBookmarkId: string | null;
+            /** @default false */
+            existingInTrash: boolean;
         };
         LinkPreviewRequest: {
             url: string;

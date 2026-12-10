@@ -24,9 +24,12 @@ interface MenuProps {
 
 const ITEM = '[role="menuitem"]:not([aria-disabled="true"])';
 
-/** Class for menu items (buttons or links), so all menus look alike. */
+/**
+ * Class for menu items (buttons or links), so all menus look alike. No text colour of its own:
+ * the menu sets it, so `text-danger` on a destructive item wins.
+ */
 export const MENU_ITEM =
-  'flex min-h-10 w-full items-center rounded-lg px-3 text-left text-sm text-fg hover:bg-surface-muted focus-visible:bg-surface-muted focus-visible:outline-none';
+  'flex min-h-10 w-full items-center rounded-lg px-3 text-left text-sm hover:bg-surface-muted focus-visible:bg-surface-muted focus-visible:outline-none';
 
 /**
  * A menu button (WAI-ARIA menu pattern): the button toggles a list of actions; arrow keys move
@@ -117,7 +120,7 @@ export function Menu({
           aria-label={label}
           tabIndex={-1}
           onKeyDown={onKeyDown}
-          className={`absolute ${up ? 'bottom-full mb-1' : 'top-full mt-1'} z-30 flex w-60 flex-col gap-0.5 rounded-xl border border-border bg-surface p-1.5 shadow-lg ${
+          className={`absolute ${up ? 'bottom-full mb-1' : 'top-full mt-1'} z-30 flex w-60 flex-col gap-0.5 rounded-xl border border-border bg-surface p-1.5 text-fg shadow-lg ${
             align === 'end' ? 'right-0' : 'left-0'
           }`}
         >

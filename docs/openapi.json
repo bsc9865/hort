@@ -873,6 +873,10 @@
               "string",
               "null"
             ]
+          },
+          "existingInTrash": {
+            "type": "boolean",
+            "default": false
           }
         },
         "required": [
@@ -11898,7 +11902,7 @@
           "Collections"
         ],
         "summary": "A collection as an e-book (EPUB)",
-        "description": "One chapter per bookmark with an archived reader view (sub-collections included, newest first, at most 300) – for e-readers (ADR 0096).",
+        "description": "The headers X-Hort-Epub-Articles and X-Hort-Epub-Bookmarks say how many articles made it in. One chapter per bookmark with an archived reader view (sub-collections included, newest first, at most 300) – for e-readers (ADR 0096).",
         "security": [
           {
             "session": []
@@ -15835,6 +15839,20 @@
             },
             "required": false,
             "name": "utcOffset",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 10000,
+              "default": 0
+            },
+            "required": false,
+            "name": "round",
             "in": "query"
           }
         ],

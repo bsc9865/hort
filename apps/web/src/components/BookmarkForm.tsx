@@ -19,6 +19,8 @@ import { TagInput } from './TagInput.js';
 import { TextField } from './TextField.js';
 import { fromDateInput, toDateInput } from '../lib/reminder.js';
 import { DIALOG_ACTIONS } from './Dialog.js';
+import { useToast } from './Toast.js';
+import { api, unwrap } from '../api/client.js';
 import { ChevronDownIcon } from './icons.js';
 
 const MORE_KEY = 'hort.bookmarkFormMore';
@@ -137,6 +139,7 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
   };
   const isLink = !bookmark || bookmark.type === 'link';
   const [groupId, setGroupId] = useState('');
+  const toast = useToast();
   // Placing a new link in the cockpit is offered when creating only.
   const dashboard = useQuery({ ...dashboardQuery, enabled: !editing });
   const cockpitTabs = (dashboard.data?.tabs ?? []).filter((tab) => tab.groups.length > 0);
@@ -189,6 +192,42 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
     },
   });
 
+  // Completes the already saved bookmark with what was entered here (tags and collections are
+  // added, a cockpit group places it) and brings it back from the trash if it was there.
+  const merge = useMutation({
+    mutationFn: async (existingId: string) => {
+      const existing = await unwrap(
+        api.GET('/bookmarks/{id}', { params: { path: { id: existingId } } }),
+      );
+      await updateBookmark(existingId, {
+        tags: [...new Set([...existing.tags, ...tags])],
+        collectionIds: [
+          ...new Set([
+            ...existing.collections.map((collection) => collection.id),
+            ...collectionIds,
+          ]),
+        ],
+        ...(existing.status === 'trashed' || groupId ? { status: 'active' as const } : {}),
+        ...(note !== '' && existing.note === '' ? { note } : {}),
+      });
+      if (groupId) {
+        await dashboardApi.createItem({ groupId, bookmarkId: existingId }).catch(() => undefined);
+      }
+    },
+    onSuccess: async () => {
+      queryClient.removeQueries({ queryKey: ['link-preview'] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: bookmarkKeys.all }),
+        queryClient.invalidateQueries({ queryKey: tagKeys.all }),
+        queryClient.invalidateQueries({ queryKey: collectionKeys.all }),
+        queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
+      ]);
+      onSaved();
+      // After the caller's own "saved" message, which it replaces.
+      toast(t('bookmarks.existingUpdated'));
+    },
+  });
+
   function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     // Notes and uploads keep their internal address (ADR 0060).
@@ -221,7 +260,9 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
       : preview.isError
         ? t('bookmarks.previewFailed')
         : alreadySaved
-          ? t('bookmarks.alreadySaved')
+          ? preview.data?.existingInTrash
+            ? t('bookmarks.alreadySavedTrashed')
+            : t('bookmarks.alreadySaved')
           : preview.data
             ? editing
               ? t('bookmarks.urlChangedHint')
@@ -230,7 +271,7 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
-      <ErrorAlert error={save.error} />
+      <ErrorAlert error={save.error ?? merge.error} />
       {isLink ? (
         <>
           <TextField
@@ -254,6 +295,25 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
           <div role="status" className="text-sm text-muted empty:-mt-4">
             {statusText}
           </div>
+          {alreadySaved && !editing && preview.data?.existingBookmarkId ? (
+            // Saving would make a second bookmark: offer to complete (or restore) the saved one
+            // instead – what the browser extension does.
+            <div className="-mt-2 flex flex-wrap items-center gap-2">
+              <Button
+                variant="secondary"
+                disabled={merge.isPending}
+                onClick={() => {
+                  const existingId = preview.data.existingBookmarkId;
+                  if (existingId) merge.mutate(existingId);
+                }}
+              >
+                {preview.data.existingInTrash
+                  ? t('bookmarks.restoreExisting')
+                  : t('bookmarks.updateExisting')}
+              </Button>
+              <span className="text-xs text-muted">{t('bookmarks.saveAgainHint')}</span>
+            </div>
+          ) : null}
         </>
       ) : null}
 
@@ -432,7 +492,8 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
         {/* In the bar, so it never hides behind it (a long form scrolled it out of sight). */}
         <Button
           variant="ghost"
-          className="mr-auto px-2"
+          // Phones: a row of its own, so Cancel and Save stay together.
+          className="mr-auto basis-full justify-start px-2 sm:basis-auto"
           aria-expanded={more}
           aria-controls={more ? moreId : undefined}
           onClick={() => {

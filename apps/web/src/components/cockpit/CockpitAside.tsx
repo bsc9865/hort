@@ -13,10 +13,10 @@ import { useToast } from '../Toast.js';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** "Rediscover" next to the cockpit (docs/DESIGN.md): one old find, tidy-up hints, link checks. */
-export function CockpitAside() {
+export function CockpitAside({ className }: { className: string }) {
   const { t } = useTranslation();
   return (
-    <aside aria-label={t('cockpit.side.label')} className="flex min-w-0 flex-col gap-5">
+    <aside aria-label={t('cockpit.side.label')} className={className}>
       <RediscoverCard />
       <SuggestionsCard />
       <LinkCheckLine />

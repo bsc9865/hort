@@ -22,6 +22,7 @@ import { FeedManager } from '../../components/FeedManager.js';
 import { FilterBar } from '../../components/FilterBar.js';
 import { AddIcon, ChevronDownIcon, MoreIcon } from '../../components/icons.js';
 import { useToast } from '../../components/Toast.js';
+import { downloadCollectionEpub } from '../../lib/download-epub.js';
 import { Menu, MENU_ITEM } from '../../components/Menu.js';
 import { SearchAlso } from '../../components/SearchAlso.js';
 import { SearchHelp } from '../../components/SearchHelp.js';
@@ -316,17 +317,33 @@ function LibraryPage() {
                     </button>
                     {smartQuery === null ? (
                       <>
-                        <a
+                        <button
+                          type="button"
                           role="menuitem"
-                          href={`/api/collections/${current.id}/epub`}
-                          download
                           className={MENU_ITEM}
                           onClick={() => {
                             close();
+                            toast(t('collections.epubPreparing'));
+                            void downloadCollectionEpub(current.id).then((result) => {
+                              if (!result.ok) {
+                                toast(
+                                  result.reason === 'none'
+                                    ? t('collections.epubNone')
+                                    : t('collections.epubFailed'),
+                                );
+                              } else if (result.articles < result.bookmarks) {
+                                toast(
+                                  t('collections.epubPartial', {
+                                    count: result.bookmarks,
+                                    articles: result.articles,
+                                  }),
+                                );
+                              }
+                            });
                           }}
                         >
                           {t('collections.epub')}
-                        </a>
+                        </button>
                         <button
                           type="button"
                           role="menuitem"

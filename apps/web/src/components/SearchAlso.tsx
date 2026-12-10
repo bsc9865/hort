@@ -41,10 +41,12 @@ export function SearchAlso({ q }: { q: string }) {
   return (
     <section
       aria-label={t('search.also.label')}
-      className="flex flex-col gap-3 rounded-xl border border-border bg-surface-muted/40 p-4"
+      className="flex flex-col gap-2 rounded-xl border border-border bg-surface-muted/40 p-3 sm:gap-3 sm:p-4"
     >
       {foundCollections.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-2">
+        <div // Phones: one sideways-scrolling row each, so the results start sooner.
+          className="flex items-center gap-2 overflow-x-auto whitespace-nowrap [&>*]:shrink-0 sm:flex-wrap sm:overflow-visible sm:whitespace-normal"
+        >
           <h3 className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">
             {t('search.also.collections')}
           </h3>
@@ -57,7 +59,9 @@ export function SearchAlso({ q }: { q: string }) {
         </div>
       ) : null}
       {foundTags.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-2">
+        <div // Phones: one sideways-scrolling row each, so the results start sooner.
+          className="flex items-center gap-2 overflow-x-auto whitespace-nowrap [&>*]:shrink-0 sm:flex-wrap sm:overflow-visible sm:whitespace-normal"
+        >
           <h3 className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">
             {t('search.also.tags')}
           </h3>

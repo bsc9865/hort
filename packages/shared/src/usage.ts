@@ -38,6 +38,8 @@ export const REDISCOVER_RANDOM_COUNT = 3;
 export const rediscoverQuerySchema = z.object({
   /** Your offset from UTC in minutes (e.g. 60 for CET), for "on this day"; default 0. */
   utcOffset: z.coerce.number().int().min(-840).max(840).default(0),
+  /** Another set of random finds ("show others"); the same round gives the same set all day. */
+  round: z.coerce.number().int().min(0).max(10_000).default(0),
 });
 
 /** Reminders, "on this day", a random pick and the week in numbers (ADR 0051). */

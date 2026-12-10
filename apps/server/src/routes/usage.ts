@@ -104,7 +104,8 @@ export function usageRoutes() {
 
   router.openapi(rediscoverRoute, (c) => {
     const user = requireUser(c);
-    return c.json(rediscover(c.var.deps.db, user.id, c.req.valid('query').utcOffset), 200);
+    const { utcOffset, round } = c.req.valid('query');
+    return c.json(rediscover(c.var.deps.db, user.id, utcOffset, Date.now(), round), 200);
   });
 
   return router;

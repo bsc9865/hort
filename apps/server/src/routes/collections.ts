@@ -148,7 +148,7 @@ const collectionEpub = createRoute({
   path: '/collections/{id}/epub',
   tags,
   summary: 'A collection as an e-book (EPUB)',
-  description: `One chapter per bookmark with an archived reader view (sub-collections included, newest first, at most ${String(EPUB_CHAPTERS_MAX)}) – for e-readers (ADR 0096).`,
+  description: `The headers X-Hort-Epub-Articles and X-Hort-Epub-Bookmarks say how many articles made it in. One chapter per bookmark with an archived reader view (sub-collections included, newest first, at most ${String(EPUB_CHAPTERS_MAX)}) – for e-readers (ADR 0096).`,
   security,
   request: { params: idParam },
   responses: {
@@ -340,6 +340,9 @@ export function collectionRoutes() {
     return c.body(new Uint8Array(book), 200, {
       'Content-Type': 'application/epub+zip',
       'Content-Disposition': `attachment; filename="${epubFileName(node.name)}"`,
+      // How many of the collection's bookmarks made it in (the others have no reader view).
+      'X-Hort-Epub-Articles': String(chapters.length),
+      'X-Hort-Epub-Bookmarks': String(ids.length),
     });
   });
 
