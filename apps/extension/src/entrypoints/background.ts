@@ -13,6 +13,7 @@ import { runSync } from '../lib/bookmark-sync.js';
 import { highlightMessageSchema, type HighlightReply } from '../lib/page-highlight.js';
 import { browserBookmarks } from '../lib/browser-deps.js';
 import { loadConnection, loadSyncConfig, saveSyncConfig } from '../lib/settings.js';
+import { IS_SAFARI } from '../lib/target.js';
 
 /**
  * Address-bar keyword "hort" and the quick-find hotkey (ADR 0046). The worker only talks to the
@@ -30,51 +31,56 @@ export default defineBackground(() => {
   const markup = !navigator.userAgent.includes('Firefox');
   let latest = 0;
 
-  browser.omnibox.onInputStarted.addListener(() => {
-    void browser.omnibox.setDefaultSuggestion({ description: i18n.t('extension.omnibox.default') });
-  });
+  // Safari has no address-bar keyword (ADR 0099).
+  if (!IS_SAFARI) {
+    browser.omnibox.onInputStarted.addListener(() => {
+      void browser.omnibox.setDefaultSuggestion({
+        description: i18n.t('extension.omnibox.default'),
+      });
+    });
 
-  browser.omnibox.onInputChanged.addListener((text, suggest) => {
-    const request = ++latest;
-    const query = text.trim();
-    if (query === '') {
-      suggest([]);
-      return;
-    }
-    void (async () => {
-      const connection = await loadConnection();
-      if (!connection) {
-        void browser.omnibox.setDefaultSuggestion({
-          description: i18n.t('extension.omnibox.notConnected'),
-        });
+    browser.omnibox.onInputChanged.addListener((text, suggest) => {
+      const request = ++latest;
+      const query = text.trim();
+      if (query === '') {
+        suggest([]);
         return;
       }
-      try {
-        const hits = await new HortClient(connection).search(query, OMNIBOX_SUGGESTIONS);
-        // Only the answer to the latest keystroke counts.
-        if (request === latest) suggest(toSuggestions(hits, markup));
-      } catch {
-        if (request === latest) {
+      void (async () => {
+        const connection = await loadConnection();
+        if (!connection) {
           void browser.omnibox.setDefaultSuggestion({
-            description: i18n.t('extension.omnibox.unreachable'),
+            description: i18n.t('extension.omnibox.notConnected'),
           });
+          return;
         }
-      }
-    })();
-  });
+        try {
+          const hits = await new HortClient(connection).search(query, OMNIBOX_SUGGESTIONS);
+          // Only the answer to the latest keystroke counts.
+          if (request === latest) suggest(toSuggestions(hits, markup));
+        } catch {
+          if (request === latest) {
+            void browser.omnibox.setDefaultSuggestion({
+              description: i18n.t('extension.omnibox.unreachable'),
+            });
+          }
+        }
+      })();
+    });
 
-  browser.omnibox.onInputEntered.addListener((text, disposition) => {
-    void (async () => {
-      const connection = await loadConnection();
-      if (!connection) {
-        await browser.runtime.openOptionsPage();
-        return;
-      }
-      const url = enteredTarget(text, connection.serverUrl);
-      if (disposition === 'currentTab') await browser.tabs.update({ url });
-      else await browser.tabs.create({ url, active: disposition === 'newForegroundTab' });
-    })();
-  });
+    browser.omnibox.onInputEntered.addListener((text, disposition) => {
+      void (async () => {
+        const connection = await loadConnection();
+        if (!connection) {
+          await browser.runtime.openOptionsPage();
+          return;
+        }
+        const url = enteredTarget(text, connection.serverUrl);
+        if (disposition === 'currentTab') await browser.tabs.update({ url });
+        else await browser.tabs.create({ url, active: disposition === 'newForegroundTab' });
+      })();
+    });
+  }
 
   // Browser bookmarks sync (ADR 0070): every 15 minutes and shortly after changes.
   const SYNC_ALARM = 'hort-bookmark-sync';
@@ -99,7 +105,8 @@ export default defineBackground(() => {
       quietUntil = Date.now() + 5000;
     }
   };
-  void browser.alarms.create(SYNC_ALARM, { periodInMinutes: 15 });
+  // Safari has no bookmarks API: no sync rounds there (ADR 0099).
+  if (!IS_SAFARI) void browser.alarms.create(SYNC_ALARM, { periodInMinutes: 15 });
   browser.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === SYNC_ALARM) void syncBookmarks();
   });

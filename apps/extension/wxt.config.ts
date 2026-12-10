@@ -70,7 +70,8 @@ export default defineConfig({
       'scripting',
       ...(e2eOrigin ? ['tabs', 'bookmarks'] : []),
     ],
-    optional_permissions: e2eOrigin ? [] : ['tabs', 'bookmarks'],
+    // Safari has no bookmarks API (ADR 0099).
+    optional_permissions: e2eOrigin ? [] : browser === 'safari' ? ['tabs'] : ['tabs', 'bookmarks'],
     // Access to your Hort server only, requested at runtime for exactly its address.
     optional_host_permissions: ['http://*/*', 'https://*/*'],
     // E2E: also the fixture site, where the highlighter is tested (ADR 0071).
@@ -86,8 +87,9 @@ export default defineConfig({
         description: 'Find a bookmark',
       },
     },
-    // Type "hort", a space or Tab, then words: matching bookmarks appear as suggestions.
-    omnibox: { keyword: 'hort' },
+    // Type "hort", a space or Tab, then words: matching bookmarks appear as suggestions
+    // (not in Safari, which has no address-bar keywords).
+    ...(browser === 'safari' ? {} : { omnibox: { keyword: 'hort' } }),
     ...(browser === 'firefox'
       ? {
           browser_specific_settings: {

@@ -115,6 +115,26 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: pnpm --filter @hort/desktop exec tauri build ${{ matrix.args }} ${{ steps.updater.outputs.config }} -- --locked
+      # The Safari extension inside the app (ADR 0099) is signed by its own build script before
+      # Tauri bundles the app, so the certificate has to be in a keychain already.
+      - name: Keychain for the Safari extension
+        if: runner.os == 'macOS' && steps.apple.outputs.sign == 'true'
+        shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+        run: |
+          keychain="$RUNNER_TEMP/safari-signing.keychain-db"
+          password=$(openssl rand -hex 16)
+          cert="$RUNNER_TEMP/safari-signing.p12"
+          printf '%s' "$APPLE_CERTIFICATE" | base64 --decode > "$cert"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$cert" -k "$keychain" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          rm -f "$cert"
       - name: Build, sign and notarize the macOS app
         if: runner.os == 'macOS' && steps.apple.outputs.sign == 'true'
         shell: bash
@@ -144,6 +164,10 @@ jobs:
           hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mnt" > /dev/null
           trap 'hdiutil detach "$mnt" > /dev/null' EXIT
           codesign --verify --deep --strict --verbose=2 "$mnt/Hort.app"
+          # The Safari extension: present, signed with the same identity, sandboxed.
+          codesign --verify --strict --verbose=2 "$mnt/Hort.app/Contents/PlugIns/HortSafari.appex"
+          codesign -d --entitlements - "$mnt/Hort.app/Contents/PlugIns/HortSafari.appex" 2>&1 \
+            | grep -q com.apple.security.app-sandbox
           spctl --assess --type execute --verbose=2 "$mnt/Hort.app"
           xcrun stapler validate "$mnt/Hort.app"
       - name: Remove the notarization key

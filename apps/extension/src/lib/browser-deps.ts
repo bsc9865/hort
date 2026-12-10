@@ -1,5 +1,6 @@
 import { browser } from 'wxt/browser';
 import type { NewTabDeps } from '../components/NewTab.js';
+import type { BookmarkSyncDeps } from '../components/BrowserSync.js';
 import type { OptionsDeps } from '../components/Options.js';
 import type { PopupDeps } from '../components/Popup.js';
 import type { QuickFindDeps } from '../components/QuickFind.js';
@@ -14,6 +15,7 @@ import {
 } from './cockpit-cache.js';
 import { webChildren, type BookmarksApi } from './bookmark-sync.js';
 import { loadConnection, loadSyncConfig, saveConnection, saveSyncConfig } from './settings.js';
+import { IS_SAFARI } from './target.js';
 
 const createClient = (connection: Parameters<PopupDeps['createClient']>[0]) =>
   new HortClient(connection);
@@ -88,6 +90,24 @@ export const browserBookmarks: BookmarksApi = {
   },
 };
 
+/** The browser sync (ADR 0070), on the browser's own bookmarks. */
+const bookmarkSync: BookmarkSyncDeps = {
+  load: loadSyncConfig,
+  save: saveSyncConfig,
+  requestPermission: () => browser.permissions.request({ permissions: ['bookmarks'] }),
+  createFolder: async (title) => {
+    // "Other bookmarks" (Chrome) or the bookmarks menu's sibling (Firefox).
+    const [root] = await browser.bookmarks.getTree();
+    const parent = root?.children?.[1] ?? root?.children?.[0];
+    const folder = await browser.bookmarks.create({
+      ...(parent ? { parentId: parent.id } : {}),
+      title,
+    });
+    return folder.id;
+  },
+  api: browserBookmarks,
+};
+
 /** Wiring of the options page to the real browser APIs. */
 export const optionsDeps: OptionsDeps = {
   loadConnection,
@@ -95,22 +115,8 @@ export const optionsDeps: OptionsDeps = {
   requestPermission: (pattern) => browser.permissions.request({ origins: [pattern] }),
   createClient,
   openUrl,
-  bookmarkSync: {
-    load: loadSyncConfig,
-    save: saveSyncConfig,
-    requestPermission: () => browser.permissions.request({ permissions: ['bookmarks'] }),
-    createFolder: async (title) => {
-      // "Other bookmarks" (Chrome) or the bookmarks menu's sibling (Firefox).
-      const [root] = await browser.bookmarks.getTree();
-      const parent = root?.children?.[1] ?? root?.children?.[0];
-      const folder = await browser.bookmarks.create({
-        ...(parent ? { parentId: parent.id } : {}),
-        title,
-      });
-      return folder.id;
-    },
-    api: browserBookmarks,
-  },
+  // Safari has no bookmarks API (ADR 0099): no browser sync there.
+  ...(IS_SAFARI ? {} : { bookmarkSync }),
 };
 
 /** Wiring of the new-tab page (only in the "Hort with cockpit new tab" variant). */

@@ -16,6 +16,8 @@ export default tseslint.config(
       '**/*.gen.ts',
       'apps/web/public/**',
       '**/.output/**',
+      // The Safari app extension's bundle (built by apps/desktop/safari/build.sh).
+      'apps/desktop/safari/build/**',
       '**/.wxt/**',
       '**/src-tauri/target/**',
       '**/src-tauri/gen/**',

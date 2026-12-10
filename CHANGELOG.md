@@ -6,6 +6,15 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Added
+
+- **Safari extension on the Mac:** the macOS desktop app brings the browser extension for Safari
+  along – switch on **Hort** in Safari → Settings → Extensions (no address-bar keyword and no
+  bookmark sync there).
+- **Move collections by drag and drop** in the library's collection list (before, after or into
+  another collection, or onto **All bookmarks** for the top level), on phones after a long press,
+  and with <kbd>Alt</kbd> + arrow keys; with **Undo**. API: `PUT /api/collections/{id}/position`.
+
 ## [1.10.1] – 2026-12-10
 
 ### Changed

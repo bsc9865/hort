@@ -42,6 +42,21 @@ For an unpacked install use `apps/extension/.output/chrome-mv3` (plain) or
 `apps/extension/.output/firefox-mv3/manifest.json` (temporary until Firefox restarts; a
 permanent install needs a signed package).
 
+### Safari (Mac)
+
+Safari extensions live inside a Mac app, so the **Hort desktop app for macOS brings it along**
+(ADR 0099; the plain variant, not the new-tab one). Install the desktop app, open it once, then
+switch on **Hort** in Safari → _Settings → Extensions_ and allow it on your Hort address when
+Safari asks. It needs Safari 16.4 or newer. Safari has no address-bar keyword and no bookmarks
+API, so `hort` + space and the bookmark sync are missing there; everything else works as in the
+other browsers.
+
+Building it yourself: `pnpm --filter @hort/desktop run safari-extension` creates
+`apps/desktop/safari/build/HortSafari.appex` (the Safari build of the extension plus a small
+native part); `tauri build` on a Mac runs it and puts it into `Hort.app/Contents/PlugIns`. A
+locally built app is only signed ad hoc: enable Safari's _Settings → Advanced → Show features for
+web developers_, then _Developer → Allow unsigned extensions_.
+
 ### Connect
 
 1. In Hort: **Settings → API tokens**, create a token with access _Read and write_, copy it.

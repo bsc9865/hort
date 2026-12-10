@@ -220,6 +220,13 @@ into the chosen one and then deletes it – handy after an import with similar f
 menu next to **New collection** has **Expand all**, **Collapse all** and **Sort by name** (every
 level, alphabetically).
 
+To rearrange collections, **drag** them in the list on the left: onto the upper or lower edge of
+another collection to put it before or after it, onto its middle to put it inside, onto **All
+bookmarks** (it then reads **Drop here: top level**) to bring it to the top level. On a phone,
+press and hold a collection before dragging. With the keyboard, select a collection and press
+<kbd>Alt</kbd> with the arrow keys: up and down reorder, right moves it into the collection above,
+left takes it out of its parent. **Undo** in the message puts it back.
+
 **Delete collection** (above the list when a collection is selected) deletes it with all its
 sub-collections. You choose what happens to the bookmarks: **Keep the bookmarks** (they stay in
 the library) or **Delete the bookmarks too** (they go to the trash, where you can restore
@@ -422,9 +429,12 @@ Turn any of these off for yourself under **Settings → AI → AI features**.
 
 ## 11. The browser extension
 
-Available for Chrome, Edge and Firefox (installation: [extension guide](extension.md)). On first
+Available for Chrome, Edge, Firefox and Safari on the Mac (installation: [extension guide](extension.md)). On first
 use, enter your Hort address and an API token (**Settings → Security & API → API tokens → New token**).
 **Settings → Apps & devices → Browser extension** lists these steps with your address and links.
+On a Mac, the **Hort desktop app brings the extension for Safari** along: open the app once, then
+switch on **Hort** in Safari → Settings → Extensions. Safari has no address-bar keyword and no
+bookmark sync; everything else works the same.
 
 | Feature                     | How                                                                                                          |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------ |

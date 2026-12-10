@@ -230,6 +230,14 @@ und Unter-Sammlungen in die gewählte und löscht sie danach – praktisch nach 
 ähnlichen Ordnern. Das **…**-Menü neben **Neue Sammlung** hat **Alle aufklappen**, **Alle zuklappen**
 und **Nach Namen sortieren** (jede Ebene alphabetisch).
 
+Um Sammlungen umzuordnen, **ziehst** du sie in der Liste links: auf den oberen oder unteren Rand
+einer anderen Sammlung, um sie davor oder dahinter zu setzen, auf ihre Mitte, um sie hineinzulegen,
+auf **Alle Lesezeichen** (dort steht dann **Hierher: oberste Ebene**), um sie auf die oberste Ebene
+zu holen. Am Handy hältst du eine Sammlung kurz gedrückt, bevor du ziehst. Mit der Tastatur wählst
+du eine Sammlung aus und drückst <kbd>Alt</kbd> mit den Pfeiltasten: hoch und runter sortieren um,
+rechts verschiebt sie in die Sammlung darüber, links holt sie aus ihrer Eltern-Sammlung heraus.
+**Rückgängig** in der Meldung stellt den alten Platz wieder her.
+
 **Sammlung löschen** (über der Liste, wenn eine Sammlung gewählt ist) löscht sie mit allen
 Unter-Sammlungen. Du wählst, was mit den Lesezeichen passiert: **Lesezeichen behalten** (sie
 bleiben in der Bibliothek) oder **Lesezeichen auch löschen** (sie kommen in den Papierkorb und
@@ -440,10 +448,13 @@ Jede dieser Funktionen kannst du für dich unter **Einstellungen → KI → KI-F
 
 ## 11. Die Browser-Erweiterung
 
-Für Chrome, Edge und Firefox (Installation: [Erweiterung](extension.md), englisch). Beim ersten
+Für Chrome, Edge, Firefox und Safari auf dem Mac (Installation: [Erweiterung](extension.md), englisch). Beim ersten
 Start gibst du deine Hort-Adresse und ein API-Token ein (**Einstellungen → Sicherheit & API → API-Tokens → Token
 erstellen**).
 **Einstellungen → Apps & Geräte → Browser-Erweiterung** zeigt diese Schritte mit deiner Adresse und den Links.
+Auf dem Mac **bringt die Hort-Desktop-App die Erweiterung für Safari** mit: App einmal öffnen, dann
+in Safari → Einstellungen → Erweiterungen **Hort** einschalten. Safari kennt kein Stichwort in der
+Adresszeile und keinen Lesezeichen-Sync; alles andere funktioniert gleich.
 
 | Funktion                                | So geht's                                                                                                                       |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |

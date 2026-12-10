@@ -107,6 +107,8 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 - [x] P4 Subscribe to RSS/Atom feeds – new entries become bookmarks (ADR 0094)
 - [x] P4 E-books (EPUB) of an article or a collection for e-readers (ADR 0096); OPDS still open
 - [x] P4 Archive pages behind a login from the browser extension (ADR 0095)
+- [x] P4 Move collections by drag and drop and with Alt + arrow keys (ADR 0098; asked for by the maintainer)
+- [x] P4 Safari extension on the Mac, carried by the desktop app (ADR 0099)
 
 **Platform & integration**
 

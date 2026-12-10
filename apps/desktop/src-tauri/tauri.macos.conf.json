@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "build": {
+    "beforeBundleCommand": "pnpm --filter @hort/desktop run safari-extension"
+  },
+  "bundle": {
+    "macOS": {
+      "files": {
+        "PlugIns/HortSafari.appex": "../safari/build/HortSafari.appex"
+      }
+    }
+  }
+}
