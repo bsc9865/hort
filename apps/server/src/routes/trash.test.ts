@@ -106,6 +106,7 @@ describe('settings and auto-empty', () => {
       trashRetentionDays: 30,
       linkCheckEnabled: true,
       waybackLookup: false,
+      waybackSave: false,
       archiveOnSave: true,
       archiveRespectNoarchive: true,
       archivePdf: false,

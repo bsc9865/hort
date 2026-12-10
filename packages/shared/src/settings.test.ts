@@ -5,6 +5,7 @@ const defaults = {
   trashRetentionDays: TRASH_RETENTION_DEFAULT_DAYS,
   linkCheckEnabled: true,
   waybackLookup: false,
+  waybackSave: false,
   archiveOnSave: true,
   archiveRespectNoarchive: true,
   archivePdf: false,
