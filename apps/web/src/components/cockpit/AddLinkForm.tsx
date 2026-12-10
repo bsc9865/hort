@@ -155,6 +155,16 @@ export function AddLinkForm({ groupId, onSaved, onCancel }: AddLinkFormProps) {
                       <span className="block truncate text-xs text-muted">
                         {hostname(bookmark.url)}
                       </span>
+                      {/* Adding it again would show it twice. */}
+                      {bookmark.cockpitPlacements.length > 0 ? (
+                        <span className="block truncate text-xs text-warn-ink">
+                          {t('cockpit.alreadyInCockpit', {
+                            places: bookmark.cockpitPlacements
+                              .map((place) => place.groupName)
+                              .join(', '),
+                          })}
+                        </span>
+                      ) : null}
                     </span>
                   </button>
                 </li>
@@ -163,15 +173,18 @@ export function AddLinkForm({ groupId, onSaved, onCancel }: AddLinkFormProps) {
           </ul>
         </section>
       ) : null}
-      <TextField
-        label={t('bookmarks.title')}
-        name="title"
-        maxLength={500}
-        value={title}
-        onChange={(event) => {
-          setTitleInput(event.target.value);
-        }}
-      />
+      {/* The title only matters for a new address; a saved bookmark keeps its own. */}
+      {suggestions.length === 0 ? (
+        <TextField
+          label={t('bookmarks.title')}
+          name="title"
+          maxLength={500}
+          value={title}
+          onChange={(event) => {
+            setTitleInput(event.target.value);
+          }}
+        />
+      ) : null}
       <div className={DIALOG_ACTIONS}>
         <Button variant="secondary" onClick={onCancel}>
           {t('cockpit.cancel')}

@@ -28,12 +28,11 @@
     "register": "Konto erstellen",
     "loginTitle": "Bei Hort anmelden",
     "registerTitle": "Konto erstellen",
-    "firstUserHint": "Du richtest Hort gerade ein: Das erste Konto bekommt alle Rechte (Administrator).",
+    "firstUserHint": "Du richtest Hort gerade ein. Dein Konto bekommt alle Rechte (Administrator).",
     "noAccount": "Noch kein Konto?",
     "haveAccount": "Schon ein Konto?",
     "signedInAs": "Angemeldet als {{email}}",
     "setupTitle": "Willkommen bei Hort",
-    "setupIntro": "Lege das erste Konto an, um Hort einzurichten.",
     "submitting": "Bitte warten …"
   },
   "theme": {
@@ -438,7 +437,8 @@
     "toolbarMenu": "Bearbeiten",
     "movedTo": "„{{name}}“ nach „{{group}}“ verschoben.",
     "emptyColumn": "Leere Spalte – zieh eine Gruppe hierher oder wähle die Spalte im Gruppen-Dialog.",
-    "filterPlaceholderTouch": "Links filtern …"
+    "filterPlaceholderTouch": "Links filtern …",
+    "alreadyInCockpit": "Schon im Cockpit: {{places}}"
   },
   "export": {
     "markdownTitle": "Hort-Export",
@@ -506,7 +506,10 @@
       "tags": "Tags",
       "highlights": "Markierungen",
       "allHighlights": "Alle Markierungen"
-    }
+    },
+    "didYouMean": "Meintest du …?",
+    "tryHint": "Tipp: weniger Buchstaben probieren – oder",
+    "tryContent": "im Inhalt der Seiten suchen"
   },
   "catalog": {
     "viewsLabel": "Ansichten der Bibliothek",
@@ -674,7 +677,7 @@
     "deleteConfirm": "Löschen",
     "deleted_one": "Sammlung gelöscht.",
     "deleted_other": "{{count}} Sammlungen gelöscht.",
-    "empty": "Diese Sammlung ist leer.",
+    "empty": "Diese Sammlung ist leer. Wähle sie beim Speichern oder Bearbeiten eines Lesezeichens unter „Sammlungen“ aus – oder markiere mehrere Lesezeichen mit „Auswählen“ und nimm „Sammlung…“.",
     "none": "Noch keine Sammlungen.",
     "current": "Sammlung: {{name}}",
     "close": "Schließen",
@@ -699,7 +702,8 @@
     "sortByName": "Nach Namen sortieren",
     "sorted": "Sammlungen nach Namen sortiert.",
     "epub": "E-Book (EPUB)",
-    "moreActions": "Weitere Aktionen: {{name}}"
+    "moreActions": "Aktionen der Sammlung: {{name}}",
+    "deleteEmptyQuestion": "„{{name}}“ löschen?"
   },
   "filters": {
     "label": "Filter",
@@ -2305,7 +2309,7 @@
       "daily": "Täglich",
       "weekly": "Wöchentlich"
     },
-    "keep": "Behalten",
+    "keep": "Letzte Sicherungen behalten (Anzahl)",
     "lastOk": "Zuletzt gesichert: {{when}} ({{file}})",
     "lastFailed": "Letzte Sicherung fehlgeschlagen ({{when}}): {{error}}",
     "never": "Noch keine Sicherung.",

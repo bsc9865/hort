@@ -1,4 +1,4 @@
-import { hostname } from '../lib/url.js';
+import { hostname, siteLetter } from '../lib/url.js';
 
 /** Tints of docs/DESIGN.md: each a soft background with a readable ink (≥ 4.5:1). */
 const TINTS = [
@@ -48,7 +48,7 @@ export function FaviconTile({
       {faviconUrl ? (
         <img src={faviconUrl} alt="" draggable={false} loading="lazy" className="size-4" />
       ) : (
-        hostname(url).charAt(0) || '?'
+        siteLetter(url)
       )}
     </span>
   );

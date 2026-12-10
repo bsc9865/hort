@@ -94,12 +94,13 @@ export function CollectionTree({ collections, selectedId, view, command }: Colle
                       return next;
                     });
                   }}
-                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted hover:bg-bg"
+                  // Fingers need a bigger target (WCAG 2.5.8); the mouse keeps the compact one.
+                  className="flex size-6 shrink-0 items-center justify-center rounded text-muted hover:bg-bg pointer-coarse:size-11 pointer-coarse:text-lg"
                 >
                   <span aria-hidden="true">{open ? '▾' : '▸'}</span>
                 </button>
               ) : (
-                <span className="w-6 shrink-0" />
+                <span className="w-6 shrink-0 pointer-coarse:w-11" />
               )}
               <Link
                 to="/library"

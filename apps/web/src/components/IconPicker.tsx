@@ -70,7 +70,8 @@ export function IconPicker({
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-1 text-sm font-medium">{t('collections.icon')}</legend>
       <div className="flex flex-wrap gap-1">
-        <label className={`${option} text-sm text-muted`}>
+        {/* A pill, not a circle: the word does not fit into one ("Keins"). */}
+        <label className={`${option.replace('size-10', 'h-10 px-3')} text-sm text-muted`}>
           <input
             type="radio"
             name={name}

@@ -81,7 +81,7 @@ test('bulk actions tag, move and trash several bookmarks, with undo', async ({ p
   await bar.getByRole('button', { name: 'Select all (3)' }).click();
   await bar.getByRole('button', { name: 'Move to trash' }).click();
   await expect(page.getByText('3 bookmarks moved to the trash.')).toBeVisible();
-  await expect(page.getByText('This collection is empty.')).toBeVisible();
+  await expect(page.getByText(/^This collection is empty\./)).toBeVisible();
 
   await page.goto(`/library?collection=${box.id}&view=trash`);
   await expect(items).toHaveCount(3);

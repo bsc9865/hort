@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hostname, toHttpUrl, withScheme } from './url.js';
+import { hostname, siteLetter, toHttpUrl, withScheme } from './url.js';
 
 describe('withScheme', () => {
   it.each([
@@ -30,5 +30,16 @@ describe('toHttpUrl', () => {
 describe('hostname', () => {
   it('strips www.', () => {
     expect(hostname('https://www.example.org/a')).toBe('example.org');
+  });
+});
+
+describe('siteLetter', () => {
+  it('takes the name of the site, not a subdomain', () => {
+    expect(siteLetter('https://dict.leo.org/x')).toBe('L');
+    expect(siteLetter('https://de.wikipedia.org/')).toBe('W');
+    expect(siteLetter('https://www.bbc.co.uk/news')).toBe('B');
+    expect(siteLetter('https://github.com/')).toBe('G');
+    expect(siteLetter('http://localhost:3000/')).toBe('L');
+    expect(siteLetter('http://192.168.1.5/')).toBe('1');
   });
 });

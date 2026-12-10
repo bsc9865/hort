@@ -101,76 +101,81 @@ function UserBackupForm({ data }: { data: UserBackup }) {
         />
         {t('userBackup.enabled')}
       </label>
-      <TextField
-        label={t('userBackup.url')}
-        name="url"
-        type="url"
-        inputMode="url"
-        autoComplete="off"
-        value={url}
-        hint={t('userBackup.urlHint')}
-        onChange={(event) => {
-          setUrl(event.target.value);
-        }}
-      />
-      <TextField
-        label={t('userBackup.username')}
-        name="username"
-        autoComplete="off"
-        value={username}
-        onChange={(event) => {
-          setUsername(event.target.value);
-        }}
-      />
-      <TextField
-        label={t('userBackup.password')}
-        name="password"
-        type="password"
-        autoComplete="new-password"
-        value={password}
-        placeholder={data.hasPassword ? t('userBackup.passwordStored') : ''}
-        hint={t('userBackup.passwordHint')}
-        onChange={(event) => {
-          setPassword(event.target.value);
-        }}
-      />
-      <div className="flex flex-wrap gap-4">
-        <div className="flex flex-col gap-1">
-          <label htmlFor={frequencyId} className="text-sm font-medium">
-            {t('userBackup.frequency')}
-          </label>
-          <select
-            id={frequencyId}
-            value={frequency}
+      {/* The connection details only matter once it is switched on (calmer for everyone else). */}
+      {enabled ? (
+        <>
+          <TextField
+            label={t('userBackup.url')}
+            name="url"
+            type="url"
+            inputMode="url"
+            autoComplete="off"
+            value={url}
+            hint={t('userBackup.urlHint')}
             onChange={(event) => {
-              setFrequency(event.target.value === 'weekly' ? 'weekly' : 'daily');
+              setUrl(event.target.value);
             }}
-            className="rounded-md border border-border bg-surface px-2 py-1.5 text-sm"
-          >
-            {BACKUP_FREQUENCIES.map((value) => (
-              <option key={value} value={value}>
-                {t(`userBackup.frequencies.${value}`)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex flex-col gap-1">
-          <label htmlFor={keepId} className="text-sm font-medium">
-            {t('userBackup.keep')}
-          </label>
-          <input
-            id={keepId}
-            type="number"
-            min={1}
-            max={90}
-            value={keep}
-            onChange={(event) => {
-              setKeep(Math.min(90, Math.max(1, Number(event.target.value) || 1)));
-            }}
-            className="w-24 rounded-md border border-border bg-surface px-2 py-1.5 text-sm"
           />
-        </div>
-      </div>
+          <TextField
+            label={t('userBackup.username')}
+            name="username"
+            autoComplete="off"
+            value={username}
+            onChange={(event) => {
+              setUsername(event.target.value);
+            }}
+          />
+          <TextField
+            label={t('userBackup.password')}
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            value={password}
+            placeholder={data.hasPassword ? t('userBackup.passwordStored') : ''}
+            hint={t('userBackup.passwordHint')}
+            onChange={(event) => {
+              setPassword(event.target.value);
+            }}
+          />
+          <div className="flex flex-wrap gap-4">
+            <div className="flex flex-col gap-1">
+              <label htmlFor={frequencyId} className="text-sm font-medium">
+                {t('userBackup.frequency')}
+              </label>
+              <select
+                id={frequencyId}
+                value={frequency}
+                onChange={(event) => {
+                  setFrequency(event.target.value === 'weekly' ? 'weekly' : 'daily');
+                }}
+                className="rounded-md border border-border bg-surface px-2 py-1.5 text-sm"
+              >
+                {BACKUP_FREQUENCIES.map((value) => (
+                  <option key={value} value={value}>
+                    {t(`userBackup.frequencies.${value}`)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex flex-col gap-1">
+              <label htmlFor={keepId} className="text-sm font-medium">
+                {t('userBackup.keep')}
+              </label>
+              <input
+                id={keepId}
+                type="number"
+                min={1}
+                max={90}
+                value={keep}
+                onChange={(event) => {
+                  setKeep(Math.min(90, Math.max(1, Number(event.target.value) || 1)));
+                }}
+                className="w-24 rounded-md border border-border bg-surface px-2 py-1.5 text-sm"
+              />
+            </div>
+          </div>
+        </>
+      ) : null}
       <div role="status" className="text-sm text-muted">
         {last
           ? last.ok

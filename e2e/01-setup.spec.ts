@@ -6,7 +6,7 @@ test.describe('first-run setup', () => {
     await expect(page).toHaveURL(/\/register$/);
     await expect(page.getByRole('heading', { name: 'Welcome to Hort' })).toBeVisible();
     await expect(
-      page.getByText('The first account on this instance becomes the administrator.'),
+      page.getByText('You are setting up Hort. Your account gets all rights (administrator).'),
     ).toBeVisible();
 
     // Client-side validation with translated, field-linked messages.

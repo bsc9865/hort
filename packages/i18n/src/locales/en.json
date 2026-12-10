@@ -28,12 +28,11 @@
     "register": "Create account",
     "loginTitle": "Sign in to Hort",
     "registerTitle": "Create your account",
-    "firstUserHint": "The first account on this instance becomes the administrator.",
+    "firstUserHint": "You are setting up Hort. Your account gets all rights (administrator).",
     "noAccount": "No account yet?",
     "haveAccount": "Already have an account?",
     "signedInAs": "Signed in as {{email}}",
     "setupTitle": "Welcome to Hort",
-    "setupIntro": "Create the first account to set up this instance.",
     "submitting": "Please wait…"
   },
   "theme": {
@@ -438,7 +437,8 @@
     "toolbarMenu": "Edit",
     "movedTo": "Moved “{{name}}” to “{{group}}”.",
     "emptyColumn": "Empty column – drag a group here or choose the column in the group dialog.",
-    "filterPlaceholderTouch": "Filter links…"
+    "filterPlaceholderTouch": "Filter links…",
+    "alreadyInCockpit": "Already in the cockpit: {{places}}"
   },
   "export": {
     "markdownTitle": "Hort export",
@@ -506,7 +506,10 @@
       "tags": "Tags",
       "highlights": "Highlights",
       "allHighlights": "All highlights"
-    }
+    },
+    "didYouMean": "Did you mean …?",
+    "tryHint": "Tip: try fewer letters – or",
+    "tryContent": "search the content of the pages"
   },
   "catalog": {
     "viewsLabel": "Library views",
@@ -674,7 +677,7 @@
     "deleteConfirm": "Delete",
     "deleted_one": "Collection deleted.",
     "deleted_other": "{{count}} collections deleted.",
-    "empty": "This collection is empty.",
+    "empty": "This collection is empty. Choose it under “Collections” when you save or edit a bookmark – or pick several bookmarks with “Select” and use “Collection…”.",
     "none": "No collections yet.",
     "current": "Collection: {{name}}",
     "close": "Close",
@@ -699,7 +702,8 @@
     "sortByName": "Sort by name",
     "sorted": "Collections sorted by name.",
     "epub": "E-book (EPUB)",
-    "moreActions": "More actions: {{name}}"
+    "moreActions": "Collection actions: {{name}}",
+    "deleteEmptyQuestion": "Delete “{{name}}”?"
   },
   "filters": {
     "label": "Filters",
@@ -2305,7 +2309,7 @@
       "daily": "Daily",
       "weekly": "Weekly"
     },
-    "keep": "Keep",
+    "keep": "Keep the last backups (number)",
     "lastOk": "Last backup: {{when}} ({{file}})",
     "lastFailed": "Last backup failed ({{when}}): {{error}}",
     "never": "No backup yet.",

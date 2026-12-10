@@ -8,6 +8,7 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ### Added
 
+- **Did you mean …?** – a search without results tries the front part of the words (typos).
 - **Send new bookmarks to the Wayback Machine** (opt-in under Dead links): archive.org keeps a
   public copy; addresses in private networks and excluded domains are never sent.
 - **E-books (EPUB)** for e-readers: one article from the reader view, or a whole collection
@@ -20,6 +21,13 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ### Changed
 
+- Usability polish (second review): **More options** sits in the dialog's button bar; list
+  entries show **Edit** and a **…** menu like cards; the current collection's chip is not repeated
+  on every entry; an empty collection says how to fill it and asks a plain question when deleted;
+  the backup fields appear once automatic backups are on (**Keep the last backups (number)**);
+  sites without an icon show the site's own initial (dict.leo.org → L); moodboard tiles without a
+  picture are compact; the cockpit's **Add link** warns when a bookmark is already there;
+  **Rediscover** keeps its pick for the day and waits until an account is two weeks old.
 - A collection's RSS feed and **Delete collection** moved into a **…** menu next to its other
   actions.
 - The language you choose in the settings is saved in your account, so it stays after signing in
@@ -31,6 +39,9 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ### Fixed
 
+- **Undo** after removing a cockpit link puts it back at its old place, not at the end.
+- The collection tree's expand arrow is a proper touch target on phones; **None** in the symbol
+  picker no longer overflows its circle; the setup page and the cockpit greeting read better.
 - Phones: the library tabs wrap instead of widening the page; the collection panel has the
   expand/collapse/sort menu; the cockpit filter shows no keyboard hint.
 - The sidebar's **…** menu was cut off on computers; **New collection** is a **+** there now.

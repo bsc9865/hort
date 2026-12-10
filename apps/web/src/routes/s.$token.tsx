@@ -12,7 +12,7 @@ import { TextField } from '../components/TextField.js';
 import { Markdown } from '../lib/markdown.js';
 import { GRID_COLUMNS, PALETTE_BORDER_TOP } from '../lib/palette.js';
 import { LogoMark } from '../components/Logo.js';
-import { hostname } from '../lib/url.js';
+import { hostname, siteLetter } from '../lib/url.js';
 
 /** Public read-only view of a shared collection or cockpit tab (no sign-in, ADR 0025). */
 export const Route = createFileRoute('/s/$token')({ component: SharedPage });
@@ -281,7 +281,7 @@ function LinkList({
               aria-hidden="true"
               className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded bg-border text-xs font-semibold"
             >
-              {hostname(link.url).charAt(0).toUpperCase()}
+              {siteLetter(link.url)}
             </span>
           )}
           <div className="min-w-0">

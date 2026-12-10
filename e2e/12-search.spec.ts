@@ -85,6 +85,14 @@ test('no results message and the syntax help', async ({ page }) => {
   await expect(page.getByText('site:github.com (including subdomains)')).toBeVisible();
 });
 
+test('a typo offers “Did you mean …?”', async ({ page }) => {
+  await searchBox(page).fill('quokkka');
+  await expect(page.getByText('No bookmarks match “quokkka”.')).toBeVisible();
+  const suggestions = page.getByRole('region', { name: 'Did you mean …?' });
+  await expect(suggestions.getByRole('link', { name: /Quokka Zoo Guide/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'search the content of the pages' })).toBeVisible();
+});
+
 test('the search is part of the URL (reload, back and forward)', async ({ page }) => {
   await page.goto('/library?q=quantum');
   await expect(searchBox(page)).toHaveValue('quantum');

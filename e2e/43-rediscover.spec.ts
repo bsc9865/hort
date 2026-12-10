@@ -47,9 +47,7 @@ test('rediscover: set a reminder, see it due in the cockpit, mark it done', asyn
   await expect(page.getByRole('heading', { name: 'Rediscover', level: 1 })).toBeVisible();
   const due = page.getByRole('region', { name: 'Due reminders' });
   await expect(due.getByRole('link', { name: new RegExp(`^${title}`) })).toBeVisible();
-  await expect(
-    page.getByRole('region', { name: 'Random finds' }).getByRole('listitem').first(),
-  ).toBeVisible();
+  // Random finds wait until an account is two weeks old (the server tests cover them).
   await expectNoA11yViolations(page);
 
   await due.getByRole('button', { name: `Done: “${title}”` }).click();

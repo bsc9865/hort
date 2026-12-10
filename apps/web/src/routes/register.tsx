@@ -86,9 +86,7 @@ function RegisterPage() {
   return (
     <AuthCard title={status.setupRequired ? t('auth.setupTitle') : t('auth.registerTitle')}>
       {status.setupRequired ? (
-        <p className="mb-4 text-sm text-muted">
-          {t('auth.setupIntro')} {t('auth.firstUserHint')}
-        </p>
+        <p className="mb-4 text-sm text-muted">{t('auth.firstUserHint')}</p>
       ) : null}
       <RegisterForm
         onSuccess={(user) => {

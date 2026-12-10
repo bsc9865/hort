@@ -44,6 +44,20 @@ type State =
 /** Favicons fetched at the same time. */
 const FAVICON_CONCURRENCY = 6;
 
+/** The site's own initial, not a subdomain's (dict.leo.org → L), like the web app. */
+function siteLetter(url: string): string {
+  const parts = hostOf(url).split('.');
+  const tld = parts.at(-1) ?? '';
+  const second = parts.at(-2) ?? '';
+  const name =
+    parts.length < 2
+      ? parts[0]
+      : parts.length >= 3 && tld.length === 2 && second.length <= 3
+        ? parts.at(-3)
+        : second;
+  return (name ?? '').charAt(0).toUpperCase() || '?';
+}
+
 function hostOf(url: string): string {
   try {
     return new URL(url).hostname.replace(/^www\./, '');
@@ -432,7 +446,7 @@ function Group({
                     aria-hidden="true"
                     className="flex h-4 w-4 shrink-0 items-center justify-center rounded-sm bg-border text-[0.6rem] font-semibold uppercase"
                   >
-                    {hostOf(item.bookmark.url).charAt(0)}
+                    {siteLetter(item.bookmark.url)}
                   </span>
                 )}
                 <span className="min-w-0 flex-1 truncate">

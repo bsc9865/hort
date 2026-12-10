@@ -588,6 +588,10 @@ function LibraryPage() {
         {current ? (
           <DeleteCollection
             collection={current}
+            empty={
+              current.bookmarkCount === 0 &&
+              !(collections.data ?? []).some((c) => c.parentId === current.id)
+            }
             asking
             onCancel={() => {
               setDeleting(false);

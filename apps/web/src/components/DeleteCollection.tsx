@@ -12,6 +12,8 @@ interface DeleteCollectionProps {
   collection: { id: string; name: string };
   /** Show the question right away (in a dialog of its own) instead of a Delete button first. */
   asking?: boolean;
+  /** No bookmarks and no sub-collections: a plain question, nothing to choose. */
+  empty?: boolean;
   onCancel?: () => void;
   onDeleted: () => void;
 }
@@ -23,6 +25,7 @@ interface DeleteCollectionProps {
 export function DeleteCollection({
   collection,
   asking: startAsking = false,
+  empty = false,
   onCancel,
   onDeleted,
 }: DeleteCollectionProps) {
@@ -70,34 +73,40 @@ export function DeleteCollection({
       className="flex flex-col gap-3 rounded-md border border-danger bg-danger-bg p-3 text-sm"
     >
       <ErrorAlert error={remove.error} />
-      <p className="font-medium">{t('collections.deleteQuestion', { name: collection.name })}</p>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="sr-only">{t('collections.bookmarksChoice')}</legend>
-        <label className={option}>
-          <input
-            type="radio"
-            name={name}
-            className="mt-0.5"
-            checked={bookmarks === 'keep'}
-            onChange={() => {
-              setBookmarks('keep');
-            }}
-          />
-          {t('collections.keepBookmarks')}
-        </label>
-        <label className={option}>
-          <input
-            type="radio"
-            name={name}
-            className="mt-0.5"
-            checked={bookmarks === 'trash'}
-            onChange={() => {
-              setBookmarks('trash');
-            }}
-          />
-          {t('collections.trashBookmarks')}
-        </label>
-      </fieldset>
+      <p className="font-medium">
+        {empty
+          ? t('collections.deleteEmptyQuestion', { name: collection.name })
+          : t('collections.deleteQuestion', { name: collection.name })}
+      </p>
+      {empty ? null : (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="sr-only">{t('collections.bookmarksChoice')}</legend>
+          <label className={option}>
+            <input
+              type="radio"
+              name={name}
+              className="mt-0.5"
+              checked={bookmarks === 'keep'}
+              onChange={() => {
+                setBookmarks('keep');
+              }}
+            />
+            {t('collections.keepBookmarks')}
+          </label>
+          <label className={option}>
+            <input
+              type="radio"
+              name={name}
+              className="mt-0.5"
+              checked={bookmarks === 'trash'}
+              onChange={() => {
+                setBookmarks('trash');
+              }}
+            />
+            {t('collections.trashBookmarks')}
+          </label>
+        </fieldset>
+      )}
       <div className="flex gap-2">
         <Button
           variant="secondary"

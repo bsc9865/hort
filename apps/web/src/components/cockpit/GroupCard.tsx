@@ -9,6 +9,7 @@ import { dashboardApi, dashboardKeys } from '../../api/dashboard.js';
 import { useMoveToCatalog } from '../../lib/use-catalog.js';
 import { MoreIcon } from '../icons.js';
 import { Menu, MENU_ITEM } from '../Menu.js';
+import { useCockpitMoves } from '../../lib/use-cockpit-moves.js';
 import { useToast } from '../Toast.js';
 import { displayItems } from '../../lib/cockpit-order.js';
 import { PALETTE_BG } from '../../lib/palette.js';
@@ -62,6 +63,7 @@ function LinkMenu({
   const toast = useToast();
   const queryClient = useQueryClient();
   const catalog = useMoveToCatalog();
+  const moves = useCockpitMoves();
   const invalidate = () => queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
   const remove = useMutation({
     mutationFn: () => dashboardApi.deleteItem(item.id),
@@ -71,9 +73,14 @@ function LinkMenu({
         action: {
           label: t('bookmarks.undo'),
           onClick: () => {
+            // Back to its old place, not to the end of the group.
+            const index = group.items.findIndex((candidate) => candidate.id === item.id);
             void dashboardApi
               .createItem({ groupId: group.id, bookmarkId: item.bookmark.id })
-              .then(invalidate);
+              .then(async (created) => {
+                await invalidate();
+                if (index >= 0) await moves.moveItemTo(created.id, group.id, index);
+              });
           },
         },
       });

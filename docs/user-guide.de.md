@@ -94,7 +94,7 @@ Drücke <kbd>N</kbd> oder **Hinzufügen**. Wähle, was du speichern willst:
   Hauptfarbe gemessen, sodass `farbe:blau` sie findet.
 
 Der Dialog zeigt Adresse, Titel, Tags, Sammlungen und die Cockpit-Gruppe. Beschreibung, Notiz,
-Erinnerung, Seitenüberwachung und Bibliothek oder Katalog stecken unter **Mehr Optionen**; der
+Erinnerung, Seitenüberwachung und Bibliothek oder Katalog stecken unter **Mehr Optionen** (links in der Knopfleiste); der
 Dialog merkt sich, ob du sie offen lässt, und zeigt sie bei einem Lesezeichen, das sie schon nutzt.
 
 ### Mit der Browser-Erweiterung
@@ -273,7 +273,9 @@ Gib einem Lesezeichen ein **Erinnerungsdatum**, und es taucht an diesem Tag unte
 Tags – und den Volltext archivierter Seiten, hochgeladener PDFs und E-Books. Der Wortanfang genügt
 (`typ` findet „TypeScript“); Umlaute und Akzente spielen keine Rolle. Ab drei Buchstaben werden
 Wörter auch mitten in Titeln, Beschreibungen, Adressen und Tags gefunden (`funk` findet
-„Amateurfunk“) – nach den übrigen Treffern.
+„Amateurfunk“) – nach den übrigen Treffern. Passt nichts, probiert Hort den vorderen Teil deiner
+Wörter und zeigt die Funde unter **Meintest du …?** (ein Tippfehler wie `wikipeda` findet trotzdem
+Wikipedia).
 
 **Auch gefunden** über den Treffern zeigt Sammlungen und Tags, deren Namen passen, und
 Markierungen, deren Text passt – jeweils mit einem Klick dorthin.
@@ -377,7 +379,9 @@ nichts ändert sich ohne dich.
 - **Aufräumen**: Oft genutzte Lesezeichen werden fürs Cockpit vorgeschlagen, seit Monaten nicht
   geöffnete für den Katalog.
 - **Wiederentdecken**: fällige Erinnerungen, die nächsten 7 Tage, **An diesem Tag** (was du an
-  diesem Datum in früheren Jahren gespeichert hast), Zufallsfunde und geänderte Seiten.
+  diesem Datum in früheren Jahren gespeichert hast), Zufallsfunde (den ganzen Tag dieselben) und
+  geänderte Seiten. An diesem Tag und Zufallsfunde beginnen, wenn dein Konto zwei Wochen alt ist –
+  ein frischer Import füllt sie also nicht.
 - **Tags und Sammlungen aufräumen**: findet ähnliche Tags zum Zusammenführen, unbenutzte Tags,
   leere Sammlungen und mehrfach gespeicherte Adressen und schlägt Lösungen vor, die du einzeln
   annimmst (mit Rückgängig).
@@ -572,7 +576,7 @@ beenden**); die gespeicherten Lesezeichen bleiben. Ein Artikel, den du löschst,
 **Automatische Sicherung** legt deinen JSON-Export in einen WebDAV-Ordner von dir – täglich oder
 wöchentlich, z. B. in deiner Nextcloud (`https://deine-cloud/remote.php/dav/files/NAME/Hort`). Trag
 den Ordner, deinen Benutzernamen und am besten ein App-Passwort ein (es wird nie wieder angezeigt),
-wähle, wie viele Sicherungen du **Behalten** willst, und **Speichern**; **Jetzt sichern** probiert es
+wähle, wie viele Sicherungen du behalten willst (**Letzte Sicherungen behalten (Anzahl)**), und **Speichern**; **Jetzt sichern** probiert es
 sofort. Adressen im Heimnetz funktionieren nur, wenn dein Administrator sie erlaubt, und
 Administratoren können eigene Sicherungen abschalten.
 

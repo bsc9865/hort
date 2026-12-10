@@ -91,7 +91,7 @@ Press <kbd>N</kbd> or the **Add** button. Choose what to save:
   `color:blue` finds them.
 
 The dialog shows address, title, tags, collections and the cockpit group. Description, note,
-reminder, page watching and library or catalog are under **More options**; the dialog remembers
+reminder, page watching and library or catalog are under **More options** (left in the button bar); the dialog remembers
 whether you keep them open, and opens them for a bookmark that already uses them.
 
 ### With the browser extension
@@ -261,7 +261,9 @@ Press <kbd>/</kbd> to jump to the search box. Hort searches titles, addresses, d
 notes, tags – and the full text of archived pages, uploaded PDFs and e-books. The beginning of a word is
 enough (`typ` finds "TypeScript"); umlauts and accents do not matter. From three letters on,
 words are also found inside titles, descriptions, addresses and tags (`funk` finds
-"Amateurfunk") – after the other results.
+"Amateurfunk") – after the other results. When nothing matches, Hort tries the front part of
+your words and offers what it finds under **Did you mean …?** (a typo like `wikipeda` still
+finds Wikipedia).
 
 **Also found** above the results lists collections and tags whose names match, and highlights
 whose text matches – each leads straight there.
@@ -363,7 +365,8 @@ suggestions, nothing changes without you.
 - **Tidy up**: bookmarks you use often are suggested for the cockpit; those not opened for
   months are suggested for the catalog.
 - **Rediscover**: due reminders, the next 7 days, **On this day** (what you saved on this date
-  in earlier years), random finds and changed pages.
+  in earlier years), random finds (the same all day) and changed pages. On this day and random
+  finds start once your account is two weeks old, so a fresh import does not fill them.
 - **Tidy up tags and collections**: finds similar tags to merge, unused tags, empty
   collections and addresses saved more than once, and proposes fixes you can accept one by one
   (with undo).
@@ -547,7 +550,7 @@ An article you delete does not come back.
 **Automatic backup** puts your JSON export into a WebDAV folder of yours – daily or weekly, e.g.
 in your Nextcloud (`https://your-cloud/remote.php/dav/files/NAME/Hort`). Enter the folder, your
 user name and preferably an app password (it is never shown again), choose how many backups to
-**Keep**, and **Save**; **Back up now** tries it right away. Addresses in your home network only
+keep (**Keep the last backups (number)**), and **Save**; **Back up now** tries it right away. Addresses in your home network only
 work if your administrator allows them, and administrators can switch personal backups off.
 
 ---

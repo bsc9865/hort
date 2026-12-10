@@ -230,6 +230,9 @@ test('a link has its own menu, and saved bookmarks can be added by name', async 
   await page.request.post('/api/bookmarks', {
     data: { url: `${FIXTURE_ORIGIN}/article?cockpit=menu`, title: 'Menu Article' },
   });
+  await page.request.post('/api/bookmarks', {
+    data: { url: `${FIXTURE_ORIGIN}/recipe?cockpit=menu`, title: 'Second Link' },
+  });
   await newTab(page, 'E2E Menu');
   await newGroup(page, 'Reading');
   await newGroup(page, 'Later', '2');
@@ -254,13 +257,23 @@ test('a link has its own menu, and saved bookmarks can be added by name', async 
   await move.getByLabel('To the group').selectOption({ label: 'Later' });
   await move.getByRole('button', { name: 'Move' }).click();
   await expect(later.getByRole('link', { name: /Menu Article/ })).toBeVisible();
+  await later.getByRole('button', { name: 'Add link: Later' }).click();
+  const addSecond = page.getByRole('dialog', { name: 'Add link to Later' });
+  await addSecond.getByLabel('Address or name').fill('Second Link');
+  await expect(addSecond.getByRole('button', { name: /Second Link/ })).toBeVisible();
+  await addSecond.getByLabel('Address or name').press('Enter');
+  await expect(later.getByRole('link', { name: /Second Link/ })).toBeVisible();
 
-  // … and removes it from the cockpit, with Undo; the bookmark stays in the library.
+  // … and removes it from the cockpit, with Undo (back to its old place); the bookmark stays
+  // in the library.
   await later.getByRole('button', { name: 'Actions for “Menu Article”' }).click();
   await page.getByRole('menuitem', { name: 'Remove from the cockpit' }).click();
   await expect(later.getByRole('link', { name: /Menu Article/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(later.getByRole('link', { name: /Menu Article/ })).toBeVisible();
+  await expect(later.getByRole('link', { name: /Menu Article|Second Link/ })).toHaveText([
+    /Menu Article/,
+    /Second Link/,
+  ]);
 
   await later.getByRole('button', { name: 'Actions for “Menu Article”' }).click();
   await page.getByRole('menuitem', { name: 'Edit' }).click();

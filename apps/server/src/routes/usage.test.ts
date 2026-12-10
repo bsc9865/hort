@@ -1,4 +1,4 @@
-import { bookmarks, eq, instanceSettings } from '@hort/db';
+import { bookmarks, eq, instanceSettings, users } from '@hort/db';
 import {
   bookmarkListResponseSchema,
   bookmarkSchema,
@@ -39,7 +39,13 @@ async function setup() {
       .set({ value: String(ms) })
       .where(eq(instanceSettings.key, 'usageTrackingSince'))
       .run();
-  return { ...ctx, client, save, suggestions, age, trackingSince };
+  // Rediscovery waits until an account is two weeks old (fresh imports are not "old finds").
+  const settle = () =>
+    ctx.db
+      .update(users)
+      .set({ createdAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) })
+      .run();
+  return { ...ctx, client, save, suggestions, age, trackingSince, settle };
 }
 
 describe('usage suggestions', () => {
@@ -97,7 +103,8 @@ describe('usage suggestions', () => {
 
 describe('reminders and rediscovery', () => {
   it('sets reminders, lists due and upcoming ones, and finds them by search', async () => {
-    const { client, save } = await setup();
+    const { client, save, settle } = await setup();
+    settle();
     const hour = 60 * 60 * 1000;
     const due = await save('due', { remindAt: new Date(Date.now() - hour).toISOString() });
     expect(due.remindAt).not.toBeNull();
@@ -138,7 +145,8 @@ describe('reminders and rediscovery', () => {
   });
 
   it('shows bookmarks saved on this day in earlier years, in the local time zone', async () => {
-    const { client, save, db } = await setup();
+    const { client, save, db, settle } = await setup();
+    settle();
     const old = await save('twoyearsago');
     await save('today');
     // 23:30 UTC on this date two years ago: at UTC+1 that is already the next day.
@@ -159,5 +167,11 @@ describe('reminders and rediscovery', () => {
       expect(await list(offset)).toEqual(sameLocalDay(offset) ? ['twoyearsago'] : []);
     }
     expect((await client.get('/api/rediscover?utcOffset=900')).status).toBe(400);
+    // The random pick stays the same during a day.
+    const picks = async () =>
+      rediscoverSchema
+        .parse(await (await client.get('/api/rediscover')).json())
+        .random.map((bookmark) => bookmark.id);
+    expect(await picks()).toEqual(await picks());
   });
 });

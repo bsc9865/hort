@@ -91,7 +91,7 @@ describe('NewTab', () => {
     const deps = setup();
     const news = await screen.findByRole('region', { name: 'News' });
     const links = within(news).getAllByRole('link');
-    expect(links.map((a) => a.textContent)).toEqual(['cCafé Blog', 'Zeitung']); // letter placeholder + title
+    expect(links.map((a) => a.textContent)).toEqual(['CCafé Blog', 'Zeitung']); // letter placeholder + title
     expect(links[1]).toHaveAttribute('href', 'https://zeitung.example/');
     expect(links[1]).not.toHaveAttribute('target');
     await waitFor(() => {

@@ -250,7 +250,8 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
             hint={editing ? undefined : t('bookmarks.urlHint')}
             error={urlError}
           />
-          <div role="status" className="min-h-5 text-sm text-muted">
+          {/* No reserved gap: it collapses while there is nothing to say. */}
+          <div role="status" className="text-sm text-muted empty:-mt-4">
             {statusText}
           </div>
         </>
@@ -324,20 +325,6 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
         </div>
       ) : null}
 
-      <Button
-        variant="ghost"
-        className="self-start px-2"
-        aria-expanded={more}
-        aria-controls={more ? moreId : undefined}
-        onClick={() => {
-          showMore(!more);
-        }}
-      >
-        <ChevronDownIcon className={`size-4 transition-transform ${more ? '' : '-rotate-90'}`} />
-        {!more && filled > 0
-          ? t('bookmarks.moreOptionsFilled', { count: filled })
-          : t('bookmarks.moreOptions')}
-      </Button>
       {more ? (
         <div id={moreId} className="flex flex-col gap-4">
           <TextField
@@ -441,7 +428,30 @@ export function BookmarkForm({ bookmark, initial, onSaved, onCancel }: BookmarkF
         </div>
       ) : null}
 
-      <div className={DIALOG_ACTIONS}>
+      <div className={`${DIALOG_ACTIONS} flex-wrap`}>
+        {/* In the bar, so it never hides behind it (a long form scrolled it out of sight). */}
+        <Button
+          variant="ghost"
+          className="mr-auto px-2"
+          aria-expanded={more}
+          aria-controls={more ? moreId : undefined}
+          onClick={() => {
+            const open = !more;
+            showMore(open);
+            if (open) {
+              // The fields appear above the bar: bring them into view.
+              requestAnimationFrame(() => {
+                // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- jsdom (tests) has no scrollIntoView
+                document.getElementById(moreId)?.scrollIntoView?.({ block: 'nearest' });
+              });
+            }
+          }}
+        >
+          <ChevronDownIcon className={`size-4 transition-transform ${more ? '' : '-rotate-90'}`} />
+          {!more && filled > 0
+            ? t('bookmarks.moreOptionsFilled', { count: filled })
+            : t('bookmarks.moreOptions')}
+        </Button>
         <Button variant="secondary" onClick={onCancel}>
           {t('bookmarks.cancel')}
         </Button>

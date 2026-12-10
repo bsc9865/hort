@@ -17,13 +17,16 @@ export function CockpitGreeting() {
   const due = useQuery(dueCountQuery);
   const part = partOfDay(new Date().getHours());
   const facts = [
-    rediscover.data ? t('cockpit.greeting.week', rediscover.data.week) : null,
+    // A week of zeros says nothing (and reads odd right after an import).
+    rediscover.data && (rediscover.data.week.saved > 0 || rediscover.data.week.opened > 0)
+      ? t('cockpit.greeting.week', rediscover.data.week)
+      : null,
     due.data ? t('cockpit.greeting.due', { count: due.data }) : null,
   ].filter((fact): fact is string => fact !== null);
   return (
     <p className="mt-1.5 text-[0.9375rem] text-muted">
-      {t(`cockpit.greeting.${part}`)}
-      {facts.length > 0 ? ` · ${facts.join(' · ')}` : ''}
+      {/* "Good evening!" stands on its own; the facts follow as a sentence. */}
+      {t(`cockpit.greeting.${part}`)}!{facts.length > 0 ? ` ${facts.join(' · ')}` : ''}
     </p>
   );
 }
