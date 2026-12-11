@@ -54,11 +54,26 @@ export function Options({ deps }: { deps: OptionsDeps }) {
     if (!origin || Object.keys(errors).length > 0) return;
 
     // Request first, synchronously in the gesture: browsers reject later permission prompts.
-    const granted = deps.requestPermission(originPattern(origin));
+    // A browser that cannot handle the request throws instead of asking: say so, with its reason.
+    let request: Promise<boolean>;
+    try {
+      request = deps.requestPermission(originPattern(origin));
+    } catch (caught) {
+      request = Promise.reject(caught instanceof Error ? caught : new Error(String(caught)));
+    }
+    const granted = request
+      .then((ok) => (ok ? null : t('extension.permissionDenied', { origin })))
+      .catch((caught: unknown) =>
+        t('extension.permissionFailed', {
+          origin,
+          detail: caught instanceof Error ? caught.message : String(caught),
+        }),
+      );
     setBusy(true);
     try {
-      if (!(await granted)) {
-        setNotice(t('extension.permissionDenied', { origin }));
+      const refused = await granted;
+      if (refused !== null) {
+        setNotice(refused);
         return;
       }
       const connection = { serverUrl: origin, token: trimmedToken };

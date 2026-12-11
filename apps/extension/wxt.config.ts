@@ -9,6 +9,10 @@ import { defineConfig } from 'wxt';
  * because automated browsers cannot answer the permission prompt. Never set for releases.
  */
 const e2eOrigin = process.env.HORT_E2E_ORIGIN;
+/** The same port-free pattern the options page asks for (lib/settings.ts `originPattern`). */
+const e2eHost = e2eOrigin
+  ? `${new URL(e2eOrigin).protocol}//${new URL(e2eOrigin).hostname}/*`
+  : undefined;
 
 /**
  * Variant "Hort – cockpit new tab" (ADR 0031): the same extension plus the new-tab page. A new-tab
@@ -75,7 +79,7 @@ export default defineConfig({
     // Access to your Hort server only, requested at runtime for exactly its address.
     optional_host_permissions: ['http://*/*', 'https://*/*'],
     // E2E: also the fixture site, where the highlighter is tested (ADR 0071).
-    ...(e2eOrigin ? { host_permissions: [`${e2eOrigin}/*`, 'http://127.0.0.1:4174/*'] } : {}),
+    ...(e2eHost ? { host_permissions: [e2eHost, 'http://127.0.0.1:4174/*'] } : {}),
     commands: {
       _execute_action: {
         suggested_key: { default: 'Alt+Shift+S' },

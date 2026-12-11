@@ -850,6 +850,7 @@
     "connecting": "Wird getestet …",
     "connected": "Verbunden als {{email}}.",
     "permissionDenied": "Die Erweiterung braucht die Erlaubnis, mit {{origin}} zu sprechen. Bitte erlaube es.",
+    "permissionFailed": "Dein Browser konnte nicht um Zugriff auf {{origin}} bitten ({{detail}}). Erlaube die Adresse in den Browser-Einstellungen für diese Erweiterung und versuche es dann erneut.",
     "privacy": "Die Erweiterung spricht nur mit deinem Hort-Server. Sie liest Adresse und Titel des aktuellen Tabs, wenn du sie öffnest, und die Adressen aller Tabs eines Fensters nur bei „Alle Tabs speichern“ (nach einmaliger Nachfrage).",
     "saveAllTabs": "Alle Tabs dieses Fensters speichern",
     "tabsTitle": "Alle Tabs speichern",

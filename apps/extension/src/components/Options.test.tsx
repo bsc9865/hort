@@ -78,4 +78,19 @@ describe('Options', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/permission/);
     expect(deps.saveConnection).not.toHaveBeenCalled();
   });
+
+  it('explains a permission request the browser cannot make (Safari, ADR 0099)', async () => {
+    const deps = setup();
+    vi.mocked(deps.requestPermission).mockImplementation(() => {
+      throw new Error('Invalid match pattern');
+    });
+    await userEvent.type(screen.getByLabelText('Address of your Hort'), 'http://localhost:3000');
+    await userEvent.type(screen.getByLabelText('API token'), 'hort_secret');
+    await userEvent.click(screen.getByRole('button', { name: 'Save and test' }));
+    expect(deps.requestPermission).toHaveBeenCalledWith('http://localhost/*');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /could not ask for access to http:\/\/localhost:3000 \(Invalid match pattern\)/,
+    );
+    expect(deps.saveConnection).not.toHaveBeenCalled();
+  });
 });

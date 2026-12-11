@@ -850,6 +850,7 @@
     "connecting": "Testing…",
     "connected": "Connected as {{email}}.",
     "permissionDenied": "The extension needs permission to talk to {{origin}}. Please allow it.",
+    "permissionFailed": "Your browser could not ask for access to {{origin}} ({{detail}}). Allow the address in the browser's settings for this extension, then try again.",
     "privacy": "The extension only talks to your Hort server. It reads the address and title of the current tab when you open it, and the addresses of all tabs of a window only when you use “Save all tabs” (after asking once).",
     "saveAllTabs": "Save all tabs of this window",
     "tabsTitle": "Save all tabs",

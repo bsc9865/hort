@@ -15,6 +15,9 @@ describe('normalizeServerUrl', () => {
   });
 
   it('builds the host permission pattern', () => {
-    expect(originPattern('http://localhost:3000')).toBe('http://localhost:3000/*');
+    expect(originPattern('https://hort.example.org')).toBe('https://hort.example.org/*');
+    // Safari rejects patterns with a port; without one every port of the host matches.
+    expect(originPattern('http://localhost:3000')).toBe('http://localhost/*');
+    expect(originPattern('http://[::1]:3000')).toBe('http://[::1]/*');
   });
 });

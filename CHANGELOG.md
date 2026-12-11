@@ -6,6 +6,13 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Fixed
+
+- **Safari extension could not connect to a Hort address with a port** (e.g.
+  `http://192.168.1.10:3000`) and showed a misleading server error: it now asks for access to the
+  host without the port, which every browser understands, and explains it when a browser cannot
+  ask at all.
+
 ## [1.11.0] – 2026-12-10
 
 ### Added

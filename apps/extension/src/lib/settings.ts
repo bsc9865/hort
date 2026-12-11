@@ -30,8 +30,15 @@ export function normalizeServerUrl(input: string): string | null {
   }
 }
 
-/** Host permission pattern for the server, e.g. "https://hort.example.org/*". */
-export const originPattern = (serverUrl: string) => `${serverUrl}/*`;
+/**
+ * Host permission pattern for the server, e.g. "https://hort.example.org/*". Without the port:
+ * Safari rejects match patterns with one, and in every browser a pattern without a port covers
+ * all ports of that host.
+ */
+export function originPattern(serverUrl: string): string {
+  const url = new URL(serverUrl);
+  return `${url.protocol}//${url.hostname}/*`;
+}
 
 export async function loadConnection(): Promise<Connection | null> {
   const stored: Record<string, unknown> = await browser.storage.local.get(KEY);
