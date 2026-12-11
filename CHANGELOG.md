@@ -6,6 +6,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+## [1.11.1] – 2026-12-11
+
 ### Fixed
 
 - **Safari extension could not connect to a Hort address with a port** (e.g.
@@ -356,7 +358,8 @@ archive and a finder.
   English interface.
 - One Docker image (amd64 and arm64), SQLite in one data volume.
 
-[Unreleased]: https://github.com/bsc9865/hort/compare/v1.11.0...HEAD
+[Unreleased]: https://github.com/bsc9865/hort/compare/v1.11.1...HEAD
+[1.11.1]: https://github.com/bsc9865/hort/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/bsc9865/hort/compare/v1.10.1...v1.11.0
 [1.10.1]: https://github.com/bsc9865/hort/compare/v1.10.0...v1.10.1
 [1.10.0]: https://github.com/bsc9865/hort/compare/v1.9.0...v1.10.0
