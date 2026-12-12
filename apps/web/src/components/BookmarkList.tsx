@@ -57,6 +57,7 @@ import { TrashActions } from './TrashActions.js';
 import { BookmarkForm } from './BookmarkForm.js';
 import { BulkBar } from './BulkBar.js';
 import { Button } from './Button.js';
+import { draggedIds, writeBookmarkDrag } from '../lib/bookmark-drag.js';
 import { Dialog } from './Dialog.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { useToast } from './Toast.js';
@@ -1532,7 +1533,27 @@ export function BookmarkList({
           ) : null}
           {items.length === 0 && searching ? <DidYouMean q={q} mode={mode} /> : null}
           <ErrorAlert error={actionError} />
+          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a mouse shortcut only: the keyboard moves bookmarks with Select → Collection… */}
           <ul
+            // Dragging a bookmark's title or picture onto a collection in the sidebar moves it
+            // there (with the whole selection when it is selected); not from the trash.
+            onDragStart={
+              view === 'trash'
+                ? undefined
+                : (event) => {
+                    const entry =
+                      event.target instanceof Element
+                        ? event.target.closest<HTMLElement>('[data-bookmark-id]')
+                        : null;
+                    const id = entry?.dataset.bookmarkId;
+                    if (id) {
+                      writeBookmarkDrag(
+                        event.dataTransfer,
+                        draggedIds(id, selecting ? selectedIds : []),
+                      );
+                    }
+                  }
+            }
             aria-label={searching ? t('search.resultsLabel') : t('bookmarks.listLabel')}
             aria-busy={query.isFetching && query.isPlaceholderData}
             className={

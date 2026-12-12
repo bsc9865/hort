@@ -240,3 +240,44 @@ test('collections move by drag and drop and with Alt + arrow keys', async ({ pag
   await expect(from).toBeFocused();
   await expectNoA11yViolations(page);
 });
+
+test('bookmarks are dragged from the list onto a collection (ADR 0100)', async ({ page }) => {
+  const stamp = String(Date.now()).slice(-6);
+  const make = async (name: string) =>
+    (
+      (await (await page.request.post('/api/collections', { data: { name } })).json()) as {
+        id: string;
+      }
+    ).id;
+  const from = await make(`Drop from ${stamp}`);
+  const to = await make(`Drop to ${stamp}`);
+  const title = `Dragged article ${stamp}`;
+  const bookmark = (
+    (await (
+      await page.request.post('/api/bookmarks', {
+        data: { url: `${FIXTURE_ORIGIN}/article?drag=${stamp}`, title, collectionIds: [from] },
+      })
+    ).json()) as { id: string }
+  ).id;
+  const collectionsOf = async () =>
+    (
+      (await (await page.request.get(`/api/bookmarks/${bookmark}`)).json()) as {
+        collections: { id: string }[];
+      }
+    ).collections
+      .map((c) => c.id)
+      .sort();
+
+  await page.goto(`/library?collection=${from}`);
+  const titleLink = () => list(page).locator(`a[data-bookmark-title]`, { hasText: title });
+  const target = tree(page).getByRole('link', { name: new RegExp(`^Drop to ${stamp}`) });
+  await titleLink().dragTo(target);
+  await expect(page.getByText(`Moved 1 bookmark to “Drop to ${stamp}”.`)).toBeVisible();
+  await expect.poll(collectionsOf).toEqual([to]);
+  await expect(titleLink()).toBeHidden();
+
+  // Undo puts it back where it was.
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect.poll(collectionsOf).toEqual([from]);
+  await expect(titleLink()).toBeVisible();
+});

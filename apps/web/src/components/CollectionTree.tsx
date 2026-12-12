@@ -15,9 +15,18 @@ import {
 import type { CollectionSummary } from '@hort/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type DragEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { useTranslation } from 'react-i18next';
-import type { LibraryView } from '../api/bookmarks.js';
+import { bookmarkKeys, bulkAction, undoBulk, type LibraryView } from '../api/bookmarks.js';
+import { dashboardKeys } from '../api/dashboard.js';
 import { collectionApi, collectionKeys } from '../api/collections.js';
 import {
   dropPlace,
@@ -27,6 +36,7 @@ import {
   type CollectionPlace,
   type DropZone,
 } from '../lib/collection-move.js';
+import { isBookmarkDrag, readBookmarkDrag } from '../lib/bookmark-drag.js';
 import { PALETTE_BG } from '../lib/palette.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { useToast } from './Toast.js';
@@ -57,7 +67,8 @@ function ancestorsOf(collections: CollectionSummary[], id: string | undefined): 
 /**
  * Collection navigation: nested lists with expand/collapse buttons and links to the views.
  * Collections can be dragged to another place (upper/lower edge of a row: before/after it,
- * middle: inside it, "All bookmarks": top level) or moved with Alt + arrow keys.
+ * middle: inside it, "All bookmarks": top level) or moved with Alt + arrow keys. Bookmarks dragged
+ * from the list onto a collection move there, or are added to it with Alt/Option held (ADR 0100).
  */
 export function CollectionTree({ collections, selectedId, view, command }: CollectionTreeProps) {
   const { t } = useTranslation();
@@ -112,6 +123,100 @@ export function CollectionTree({ collections, selectedId, view, command }: Colle
     if (before.parentId === place.parentId && before.index === place.index) return;
     move.mutate({ id, place, undo: before });
   };
+
+  // Bookmarks dragged from the list (the browser's own drag, not dnd-kit's).
+  const [bookmarkOver, setBookmarkOver] = useState<string | null>(null);
+  const expandTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const refreshBookmarks = () =>
+    Promise.all(
+      [bookmarkKeys.all, collectionKeys.all, dashboardKeys.all].map((queryKey) =>
+        queryClient.invalidateQueries({ queryKey }),
+      ),
+    );
+  const placeBookmarks = useMutation({
+    mutationFn: ({
+      ids,
+      collectionId,
+      add,
+    }: {
+      ids: string[];
+      collectionId: string;
+      add: boolean;
+    }) =>
+      bulkAction(
+        ids,
+        add ? { type: 'addToCollection', collectionId } : { type: 'move', collectionId },
+      ),
+    onSuccess: async (result, { collectionId, add }) => {
+      await refreshBookmarks();
+      const name = collections.find((c) => c.id === collectionId)?.name ?? '';
+      const message = t(add ? 'collections.bookmarksAdded' : 'collections.bookmarksMoved', {
+        count: result.affected,
+        name,
+      });
+      const { operationId } = result;
+      if (result.affected === 0 || !operationId) {
+        toast(result.affected === 0 ? t('bulk.nothingChanged') : message);
+        return;
+      }
+      toast(message, {
+        action: {
+          label: t('bookmarks.undo'),
+          onClick: () => {
+            undoBulk(operationId).then(
+              async (restored) => {
+                await refreshBookmarks();
+                toast(t('bulk.undone', { count: restored }));
+              },
+              (caught: unknown) => {
+                placeBookmarks.reset();
+                setUndoError(caught);
+              },
+            );
+          },
+        },
+      });
+    },
+  });
+  const [undoError, setUndoError] = useState<unknown>(null);
+  const bookmarkDropFor = (id: string, expandable: boolean) => ({
+    over: bookmarkOver === id,
+    onDragOver: (event: DragEvent) => {
+      if (!isBookmarkDrag(event.dataTransfer)) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = event.altKey ? 'copy' : 'move';
+      if (bookmarkOver === id) return;
+      setBookmarkOver(id);
+      clearTimeout(expandTimer.current);
+      // Resting on a closed collection opens it, so a sub-collection can be reached.
+      if (expandable) {
+        expandTimer.current = setTimeout(() => {
+          setExpanded((current) => new Set([...current, id]));
+        }, 700);
+      }
+    },
+    onDragLeave: (event: DragEvent) => {
+      if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget))
+        return;
+      clearTimeout(expandTimer.current);
+      setBookmarkOver((current) => (current === id ? null : current));
+    },
+    onDrop: (event: DragEvent) => {
+      clearTimeout(expandTimer.current);
+      setBookmarkOver(null);
+      const ids = readBookmarkDrag(event.dataTransfer);
+      if (!ids) return;
+      event.preventDefault();
+      setUndoError(null);
+      placeBookmarks.mutate({ ids, collectionId: id, add: event.altKey });
+    },
+  });
+  useEffect(
+    () => () => {
+      clearTimeout(expandTimer.current);
+    },
+    [],
+  );
 
   const pointerY = (event: DragMoveEvent | DragEndEvent) => {
     const start = event.activatorEvent;
@@ -222,7 +327,15 @@ export function CollectionTree({ collections, selectedId, view, command }: Colle
         const open = expanded.has(c.id);
         return (
           <li key={c.id}>
-            <TreeRow id={c.id} mark={markFor(c.id)} dragging={dragging === c.id}>
+            <TreeRow
+              id={c.id}
+              mark={markFor(c.id)}
+              dragging={dragging === c.id}
+              // A smart list is a search: nothing can be put into it.
+              bookmarkDrop={
+                c.smartQuery === null ? bookmarkDropFor(c.id, hasChildren && !open) : null
+              }
+            >
               {hasChildren ? (
                 <button
                   type="button"
@@ -334,7 +447,7 @@ export function CollectionTree({ collections, selectedId, view, command }: Colle
         <p id={hintId} className="sr-only">
           {t('collections.moveHint')}
         </p>
-        <ErrorAlert error={move.error} />
+        <ErrorAlert error={move.error ?? placeBookmarks.error ?? undoError} />
         <RootDrop active={dragging !== null && target?.overId === ROOT}>
           <Link
             to="/library"
@@ -369,24 +482,33 @@ function TreeRow({
   id,
   mark,
   dragging,
+  bookmarkDrop,
   children,
 }: {
   id: string;
   mark: DropZone | null;
   dragging: boolean;
+  /** Bookmarks dragged from the list can be dropped here (null for a smart list). */
+  bookmarkDrop: {
+    over: boolean;
+    onDragOver: (event: DragEvent) => void;
+    onDragLeave: (event: DragEvent) => void;
+    onDrop: (event: DragEvent) => void;
+  } | null;
   children: ReactNode;
 }) {
   const { setNodeRef: setDragRef, listeners } = useDraggable({ id });
   const { setNodeRef: setDropRef } = useDroppable({ id });
   const markClass =
-    mark === 'before'
-      ? 'shadow-[inset_0_2px_0_var(--color-accent)]'
-      : mark === 'after'
-        ? 'shadow-[inset_0_-2px_0_var(--color-accent)]'
-        : mark === 'inside'
-          ? 'rounded-[0.625rem] bg-accent-soft ring-2 ring-accent'
+    bookmarkDrop?.over || mark === 'inside'
+      ? 'rounded-[0.625rem] bg-accent-soft ring-2 ring-accent'
+      : mark === 'before'
+        ? 'shadow-[inset_0_2px_0_var(--color-accent)]'
+        : mark === 'after'
+          ? 'shadow-[inset_0_-2px_0_var(--color-accent)]'
           : '';
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- drop target for the mouse only; the keyboard uses Alt + arrows here and Select → Collection… in the list
     <div
       ref={(node) => {
         setDragRef(node);
@@ -395,6 +517,9 @@ function TreeRow({
       // Mouse and touch sensors only, so these are pointer listeners; keyboard moves go
       // through Alt + arrows on the link instead (one tab stop per row).
       {...listeners}
+      onDragOver={bookmarkDrop?.onDragOver}
+      onDragLeave={bookmarkDrop?.onDragLeave}
+      onDrop={bookmarkDrop?.onDrop}
       className={`flex items-center gap-1 ${markClass} ${dragging ? 'opacity-40' : ''}`}
     >
       {children}

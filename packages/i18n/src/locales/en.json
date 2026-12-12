@@ -716,6 +716,10 @@
     "epubPartial_one": "E-book with {{articles}} of {{count}} bookmark – the others have no reader view yet.",
     "epubPartial_other": "E-book with {{articles}} of {{count}} bookmarks – the others have no reader view yet.",
     "moved": "Moved “{{name}}”.",
+    "bookmarksMoved_one": "Moved {{count}} bookmark to “{{name}}”.",
+    "bookmarksMoved_other": "Moved {{count}} bookmarks to “{{name}}”.",
+    "bookmarksAdded_one": "{{count}} bookmark is now also in “{{name}}”.",
+    "bookmarksAdded_other": "{{count}} bookmarks are now also in “{{name}}”.",
     "moveHint": "Drag to move, or use Alt and the arrow keys: up and down to reorder, right into the collection above, left out of its parent.",
     "dropTopLevel": "Drop here: top level"
   },

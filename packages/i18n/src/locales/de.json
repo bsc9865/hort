@@ -716,6 +716,10 @@
     "epubPartial_one": "E-Book mit {{articles}} von {{count}} Lesezeichen – die übrigen haben noch keine Leseansicht.",
     "epubPartial_other": "E-Book mit {{articles}} von {{count}} Lesezeichen – die übrigen haben noch keine Leseansicht.",
     "moved": "„{{name}}“ verschoben.",
+    "bookmarksMoved_one": "{{count}} Lesezeichen nach „{{name}}“ verschoben.",
+    "bookmarksMoved_other": "{{count}} Lesezeichen nach „{{name}}“ verschoben.",
+    "bookmarksAdded_one": "{{count}} Lesezeichen liegt jetzt auch in „{{name}}“.",
+    "bookmarksAdded_other": "{{count}} Lesezeichen liegen jetzt auch in „{{name}}“.",
     "moveHint": "Zum Verschieben ziehen, oder Alt und Pfeiltasten: hoch und runter zum Umsortieren, rechts in die Sammlung darüber, links heraus.",
     "dropTopLevel": "Hierher: oberste Ebene"
   },

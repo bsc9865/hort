@@ -6,6 +6,22 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Added
+
+- **Drag bookmarks onto a collection:** drag an entry by its title or picture from the library
+  onto a collection on the left to move it there (<kbd>Alt</kbd>/<kbd>⌥</kbd>: add it and keep its
+  other collections); while selecting, the whole selection comes along; with **Undo**.
+
+### Changed
+
+- **Import from a browser:** the folders of the bookmarks bar become top-level collections instead
+  of all hanging below "Bookmarks bar"; in **Create from collections**, links lying directly in a
+  collection beside sub-collections go into a group **More links**.
+- **Add link** in the cockpit lists bookmarks whose name starts with what you type first, then
+  name and address matches; page text no longer brings up unrelated suggestions.
+- Bookmarks on an IP address (NAS, router, Home Assistant) show the first letter of their title
+  instead of a digit when they have no icon.
+
 ## [1.11.1] – 2026-12-11
 
 ### Fixed

@@ -228,6 +228,13 @@ press and hold a collection before dragging. With the keyboard, select a collect
 <kbd>Alt</kbd> with the arrow keys: up and down reorder, right moves it into the collection above,
 left takes it out of its parent. **Undo** in the message puts it back.
 
+Bookmarks go into a collection the same way: **drag** a bookmark by its title or picture from the
+list onto a collection on the left. It then lies only in that collection; hold <kbd>Alt</kbd>
+(<kbd>⌥</kbd> on a Mac) while dropping to add it and keep its other collections. While you are
+selecting (**Select**), dragging one of the selected bookmarks takes all of them along. Resting on
+a closed collection opens it. **Undo** in the message puts them back. Without a mouse: **Select**,
+then **Collection…**.
+
 **Delete collection** (above the list when a collection is selected) deletes it with all its
 sub-collections. You choose what happens to the bookmarks: **Keep the bookmarks** (they stay in
 the library) or **Delete the bookmarks too** (they go to the trash, where you can restore
