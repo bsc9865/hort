@@ -137,7 +137,8 @@ const FROM_COLLECTIONS_MAX_COLUMNS = 4;
 /**
  * Builds cockpit tabs from collections: each selected collection becomes a tab, its child
  * collections become groups (deeper levels are folded into their top child), bookmarks
- * directly in the selected collection go into a first group named after it.
+ * directly in the selected collection go into a first group named after it, or `looseGroupName`
+ * when there are child groups beside it.
  */
 export function createFromCollections(
   db: DbExecutor,
@@ -145,6 +146,7 @@ export function createFromCollections(
   collectionIds: string[],
   /** Set: everything goes into one new tab with this name, one group per collection. */
   oneTab?: string,
+  looseGroupName?: string,
 ): FromCollectionsResponse | null {
   const all = db
     .select({
@@ -215,8 +217,13 @@ export function createFromCollections(
     if (!collection) continue;
     const groupSources: { name: string; bookmarkIds: string[] }[] = [];
     const direct = bookmarksIn([collection.id]);
-    if (direct.length > 0) groupSources.push({ name: collection.name, bookmarkIds: direct });
-    for (const child of children.get(collection.id) ?? []) {
+    const childCollections = children.get(collection.id) ?? [];
+    if (direct.length > 0) {
+      const name =
+        childCollections.length > 0 ? (looseGroupName ?? collection.name) : collection.name;
+      groupSources.push({ name, bookmarkIds: direct });
+    }
+    for (const child of childCollections) {
       groupSources.push({ name: child.name, bookmarkIds: bookmarksIn(descendants(child.id)) });
     }
     plan.push({ name: collection.name, groups: groupSources });

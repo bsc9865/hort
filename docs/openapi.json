@@ -3579,6 +3579,11 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 100
+          },
+          "looseGroupName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
           }
         },
         "required": [

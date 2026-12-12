@@ -46,7 +46,10 @@ export function FromCollectionsForm({ onCreated, onCancel }: FromCollectionsForm
 
   const create = useMutation({
     mutationFn: (ids: string[]) =>
-      dashboardApi.fromCollections(ids, mode === 'oneTab' ? tabName.trim() : undefined),
+      dashboardApi.fromCollections(ids, {
+        ...(mode === 'oneTab' ? { oneTab: tabName.trim() } : {}),
+        looseGroupName: t('cockpit.fromCollectionsLooseGroup'),
+      }),
     onSuccess: async (result) => {
       await queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
       onCreated(result);

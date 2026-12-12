@@ -91,17 +91,28 @@ export function parseNetscapeBookmarks(html: string): ParsedImport {
 
   const bookmarks: ImportedBookmark[] = [];
   const folders: string[][] = [];
+  const toolbarPaths: string[][] = [];
   const skipped: SkippedEntry[] = [];
 
-  /** Folder names of the currently open <DL> levels (null for the root list). */
-  const stack: (string | null)[] = [];
-  let pendingFolder: string | null = null;
+  /** Folders of the currently open <DL> levels (null for the root list). */
+  const stack: ({ name: string; toolbar: boolean } | null)[] = [];
+  let pendingFolder: { name: string; toolbar: boolean } | null = null;
+  let pendingToolbar = false;
   let text = '';
   let mode: 'none' | 'folder' | 'link' | 'description' = 'none';
   let link: { attrs: Record<string, string> } | null = null;
   let last: ImportedBookmark | null = null;
 
-  const path = () => stack.filter((name): name is string => name !== null);
+  /**
+   * The browser's bookmarks bar (PERSONAL_TOOLBAR_FOLDER) is a container, not a topic: its
+   * folders become top-level collections; links lying loose in it stay in a collection of that
+   * name (review 3, N-K7).
+   */
+  const path = () => {
+    const open = stack.filter((folder) => folder !== null);
+    const names = open.map((folder) => folder.name);
+    return open.length > 1 && open[0]?.toolbar ? names.slice(1) : names;
+  };
 
   const finishDescription = () => {
     if (mode === 'description' && last && !last.description) {
@@ -117,6 +128,9 @@ export function parseNetscapeBookmarks(html: string): ParsedImport {
         if (name === 'h3') {
           mode = 'folder';
           text = '';
+          // Only a top-level bar counts (Chrome, Edge, Firefox put it there).
+          pendingToolbar =
+            attrs.personal_toolbar_folder === 'true' && stack.every((folder) => folder === null);
           last = null; // a <DD> after a folder describes the folder, not the previous link
         } else if (name === 'a') {
           mode = 'link';
@@ -127,7 +141,9 @@ export function parseNetscapeBookmarks(html: string): ParsedImport {
           text = '';
         } else if (name === 'dl') {
           stack.push(pendingFolder);
-          if (pendingFolder !== null) folders.push(path());
+          // The bar itself only becomes a collection when links lie loose in it (checked below).
+          if (pendingFolder?.toolbar) toolbarPaths.push(path());
+          else if (pendingFolder !== null) folders.push(path());
           pendingFolder = null;
         }
       },
@@ -136,7 +152,7 @@ export function parseNetscapeBookmarks(html: string): ParsedImport {
       },
       onclosetag(name) {
         if (name === 'h3' && mode === 'folder') {
-          pendingFolder = clip(text, FOLDER_MAX) || 'Untitled';
+          pendingFolder = { name: clip(text, FOLDER_MAX) || 'Untitled', toolbar: pendingToolbar };
           mode = 'none';
         } else if (name === 'a' && mode === 'link' && link) {
           const { attrs } = link;
@@ -180,6 +196,12 @@ export function parseNetscapeBookmarks(html: string): ParsedImport {
   parser.write(html);
   parser.end();
   finishDescription();
+  for (const bar of toolbarPaths) {
+    const name = bar[0];
+    if (bookmarks.some((b) => b.folderPath.length === 1 && b.folderPath[0] === name)) {
+      folders.unshift(bar);
+    }
+  }
 
   if (bookmarks.length === 0 && folders.length === 0 && skipped.length === 0) {
     throw new InvalidImportFileError('The file contains no bookmarks');

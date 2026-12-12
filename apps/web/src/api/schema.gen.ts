@@ -11579,6 +11579,7 @@ export interface components {
             /** @enum {string} */
             mode?: "tabs" | "oneTab";
             tabName?: string;
+            looseGroupName?: string;
         };
         CollectionList: {
             items: components["schemas"]["CollectionSummary"][];

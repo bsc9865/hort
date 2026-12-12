@@ -71,8 +71,8 @@ shows which account you are signed in with.
 
 Coming from your browser, Bookmark Ninja, Raindrop, Pocket, Pinboard, Linkwarden, Karakeep or
 another tool? **Settings → Import & export → Import** takes their export file – see
-[section 13](#13-your-data-import-and-export). Folders become collections, tags and notes are
-kept, duplicates are merged.
+[section 13](#13-your-data-import-and-export). Folders become collections (the folders in your
+browser's bookmarks bar become top-level ones), tags and notes are kept, duplicates are merged.
 
 ---
 
@@ -136,7 +136,8 @@ library bookmarks, not copies: change a title in one place and it changes everyw
   under **Build your cockpit from them**, or <kbd>Ctrl</kbd>+<kbd>K</kbd> → "Create cockpit from
   collections") turns your bookmarks into links. Choose the layout: **One tab, each collection a
   group** (good for simple folders – everything side by side on one page) or **A tab for each
-  collection** (its sub-collections become the groups). Your collections stay unchanged.
+  collection** (its sub-collections become the groups; links lying directly in it go into a group
+  **More links**). Your collections stay unchanged.
 - A new account is greeted with **Welcome to Hort**: what cockpit, library and catalog are, and
   three ways to start – **Bring your browser bookmarks** (the quickest), **Save a first page**
   and **Start empty**. An empty cockpit with bookmarks but no collections offers **Import

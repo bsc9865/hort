@@ -314,6 +314,7 @@
     "fromCollections": "Aus Sammlungen übernehmen",
     "fromCollectionsTitle": "Cockpit aus Sammlungen erstellen",
     "fromCollectionsIntro": "Deine Lesezeichen in diesen Sammlungen werden Links im Cockpit. Deine Sammlungen bleiben unverändert.",
+    "fromCollectionsLooseGroup": "Weitere Links",
     "fromCollectionsSubmit": "Tabs erstellen",
     "fromCollectionsNone": "Wähle mindestens eine Sammlung aus.",
     "fromCollectionsResult": "{{tabs}} mit {{groups}} und {{links}} erstellt.",

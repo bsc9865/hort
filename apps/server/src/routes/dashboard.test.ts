@@ -317,6 +317,25 @@ describe('from collections', () => {
     expect(privateTab?.columns).toBe(1);
   });
 
+  it('names the group of loose links beside sub-collections as asked (review 3, N-K7)', async () => {
+    const { client, getDashboard } = await signedIn();
+    const idOf = async (res: Response) => ((await res.json()) as { id: string }).id;
+    const bar = await idOf(await client.post('/api/collections', { name: 'Bookmarks bar' }));
+    const news = await idOf(await client.post('/api/collections', { name: 'News', parentId: bar }));
+    await client.post('/api/bookmarks', { url: 'https://loose.example/', collectionIds: [bar] });
+    await client.post('/api/bookmarks', { url: 'https://news.example/', collectionIds: [news] });
+    const res = await client.post('/api/dashboard/from-collections', {
+      collectionIds: [bar],
+      looseGroupName: 'More links',
+    });
+    expect(res.status).toBe(201);
+    const tab = (await getDashboard()).tabs.find((t) => t.name === 'Bookmarks bar');
+    expect(tab?.groups.map((g) => [g.name, g.items.length])).toEqual([
+      ['More links', 1],
+      ['News', 1],
+    ]);
+  });
+
   it('can put all collections into one tab, one group each', async () => {
     const { client, getDashboard, collections } = await imported();
     const ids = collections.filter((c) => c.parentId === null).map((c) => c.id);

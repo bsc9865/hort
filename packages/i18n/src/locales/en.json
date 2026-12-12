@@ -314,6 +314,7 @@
     "fromCollections": "Create from collections",
     "fromCollectionsTitle": "Create cockpit from collections",
     "fromCollectionsIntro": "Your bookmarks in these collections become cockpit links. Your collections stay unchanged.",
+    "fromCollectionsLooseGroup": "More links",
     "fromCollectionsSubmit": "Create tabs",
     "fromCollectionsNone": "Choose at least one collection.",
     "fromCollectionsResult": "Created {{tabs}} with {{groups}} and {{links}}.",

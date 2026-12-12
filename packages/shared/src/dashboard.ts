@@ -185,6 +185,11 @@ export const fromCollectionsRequestSchema = z
      */
     mode: z.enum(['tabs', 'oneTab']).optional(),
     tabName: nameSchema.optional(),
+    /**
+     * Mode `tabs`: name of the group for the bookmarks lying directly in a collection that also
+     * has sub-collections, e.g. "More links" (default: the collection's name).
+     */
+    looseGroupName: nameSchema.optional(),
   })
   .meta({ id: 'DashboardFromCollectionsRequest' });
 export type FromCollectionsRequest = z.infer<typeof fromCollectionsRequestSchema>;

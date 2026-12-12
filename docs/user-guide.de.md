@@ -74,8 +74,9 @@ Abmelden kannst du dich über den runden Knopf mit deinem Anfangsbuchstaben oben
 
 Du kommst vom Browser, von Bookmark Ninja, Raindrop, Pocket, Pinboard, Linkwarden, Karakeep
 oder einem anderen Werkzeug? **Einstellungen → Import & Export → Import** nimmt deren Exportdatei – siehe
-[Abschnitt 13](#13-deine-daten-import-und-export). Ordner werden zu Sammlungen, Tags und
-Notizen bleiben erhalten, Duplikate werden zusammengeführt.
+[Abschnitt 13](#13-deine-daten-import-und-export). Ordner werden zu Sammlungen (die Ordner deiner
+Lesezeichenleiste werden zu obersten Sammlungen), Tags und Notizen bleiben erhalten, Duplikate
+werden zusammengeführt.
 
 ---
 
@@ -141,7 +142,8 @@ den Titel, ändert er sich überall.
   **Cockpit daraus erstellen** oder <kbd>Strg</kbd>+<kbd>K</kbd> → „Cockpit aus Sammlungen
   erstellen“) macht aus deinen Lesezeichen Links. Wähle den Aufbau: **Ein Tab, jede Sammlung eine
   Gruppe** (gut für einfache Ordner – alles nebeneinander auf einer Seite) oder **Ein Tab pro
-  Sammlung** (ihre Untersammlungen werden die Gruppen). Deine Sammlungen bleiben unverändert.
+  Sammlung** (ihre Untersammlungen werden die Gruppen; Links, die direkt darin liegen, kommen in
+  eine Gruppe **Weitere Links**). Deine Sammlungen bleiben unverändert.
 - Ein neues Konto begrüßt dich mit **Willkommen bei Hort**: was Cockpit, Bibliothek und Katalog
   sind, und drei Wege zum Start – **Lesezeichen aus dem Browser holen** (am schnellsten), **Erste
   Seite speichern** und **Leer anfangen**. Ein leeres Cockpit mit Lesezeichen, aber ohne

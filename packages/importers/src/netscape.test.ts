@@ -35,7 +35,8 @@ describe('parseNetscapeBookmarks – Chrome/Firefox style', () => {
   it('reads bookmarks with folder paths, titles and dates', () => {
     expect(result.bookmarks.map((b) => [b.url, b.title, b.folderPath])).toEqual([
       ['https://example.org/', 'Example & Co', ['Bookmarks bar']],
-      ['https://developer.mozilla.org/', 'MDN', ['Bookmarks bar', 'Dev']],
+      // The bookmarks bar is unwrapped: its folders become top-level collections.
+      ['https://developer.mozilla.org/', 'MDN', ['Dev']],
     ]);
     expect(result.bookmarks[0]?.addedAt?.toISOString()).toBe('2023-11-14T22:15:00.000Z');
     expect(result.bookmarks[1]?.addedAt).toBeNull();
@@ -46,10 +47,42 @@ describe('parseNetscapeBookmarks – Chrome/Firefox style', () => {
   });
 
   it('lists all folders including empty ones', () => {
-    expect(result.folders).toEqual([
-      ['Bookmarks bar'],
-      ['Bookmarks bar', 'Dev'],
-      ['Bookmarks bar', 'Empty'],
+    expect(result.folders).toEqual([['Bookmarks bar'], ['Dev'], ['Empty']]);
+  });
+
+  it('drops the bookmarks bar itself when nothing lies loose in it', () => {
+    const onlyFolders = `${header}
+<DL><p>
+    <DT><H3 PERSONAL_TOOLBAR_FOLDER="true">Lesezeichenleiste</H3>
+    <DL><p>
+        <DT><H3>Nachrichten</H3>
+        <DL><p>
+            <DT><A HREF="https://www.tagesschau.de/">Tagesschau</A>
+            <DT><H3>Wetter</H3>
+            <DL><p>
+                <DT><A HREF="https://www.dwd.de/">DWD</A>
+            </DL><p>
+        </DL><p>
+    </DL><p>
+    <DT><H3>Weitere Lesezeichen</H3>
+    <DL><p>
+        <DT><H3 PERSONAL_TOOLBAR_FOLDER="true">Not the bar</H3>
+        <DL><p>
+            <DT><A HREF="https://example.org/">Example</A>
+        </DL><p>
+    </DL><p>
+</DL><p>`;
+    const parsed = parseNetscapeBookmarks(onlyFolders);
+    expect(parsed.folders).toEqual([
+      ['Nachrichten'],
+      ['Nachrichten', 'Wetter'],
+      ['Weitere Lesezeichen'],
+      ['Weitere Lesezeichen', 'Not the bar'],
+    ]);
+    expect(parsed.bookmarks.map((b) => b.folderPath)).toEqual([
+      ['Nachrichten'],
+      ['Nachrichten', 'Wetter'],
+      ['Weitere Lesezeichen', 'Not the bar'],
     ]);
   });
 

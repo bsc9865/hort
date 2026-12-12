@@ -62,13 +62,16 @@ export const dashboardApi = {
     unwrap(api.PUT('/dashboard/tabs/{id}/layout', { ...path(tabId), body: { columns } })),
   setGroupItems: (groupId: string, itemIds: string[]) =>
     unwrap(api.PUT('/dashboard/groups/{id}/items', { ...path(groupId), body: { itemIds } })),
-  fromCollections: (collectionIds: string[], oneTab?: string): Promise<FromCollectionsResponse> =>
+  fromCollections: (
+    collectionIds: string[],
+    options: { oneTab?: string; looseGroupName: string },
+  ): Promise<FromCollectionsResponse> =>
     unwrap(
       api.POST('/dashboard/from-collections', {
         body:
-          oneTab === undefined
-            ? { collectionIds }
-            : { collectionIds, mode: 'oneTab', tabName: oneTab },
+          options.oneTab === undefined
+            ? { collectionIds, looseGroupName: options.looseGroupName }
+            : { collectionIds, mode: 'oneTab', tabName: options.oneTab },
       }),
     ),
 };
