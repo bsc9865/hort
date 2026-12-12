@@ -25,10 +25,13 @@ export function tintFor(url: string): string {
 export function FaviconTile({
   url,
   faviconUrl,
+  title,
   size = 'md',
 }: {
   url: string;
   faviconUrl: string | null;
+  /** Gives the letter for an IP address, which has no site name. */
+  title?: string;
   size?: 'sm' | 'md' | 'lg';
 }) {
   const box =
@@ -48,7 +51,7 @@ export function FaviconTile({
       {faviconUrl ? (
         <img src={faviconUrl} alt="" draggable={false} loading="lazy" className="size-4" />
       ) : (
-        siteLetter(url)
+        siteLetter(url, title)
       )}
     </span>
   );

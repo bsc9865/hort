@@ -206,7 +206,7 @@ function SortableLink({
         {...openTracking(bookmark.id)}
         className="flex min-w-0 flex-1 items-center gap-3 rounded-[0.625rem] px-1.5 py-2 hover:bg-bg"
       >
-        <FaviconTile url={bookmark.url} faviconUrl={bookmark.faviconUrl} />
+        <FaviconTile url={bookmark.url} faviconUrl={bookmark.faviconUrl} title={bookmark.title} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium">{title}</span>
           <span className="block truncate text-xs text-muted">{hostname(bookmark.url)}</span>

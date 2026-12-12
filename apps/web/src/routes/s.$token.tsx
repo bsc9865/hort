@@ -281,7 +281,7 @@ function LinkList({
               aria-hidden="true"
               className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded bg-border text-xs font-semibold"
             >
-              {siteLetter(link.url)}
+              {siteLetter(link.url, link.title)}
             </span>
           )}
           <div className="min-w-0">

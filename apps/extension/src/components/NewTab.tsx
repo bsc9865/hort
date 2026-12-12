@@ -7,6 +7,7 @@ import {
   type Dashboard,
   type DashboardGroup,
   type DashboardItem,
+  siteLetter,
 } from '@hort/shared';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -43,20 +44,6 @@ type State =
 
 /** Favicons fetched at the same time. */
 const FAVICON_CONCURRENCY = 6;
-
-/** The site's own initial, not a subdomain's (dict.leo.org → L), like the web app. */
-function siteLetter(url: string): string {
-  const parts = hostOf(url).split('.');
-  const tld = parts.at(-1) ?? '';
-  const second = parts.at(-2) ?? '';
-  const name =
-    parts.length < 2
-      ? parts[0]
-      : parts.length >= 3 && tld.length === 2 && second.length <= 3
-        ? parts.at(-3)
-        : second;
-  return (name ?? '').charAt(0).toUpperCase() || '?';
-}
 
 function hostOf(url: string): string {
   try {
@@ -446,7 +433,7 @@ function Group({
                     aria-hidden="true"
                     className="flex h-4 w-4 shrink-0 items-center justify-center rounded-sm bg-border text-[0.6rem] font-semibold uppercase"
                   >
-                    {siteLetter(item.bookmark.url)}
+                    {siteLetter(item.bookmark.url, item.bookmark.title)}
                   </span>
                 )}
                 <span className="min-w-0 flex-1 truncate">

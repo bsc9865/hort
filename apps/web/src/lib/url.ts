@@ -27,17 +27,5 @@ export function hostname(url: string): string {
   }
 }
 
-/**
- * The letter that stands for a site when it has no icon: from the site's own name, not a
- * subdomain (dict.leo.org → L, de.wikipedia.org → W, bbc.co.uk → B).
- */
-export function siteLetter(url: string): string {
-  const parts = hostname(url).split('.');
-  if (parts.length < 2 || /^[\d:]+$/.test(parts.join('')))
-    return (parts[0] ?? '').charAt(0).toUpperCase() || '?';
-  const tld = parts.at(-1) ?? '';
-  const second = parts.at(-2) ?? '';
-  // Country domains with a second level (co.uk, com.au, …).
-  const name = parts.length >= 3 && tld.length === 2 && second.length <= 3 ? parts.at(-3) : second;
-  return (name ?? '').charAt(0).toUpperCase() || '?';
-}
+/** The letter for a site without an icon; shared with the extension's new-tab page. */
+export { siteLetter } from '@hort/shared';

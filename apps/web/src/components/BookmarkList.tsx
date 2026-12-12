@@ -96,7 +96,7 @@ function openFromEntry(event: MouseEvent<HTMLElement>) {
 }
 
 function Favicon({ bookmark }: { bookmark: Bookmark }) {
-  return <FaviconTile url={bookmark.url} faviconUrl={bookmark.faviconUrl} />;
+  return <FaviconTile url={bookmark.url} faviconUrl={bookmark.faviconUrl} title={bookmark.title} />;
 }
 
 /** Renders server-marked matches as <mark> – plain text only, never HTML. */
@@ -380,7 +380,7 @@ function BookmarkItem({
           aria-hidden="true"
           className={`flex aspect-[1.91/1] w-full items-center justify-center font-display text-4xl font-bold ${tintFor(bookmark.url)}`}
         >
-          {siteLetter(bookmark.url)}
+          {siteLetter(bookmark.url, bookmark.title)}
         </div>
       ) : null}
       <div className={layout === 'cards' ? 'flex gap-3 p-4' : 'contents'}>
@@ -954,7 +954,7 @@ function MoodboardItem({
               className="size-10 rounded-lg bg-white/85 p-1"
             />
           ) : (
-            siteLetter(bookmark.url)
+            siteLetter(bookmark.url, bookmark.title)
           )}
         </div>
       )}
@@ -1691,7 +1691,12 @@ function DidYouMean({ q, mode }: { q: string; mode: SearchMode }) {
                   className="inline-flex min-h-11 items-center gap-2 rounded-md px-2 hover:bg-surface-muted"
                   {...openTracking(bookmark.id)}
                 >
-                  <FaviconTile url={bookmark.url} faviconUrl={bookmark.faviconUrl} size="sm" />
+                  <FaviconTile
+                    url={bookmark.url}
+                    faviconUrl={bookmark.faviconUrl}
+                    title={bookmark.title}
+                    size="sm"
+                  />
                   {displayTitle(bookmark)}
                   <span className="sr-only"> {t('bookmarks.opensInNewTab')}</span>
                 </a>

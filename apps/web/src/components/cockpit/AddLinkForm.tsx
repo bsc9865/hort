@@ -149,7 +149,12 @@ export function AddLinkForm({ groupId, onSaved, onCancel }: AddLinkFormProps) {
                     }}
                     className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-surface-muted"
                   >
-                    <FaviconTile url={bookmark.url} faviconUrl={bookmark.faviconUrl} size="sm" />
+                    <FaviconTile
+                      url={bookmark.url}
+                      faviconUrl={bookmark.faviconUrl}
+                      title={bookmark.title}
+                      size="sm"
+                    />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium">{name}</span>
                       <span className="block truncate text-xs text-muted">
