@@ -1,4 +1,5 @@
 import { bookmarks, eq, jobs } from '@hort/db';
+import { FETCH_METADATA } from '../bookmarks/fetch-metadata-job.js';
 import {
   bookmarkListResponseSchema,
   bookmarkSchema,
@@ -256,6 +257,23 @@ describe('PATCH and DELETE /api/bookmarks/{id}', () => {
       await (await client.get('/api/bookmarks')).json(),
     );
     expect(list.items.map((b) => b.id)).toContain(bookmark.id);
+  });
+
+  it('loads the metadata of a bookmark restored before it was loaded (review 3, N-K5)', async () => {
+    const { client, db, services } = await signedIn();
+    const bookmark = await create(client, { url: 'https://example.org/' });
+    await client.delete(`/api/bookmarks/${bookmark.id}`);
+    // The job skips trashed bookmarks: still pending afterwards.
+    await services.worker.runDue();
+    const queuedJobs = () =>
+      db
+        .select()
+        .from(jobs)
+        .all()
+        .filter((job) => job.type === FETCH_METADATA && job.status === 'queued');
+    expect(queuedJobs()).toEqual([]);
+    await client.patch(`/api/bookmarks/${bookmark.id}`, { status: 'active' });
+    expect(queuedJobs()).toHaveLength(1);
   });
 
   it('DELETE moves the bookmark to the trash', async () => {

@@ -580,7 +580,8 @@ function BookmarkItem({
             checking={checking}
             onRecheck={onRecheck}
           />
-          {bookmark.metadataState === 'pending' ? (
+          {/* In the trash nothing is loaded (it is when the bookmark is restored). */}
+          {bookmark.metadataState === 'pending' && bookmark.status !== 'trashed' ? (
             <p className="mt-1 text-sm text-muted">{t('bookmarks.metadataPending')}</p>
           ) : null}
           {bookmark.status === 'trashed' ? (

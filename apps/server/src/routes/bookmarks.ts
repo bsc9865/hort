@@ -317,6 +317,27 @@ function collectionScope(db: Db, userId: string, collectionId: string): string[]
   return tree.byId.has(collectionId) ? tree.descendants(collectionId) : [];
 }
 
+/**
+ * Restored bookmarks whose metadata never loaded (trashed right after saving: the job skips
+ * trashed ones) get it now (review 3, N-K5). Returns whether a job was queued.
+ */
+function enqueuePendingMetadata(db: DbExecutor, ids: string[]): boolean {
+  if (ids.length === 0) return false;
+  const pending = db
+    .select({ id: bookmarks.id })
+    .from(bookmarks)
+    .where(
+      and(
+        inArray(bookmarks.id, ids),
+        eq(bookmarks.metadataState, 'pending'),
+        ne(bookmarks.status, 'trashed'),
+      ),
+    )
+    .all();
+  for (const { id } of pending) enqueueMetadata(db, id);
+  return pending.length > 0;
+}
+
 /** `applyRules`: a new bookmark, on-save rules run once the metadata is loaded (ADR 0045). */
 function enqueueMetadata(db: DbExecutor, bookmarkId: string, applyRules = false): void {
   enqueueJob(
@@ -739,11 +760,15 @@ export function bookmarkRoutes() {
       return updated;
     });
     const queued = emitBookmarkEvent(db, user.id, 'bookmark.updated', [row.id]);
+    const restored =
+      existing.status === 'trashed' &&
+      row.status !== 'trashed' &&
+      enqueuePendingMetadata(db, [row.id]);
     // A newly watched page gets its baseline soon (ADR 0055).
     if (watchChanges) enqueueWatchPages(db);
     // Semantic index (ADR 0047) follows edits right away.
     const indexing = enqueueAiIndex(db, c.var.deps.config);
-    if (urlChanged || queued > 0 || indexing) services.worker.notify();
+    if (urlChanged || queued > 0 || indexing || restored) services.worker.notify();
     return c.json(toApiBookmark(row, loadRelations(db, user.id, [row.id]).get(row.id)), 200);
   });
 
@@ -782,7 +807,8 @@ export function bookmarkRoutes() {
             gone.filter((b) => affectedIds.includes(b.id)),
           )
         : emitBookmarkEvent(db, user.id, 'bookmark.updated', affectedIds);
-    if (queued > 0) services.worker.notify();
+    const restored = action.type === 'setStatus' && enqueuePendingMetadata(db, affectedIds);
+    if (queued > 0 || restored) services.worker.notify();
     return c.json(result, 200);
   });
 
@@ -790,8 +816,9 @@ export function bookmarkRoutes() {
     const user = requireUser(c);
     const { db, services } = c.var.deps;
     const { restoredIds, ...result } = undoBulkAction(db, user.id, c.req.valid('param').id);
-    if (emitBookmarkEvent(db, user.id, 'bookmark.updated', restoredIds) > 0)
-      services.worker.notify();
+    const queued = emitBookmarkEvent(db, user.id, 'bookmark.updated', restoredIds);
+    // Undoing "move to trash" restores bookmarks too.
+    if (enqueuePendingMetadata(db, restoredIds) || queued > 0) services.worker.notify();
     return c.json(result, 200);
   });
 
