@@ -1,6 +1,6 @@
 {
   "name": "@hort/extension",
-  "version": "1.12.0",
+  "version": "1.12.1",
   "private": true,
   "description": "Hort browser extension: save the current page to your Hort.",
   "license": "AGPL-3.0-only",

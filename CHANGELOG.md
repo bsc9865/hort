@@ -6,6 +6,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+## [1.12.1] – 2026-12-12
+
 ### Changed
 
 - **Share** for a collection has two tabs, **With people** and **Public link**; sharing with people
@@ -399,7 +401,8 @@ archive and a finder.
   English interface.
 - One Docker image (amd64 and arm64), SQLite in one data volume.
 
-[Unreleased]: https://github.com/bsc9865/hort/compare/v1.12.0...HEAD
+[Unreleased]: https://github.com/bsc9865/hort/compare/v1.12.1...HEAD
+[1.12.1]: https://github.com/bsc9865/hort/compare/v1.12.0...v1.12.1
 [1.12.0]: https://github.com/bsc9865/hort/compare/v1.11.1...v1.12.0
 [1.11.1]: https://github.com/bsc9865/hort/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/bsc9865/hort/compare/v1.10.1...v1.11.0
