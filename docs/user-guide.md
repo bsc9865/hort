@@ -154,6 +154,7 @@ library bookmarks, not copies: change a title in one place and it changes everyw
   the bookmark stays in your library).
 - Without a mouse: each link, group and tab has **Move** controls (up/down, other group,
   position) in its edit dialog; the group dialog deletes the group with **Delete group…**.
+- A group's name, color and order: the pencil next to its name.
 - **Order of links** per group: manual or alphabetical.
 - Colors for tabs, groups and single links.
 

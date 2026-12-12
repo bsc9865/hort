@@ -138,7 +138,8 @@ export function AddLinkForm({ groupId, onSaved, onCancel }: AddLinkFormProps) {
           setUrlError(undefined);
         }}
       />
-      <div role="status" className="min-h-5 text-sm text-muted">
+      {/* Takes no room while silent (review 3, K2: a gap above the suggestions). */}
+      <div role="status" className="text-sm text-muted empty:-mt-4">
         {words.length >= 2 && saved.isSuccess && suggestions.length === 0
           ? t('cockpit.noSaved')
           : statusText}

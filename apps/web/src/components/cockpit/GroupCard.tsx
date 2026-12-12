@@ -7,7 +7,7 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { dashboardApi, dashboardKeys } from '../../api/dashboard.js';
 import { useMoveToCatalog } from '../../lib/use-catalog.js';
-import { MoreIcon } from '../icons.js';
+import { EditIcon, MoreIcon } from '../icons.js';
 import { Menu, MENU_ITEM } from '../Menu.js';
 import { useCockpitMoves } from '../../lib/use-cockpit-moves.js';
 import { useToast } from '../Toast.js';
@@ -290,6 +290,28 @@ export function GroupCard({
         <span className="text-xs text-muted">
           {t('cockpit.linkCount', { count: group.items.length })}
         </span>
+        {/* In the heading (not beside "Add link"), so a narrow group's footer stays one line
+            (review 3, N-K8). Keeps pointer and keys to itself: the row is the drag handle. */}
+        <button
+          type="button"
+          aria-label={t('cockpit.editGroupLabel', { name: group.name })}
+          title={t('cockpit.edit')}
+          onMouseDown={(event) => {
+            event.stopPropagation();
+          }}
+          onTouchStart={(event) => {
+            event.stopPropagation();
+          }}
+          onKeyDown={(event) => {
+            event.stopPropagation();
+          }}
+          onClick={() => {
+            onEdit(group);
+          }}
+          className="-my-2 -mr-2 flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-surface-muted hover:text-fg pointer-coarse:size-11"
+        >
+          <EditIcon />
+        </button>
       </div>
       <div
         ref={setDropRef}
@@ -317,7 +339,7 @@ export function GroupCard({
           )}
         </SortableContext>
       </div>
-      <div className="flex flex-wrap gap-1 pt-1.5">
+      <div className="pt-1.5">
         <Button
           variant="ghost"
           className="min-h-9 gap-1 px-2.5 py-1 text-xs whitespace-nowrap"
@@ -328,16 +350,6 @@ export function GroupCard({
         >
           <span aria-hidden="true">+</span>
           {t('cockpit.addLink')}
-        </Button>
-        <Button
-          variant="ghost"
-          className="min-h-9 px-2.5 py-1 text-xs"
-          aria-label={t('cockpit.editGroupLabel', { name: group.name })}
-          onClick={() => {
-            onEdit(group);
-          }}
-        >
-          {t('cockpit.edit')}
         </Button>
       </div>
     </section>

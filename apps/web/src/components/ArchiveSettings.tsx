@@ -13,6 +13,9 @@ import { Button } from './Button.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { useToast } from './Toast.js';
 
+/** The "never archive" field; the Wayback setting links to it. */
+export const EXCLUDED_DOMAINS_ID = 'archive-excluded-domains';
+
 type Toggle = 'archiveOnSave' | 'archiveRespectNoarchive' | 'archivePdf';
 const COUNTS = ['done', 'pending', 'failed', 'skipped', 'none'] as const;
 const COUNT_LABEL = {
@@ -28,7 +31,6 @@ export function ArchiveSettings() {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const toast = useToast();
-  const domainsId = useId();
   const hintId = useId();
   const summary = useQuery(archiveSummaryQuery);
   const settings = useQuery(settingsQuery);
@@ -105,11 +107,11 @@ export function ArchiveSettings() {
               });
             }}
           >
-            <label htmlFor={domainsId} className="text-sm font-medium">
+            <label htmlFor={EXCLUDED_DOMAINS_ID} className="text-sm font-medium">
               {t('archive.excluded')}
             </label>
             <textarea
-              id={domainsId}
+              id={EXCLUDED_DOMAINS_ID}
               rows={3}
               value={domainText}
               aria-describedby={hintId}

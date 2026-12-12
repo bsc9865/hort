@@ -8,9 +8,26 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ### Changed
 
+- **Share** for a collection has two tabs, **With people** and **Public link**; sharing with people
+  is no longer hidden in the edit dialog, which now keeps name, place, color and icon. Merging
+  moved to the collection's **…** menu next to deleting.
+- Cockpit groups: **Edit** is a pencil next to the group's name, so narrow groups keep a
+  one-line footer.
+- Phones: **Save as smart list** and **Select** sit in a **…** menu above the search results, so
+  the first result moves up; the address of a result keeps a readable part beside its chips.
+- The tags and collections fields have the same visible edge as the other fields; dialogs no
+  longer leave an empty strip below their buttons.
+- The Wayback setting links to the list of domains that are never archived.
 - The **command palette** (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd>) forgives typos: when no
   bookmark matches, it lists what the front parts of your words find under **Did you mean …?**,
   like the search page.
+
+### Fixed
+
+- A bookmark moved to the trash right after saving loads its title and pictures once it is
+  restored, and the trash no longer says they are loading.
+- After an import, no notice covers the **Show in the library** button (the result box already says
+  how many were imported).
 
 ## [1.12.0] – 2026-12-12
 

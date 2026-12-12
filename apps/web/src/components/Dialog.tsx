@@ -8,7 +8,7 @@ import { useEffect, useId, useRef, type ReactNode } from 'react';
 export const DIALOG_ACTIONS =
   // -bottom-4/-6 + extra bottom padding covers the scroll container's own padding (p-4, md:p-6),
   // so no content shows below the bar; the safe area keeps it above the iPhone home indicator.
-  'sticky -bottom-4 flex justify-end gap-2 border-t border-border bg-surface pt-3 pb-[calc(1.75rem+env(safe-area-inset-bottom))] md:-bottom-6 md:pb-6';
+  'sticky -bottom-4 -mb-4 flex justify-end gap-2 border-t border-border bg-surface pt-3 pb-[calc(1.75rem+env(safe-area-inset-bottom))] md:-bottom-6 md:-mb-6 md:pb-6';
 
 interface DialogProps {
   open: boolean;

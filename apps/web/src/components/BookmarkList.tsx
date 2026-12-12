@@ -1084,7 +1084,9 @@ function CompactItem({
           ) : null}
         </div>
         <div className="mt-0.5 flex min-w-0 items-center gap-1.5 overflow-hidden text-[0.8125rem] whitespace-nowrap text-muted">
-          <span className="truncate">
+          {/* The address keeps a readable part on narrow screens; the chips after it get cut
+              instead (review 3, N-K10: on phones only "(" was left of it). */}
+          <span className="min-w-[min(8rem,40%)] truncate">
             {bookmark.type === 'link' ? `${hostname(bookmark.url)} · ` : ''}
             <time dateTime={bookmark.createdAt}>{date}</time>
           </span>

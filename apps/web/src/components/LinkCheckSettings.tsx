@@ -7,6 +7,7 @@ import { settingsKeys, settingsQuery, updateSettings } from '../api/settings.js'
 import { Button } from './Button.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { useToast } from './Toast.js';
+import { EXCLUDED_DOMAINS_ID } from './ArchiveSettings.js';
 
 const STATES = ['ok', 'broken', 'redirect', 'failing', 'blocked', 'unchecked'] as const;
 
@@ -142,25 +143,43 @@ function WaybackToggle({ setting }: { setting: 'waybackLookup' | 'waybackSave' }
     },
   });
   return (
-    <label className="flex items-start gap-2 text-sm">
-      <input
-        type="checkbox"
-        className="mt-1"
-        checked={pending ?? settings.data?.[setting] ?? false}
-        disabled={toggle.isPending || !settings.data}
-        onChange={(event) => {
-          setPending(event.target.checked);
-          toggle.mutate(event.target.checked);
-        }}
-      />
-      <span>
-        {setting === 'waybackLookup' ? t('linkCheck.wayback') : t('linkCheck.waybackSave')}
-        <span className="block text-xs text-muted">
-          {setting === 'waybackLookup'
-            ? t('linkCheck.waybackHint')
-            : t('linkCheck.waybackSaveHint')}
+    <div className="flex flex-col gap-1">
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          className="mt-1"
+          checked={pending ?? settings.data?.[setting] ?? false}
+          disabled={toggle.isPending || !settings.data}
+          onChange={(event) => {
+            setPending(event.target.checked);
+            toggle.mutate(event.target.checked);
+          }}
+        />
+        <span>
+          {setting === 'waybackLookup' ? t('linkCheck.wayback') : t('linkCheck.waybackSave')}
+          <span className="block text-xs text-muted">
+            {setting === 'waybackLookup'
+              ? t('linkCheck.waybackHint')
+              : t('linkCheck.waybackSaveHint')}
+          </span>
         </span>
-      </span>
-    </label>
+      </label>
+      {setting === 'waybackSave' ? (
+        // The exclusion list lives under "Archive" further down (review 3, N-K16).
+        <a
+          href={`#${EXCLUDED_DOMAINS_ID}`}
+          onClick={(event) => {
+            const field = document.getElementById(EXCLUDED_DOMAINS_ID);
+            if (!field) return;
+            event.preventDefault();
+            field.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            field.focus({ preventScroll: true });
+          }}
+          className="ml-6 self-start text-xs text-accent-ink underline"
+        >
+          {t('linkCheck.waybackSaveExcluded')}
+        </a>
+      ) : null}
+    </div>
   );
 }

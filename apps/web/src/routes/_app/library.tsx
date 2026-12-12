@@ -468,16 +468,64 @@ function LibraryPage() {
               onChange={onFilter}
               toolbar={
                 <div className="ms-auto flex flex-wrap items-center justify-end gap-2 text-sm">
+                  {/* Phones: both less frequent buttons in one menu, so the first result moves up
+                      (review 3, M7). */}
+                  {searching || !selecting ? (
+                    <span className="sm:hidden">
+                      <Menu
+                        label={t('pages.library.moreActions')}
+                        button={<MoreIcon />}
+                        buttonClassName="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border bg-surface hover:bg-surface-muted"
+                      >
+                        {(close) => (
+                          <>
+                            {searching ? (
+                              <button
+                                type="button"
+                                role="menuitem"
+                                className={MENU_ITEM}
+                                onClick={() => {
+                                  close();
+                                  setEditing({
+                                    mode: 'create',
+                                    parentId: null,
+                                    smartQuery: q.trim(),
+                                  });
+                                }}
+                              >
+                                {t('smartLists.saveSearch')}
+                              </button>
+                            ) : null}
+                            {selecting ? null : (
+                              <button
+                                type="button"
+                                role="menuitem"
+                                className={MENU_ITEM}
+                                onClick={() => {
+                                  close();
+                                  setSelecting(true);
+                                }}
+                              >
+                                {t('bulk.select')}
+                              </button>
+                            )}
+                          </>
+                        )}
+                      </Menu>
+                    </span>
+                  ) : null}
                   {searching ? (
-                    <Button
-                      variant="secondary"
-                      className="px-3 py-1.5"
-                      onClick={() => {
-                        setEditing({ mode: 'create', parentId: null, smartQuery: q.trim() });
-                      }}
-                    >
-                      {t('smartLists.saveSearch')}
-                    </Button>
+                    <span className="hidden sm:contents">
+                      <Button
+                        variant="secondary"
+                        className="px-3 py-1.5"
+                        onClick={() => {
+                          setEditing({ mode: 'create', parentId: null, smartQuery: q.trim() });
+                        }}
+                      >
+                        {t('smartLists.saveSearch')}
+                      </Button>
+                    </span>
                   ) : null}
                   {/* Phones keep the compact layout; the switch is for larger screens. */}
                   <span id="layout-label" className="hidden sm:inline sm:text-muted">
@@ -503,15 +551,17 @@ function LibraryPage() {
                     ))}
                   </div>
                   {selecting ? null : (
-                    <Button
-                      variant="secondary"
-                      className="px-3 py-1.5"
-                      onClick={() => {
-                        setSelecting(true);
-                      }}
-                    >
-                      {t('bulk.select')}
-                    </Button>
+                    <span className="hidden sm:contents">
+                      <Button
+                        variant="secondary"
+                        className="px-3 py-1.5"
+                        onClick={() => {
+                          setSelecting(true);
+                        }}
+                      >
+                        {t('bulk.select')}
+                      </Button>
+                    </span>
                   )}
                 </div>
               }
@@ -609,6 +659,42 @@ function LibraryPage() {
       </Dialog>
 
       <Dialog
+        open={merging && current !== undefined}
+        onClose={() => {
+          setMerging(false);
+        }}
+        title={t('collections.mergeTitle', { name: current?.path ?? '' })}
+      >
+        {current ? (
+          <>
+            <MergeCollection
+              collection={current}
+              all={collections.data ?? []}
+              onMerged={(target) => {
+                setMerging(false);
+                void navigate({
+                  to: '/library',
+                  search: viewParam
+                    ? { view: viewParam, collection: target.id }
+                    : { collection: target.id },
+                });
+              }}
+            />
+            <div className="flex justify-end">
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setMerging(false);
+                }}
+              >
+                {t('collections.cancel')}
+              </Button>
+            </div>
+          </>
+        ) : null}
+      </Dialog>
+
+      <Dialog
         open={deleting && current !== undefined}
         onClose={() => {
           setDeleting(false);
@@ -658,42 +744,6 @@ function LibraryPage() {
             onCancel={close}
             onSaved={(saved) => {
               close();
-      <Dialog
-        open={merging && current !== undefined}
-        onClose={() => {
-          setMerging(false);
-        }}
-        title={t('collections.mergeTitle', { name: current?.path ?? '' })}
-      >
-        {current ? (
-          <>
-            <MergeCollection
-              collection={current}
-              all={collections.data ?? []}
-              onMerged={(target) => {
-                setMerging(false);
-                void navigate({
-                  to: '/library',
-                  search: viewParam
-                    ? { view: viewParam, collection: target.id }
-                    : { collection: target.id },
-                });
-              }}
-            />
-            <div className="flex justify-end">
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setMerging(false);
-                }}
-              >
-                {t('collections.cancel')}
-              </Button>
-            </div>
-          </>
-        ) : null}
-      </Dialog>
-
               void navigate({
                 to: '/library',
                 search:

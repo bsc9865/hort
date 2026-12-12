@@ -160,6 +160,7 @@ den Titel, ändert er sich überall.
   Cockpit entfernen** (mit Rückgängig; das Lesezeichen bleibt in deiner Bibliothek).
 - Ohne Maus: Jeder Link, jede Gruppe und jeder Tab hat im Bearbeiten-Dialog **Verschieben**
   (hoch/runter, andere Gruppe, Position); der Gruppen-Dialog löscht die Gruppe mit **Gruppe löschen …**.
+- Name, Farbe und Reihenfolge einer Gruppe: der Stift neben ihrem Namen.
 - **Reihenfolge der Links** je Gruppe: manuell oder alphabetisch.
 - Farben für Tabs, Gruppen und einzelne Links.
 

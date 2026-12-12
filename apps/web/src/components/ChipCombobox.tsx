@@ -147,7 +147,8 @@ export function ChipCombobox({
       <label htmlFor={inputId} className="text-sm font-medium">
         {label}
       </label>
-      <div className="relative flex flex-wrap items-center gap-1.5 rounded-md border border-border bg-surface px-2 py-1.5 focus-within:ring-2 focus-within:ring-accent">
+      {/* A field edge like the plain inputs (WCAG 1.4.11; review 3, N-K15). */}
+      <div className="relative flex flex-wrap items-center gap-1.5 rounded-md border border-border-field bg-surface px-2 py-1.5 focus-within:ring-2 focus-within:ring-accent">
         {selected.length > 0 ? (
           <ul aria-label={chipsLabel} className="flex flex-wrap gap-1.5">
             {selected.map((option) => (

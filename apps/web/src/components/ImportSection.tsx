@@ -9,7 +9,6 @@ import { collectionKeys } from '../api/collections.js';
 import { importBookmarks } from '../api/imports.js';
 import { Button } from './Button.js';
 import { ErrorAlert } from './ErrorAlert.js';
-import { useToast } from './Toast.js';
 
 const RESULT_KEYS = [
   'created',
@@ -58,14 +57,13 @@ export function ImportSection() {
   });
   const [last, setLast] = useState<ImportResult | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
-  const toast = useToast();
-  // A finished import: shown right away (it may be below the fold) and announced.
+  // A finished import: shown right away (it may be below the fold); its status box announces it.
+  // No toast: it would only repeat the first line and cover the next-step buttons (review 3, N-K6).
   useEffect(() => {
     if (!last) return;
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- jsdom (tests) has no scrollIntoView
     resultRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
-    toast(t('import.created', { count: last.created }));
-  }, [last, t, toast]);
+  }, [last]);
 
   function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();

@@ -93,7 +93,8 @@
     },
     "library": {
       "title": "Bibliothek",
-      "empty": "Deine Bibliothek ist noch leer. Gespeicherte Lesezeichen erscheinen hier."
+      "empty": "Deine Bibliothek ist noch leer. Gespeicherte Lesezeichen erscheinen hier.",
+      "moreActions": "Weitere Aktionen"
     },
     "settings": {
       "title": "Einstellungen",
@@ -651,9 +652,9 @@
     "hintTouch": "Tag eingeben und mit Komma oder der Eingabetaste übernehmen – oder einen Vorschlag antippen."
   },
   "collections": {
-    "label": "Sammlungen",
     "mergeAction": "Mit anderer Sammlung zusammenführen …",
     "mergeTitle": "„{{name}}“ zusammenführen",
+    "label": "Sammlungen",
     "selected": "Ausgewählte Sammlungen",
     "suggestions": "Sammlungs-Vorschläge",
     "remove": "Aus {{path}} entfernen",
@@ -938,10 +939,10 @@
     "errorTitle": "Etwas ist schiefgelaufen"
   },
   "shares": {
-    "share": "Teilen",
     "tabsLabel": "Wie teilen",
     "tabPeople": "Mit Personen",
     "tabLink": "Öffentlicher Link",
+    "share": "Teilen",
     "shareCollectionLabel": "Teilen: {{name}}",
     "shareTabLabel": "Teilen: {{name}}",
     "dialogTitle": "„{{name}}“ teilen",
@@ -1196,7 +1197,8 @@
     "openWayback": "Kopie bei archive.org",
     "openWaybackLabel": "Kopie bei archive.org: „{{title}}“",
     "waybackSave": "Neue Lesezeichen auch an die Wayback Machine senden",
-    "waybackSaveHint": "Das Internet Archive (archive.org) legt dann eine öffentliche Kopie der Seite an – auch für alle anderen. Adressen aus deinem Heimnetz oder Intranet und Domains auf deiner Ausnahmeliste werden nie gesendet."
+    "waybackSaveHint": "Das Internet Archive (archive.org) legt dann eine öffentliche Kopie der Seite an – auch für alle anderen. Adressen aus deinem Heimnetz oder Intranet und Domains auf deiner Ausnahmeliste werden nie gesendet.",
+    "waybackSaveExcluded": "Domains bearbeiten, die nie archiviert werden"
   },
   "archive": {
     "title": "Archiv",

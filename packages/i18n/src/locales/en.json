@@ -93,7 +93,8 @@
     },
     "library": {
       "title": "Library",
-      "empty": "Your library is still empty. Saved bookmarks will appear here."
+      "empty": "Your library is still empty. Saved bookmarks will appear here.",
+      "moreActions": "More actions"
     },
     "settings": {
       "title": "Settings",
@@ -651,9 +652,9 @@
     "hintTouch": "Type a tag and add it with a comma or the return key – or tap a suggestion."
   },
   "collections": {
-    "label": "Collections",
     "mergeAction": "Merge with another collection…",
     "mergeTitle": "Merge “{{name}}”",
+    "label": "Collections",
     "selected": "Selected collections",
     "suggestions": "Collection suggestions",
     "remove": "Remove from {{path}}",
@@ -938,10 +939,10 @@
     "errorTitle": "Something went wrong"
   },
   "shares": {
-    "share": "Share",
     "tabsLabel": "Share how",
     "tabPeople": "With people",
     "tabLink": "Public link",
+    "share": "Share",
     "shareCollectionLabel": "Share: {{name}}",
     "shareTabLabel": "Share: {{name}}",
     "dialogTitle": "Share “{{name}}”",
@@ -1196,7 +1197,8 @@
     "openWayback": "Copy at archive.org",
     "openWaybackLabel": "Copy at archive.org: “{{title}}”",
     "waybackSave": "Also send new bookmarks to the Wayback Machine",
-    "waybackSaveHint": "The Internet Archive (archive.org) then keeps a public copy of the page – for everyone. Addresses in your home network or intranet and domains on your exclusion list are never sent."
+    "waybackSaveHint": "The Internet Archive (archive.org) then keeps a public copy of the page – for everyone. Addresses in your home network or intranet and domains on your exclusion list are never sent.",
+    "waybackSaveExcluded": "Edit the domains that are never archived"
   },
   "archive": {
     "title": "Archive",
