@@ -6,6 +6,7 @@ import { api, unwrap } from '../../api/client.js';
 import { bookmarkKeys, previewLink } from '../../api/bookmarks.js';
 import { dashboardApi, dashboardKeys } from '../../api/dashboard.js';
 import { focusField } from '../../lib/form.js';
+import { rankByName } from '../../lib/name-rank.js';
 import { hostname, toHttpUrl } from '../../lib/url.js';
 import { useDebounced } from '../../lib/use-debounced.js';
 import { Button } from '../Button.js';
@@ -21,6 +22,8 @@ interface AddLinkFormProps {
 }
 
 const SUGGESTIONS = 6;
+/** Found before ranking by name, so a good name further down still makes it into the list. */
+const SEARCH_POOL = 25;
 
 /**
  * Adds a link to a cockpit group: paste an address (an already saved bookmark with it is
@@ -39,12 +42,19 @@ export function AddLinkForm({ groupId, onSaved, onCancel }: AddLinkFormProps) {
   const words = target === null ? debounced.trim() : '';
   const saved = useQuery({
     queryKey: ['add-link-search', words],
+    // Names and addresses only (no page text), more than shown, then by how well the name fits.
     queryFn: async ({ signal }): Promise<Bookmark[]> =>
-      (
-        await unwrap(
-          api.GET('/bookmarks', { params: { query: { q: words, limit: SUGGESTIONS } }, signal }),
-        )
-      ).items,
+      rankByName(
+        (
+          await unwrap(
+            api.GET('/bookmarks', {
+              params: { query: { q: words, mode: 'text', limit: SEARCH_POOL } },
+              signal,
+            }),
+          )
+        ).items,
+        words,
+      ).slice(0, SUGGESTIONS),
     enabled: words.length >= 2,
     placeholderData: (previous) => previous,
   });
