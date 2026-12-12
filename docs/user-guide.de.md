@@ -336,7 +336,8 @@ Seiten, die diese Wörter nie benutzen), und **Ähnliche** an jedem Lesezeichen 
 oder einen Cockpit-Tab öffnen, ein Lesezeichen finden und öffnen, Farbschema oder Sprache
 wechseln, Aktionen ausführen. Beginnt der Name eines Lesezeichens mit dem, was du tippst, steht
 es oben: <kbd>Enter</kbd> öffnet es sofort (**Bibliothek nach … durchsuchen** ist der nächste
-Eintrag).
+Eintrag). Auch ein Tippfehler findet es: Passt nichts, versucht es die Palette mit dem vorderen
+Teil deiner Wörter und zeigt die Funde unter **Meintest du …?**.
 
 ### Aus dem Browser
 

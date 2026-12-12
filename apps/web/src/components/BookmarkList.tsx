@@ -58,6 +58,7 @@ import { BookmarkForm } from './BookmarkForm.js';
 import { BulkBar } from './BulkBar.js';
 import { Button } from './Button.js';
 import { draggedIds, writeBookmarkDrag } from '../lib/bookmark-drag.js';
+import { looserQuery } from '../lib/looser-query.js';
 import { Dialog } from './Dialog.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { useToast } from './Toast.js';
@@ -1660,19 +1661,6 @@ export function BookmarkList({
       </Selecting.Provider>
     </ShownCollection.Provider>
   );
-}
-
-/** The front part of each longer word: "wikipeda" → "wikip" (finds "Wikipedia" by prefix). */
-export function looserQuery(q: string): string {
-  return q
-    .trim()
-    .split(/\s+/)
-    .map((word) =>
-      /^[\p{L}\p{N}]+$/u.test(word) && word.length > 4
-        ? word.slice(0, Math.max(4, Math.ceil(word.length * 0.6)))
-        : word,
-    )
-    .join(' ');
 }
 
 /**

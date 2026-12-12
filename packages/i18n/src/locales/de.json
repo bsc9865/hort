@@ -1003,7 +1003,8 @@
       "actions": "Aktionen",
       "collections": "Sammlungen",
       "tabs": "Cockpit-Tabs",
-      "bookmarks": "Lesezeichen"
+      "bookmarks": "Lesezeichen",
+      "didYouMean": "Meintest du …?"
     },
     "goCockpit": "Zum Cockpit",
     "goLibrary": "Zur Bibliothek",

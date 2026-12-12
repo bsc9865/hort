@@ -1003,7 +1003,8 @@
       "actions": "Actions",
       "collections": "Collections",
       "tabs": "Cockpit tabs",
-      "bookmarks": "Bookmarks"
+      "bookmarks": "Bookmarks",
+      "didYouMean": "Did you mean …?"
     },
     "goCockpit": "Go to cockpit",
     "goLibrary": "Go to library",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { looserQuery } from './BookmarkList.js';
+import { looserQuery } from './looser-query.js';
 
 describe('looserQuery (did you mean)', () => {
   it('keeps the front part of longer words', () => {

@@ -8,6 +8,7 @@ import { api, unwrap } from '../api/client.js';
 import { collectionsQuery } from '../api/collections.js';
 import { dashboardQuery } from '../api/dashboard.js';
 import { fuzzyScore } from '../lib/fuzzy.js';
+import { looserQuery } from '../lib/looser-query.js';
 import { THEMES, setTheme } from '../lib/theme.js';
 import { useDebounced } from '../lib/use-debounced.js';
 import { recordOpen } from '../lib/opens.js';
@@ -17,7 +18,7 @@ import { useChooseLocale } from '../lib/use-choose-locale.js';
 import { useDesktopInfo } from '../lib/use-desktop-info.js';
 import { useSwitchServer } from './ServerSwitcher.js';
 
-type GroupKey = 'actions' | 'collections' | 'tabs' | 'bookmarks';
+type GroupKey = 'actions' | 'collections' | 'tabs' | 'bookmarks' | 'didYouMean';
 
 interface Command {
   id: string;
@@ -68,12 +69,20 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
   const search = useDebounced(query.trim(), 200);
   const bookmarks = useQuery({
     queryKey: ['palette-bookmarks', search],
-    queryFn: async ({ signal }): Promise<Bookmark[]> =>
-      (
-        await unwrap(
-          api.GET('/bookmarks', { params: { query: { q: search, limit: PER_GROUP } }, signal }),
-        )
-      ).items,
+    // Nothing found: a forgiving second try with the front parts of the words, like the search
+    // page's "Did you mean …?" (typos usually sit further back: "chefkoh" → "chefk").
+    queryFn: async ({ signal }): Promise<{ items: Bookmark[]; loose: boolean }> => {
+      const find = async (q: string) =>
+        (
+          await unwrap(
+            api.GET('/bookmarks', { params: { query: { q, limit: PER_GROUP } }, signal }),
+          )
+        ).items;
+      const items = await find(search);
+      const loose = looserQuery(search);
+      if (items.length > 0 || loose === search) return { items, loose: false };
+      return { items: await find(loose), loose: true };
+    },
     enabled: search.length >= 2,
     placeholderData: (previous) => previous,
     staleTime: 30 * 1000,
@@ -248,7 +257,7 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
 
   const trimmed = query.trim();
   const bookmarkHits: Command[] = (
-    search.length >= 2 && search === trimmed ? (bookmarks.data ?? []) : []
+    search.length >= 2 && search === trimmed ? (bookmarks.data?.items ?? []) : []
   ).map((bookmark) => ({
     id: `bookmark-${bookmark.id}`,
     label: bookmark.title || hostname(bookmark.url),
@@ -258,8 +267,9 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
       recordOpen(bookmark.id);
     }),
   }));
+  const loose = bookmarks.data?.loose === true && bookmarkHits.length > 0;
   const bookmarkGroup: [GroupKey, Command[]] = [
-    'bookmarks',
+    loose ? 'didYouMean' : 'bookmarks',
     trimmed
       ? [
           // Found bookmarks first, so Enter opens the best one; searching the library is next.

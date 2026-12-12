@@ -63,6 +63,13 @@ test('command palette runs actions, jumps to collections and finds bookmarks', a
   await input.press('Enter');
   await expect(page).toHaveURL(/q=paletteworthy/);
 
+  // A typo still finds it, offered as "Did you mean …?" (review 3, N-K11).
+  await page.keyboard.press('Control+k');
+  await input.fill('paletteworty');
+  const didYouMean = dialog.getByRole('group', { name: 'Did you mean …?' });
+  await expect(didYouMean.getByRole('option', { name: /Paletteworthy Article/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+
   // Escape closes; Ctrl+K toggles.
   await page.keyboard.press('Control+k');
   await expect(dialog).toBeVisible();

@@ -321,7 +321,8 @@ and **Similar** on any bookmark finds related ones.
 <kbd>Ctrl</kbd>+<kbd>K</kbd> opens a box for everything: go to any page, open a collection or
 cockpit tab, find a bookmark and open it, change theme or language, run actions. When a
 bookmark's name starts with what you type, it comes first: <kbd>Enter</kbd> opens it right away
-(**Search library for …** is the next entry).
+(**Search library for …** is the next entry). A typo still finds it: when nothing matches, the
+palette tries the front parts of your words and lists what it finds under **Did you mean …?**.
 
 ### From the browser
 

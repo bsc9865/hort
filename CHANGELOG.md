@@ -6,6 +6,12 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Changed
+
+- The **command palette** (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd>) forgives typos: when no
+  bookmark matches, it lists what the front parts of your words find under **Did you mean …?**,
+  like the search page.
+
 ## [1.12.0] – 2026-12-12
 
 ### Added
