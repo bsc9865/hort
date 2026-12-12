@@ -19,10 +19,7 @@ import {
 import { validateRequired } from '../lib/validation.js';
 import { Button } from './Button.js';
 import { ConfirmDelete } from './cockpit/ConfirmDelete.js';
-import { DeleteCollection } from './DeleteCollection.js';
 import { IconPicker } from './IconPicker.js';
-import { MergeCollection } from './MergeCollection.js';
-import { CollectionMembers } from './CollectionMembers.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { TextField } from './TextField.js';
 import { useToast } from './Toast.js';
@@ -197,20 +194,8 @@ export function CollectionForm({
         </select>
       </div>
       <IconPicker value={icon} onChange={setIcon} />
-      {collection && !smart ? (
-        <CollectionMembers collectionId={collection.id} name={collection.name} />
-      ) : null}
-      {collection && !smart ? (
-        <MergeCollection collection={collection} all={all} onMerged={onSaved} />
-      ) : null}
-      {collection && !smart ? (
-        <DeleteCollection
-          collection={collection}
-          onDeleted={() => {
-            onDeleted?.();
-          }}
-        />
-      ) : null}
+      {/* Sharing, merging and deleting live in the collection's "Share" and "…" (review 3,
+          N-M4): this dialog keeps what the collection is called and how it looks. */}
       {collection && smart ? (
         <ConfirmDelete
           question={t('smartLists.deleteQuestion', { name: collection.name })}

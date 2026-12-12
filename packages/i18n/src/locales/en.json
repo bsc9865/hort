@@ -652,6 +652,8 @@
   },
   "collections": {
     "label": "Collections",
+    "mergeAction": "Merge with another collection…",
+    "mergeTitle": "Merge “{{name}}”",
     "selected": "Selected collections",
     "suggestions": "Collection suggestions",
     "remove": "Remove from {{path}}",
@@ -937,6 +939,9 @@
   },
   "shares": {
     "share": "Share",
+    "tabsLabel": "Share how",
+    "tabPeople": "With people",
+    "tabLink": "Public link",
     "shareCollectionLabel": "Share: {{name}}",
     "shareTabLabel": "Share: {{name}}",
     "dialogTitle": "Share “{{name}}”",

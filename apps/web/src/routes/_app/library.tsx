@@ -26,7 +26,8 @@ import { downloadCollectionEpub } from '../../lib/download-epub.js';
 import { Menu, MENU_ITEM } from '../../components/Menu.js';
 import { SearchAlso } from '../../components/SearchAlso.js';
 import { SearchHelp } from '../../components/SearchHelp.js';
-import { ShareManager } from '../../components/ShareManager.js';
+import { CollectionShareTabs } from '../../components/CollectionShareTabs.js';
+import { MergeCollection } from '../../components/MergeCollection.js';
 import { TrashHeader } from '../../components/TrashHeader.js';
 
 const TOOLS = [
@@ -86,6 +87,7 @@ function LibraryPage() {
   const [sharing, setSharing] = useState(false);
   const [feedOpen, setFeedOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [merging, setMerging] = useState(false);
   const [treeCommand, setTreeCommand] = useState<{ kind: 'expand' | 'collapse'; at: number }>();
   const queryClient = useQueryClient();
   const toast = useToast();
@@ -347,6 +349,17 @@ function LibraryPage() {
                         <button
                           type="button"
                           role="menuitem"
+                          className={MENU_ITEM}
+                          onClick={() => {
+                            close();
+                            setMerging(true);
+                          }}
+                        >
+                          {t('collections.mergeAction')}
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
                           className={`${MENU_ITEM} text-danger`}
                           onClick={() => {
                             close();
@@ -535,7 +548,7 @@ function LibraryPage() {
       >
         {current ? (
           <>
-            <ShareManager kind="collection" targetId={current.id} targetName={current.path} />
+            <CollectionShareTabs collectionId={current.id} path={current.path} />
             <div className="flex justify-end">
               <Button variant="secondary" onClick={closeShare}>
                 {t('shares.close')}
@@ -645,6 +658,42 @@ function LibraryPage() {
             onCancel={close}
             onSaved={(saved) => {
               close();
+      <Dialog
+        open={merging && current !== undefined}
+        onClose={() => {
+          setMerging(false);
+        }}
+        title={t('collections.mergeTitle', { name: current?.path ?? '' })}
+      >
+        {current ? (
+          <>
+            <MergeCollection
+              collection={current}
+              all={collections.data ?? []}
+              onMerged={(target) => {
+                setMerging(false);
+                void navigate({
+                  to: '/library',
+                  search: viewParam
+                    ? { view: viewParam, collection: target.id }
+                    : { collection: target.id },
+                });
+              }}
+            />
+            <div className="flex justify-end">
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setMerging(false);
+                }}
+              >
+                {t('collections.cancel')}
+              </Button>
+            </div>
+          </>
+        ) : null}
+      </Dialog>
+
               void navigate({
                 to: '/library',
                 search:

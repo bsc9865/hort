@@ -39,10 +39,14 @@ test('share a collection with an editor who adds a bookmark, then leaves', async
     data: { email: 'member@example.org', password: 'member password 1', invite },
   });
 
-  // The owner shares the collection in its edit dialog.
+  // The owner shares the collection under "Share" → "With people" (review 3, N-M4).
   await page.goto(`/library?collection=${collection.id}`);
-  await page.getByRole('button', { name: 'Edit collection' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Edit collection' });
+  await page.getByRole('button', { name: 'Share: Team Share' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Share “Team Share”' });
+  await expect(dialog.getByRole('tab', { name: 'With people' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
   const sharing = dialog.getByRole('group', { name: 'Share with people' });
   await expect(sharing).toContainText('Not shared with anyone.');
   await sharing.getByLabel('Email of an account on this instance').fill('member@example.org');

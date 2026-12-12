@@ -90,10 +90,10 @@ test('create nested collections, assign a bookmark, browse, rename and delete', 
   await expect(page.getByRole('heading', { name: 'Aerials', level: 1 })).toBeVisible();
   await expect(tree(page).getByRole('link', { name: /^Aerials/ })).toContainText('📻');
 
-  // Delete: the bookmark stays in the library.
-  await page.getByRole('button', { name: 'Edit collection' }).click();
-  dialog = page.getByRole('dialog', { name: 'Edit collection' });
-  await dialog.getByRole('button', { name: 'Delete collection' }).click();
+  // Delete (in the collection's "…" menu): the bookmark stays in the library.
+  await page.getByRole('button', { name: 'Collection actions: Aerials' }).click();
+  await page.getByRole('menuitem', { name: 'Delete collection' }).click();
+  dialog = page.getByRole('dialog', { name: 'Delete collection' });
   await expect(dialog.getByRole('alert')).toContainText(
     'Delete “Aerials” and its sub-collections?',
   );
@@ -172,8 +172,10 @@ test('merge a collection into another and sort the tree by name', async ({ page 
   });
 
   await page.goto(`/library?collection=${zulu}`);
-  await page.getByRole('button', { name: 'Edit collection' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Edit collection' });
+  // Merging lives in the collection's "…" menu (review 3, N-M4).
+  await page.getByRole('button', { name: 'Collection actions: Zulu Imports' }).click();
+  await page.getByRole('menuitem', { name: 'Merge with another collection…' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Merge “Zulu Imports”' });
   await dialog.getByLabel('Merge with another collection').selectOption({ label: 'Mike Links' });
   await dialog.getByRole('button', { name: 'Merge…' }).click();
   await expect(dialog.getByRole('alert')).toContainText('Merge “Zulu Imports” into “Mike Links”?');

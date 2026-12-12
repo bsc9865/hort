@@ -34,6 +34,7 @@ test('share a collection publicly, then revoke the link', async ({ page, browser
   await page.goto(`/library?collection=${id}`);
   await page.getByRole('button', { name: 'Share: Shared Radio' }).click();
   const dialog = page.getByRole('dialog', { name: 'Share “Shared Radio”' });
+  await dialog.getByRole('tab', { name: 'Public link' }).click();
   await expect(dialog.getByText('Not shared yet.')).toBeVisible();
   await expectNoA11yViolations(page);
   await dialog.getByRole('button', { name: 'Create link' }).click();
@@ -119,6 +120,7 @@ test('administrators can turn public links off and on again', async ({ page, bro
     await page.goto(`/library?collection=${id}`);
     await page.getByRole('button', { name: 'Share: Switch Test' }).click();
     const dialog = page.getByRole('dialog', { name: 'Share “Switch Test”' });
+    await dialog.getByRole('tab', { name: 'Public link' }).click();
     await expect(dialog.getByRole('status')).toContainText('turned public links off');
     await expect(dialog.getByRole('button', { name: 'Create link' })).toBeHidden();
 

@@ -216,7 +216,7 @@ of them. Create them in the sidebar, give them a **Symbol** (one of the suggeste
 and a color, and drag bookmarks onto them. **Smart lists** are collections defined by a search (e.g. `tag:recipe is:unread`) and
 fill themselves.
 
-**Edit collection → Merge with another collection** moves all its bookmarks and sub-collections
+**…** (next to **Share**) **→ Merge with another collection…** moves all its bookmarks and sub-collections
 into the chosen one and then deletes it – handy after an import with similar folders. The **…**
 menu next to **New collection** has **Expand all**, **Collapse all** and **Sort by name** (every
 level, alphabetically).
@@ -235,7 +235,7 @@ selecting (**Select**), dragging one of the selected bookmarks takes all of them
 a closed collection opens it. **Undo** in the message puts them back. Without a mouse: **Select**,
 then **Collection…**.
 
-**Delete collection** (above the list when a collection is selected) deletes it with all its
+**Delete collection** (in the **…** above the list when a collection is selected) deletes it with all its
 sub-collections. You choose what happens to the bookmarks: **Keep the bookmarks** (they stay in
 the library) or **Delete the bookmarks too** (they go to the trash, where you can restore
 them).
@@ -409,8 +409,8 @@ applies it to existing bookmarks – with undo. Examples: [rules guide](rules.md
 ## 9. Sharing
 
 - **Public link** for a collection or a cockpit tab: read-only, optionally with a password and
-  an expiry date. Manage all links under **Settings → Sharing → Shared links**.
-- **Share with people** (in a collection's edit dialog) for other accounts on the same server:
+  an expiry date. For a collection it is the second tab of **Share**. Manage all links under **Settings → Sharing → Shared links**.
+- **Share with people** (a collection's **Share → With people**) for other accounts on the same server:
   viewers read; editors also add, change and remove; admins also manage the people. Shared
   collections appear under **Shared with me**.
 - **RSS feed** for a collection or smart list, to follow it in any feed reader.

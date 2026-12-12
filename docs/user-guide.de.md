@@ -227,7 +227,7 @@ Lesezeichen in mehreren davon liegen. Leg sie in der Seitenleiste an, gib ihnen 
 Emojis oder ein beliebiges anderes) und eine Farbe und zieh Lesezeichen hinein. **Intelligente Listen** sind Sammlungen, die durch eine Suche
 festgelegt sind (z. B. `tag:rezept is:unread`) und sich selbst füllen.
 
-**Sammlung bearbeiten → Mit einer anderen Sammlung zusammenführen** verschiebt alle Lesezeichen
+**…** (neben **Teilen**) **→ Mit anderer Sammlung zusammenführen …** verschiebt alle Lesezeichen
 und Unter-Sammlungen in die gewählte und löscht sie danach – praktisch nach einem Import mit
 ähnlichen Ordnern. Das **…**-Menü neben **Neue Sammlung** hat **Alle aufklappen**, **Alle zuklappen**
 und **Nach Namen sortieren** (jede Ebene alphabetisch).
@@ -247,7 +247,7 @@ Sammlungen. Während du auswählst (**Auswählen**), nimmt das Ziehen eines ausg
 alle ausgewählten mit. Verweilst du auf einer zugeklappten Sammlung, klappt sie auf. **Rückgängig**
 in der Meldung legt sie zurück. Ohne Maus: **Auswählen**, dann **Sammlung…**.
 
-**Sammlung löschen** (über der Liste, wenn eine Sammlung gewählt ist) löscht sie mit allen
+**Sammlung löschen** (im **…** über der Liste, wenn eine Sammlung gewählt ist) löscht sie mit allen
 Unter-Sammlungen. Du wählst, was mit den Lesezeichen passiert: **Lesezeichen behalten** (sie
 bleiben in der Bibliothek) oder **Lesezeichen auch löschen** (sie kommen in den Papierkorb und
 lassen sich von dort wiederherstellen).
@@ -428,8 +428,8 @@ Die **Vorschau** zeigt vor dem Speichern, welche Lesezeichen eine Regel treffen 
 ## 9. Teilen
 
 - **Öffentlicher Link** für eine Sammlung oder einen Cockpit-Tab: nur lesend, wahlweise mit
-  Passwort und Ablaufdatum. Alle Links verwaltest du unter **Einstellungen → Teilen → Geteilte Links**.
-- **Mit Personen teilen** (im Bearbeiten-Dialog einer Sammlung) für andere Konten auf demselben
+  Passwort und Ablaufdatum. Bei einer Sammlung ist er der zweite Reiter von **Teilen**. Alle Links verwaltest du unter **Einstellungen → Teilen → Geteilte Links**.
+- **Mit Personen teilen** (bei einer Sammlung **Teilen → Mit Personen**) für andere Konten auf demselben
   Server: Betrachter lesen; Bearbeiter fügen außerdem hinzu, ändern und entfernen; Admins
   verwalten zusätzlich die Personen. Geteilte Sammlungen erscheinen unter **Geteilt mit mir**.
 - **RSS-Feed** für eine Sammlung oder intelligente Liste, um ihr in jedem Feedreader zu folgen.
