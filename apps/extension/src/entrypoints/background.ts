@@ -1,4 +1,5 @@
 import { DEFAULT_LOCALE, resolveLocale, resources } from '@hort/i18n';
+import { EXTENSION_DONE_PATH } from '@hort/shared';
 import i18next from 'i18next';
 import { browser } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
@@ -12,7 +13,15 @@ import {
 import { runSync } from '../lib/bookmark-sync.js';
 import { highlightMessageSchema, type HighlightReply } from '../lib/page-highlight.js';
 import { browserBookmarks } from '../lib/browser-deps.js';
-import { loadConnection, loadSyncConfig, saveSyncConfig } from '../lib/settings.js';
+import { exchangeCode, PairingError, pairingCode } from '../lib/pairing.js';
+import {
+  loadConnection,
+  loadPairing,
+  loadSyncConfig,
+  saveConnection,
+  savePairing,
+  saveSyncConfig,
+} from '../lib/settings.js';
 import { IS_SAFARI } from '../lib/target.js';
 
 /**
@@ -150,6 +159,35 @@ export default defineBackground(() => {
       } catch (error) {
         return { ok: false, error: error instanceof Error ? error.message : String(error) };
       }
+    })();
+  });
+
+  // "Connect with Hort" (ADR 0102): the confirmation ends on the server's "connected" page;
+  // its address carries the one-time code. Only addresses of the server's host are visible.
+  const redeeming = new Set<string>();
+  browser.tabs.onUpdated.addListener((tabId, changeInfo) => {
+    const url = changeInfo.url;
+    if (!url?.includes(EXTENSION_DONE_PATH)) return;
+    void (async () => {
+      const pairing = await loadPairing();
+      const code = pairingCode(url, pairing);
+      if (!pairing || !code || redeeming.has(code)) return;
+      redeeming.add(code);
+      try {
+        await saveConnection(await exchangeCode(pairing, code));
+        await savePairing(null);
+      } catch (error) {
+        // Shown on the options page, which offers to start again.
+        await savePairing({
+          ...pairing,
+          error: error instanceof PairingError ? error.code : 'INTERNAL',
+        });
+        return;
+      }
+      // The page says it can be closed, should the browser refuse.
+      browser.tabs.remove(tabId).catch((error: unknown) => {
+        console.warn('Could not close the Hort tab', error);
+      });
     })();
   });
 

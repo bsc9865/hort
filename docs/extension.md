@@ -59,11 +59,17 @@ web developers_, then _Developer → Allow unsigned extensions_.
 
 ### Connect
 
-1. In Hort: **Settings → API tokens**, create a token with access _Read and write_, copy it.
-2. Open the extension's settings (right-click the toolbar icon → _Options_), enter your Hort
-   address (e.g. `https://hort.example.org`) and the token, then **Save and test**. The browser
-   asks once for permission to talk to that host (on any port, since Safari does not accept
-   ports in permissions) — nothing else.
+1. Open the extension's settings (right-click the toolbar icon → _Options_), enter your Hort
+   address (e.g. `https://hort.example.org`) and click **Connect with Hort**. The browser asks
+   once for permission to talk to that host (on any port, since Safari does not accept ports in
+   permissions) — nothing else.
+2. Hort opens in a new tab and asks whether to connect the browser extension (sign in first if
+   needed). Click **Connect**: the tab closes and the extension has its own API token, named
+   _Browser extension (Chrome)_ or similar, which you can revoke under **Settings → API tokens**
+   (ADR 0102).
+
+Alternatively create a token with access _Read and write_ under **Settings → API tokens**, paste it
+under **Or connect with an API token** and click **Save and test**.
 
 ### Use
 

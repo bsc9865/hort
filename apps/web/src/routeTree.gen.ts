@@ -13,6 +13,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as ApiDocsRouteImport } from './routes/api-docs'
 import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as ConnectAppRouteImport } from './routes/connect-app'
+import { Route as ExtensionConnectedRouteImport } from './routes/extension-connected'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as OfflineRouteImport } from './routes/offline'
@@ -54,6 +55,11 @@ const ConnectRoute = ConnectRouteImport.update({
 const ConnectAppRoute = ConnectAppRouteImport.update({
   id: '/connect-app',
   path: '/connect-app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExtensionConnectedRoute = ExtensionConnectedRouteImport.update({
+  id: '/extension-connected',
+  path: '/extension-connected',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
@@ -177,6 +183,7 @@ export interface FileRoutesByFullPath {
   '/api-docs': typeof ApiDocsRoute
   '/connect': typeof ConnectRoute
   '/connect-app': typeof ConnectAppRoute
+  '/extension-connected': typeof ExtensionConnectedRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/offline': typeof OfflineRoute
@@ -204,6 +211,7 @@ export interface FileRoutesByTo {
   '/api-docs': typeof ApiDocsRoute
   '/connect': typeof ConnectRoute
   '/connect-app': typeof ConnectAppRoute
+  '/extension-connected': typeof ExtensionConnectedRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/offline': typeof OfflineRoute
@@ -234,6 +242,7 @@ export interface FileRoutesById {
   '/api-docs': typeof ApiDocsRoute
   '/connect': typeof ConnectRoute
   '/connect-app': typeof ConnectAppRoute
+  '/extension-connected': typeof ExtensionConnectedRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/offline': typeof OfflineRoute
@@ -265,6 +274,7 @@ export interface FileRouteTypes {
     | '/api-docs'
     | '/connect'
     | '/connect-app'
+    | '/extension-connected'
     | '/forgot-password'
     | '/login'
     | '/offline'
@@ -292,6 +302,7 @@ export interface FileRouteTypes {
     | '/api-docs'
     | '/connect'
     | '/connect-app'
+    | '/extension-connected'
     | '/forgot-password'
     | '/login'
     | '/offline'
@@ -321,6 +332,7 @@ export interface FileRouteTypes {
     | '/api-docs'
     | '/connect'
     | '/connect-app'
+    | '/extension-connected'
     | '/forgot-password'
     | '/login'
     | '/offline'
@@ -351,6 +363,7 @@ export interface RootRouteChildren {
   ApiDocsRoute: typeof ApiDocsRoute
   ConnectRoute: typeof ConnectRoute
   ConnectAppRoute: typeof ConnectAppRoute
+  ExtensionConnectedRoute: typeof ExtensionConnectedRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   OfflineRoute: typeof OfflineRoute
@@ -390,6 +403,13 @@ declare module '@tanstack/react-router' {
       path: '/connect-app'
       fullPath: '/connect-app'
       preLoaderRoute: typeof ConnectAppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/extension-connected': {
+      id: '/extension-connected'
+      path: '/extension-connected'
+      fullPath: '/extension-connected'
+      preLoaderRoute: typeof ExtensionConnectedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forgot-password': {
@@ -597,6 +617,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiDocsRoute: ApiDocsRoute,
   ConnectRoute: ConnectRoute,
   ConnectAppRoute: ConnectAppRoute,
+  ExtensionConnectedRoute: ExtensionConnectedRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   OfflineRoute: OfflineRoute,

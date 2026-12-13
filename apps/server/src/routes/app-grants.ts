@@ -1,13 +1,17 @@
 import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
 import { eq, users } from '@hort/db';
 import {
+  createApiTokenResponseSchema,
+  EXTENSION_CALLBACK,
+  TOKEN_NAME_MAX_LENGTH,
   appGrantExchangeSchema,
   appGrantRequestSchema,
   appGrantResponseSchema,
   authResponseSchema,
 } from '@hort/shared';
 import type { AppEnv } from '../app.js';
-import { AppGrants, appRedirect, loopbackRedirect } from '../auth/app-grants.js';
+import { createApiToken, toApiToken } from '../auth/api-tokens.js';
+import { AppGrants, appRedirect, extensionRedirect, loopbackRedirect } from '../auth/app-grants.js';
 import { writeSessionCookie } from '../auth/cookies.js';
 import { enforceLimit, RateLimiter } from '../auth/rate-limit.js';
 import { clientIp } from '../auth/request-info.js';
@@ -49,6 +53,21 @@ const exchangeRoute = createRoute({
   },
 });
 
+const tokenRoute = createRoute({
+  method: 'post',
+  path: '/auth/app-grants/token',
+  tags: ['Auth'],
+  summary: 'Exchange a browser-extension code for an API token',
+  description:
+    'For grants requested with `callback: "extension"` (ADR 0102): the extension sends the one-time code and its PKCE verifier and receives a new API token (scope `write`), named after the grant and revocable under Settings → API tokens.',
+  request: jsonBody(appGrantExchangeSchema),
+  responses: {
+    201: json(createApiTokenResponseSchema, 'The new token, including its value.'),
+    400: jsonError('Unknown, used or expired code, or wrong verifier (APP_GRANT_INVALID).'),
+    429: jsonError('Too many attempts (RATE_LIMITED).'),
+  },
+});
+
 export function appGrantRoutes() {
   const router = new OpenAPIHono<AppEnv>();
   const grants = new AppGrants();
@@ -58,9 +77,17 @@ export function appGrantRoutes() {
     const user = requireUser(c);
     if (!c.var.session) throw new AppError('FORBIDDEN', 'Needs a browser session');
     const body = c.req.valid('json');
-    const code = grants.issue(user.id, body.challenge);
-    const target =
-      body.port === undefined
+    const forExtension = body.callback === EXTENSION_CALLBACK;
+    const code = grants.issue(
+      user.id,
+      body.challenge,
+      Date.now(),
+      forExtension ? 'token' : 'session',
+      body.name,
+    );
+    const target = forExtension
+      ? extensionRedirect(code, body.state)
+      : body.port === undefined
         ? appRedirect(code, body.state)
         : loopbackRedirect(body.port, code, body.state);
     return c.json({ redirect: target }, 200);
@@ -76,6 +103,22 @@ export function appGrantRoutes() {
     const session = createSession(db, user.id, c.req.header('user-agent'));
     writeSessionCookie(c, session.token, session.expiresAt);
     return c.json({ user: toApiUser(user) }, 200);
+  });
+
+  router.openapi(tokenRoute, (c) => {
+    enforceLimit(c, limiter, clientIp(c));
+    const { db } = c.var.deps;
+    const { code, verifier } = c.req.valid('json');
+    const grant = grants.redeemFor('token', code, verifier);
+    const user = grant
+      ? db.select({ id: users.id }).from(users).where(eq(users.id, grant.userId)).get()
+      : undefined;
+    if (!grant || !user) throw new AppError('APP_GRANT_INVALID');
+    const { row, token } = createApiToken(db, user.id, {
+      name: grant.name.slice(0, TOKEN_NAME_MAX_LENGTH),
+      scope: 'write',
+    });
+    return c.json({ ...toApiToken(row), token }, 201);
   });
 
   return router;

@@ -3,6 +3,7 @@ import { realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium, type BrowserContext } from '@playwright/test';
 import {
+  ADMIN,
   FIXTURE_ORIGIN,
   ensureAdmin,
   expect,
@@ -350,4 +351,45 @@ test('extension quick find and address-bar keyword find saved bookmarks', async 
   await closed;
   await expect(target).toHaveURL(`${FIXTURE_ORIGIN}/article?quickfind=1`);
   await target.close();
+});
+
+test('extension connects with one click through Hort (ADR 0102)', async ({ request, baseURL }) => {
+  await ensureAdmin(request);
+  const server = baseURL ?? '';
+  // Sign in inside the extension's browser, where the confirmation page opens.
+  const hort = await context.newPage();
+  await hort.goto(`${server}/login`);
+  await hort.getByLabel('Email').fill(ADMIN.email);
+  await hort.getByLabel('Password').fill(ADMIN.password);
+  await hort.getByRole('button', { name: 'Sign in' }).click();
+  await expect(hort.getByRole('heading', { name: 'Cockpit', exact: true })).toBeVisible();
+
+  const options = await context.newPage();
+  await options.goto(`chrome-extension://${extensionId}/options.html`);
+  await options.getByLabel('Address of your Hort').fill(server);
+  await expectNoA11yViolations(options);
+  const opened = context.waitForEvent('page');
+  await options.getByRole('button', { name: 'Connect with Hort' }).click();
+  await expect(options.getByText(/Confirm the connection in the Hort tab/)).toBeVisible();
+
+  const confirm = await opened;
+  await expect(
+    confirm.getByRole('heading', { name: 'Connect the browser extension' }),
+  ).toBeVisible();
+  await expect(confirm.getByText(/“Browser extension \(Chrome\)” wants to sign in/)).toBeVisible();
+  await expectNoA11yViolations(confirm);
+  const closed = confirm.waitForEvent('close');
+  await confirm.getByRole('button', { name: 'Connect', exact: true }).click();
+  // The extension reads the code, gets its token and closes the tab.
+  await closed;
+  await expect(options.getByText('Connected as admin@example.org.')).toBeVisible();
+
+  const tokens = (await (await hort.request.get(`${server}/api/tokens`)).json()) as {
+    items: { name: string; scope: string }[];
+  };
+  expect(tokens.items).toContainEqual(
+    expect.objectContaining({ name: 'Browser extension (Chrome)', scope: 'write' }),
+  );
+  await options.close();
+  await hort.close();
 });

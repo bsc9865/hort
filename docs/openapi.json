@@ -546,7 +546,8 @@
           "callback": {
             "type": "string",
             "enum": [
-              "hort-app"
+              "hort-app",
+              "extension"
             ]
           },
           "challenge": {
@@ -641,6 +642,59 @@
         "required": [
           "code",
           "verifier"
+        ]
+      },
+      "CreateApiTokenResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "read",
+              "write"
+            ]
+          },
+          "prefix": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastUsedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "scope",
+          "prefix",
+          "createdAt",
+          "lastUsedAt",
+          "expiresAt",
+          "token"
         ]
       },
       "AuthStatus": {
@@ -7619,59 +7673,6 @@
           "expiresAt"
         ]
       },
-      "CreateApiTokenResponse": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "minLength": 1
-          },
-          "name": {
-            "type": "string"
-          },
-          "scope": {
-            "type": "string",
-            "enum": [
-              "read",
-              "write"
-            ]
-          },
-          "prefix": {
-            "type": "string"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "lastUsedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time"
-          },
-          "expiresAt": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time"
-          },
-          "token": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "scope",
-          "prefix",
-          "createdAt",
-          "lastUsedAt",
-          "expiresAt",
-          "token"
-        ]
-      },
       "CreateApiTokenRequest": {
         "type": "object",
         "properties": {
@@ -9066,6 +9067,57 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown, used or expired code, or wrong verifier (APP_GRANT_INVALID).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts (RATE_LIMITED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/app-grants/token": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Exchange a browser-extension code for an API token",
+        "description": "For grants requested with `callback: \"extension\"` (ADR 0102): the extension sends the one-time code and its PKCE verifier and receives a new API token (scope `write`), named after the grant and revocable under Settings → API tokens.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppGrantExchange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new token, including its value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateApiTokenResponse"
                 }
               }
             }

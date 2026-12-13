@@ -13,7 +13,7 @@ const user = {
   createdAt: '2026-01-01T00:00:00.000Z',
 };
 
-function setup(granted = true, status = 200) {
+function setup(granted = true, status = 200, overrides: Partial<OptionsDeps> = {}) {
   const { fetchImpl } = fakeFetch({
     'GET /auth/me': () =>
       status === 200
@@ -26,12 +26,68 @@ function setup(granted = true, status = 200) {
     requestPermission: vi.fn(() => Promise.resolve(granted)),
     createClient: (c) => new HortClient(c, fetchImpl),
     openUrl: vi.fn(),
+    startPairing: vi.fn(() => Promise.resolve()),
+    loadPairing: () => Promise.resolve(null),
+    watchPairing: () => () => undefined,
+    browserName: 'Chrome',
+    ...overrides,
   };
   render(<Options deps={deps} />);
   return deps;
 }
 
 describe('Options', () => {
+  it('connects with Hort: asks for access, starts the pairing and shows the outcome', async () => {
+    let notify: () => void = () => undefined;
+    let stored: { serverUrl: string; token: string } | null = null;
+    const deps = setup(true, 200, {
+      watchPairing: (onChange) => {
+        notify = onChange;
+        return () => undefined;
+      },
+      loadConnection: () => Promise.resolve(stored),
+    });
+    await userEvent.type(screen.getByLabelText('Address of your Hort'), 'hort.example.org');
+    await userEvent.click(screen.getByRole('button', { name: 'Connect with Hort' }));
+    expect(deps.requestPermission).toHaveBeenCalledWith('https://hort.example.org/*');
+    expect(deps.startPairing).toHaveBeenCalledWith(
+      'https://hort.example.org',
+      'Browser extension (Chrome)',
+    );
+    expect(await screen.findByText(/Confirm the connection in the Hort tab/)).toBeInTheDocument();
+
+    // The background worker stored the connection.
+    stored = { serverUrl: 'https://hort.example.org', token: 'hort_paired' };
+    notify();
+    expect(await screen.findByText('Connected as ada@example.org.')).toBeInTheDocument();
+    expect(screen.queryByText(/Confirm the connection/)).not.toBeInTheDocument();
+  });
+
+  it('shows why the pairing failed', async () => {
+    let notify: () => void = () => undefined;
+    const deps = setup(true, 200, {
+      watchPairing: (onChange) => {
+        notify = onChange;
+        return () => undefined;
+      },
+      loadPairing: () =>
+        Promise.resolve({
+          serverUrl: 'http://localhost:3000',
+          verifier: 'v'.repeat(43),
+          state: 's'.repeat(16),
+          createdAt: 0,
+          error: 'APP_GRANT_INVALID',
+        }),
+    });
+    await userEvent.type(
+      screen.getByLabelText('Address of your Hort'),
+      'http://localhost:3000{Enter}',
+    );
+    expect(deps.startPairing).toHaveBeenCalled();
+    notify();
+    expect(await screen.findByRole('alert')).toHaveTextContent(/expired or was used already/);
+  });
+
   it('asks for access to exactly the server, tests the token and stores the connection', async () => {
     const deps = setup();
     await userEvent.type(screen.getByLabelText('Address of your Hort'), 'hort.example.org/library');

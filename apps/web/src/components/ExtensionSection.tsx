@@ -32,18 +32,18 @@ export function ExtensionSection() {
           </a>
         </li>
         <li>
-          {t('extensionSection.stepToken')}{' '}
-          <Link to="/settings" search={{ section: 'security' }} hash="api-tokens" className={link}>
-            {t('extensionSection.token')}
-          </Link>
-        </li>
-        <li>
           {t('extensionSection.stepConnect')}{' '}
           <code className="rounded bg-surface-muted px-1.5 py-0.5 break-all">
             {window.location.origin}
           </code>
         </li>
       </ol>
+      <p className="text-sm text-muted">
+        {t('extensionSection.stepToken')}{' '}
+        <Link to="/settings" search={{ section: 'security' }} hash="api-tokens" className={link}>
+          {t('extensionSection.token')}
+        </Link>
+      </p>
       <p className="text-sm text-muted">
         {t('extensionSection.notInStores')}{' '}
         <a href={GUIDE} target="_blank" rel="noopener noreferrer" className={link}>

@@ -8,6 +8,14 @@ import { z } from 'zod';
  */
 export const APP_CALLBACK_SCHEME = 'hort-app';
 
+/**
+ * The browser extension (ADR 0102): the browser goes to a page on the server itself, where the
+ * extension reads the code from the address and exchanges it for an API token.
+ */
+export const EXTENSION_CALLBACK = 'extension';
+/** That page; the code and state follow in the fragment, so they never reach a server log. */
+export const EXTENSION_DONE_PATH = '/extension-connected';
+
 const base64url = z.string().regex(/^[A-Za-z0-9_-]+$/);
 
 export const appGrantRequestSchema = z
@@ -16,9 +24,10 @@ export const appGrantRequestSchema = z
     port: z.number().int().min(1024).max(65535).optional(),
     /**
      * `hort-app`: back to the iPhone app (its system sign-in window hands the code only to the
-     * app that opened it). Exactly one of `port` and `callback`.
+     * app that opened it). `extension`: to `EXTENSION_DONE_PATH` on this server, for the browser
+     * extension, which exchanges the code for an API token. Exactly one of `port` and `callback`.
      */
-    callback: z.literal(APP_CALLBACK_SCHEME).optional(),
+    callback: z.enum([APP_CALLBACK_SCHEME, EXTENSION_CALLBACK]).optional(),
     /** BASE64URL(SHA-256(verifier)). */
     challenge: base64url.length(43),
     /** Echoed back to the app unchanged. */

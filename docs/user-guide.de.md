@@ -461,8 +461,9 @@ Jede dieser Funktionen kannst du für dich unter **Einstellungen → KI → KI-F
 ## 11. Die Browser-Erweiterung
 
 Für Chrome, Edge, Firefox und Safari auf dem Mac (Installation: [Erweiterung](extension.md), englisch). Beim ersten
-Start gibst du deine Hort-Adresse und ein API-Token ein (**Einstellungen → Sicherheit & API → API-Tokens → Token
-erstellen**).
+Start trägst du in den Optionen der Erweiterung deine Hort-Adresse ein und klickst **Mit Hort verbinden**,
+dann im geöffneten Hort-Tab **Verbinden**; die Erweiterung bekommt einen eigenen API-Token. Ein selbst
+erstelltes API-Token (**Einstellungen → Sicherheit & API → API-Tokens → Token erstellen**) geht auch.
 **Einstellungen → Apps & Geräte → Browser-Erweiterung** zeigt diese Schritte mit deiner Adresse und den Links.
 Auf dem Mac **bringt die Hort-Desktop-App die Erweiterung für Safari** mit: App einmal öffnen, dann
 in Safari → Einstellungen → Erweiterungen **Hort** einschalten. Safari kennt kein Stichwort in der

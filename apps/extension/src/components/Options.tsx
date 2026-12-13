@@ -1,7 +1,8 @@
 import { API_TOKEN_PREFIX, type User } from '@hort/shared';
-import { useEffect, useId, useState, type SubmitEvent } from 'react';
+import { useEffect, useId, useRef, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { HortClient } from '../lib/client.js';
+import { HortError, type HortClient } from '../lib/client.js';
+import type { PendingPairing } from '../lib/pairing.js';
 import { normalizeServerUrl, originPattern, type Connection } from '../lib/settings.js';
 import { BrowserSync, type BookmarkSyncDeps } from './BrowserSync.js';
 import { ErrorMessage } from './ErrorMessage.js';
@@ -14,6 +15,16 @@ export interface OptionsDeps {
   requestPermission: (pattern: string) => Promise<boolean>;
   createClient: (connection: Connection) => HortClient;
   openUrl: (url: string) => void;
+  /**
+   * "Connect with Hort" (ADR 0102): remembers a new pairing and opens the server's confirmation
+   * page; the background worker finishes it.
+   */
+  startPairing: (serverUrl: string, name: string) => Promise<void>;
+  loadPairing: () => Promise<PendingPairing | null>;
+  /** Calls back when the stored connection or pairing changes; returns the unsubscribe. */
+  watchPairing: (onChange: () => void) => () => void;
+  /** Shown in the token's name, e.g. "Chrome". */
+  browserName: string;
   /** Browser bookmarks sync (ADR 0070); left out where the browser has no bookmarks API. */
   bookmarkSync?: BookmarkSyncDeps;
 }
@@ -29,6 +40,12 @@ export function Options({ deps }: { deps: OptionsDeps }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [connection, setConnection] = useState<Connection | null>(null);
+  /** Waiting for the confirmation in the Hort tab. */
+  const [waiting, setWaiting] = useState(false);
+  const waitingRef = useRef(false);
+  useEffect(() => {
+    waitingRef.current = waiting;
+  }, [waiting]);
 
   useEffect(() => {
     void deps.loadConnection().then((stored) => {
@@ -39,21 +56,40 @@ export function Options({ deps }: { deps: OptionsDeps }) {
     });
   }, [deps]);
 
-  async function onSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const origin = normalizeServerUrl(serverUrl);
-    const trimmedToken = token.trim();
-    const errors = {
-      ...(origin ? {} : { server: t('extension.serverUrlInvalid') }),
-      ...(trimmedToken.startsWith(API_TOKEN_PREFIX) ? {} : { token: t('extension.tokenInvalid') }),
-    };
-    setFieldErrors(errors);
-    setError(null);
-    setNotice(null);
-    setUser(null);
-    if (!origin || Object.keys(errors).length > 0) return;
+  // The background worker finishes "Connect with Hort"; show its outcome here.
+  useEffect(
+    () =>
+      deps.watchPairing(() => {
+        if (!waitingRef.current) return;
+        void (async () => {
+          const pairing = await deps.loadPairing();
+          if (pairing?.error !== undefined) {
+            setWaiting(false);
+            setError(new HortError(pairing.error as HortError['code'], 0));
+            return;
+          }
+          if (pairing) return;
+          const stored = await deps.loadConnection();
+          if (!stored) return;
+          setWaiting(false);
+          setConnection(stored);
+          setServerUrl(stored.serverUrl);
+          setToken(stored.token);
+          try {
+            setUser(await deps.createClient(stored).me());
+          } catch (caught) {
+            setError(caught);
+          }
+        })();
+      }),
+    [deps],
+  );
 
-    // Request first, synchronously in the gesture: browsers reject later permission prompts.
+  /**
+   * Asks for access to the server; must be called synchronously in the gesture, since browsers
+   * reject later permission prompts. Resolves to a message when access was not given.
+   */
+  function askPermission(origin: string): Promise<string | null> {
     // A browser that cannot handle the request throws instead of asking: say so, with its reason.
     let request: Promise<boolean>;
     try {
@@ -61,7 +97,7 @@ export function Options({ deps }: { deps: OptionsDeps }) {
     } catch (caught) {
       request = Promise.reject(caught instanceof Error ? caught : new Error(String(caught)));
     }
-    const granted = request
+    return request
       .then((ok) => (ok ? null : t('extension.permissionDenied', { origin })))
       .catch((caught: unknown) =>
         t('extension.permissionFailed', {
@@ -69,6 +105,57 @@ export function Options({ deps }: { deps: OptionsDeps }) {
           detail: caught instanceof Error ? caught.message : String(caught),
         }),
       );
+  }
+
+  function reset() {
+    setError(null);
+    setNotice(null);
+    setUser(null);
+    setWaiting(false);
+  }
+
+  async function onPair() {
+    const origin = normalizeServerUrl(serverUrl);
+    setFieldErrors(origin ? {} : { server: t('extension.serverUrlInvalid') });
+    reset();
+    if (!origin) return;
+    const granted = askPermission(origin);
+    setBusy(true);
+    try {
+      const refused = await granted;
+      if (refused !== null) {
+        setNotice(refused);
+        return;
+      }
+      setServerUrl(origin);
+      await deps.startPairing(origin, t('extension.pairName', { browser: deps.browserName }));
+      setWaiting(true);
+    } catch (caught) {
+      setError(caught);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    // Enter submits with the first button, "Connect with Hort"; "Save and test" names itself.
+    const submitter = event.nativeEvent.submitter;
+    if (submitter?.dataset.action !== 'token') {
+      await onPair();
+      return;
+    }
+    const trimmedToken = token.trim();
+    const origin = normalizeServerUrl(serverUrl);
+    const errors = {
+      ...(origin ? {} : { server: t('extension.serverUrlInvalid') }),
+      ...(trimmedToken.startsWith(API_TOKEN_PREFIX) ? {} : { token: t('extension.tokenInvalid') }),
+    };
+    setFieldErrors(errors);
+    reset();
+    if (!origin || Object.keys(errors).length > 0) return;
+
+    const granted = askPermission(origin);
     setBusy(true);
     try {
       const refused = await granted;
@@ -132,6 +219,27 @@ export function Options({ deps }: { deps: OptionsDeps }) {
           </p>
         </div>
         <div className="flex flex-col gap-1">
+          <button
+            type="submit"
+            disabled={busy}
+            aria-describedby={`${id}-pair-hint`}
+            className="self-start rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-fg hover:brightness-95 disabled:opacity-60"
+          >
+            {t('extension.pair')}
+          </button>
+          <p id={`${id}-pair-hint`} className="text-sm text-muted">
+            {t('extension.pairHint')}
+          </p>
+        </div>
+        {waiting ? (
+          <p role="status" className="rounded-md border border-border p-3 text-sm">
+            {t('extension.pairWaiting')}
+          </p>
+        ) : null}
+        <h2 className="mt-2 border-t border-border pt-4 text-sm font-semibold">
+          {t('extension.tokenHeading')}
+        </h2>
+        <div className="flex flex-col gap-1">
           <label htmlFor={`${id}-token`} className="text-sm font-medium">
             {t('extension.token')}
           </label>
@@ -179,10 +287,11 @@ export function Options({ deps }: { deps: OptionsDeps }) {
         ) : null}
         <button
           type="submit"
+          data-action="token"
           disabled={busy}
-          className="self-start rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-fg hover:brightness-95 disabled:opacity-60"
+          className="self-start rounded-md border border-border px-4 py-2 text-sm font-medium hover:bg-bg disabled:opacity-60"
         >
-          {busy ? t('extension.connecting') : t('extension.connect')}
+          {busy && token.trim() !== '' ? t('extension.connecting') : t('extension.connect')}
         </button>
       </form>
       {deps.bookmarkSync ? (

@@ -14,7 +14,17 @@ import {
   saveSelectedTab,
 } from './cockpit-cache.js';
 import { webChildren, type BookmarksApi } from './bookmark-sync.js';
-import { loadConnection, loadSyncConfig, saveConnection, saveSyncConfig } from './settings.js';
+import { challengeFor, connectUrl, randomToken } from './pairing.js';
+import {
+  CONNECTION_KEY,
+  loadConnection,
+  loadPairing,
+  loadSyncConfig,
+  PAIRING_KEY,
+  saveConnection,
+  savePairing,
+  saveSyncConfig,
+} from './settings.js';
 import { IS_SAFARI } from './target.js';
 
 const createClient = (connection: Parameters<PopupDeps['createClient']>[0]) =>
@@ -109,12 +119,39 @@ const bookmarkSync: BookmarkSyncDeps = {
 };
 
 /** Wiring of the options page to the real browser APIs. */
+const BROWSER_NAMES: Record<string, string> = {
+  chrome: 'Chrome',
+  firefox: 'Firefox',
+  edge: 'Edge',
+  safari: 'Safari',
+  opera: 'Opera',
+};
+const buildBrowser = (import.meta.env as Record<string, string | undefined>).BROWSER ?? '';
+
 export const optionsDeps: OptionsDeps = {
   loadConnection,
   saveConnection,
   requestPermission: (pattern) => browser.permissions.request({ origins: [pattern] }),
   createClient,
   openUrl,
+  startPairing: async (serverUrl, name) => {
+    const verifier = randomToken();
+    const state = randomToken();
+    await savePairing({ serverUrl, verifier, state, createdAt: Date.now() });
+    const challenge = await challengeFor(verifier);
+    await browser.tabs.create({ url: connectUrl(serverUrl, { challenge, state, name }) });
+  },
+  loadPairing,
+  watchPairing: (onChange) => {
+    const listener = (changes: Record<string, unknown>, area: string) => {
+      if (area === 'local' && (CONNECTION_KEY in changes || PAIRING_KEY in changes)) onChange();
+    };
+    browser.storage.onChanged.addListener(listener);
+    return () => {
+      browser.storage.onChanged.removeListener(listener);
+    };
+  },
+  browserName: BROWSER_NAMES[buildBrowser] ?? 'Browser',
   // Safari has no bookmarks API (ADR 0099): no browser sync there.
   ...(IS_SAFARI ? {} : { bookmarkSync }),
 };

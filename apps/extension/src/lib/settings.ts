@@ -2,6 +2,7 @@ import { API_TOKEN_PREFIX } from '@hort/shared';
 import { browser } from 'wxt/browser';
 import { z } from 'zod';
 import { syncConfigSchema, type SyncConfig } from './bookmark-sync.js';
+import { pendingPairingSchema, type PendingPairing } from './pairing.js';
 
 /** Connection settings, kept in the extension's local storage (never synced). */
 export const connectionSchema = z.object({
@@ -49,6 +50,22 @@ export async function loadConnection(): Promise<Connection | null> {
 export async function saveConnection(connection: Connection): Promise<void> {
   await browser.storage.local.set({ [KEY]: connection });
 }
+
+export const PAIRING_KEY = 'pairing';
+
+/** A started "Connect with Hort" (ADR 0102), or null. */
+export async function loadPairing(): Promise<PendingPairing | null> {
+  const stored: Record<string, unknown> = await browser.storage.local.get(PAIRING_KEY);
+  const parsed = pendingPairingSchema.safeParse(stored[PAIRING_KEY]);
+  return parsed.success ? parsed.data : null;
+}
+
+export async function savePairing(pairing: PendingPairing | null): Promise<void> {
+  if (pairing === null) await browser.storage.local.remove(PAIRING_KEY);
+  else await browser.storage.local.set({ [PAIRING_KEY]: pairing });
+}
+
+export const CONNECTION_KEY = KEY;
 
 const SYNC_KEY = 'bookmarkSync';
 

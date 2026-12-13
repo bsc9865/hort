@@ -110,6 +110,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 - [x] P4 Move collections by drag and drop and with Alt + arrow keys (ADR 0098; asked for by the maintainer)
 - [x] P4 Drag bookmarks from the list onto a collection, with the selection and Undo (ADR 0100; asked for by the maintainer)
 - [x] P4 Bulk read state and placing in the cockpit, with Undo (ADR 0101; asked for by the maintainer)
+- [x] P4 Connect the browser extension with one click instead of pasting a token (ADR 0102; asked for by the maintainer)
 - [x] P4 Safari extension on the Mac, carried by the desktop app (ADR 0099)
 
 **Platform & integration**

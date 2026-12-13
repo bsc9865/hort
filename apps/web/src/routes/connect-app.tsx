@@ -1,4 +1,4 @@
-import { appGrantRequestSchema } from '@hort/shared';
+import { appGrantRequestSchema, EXTENSION_CALLBACK } from '@hort/shared';
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
 import { z } from 'zod';
@@ -36,6 +36,8 @@ function ConnectAppPage() {
   const navigate = useNavigate();
   const { data: user } = useSuspenseQuery(meQuery);
   const request = appGrantRequestSchema.safeParse(Route.useSearch());
+  const forExtension = request.success && request.data.callback === EXTENSION_CALLBACK;
+  const title = forExtension ? t('desktop.grant.extensionTitle') : t('desktop.grant.title');
   const grant = useMutation({
     mutationFn: async () => {
       if (!request.success) throw new Error('Invalid request');
@@ -59,7 +61,7 @@ function ConnectAppPage() {
 
   if (!request.success) {
     return (
-      <AuthCard title={t('desktop.grant.title')}>
+      <AuthCard title={title}>
         <p role="alert" className="text-sm">
           {t('desktop.grant.invalid')}
         </p>
@@ -76,11 +78,13 @@ function ConnectAppPage() {
     );
   }
   return (
-    <AuthCard title={t('desktop.grant.title')}>
+    <AuthCard title={title}>
       <p className="mb-2 text-sm">
         {t('desktop.grant.question', { name: request.data.name, email: user?.email ?? '' })}
       </p>
-      <p className="mb-4 text-sm text-muted">{t('desktop.grant.warning')}</p>
+      <p className="mb-4 text-sm text-muted">
+        {forExtension ? t('desktop.grant.extensionWarning') : t('desktop.grant.warning')}
+      </p>
       <div className="flex flex-col gap-3">
         <ErrorAlert error={grant.error} />
         <Button

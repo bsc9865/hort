@@ -849,6 +849,11 @@
     "optionsTitle": "Hort extension settings",
     "serverUrl": "Address of your Hort",
     "serverUrlHint": "For example https://hort.example.org or http://localhost:3000",
+    "pair": "Connect with Hort",
+    "pairHint": "Opens Hort in a new tab. Confirm there, and the extension gets its own API token.",
+    "pairWaiting": "Confirm the connection in the Hort tab. If you are not signed in there, sign in first.",
+    "pairName": "Browser extension ({{browser}})",
+    "tokenHeading": "Or connect with an API token",
     "serverUrlInvalid": "Enter an address starting with http:// or https://.",
     "token": "API token",
     "tokenHint": "Create one in Hort under Settings → API tokens (access: read and write).",
@@ -2189,7 +2194,11 @@
       "confirm": "Connect",
       "invalid": "This link is incomplete. Start the sign-in again in the app.",
       "doneTitle": "App connected",
-      "doneText": "You can close this tab and go back to the app."
+      "doneText": "You can close this tab and go back to the app.",
+      "extensionTitle": "Connect the browser extension",
+      "extensionWarning": "Only confirm if you just clicked “Connect with Hort” in the extension yourself. It gets its own API token, which you can revoke under Settings → API tokens.",
+      "extensionDoneTitle": "Extension connected",
+      "extensionDoneText": "The extension is now connected. This tab closes by itself; if not, you can close it."
     },
     "signIn": {
       "button": "Sign in with the browser",
@@ -2297,9 +2306,9 @@
     "intro": "The easiest way to save: one click on the Hort icon in Chrome, Edge or Firefox saves the page you are looking at.",
     "stepDownload": "Download the extension for your browser and install it.",
     "download": "Go to the download",
-    "stepToken": "Create a key (API token) with read and write access.",
+    "stepToken": "Or connect it with a key: an API token with read and write access.",
     "token": "Create an API token",
-    "stepConnect": "In the extension’s options, enter the key and this address:",
+    "stepConnect": "In the extension’s options, enter this address, click “Connect with Hort” and confirm here:",
     "notInStores": "The extension is not in the browsers’ stores yet.",
     "guide": "Installation guide"
   },

@@ -849,6 +849,11 @@
     "optionsTitle": "Einstellungen der Hort-Erweiterung",
     "serverUrl": "Adresse deines Horts",
     "serverUrlHint": "Zum Beispiel https://hort.example.org oder http://localhost:3000",
+    "pair": "Mit Hort verbinden",
+    "pairHint": "Öffnet Hort in einem neuen Tab. Bestätige dort, dann bekommt die Erweiterung einen eigenen API-Token.",
+    "pairWaiting": "Bestätige die Verbindung im Hort-Tab. Falls du dort nicht angemeldet bist, melde dich zuerst an.",
+    "pairName": "Browser-Erweiterung ({{browser}})",
+    "tokenHeading": "Oder mit einem API-Token verbinden",
     "serverUrlInvalid": "Gib eine Adresse ein, die mit http:// oder https:// beginnt.",
     "token": "API-Token",
     "tokenHint": "Erstelle eines in Hort unter Einstellungen → API-Tokens (Zugriff: Lesen und schreiben).",
@@ -2189,7 +2194,11 @@
       "confirm": "Verbinden",
       "invalid": "Dieser Link ist unvollständig. Starte die Anmeldung in der App neu.",
       "doneTitle": "App verbunden",
-      "doneText": "Du kannst diesen Tab schließen und zur App zurückkehren."
+      "doneText": "Du kannst diesen Tab schließen und zur App zurückkehren.",
+      "extensionTitle": "Browser-Erweiterung verbinden",
+      "extensionWarning": "Bestätige nur, wenn du gerade selbst in der Erweiterung auf „Mit Hort verbinden“ geklickt hast. Sie bekommt einen eigenen API-Token, den du unter Einstellungen → API-Tokens widerrufen kannst.",
+      "extensionDoneTitle": "Erweiterung verbunden",
+      "extensionDoneText": "Die Erweiterung ist jetzt verbunden. Dieser Tab schließt sich von selbst; sonst kannst du ihn schließen."
     },
     "signIn": {
       "button": "Mit dem Browser anmelden",
@@ -2297,9 +2306,9 @@
     "intro": "Der bequemste Weg zum Speichern: Ein Klick auf das Hort-Symbol in Chrome, Edge oder Firefox speichert die Seite, die du gerade ansiehst.",
     "stepDownload": "Lade die Erweiterung für deinen Browser herunter und installiere sie.",
     "download": "Zum Download",
-    "stepToken": "Erstelle einen Schlüssel (API-Token) mit Lesen und Schreiben.",
+    "stepToken": "Oder verbinde sie mit einem Schlüssel: einem API-Token mit Lesen und Schreiben.",
     "token": "API-Token erstellen",
-    "stepConnect": "Trag in den Optionen der Erweiterung den Schlüssel und diese Adresse ein:",
+    "stepConnect": "Trag in den Optionen der Erweiterung diese Adresse ein, klick auf „Mit Hort verbinden“ und bestätige hier:",
     "notInStores": "Die Erweiterung ist noch nicht in den Stores der Browser.",
     "guide": "Anleitung zur Installation"
   },

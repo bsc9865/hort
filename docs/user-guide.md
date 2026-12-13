@@ -442,7 +442,9 @@ Turn any of these off for yourself under **Settings → AI → AI features**.
 ## 11. The browser extension
 
 Available for Chrome, Edge, Firefox and Safari on the Mac (installation: [extension guide](extension.md)). On first
-use, enter your Hort address and an API token (**Settings → Security & API → API tokens → New token**).
+use, enter your Hort address in the extension's options and click **Connect with Hort**, then
+**Connect** in the Hort tab that opens; the extension gets its own API token. An API token you
+create yourself (**Settings → Security & API → API tokens → New token**) works too.
 **Settings → Apps & devices → Browser extension** lists these steps with your address and links.
 On a Mac, the **Hort desktop app brings the extension for Safari** along: open the app once, then
 switch on **Hort** in Safari → Settings → Extensions. Safari has no address-bar keyword and no

@@ -12,6 +12,10 @@ changes that break the REST API, the JSON export format or an upgrade without ma
   **To cockpit…** places them in a cockpit group (a new group or tab can be created on the
   spot). Both can be undone like the other bulk actions; the REST API gains the bulk actions
   `setReadState` and `addToGroup`.
+- The browser extension connects with one click: enter your Hort's address, click **Connect with
+  Hort** and confirm in the Hort tab that opens. The extension gets its own API token (revocable
+  under Settings → API tokens); pasting a token still works. New endpoint
+  `POST /auth/app-grants/token`; `POST /auth/app-grants` accepts `callback: "extension"`.
 
 ## [1.12.1] – 2026-12-12
 

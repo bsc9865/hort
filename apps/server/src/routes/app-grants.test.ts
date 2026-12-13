@@ -144,6 +144,86 @@ describe('signing an app in through the browser (ADR 0083)', () => {
     );
   });
 
+  it('gives the browser extension an API token through a page on this server (ADR 0102)', async () => {
+    const { app, browser } = await signedIn();
+    const { verifier, challenge } = pkce();
+    const grant = await browser.post('/api/auth/app-grants', {
+      callback: 'extension',
+      challenge,
+      state: STATE,
+      name: 'Browser extension (Chrome)',
+    });
+    expect(grant.status).toBe(200);
+    const redirect = ((await grant.json()) as { redirect: string }).redirect;
+    // Same server, code in the fragment (never sent to a server).
+    expect(redirect.startsWith('/extension-connected#')).toBe(true);
+    const params = new URLSearchParams(redirect.slice(redirect.indexOf('#') + 1));
+    expect(params.get('state')).toBe(STATE);
+    const code = params.get('code') ?? '';
+
+    // An extension code never becomes a session.
+    const other = pkce();
+    const sessionTry = (await (
+      await browser.post('/api/auth/app-grants', {
+        callback: 'extension',
+        challenge: other.challenge,
+        state: STATE,
+        name: 'X',
+      })
+    ).json()) as { redirect: string };
+    const sessionCode = new URLSearchParams(sessionTry.redirect.split('#')[1]).get('code') ?? '';
+    await expectApiError(
+      await createClient(app).post('/api/auth/app-grants/exchange', {
+        code: sessionCode,
+        verifier: other.verifier,
+      }),
+      400,
+      'APP_GRANT_INVALID',
+    );
+
+    // The extension's own origin, as browsers send it.
+    const extension = createClient(app, { origin: 'chrome-extension://abcdefghijklmnop' });
+    const exchanged = await extension.post('/api/auth/app-grants/token', { code, verifier });
+    expect(exchanged.status).toBe(201);
+    const created = (await exchanged.json()) as { token: string; name: string; scope: string };
+    expect(created).toMatchObject({ name: 'Browser extension (Chrome)', scope: 'write' });
+    const me = (await (
+      await createClient(app, { authorization: `Bearer ${created.token}` }).get('/api/auth/me')
+    ).json()) as { user: { email: string } };
+    expect(me.user.email).toBe('me@example.org');
+    // Listed (and revocable) with the user's other tokens.
+    const { items: tokens } = (await (await browser.get('/api/tokens')).json()) as {
+      items: { name: string }[];
+    };
+    expect(tokens.map((t) => t.name)).toContain('Browser extension (Chrome)');
+
+    // One time only.
+    await expectApiError(
+      await extension.post('/api/auth/app-grants/token', { code, verifier }),
+      400,
+      'APP_GRANT_INVALID',
+    );
+  });
+
+  it('never turns an app code into a token', async () => {
+    const { app, browser } = await signedIn();
+    const { verifier, challenge } = pkce();
+    const grant = (await (
+      await browser.post('/api/auth/app-grants', {
+        port: 50000,
+        challenge,
+        state: STATE,
+        name: 'X',
+      })
+    ).json()) as { redirect: string };
+    const code = new URL(grant.redirect).searchParams.get('code') ?? '';
+    await expectApiError(
+      await createClient(app).post('/api/auth/app-grants/token', { code, verifier }),
+      400,
+      'APP_GRANT_INVALID',
+    );
+  });
+
   it('lets codes expire', () => {
     const grants = new AppGrants();
     const { verifier, challenge } = pkce();

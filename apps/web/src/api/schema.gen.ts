@@ -1045,6 +1045,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/app-grants/token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Exchange a browser-extension code for an API token
+         * @description For grants requested with `callback: "extension"` (ADR 0102): the extension sends the one-time code and its PKCE verifier and receives a new API token (scope `write`), named after the grant and revocable under Settings → API tokens.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AppGrantExchange"];
+                };
+            };
+            responses: {
+                /** @description The new token, including its value. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreateApiTokenResponse"];
+                    };
+                };
+                /** @description Unknown, used or expired code, or wrong verifier (APP_GRANT_INVALID). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Too many attempts (RATE_LIMITED). */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/status": {
         parameters: {
             query?: never;
@@ -10924,7 +10985,7 @@ export interface components {
         AppGrantRequest: {
             port?: number;
             /** @enum {string} */
-            callback?: "hort-app";
+            callback?: "hort-app" | "extension";
             challenge: string;
             state: string;
             name: string;
@@ -10946,6 +11007,20 @@ export interface components {
         AppGrantExchange: {
             code: string;
             verifier: string;
+        };
+        CreateApiTokenResponse: {
+            id: string;
+            name: string;
+            /** @enum {string} */
+            scope: "read" | "write";
+            prefix: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            lastUsedAt: string | null;
+            /** Format: date-time */
+            expiresAt: string | null;
+            token: string;
         };
         AuthStatus: {
             setupRequired: boolean;
@@ -12546,20 +12621,6 @@ export interface components {
             lastUsedAt: string | null;
             /** Format: date-time */
             expiresAt: string | null;
-        };
-        CreateApiTokenResponse: {
-            id: string;
-            name: string;
-            /** @enum {string} */
-            scope: "read" | "write";
-            prefix: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            lastUsedAt: string | null;
-            /** Format: date-time */
-            expiresAt: string | null;
-            token: string;
         };
         CreateApiTokenRequest: {
             name: string;

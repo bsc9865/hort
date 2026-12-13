@@ -36,7 +36,10 @@ export const originCheck = createMiddleware<AppEnv>(async (c, next) => {
   // Token requests carry no ambient credentials (cookies are ignored for them): no CSRF risk.
   // Browser extensions send their own Origin, so the check would reject them.
   const tokenRequest = bearerToken(c.req.header('authorization')) !== null;
-  if (!tokenRequest && !SAFE_METHODS.has(c.req.method)) {
+  // The extension's code exchange (ADR 0102) neither reads nor sets cookies: the one-time code
+  // and the PKCE verifier only the extension knows are its credentials, so no CSRF risk either.
+  const codeExchange = c.req.method === 'POST' && c.req.path === '/api/auth/app-grants/token';
+  if (!tokenRequest && !codeExchange && !SAFE_METHODS.has(c.req.method)) {
     const origin = c.req.header('origin');
     const fetchSite = c.req.header('sec-fetch-site');
     const crossSite =
