@@ -11247,6 +11247,15 @@ export interface components {
             status: "active" | "catalog";
         } | {
             /** @enum {string} */
+            type: "setReadState";
+            /** @enum {string} */
+            readState: "unread" | "reading" | "read";
+        } | {
+            /** @enum {string} */
+            type: "addToGroup";
+            groupId: string;
+        } | {
+            /** @enum {string} */
             type: "trash";
         } | {
             /** @enum {string} */

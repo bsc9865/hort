@@ -174,6 +174,31 @@ describe('migration upgrades keep existing data', () => {
     expect(sqlite.prepare('select count(*) as n from audit_log').get()).toEqual({ n: 0 });
   });
 
+  it('0039 (audit_log rebuild) keeps undo entries and allows bulk read state and cockpit', () => {
+    const { db, sqlite } = open();
+    runMigrations(db, migrationsUpTo(39));
+    sqlite.exec(`
+      insert into users (id, email, password_hash, created_at, updated_at) values ('u1', 'a@b.de', 'x', 0, 0);
+      insert into audit_log (id, user_id, action, params, snapshot, affected, created_at)
+        values ('a1', 'u1', 'runRule', '{}', '[]', 3, 7);
+    `);
+
+    runMigrations(db);
+
+    expect(sqlite.prepare('select action, affected, created_at from audit_log').all()).toEqual([
+      { action: 'runRule', affected: 3, created_at: 7 },
+    ]);
+    const insert = (id: string, action: string) =>
+      sqlite
+        .prepare(
+          "insert into audit_log (id, user_id, action, snapshot, created_at) values (?, 'u1', ?, '{}', 0)",
+        )
+        .run(id, action);
+    expect(() => insert('a2', 'setReadState')).not.toThrow();
+    expect(() => insert('a3', 'addToGroup')).not.toThrow();
+    expect(() => insert('a4', 'renameEverything')).toThrow(/CHECK/);
+  });
+
   it('constraints still work after the rebuild', () => {
     const { db, sqlite } = open();
     runMigrations(db);

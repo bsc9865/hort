@@ -5,6 +5,7 @@ import {
   bookmarks,
   bookmarkTags,
   collections,
+  dashboardGroups,
   dashboardItems,
   eq,
   inArray,
@@ -25,6 +26,7 @@ import {
   type BulkAction,
   type BulkResponse,
 } from '@hort/shared';
+import { nextSortOrder } from '../dashboard/service.js';
 import { AppError } from '../errors.js';
 import { smartListError } from './collections.js';
 import { resolveTagIds } from './tags.js';
@@ -41,26 +43,61 @@ export function chunks<T>(items: T[]): T[][] {
 
 interface Row {
   id: string;
+  type: 'link' | 'note' | 'image' | 'file' | 'pdf';
   status: 'active' | 'catalog' | 'trashed';
   trashedAt: Date | null;
+  readState: 'unread' | 'reading' | 'read';
 }
 
 /** The user's bookmarks among `ids` (unknown and foreign ids are dropped silently). */
 function ownBookmarks(db: DbExecutor, userId: string, ids: string[]): Row[] {
   return chunks(ids).flatMap((part) =>
     db
-      .select({ id: bookmarks.id, status: bookmarks.status, trashedAt: bookmarks.trashedAt })
+      .select({
+        id: bookmarks.id,
+        type: bookmarks.type,
+        status: bookmarks.status,
+        trashedAt: bookmarks.trashedAt,
+        readState: bookmarks.readState,
+      })
       .from(bookmarks)
       .where(and(eq(bookmarks.userId, userId), inArray(bookmarks.id, part)))
       .all(),
   );
 }
 
+/** Bookmarks among `ids` that are already in a cockpit group. */
+function inGroup(db: DbExecutor, ids: string[], groupId: string): Set<string> {
+  return new Set(
+    chunks(ids).flatMap((part) =>
+      db
+        .select({ id: dashboardItems.bookmarkId })
+        .from(dashboardItems)
+        .where(and(eq(dashboardItems.groupId, groupId), inArray(dashboardItems.bookmarkId, part)))
+        .all()
+        .map((row) => row.id),
+    ),
+  );
+}
+
 /** The bookmarks an action changes; the others are left alone and not counted. */
-function targets(rows: Row[], action: BulkAction): Row[] {
+function targets(db: DbExecutor, rows: Row[], action: BulkAction): Row[] {
   switch (action.type) {
     case 'setStatus':
       return rows.filter((row) => row.status !== action.status);
+    case 'setReadState':
+      return rows.filter((row) => row.readState !== action.readState);
+    case 'addToGroup': {
+      // The cockpit opens web addresses only (ADR 0060); trashed bookmarks stay out of it.
+      const present = inGroup(
+        db,
+        rows.map((row) => row.id),
+        action.groupId,
+      );
+      return rows.filter(
+        (row) => row.type === 'link' && row.status !== 'trashed' && !present.has(row.id),
+      );
+    }
     case 'trash':
       return rows.filter((row) => row.status !== 'trashed');
     case 'deleteForever':
@@ -133,9 +170,48 @@ function takeSnapshot(db: DbExecutor, rows: Row[], action: BulkAction): AuditSna
         status: row.status,
         trashedAt: row.trashedAt?.getTime() ?? null,
       }));
+    case 'setReadState':
+      return rows.map((row) => ({ id: row.id, readState: row.readState }));
+    // Catalog bookmarks become active (as when placing one); the links follow in runBulkAction.
+    case 'addToGroup':
+      return rows
+        .filter((row) => row.status === 'catalog')
+        .map((row) => ({ id: row.id, status: row.status, trashedAt: null }));
     case 'deleteForever':
       return [];
   }
+}
+
+function assertOwnGroup(db: DbExecutor, userId: string, groupId: string) {
+  const owned = db
+    .select({ id: dashboardGroups.id })
+    .from(dashboardGroups)
+    .where(and(eq(dashboardGroups.id, groupId), eq(dashboardGroups.userId, userId)))
+    .get();
+  if (!owned) throw new AppError('VALIDATION_FAILED', 'Unknown cockpit group');
+}
+
+/** Appends bookmarks to a cockpit group; returns the new item id per bookmark. */
+function appendToGroup(db: DbExecutor, userId: string, ids: string[], groupId: string) {
+  const first = nextSortOrder(db, dashboardItems, eq(dashboardItems.groupId, groupId));
+  const added: AuditSnapshot = [];
+  for (const part of chunks(ids)) {
+    const offset = ids.indexOf(part[0] ?? '');
+    const rows = db
+      .insert(dashboardItems)
+      .values(
+        part.map((bookmarkId, index) => ({
+          userId,
+          groupId,
+          bookmarkId,
+          sortOrder: first + offset + index,
+        })),
+      )
+      .returning({ id: dashboardItems.id, bookmarkId: dashboardItems.bookmarkId })
+      .all();
+    for (const row of rows) added.push({ id: row.bookmarkId, addedDashboardItems: [row.id] });
+  }
+  return added;
 }
 
 function assertOwnCollection(db: DbExecutor, userId: string, collectionId: string) {
@@ -208,12 +284,19 @@ function touch(db: DbExecutor, ids: string[], now: Date) {
   }
 }
 
-function apply(db: DbExecutor, userId: string, ids: string[], action: BulkAction, now: Date) {
+/** Changes the bookmarks; returns the snapshot parts known only afterwards. */
+function apply(
+  db: DbExecutor,
+  userId: string,
+  ids: string[],
+  action: BulkAction,
+  now: Date,
+): AuditSnapshot {
   switch (action.type) {
     case 'addTags':
       linkTags(db, ids, resolveTagIds(db, userId, action.tags));
       touch(db, ids, now);
-      return;
+      return [];
     case 'removeTags': {
       const keys = new Set(action.tags.map(tagKey));
       const tagIds = db
@@ -231,7 +314,7 @@ function apply(db: DbExecutor, userId: string, ids: string[], action: BulkAction
         }
       }
       touch(db, ids, now);
-      return;
+      return [];
     }
     case 'setTags': {
       const tagIds = resolveTagIds(db, userId, action.tags);
@@ -247,7 +330,7 @@ function apply(db: DbExecutor, userId: string, ids: string[], action: BulkAction
       }
       linkTags(db, ids, tagIds);
       touch(db, ids, now);
-      return;
+      return [];
     }
     case 'move': {
       // The target collection was validated by runBulkAction.
@@ -264,12 +347,12 @@ function apply(db: DbExecutor, userId: string, ids: string[], action: BulkAction
       }
       if (target) appendToCollection(db, ids, target);
       touch(db, ids, now);
-      return;
+      return [];
     }
     case 'addToCollection':
       appendToCollection(db, ids, action.collectionId);
       touch(db, ids, now);
-      return;
+      return [];
     case 'setStatus':
       for (const part of chunks(ids)) {
         db.update(bookmarks)
@@ -277,7 +360,7 @@ function apply(db: DbExecutor, userId: string, ids: string[], action: BulkAction
           .where(inArray(bookmarks.id, part))
           .run();
       }
-      return;
+      return [];
     case 'trash':
       for (const part of chunks(ids)) {
         db.update(bookmarks)
@@ -285,14 +368,40 @@ function apply(db: DbExecutor, userId: string, ids: string[], action: BulkAction
           .where(inArray(bookmarks.id, part))
           .run();
       }
-      return;
+      return [];
     case 'deleteForever':
       // Tags, collection links and cockpit placements cascade; the search index follows.
       for (const part of chunks(ids)) {
         db.delete(bookmarks).where(inArray(bookmarks.id, part)).run();
       }
-      return;
+      return [];
+    case 'setReadState':
+      for (const part of chunks(ids)) {
+        db.update(bookmarks)
+          .set({ readState: action.readState, updatedAt: now })
+          .where(inArray(bookmarks.id, part))
+          .run();
+      }
+      return [];
+    case 'addToGroup': {
+      const added = appendToGroup(db, userId, ids, action.groupId);
+      for (const part of chunks(ids)) {
+        db.update(bookmarks)
+          .set({ status: 'active', updatedAt: now })
+          .where(and(inArray(bookmarks.id, part), eq(bookmarks.status, 'catalog')))
+          .run();
+      }
+      touch(db, ids, now);
+      return added;
+    }
   }
+}
+
+/** One entry per bookmark: what was recorded before and after the change, combined. */
+function mergeSnapshots(before: AuditSnapshot, after: AuditSnapshot): AuditSnapshot {
+  const byId = new Map(before.map((item) => [item.id, { ...item }]));
+  for (const item of after) byId.set(item.id, { ...byId.get(item.id), ...item });
+  return [...byId.values()];
 }
 
 /**
@@ -308,15 +417,22 @@ export function runBulkAction(
   now = new Date(),
 ): BulkResponse & { affectedIds: string[] } {
   return db.transaction((tx) => {
-    const rows = targets(ownBookmarks(tx, userId, ids), action);
-    // Validate the target collection also when no bookmark matched.
+    // Validate the target also when no bookmark matched.
     if ((action.type === 'move' && action.collectionId) || action.type === 'addToCollection') {
       assertOwnCollection(tx, userId, action.collectionId ?? '');
     }
+    if (action.type === 'addToGroup') assertOwnGroup(tx, userId, action.groupId);
+    // Keep the order of the request: new cockpit links and collection entries follow it.
+    const position = new Map(ids.map((id, index) => [id, index]));
+    const own = ownBookmarks(tx, userId, ids).sort(
+      (x, y) => (position.get(x.id) ?? 0) - (position.get(y.id) ?? 0),
+    );
+    const rows = targets(tx, own, action);
     if (rows.length === 0) return { affected: 0, operationId: null, affectedIds: [] };
-    const snapshot = takeSnapshot(tx, rows, action);
+    const before = takeSnapshot(tx, rows, action);
     const affectedIds = rows.map((row) => row.id);
-    apply(tx, userId, affectedIds, action, now);
+    const after = apply(tx, userId, affectedIds, action, now);
+    const snapshot = mergeSnapshots(before, after);
     if (action.type === 'deleteForever') {
       return { affected: rows.length, operationId: null, affectedIds };
     }

@@ -274,6 +274,13 @@
       "when": 1796833384723,
       "tag": "0038_feed_subscriptions",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "6",
+      "when": 1797141949973,
+      "tag": "0039_bulk_read_cockpit",
+      "breakpoints": true
     }
   ]
 }

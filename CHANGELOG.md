@@ -6,6 +6,13 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Added
+
+- Bulk actions: **Read state…** marks the selected bookmarks unread, reading or read, and
+  **To cockpit…** places them in a cockpit group (a new group or tab can be created on the
+  spot). Both can be undone like the other bulk actions; the REST API gains the bulk actions
+  `setReadState` and `addToGroup`.
+
 ## [1.12.1] – 2026-12-12
 
 ### Changed

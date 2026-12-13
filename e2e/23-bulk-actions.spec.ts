@@ -102,3 +102,82 @@ test('bulk actions tag, move and trash several bookmarks, with undo', async ({ p
   await bar.getByRole('button', { name: 'Done' }).click();
   await expect(bar).toBeHidden();
 });
+
+test('bulk actions set the read state and place bookmarks in the cockpit, with undo', async ({
+  page,
+}) => {
+  const box = (await (
+    await page.request.post('/api/collections', { data: { name: 'Bulk Reading' } })
+  ).json()) as { id: string };
+  const ids: string[] = [];
+  for (const name of ['Delta', 'Echo']) {
+    const saved = (await (
+      await page.request.post('/api/bookmarks', {
+        data: {
+          url: `${FIXTURE_ORIGIN}/article?bulkread=${name}`,
+          title: `Bulk ${name}`,
+          collectionIds: [box.id],
+        },
+      })
+    ).json()) as { id: string };
+    ids.push(saved.id);
+  }
+  const tab = (await (
+    await page.request.post('/api/dashboard/tabs', { data: { name: 'Bulk Tab' } })
+  ).json()) as { id: string };
+  const group = (await (
+    await page.request.post('/api/dashboard/groups', {
+      data: { tabId: tab.id, name: 'Bulk Group' },
+    })
+  ).json()) as { id: string };
+  const readStates = async () =>
+    Promise.all(
+      ids.map(async (id) => {
+        const b = (await (await page.request.get(`/api/bookmarks/${id}`)).json()) as {
+          readState: string;
+        };
+        return b.readState;
+      }),
+    );
+  const groupLinks = async () => {
+    const dashboard = (await (await page.request.get('/api/dashboard')).json()) as {
+      tabs: { groups: { id: string; items: { bookmark: { title: string } }[] }[] }[];
+    };
+    return dashboard.tabs
+      .flatMap((t) => t.groups)
+      .find((g) => g.id === group.id)
+      ?.items.map((item) => item.bookmark.title);
+  };
+
+  await page.goto(`/library?collection=${box.id}`);
+  await expect(page.locator('[data-bookmark-id]')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Select', exact: true }).click();
+  const bar = page.getByRole('region', { name: 'Bulk actions' });
+
+  // Mark both as read, then undo.
+  await bar.getByRole('button', { name: 'Select all (2)' }).click();
+  await bar.getByRole('button', { name: 'Read state…' }).click();
+  const readDialog = page.getByRole('dialog', { name: 'Read state of 2 bookmarks' });
+  await expect(readDialog.getByRole('radio', { name: 'Read', exact: true })).toBeChecked();
+  await expectNoA11yViolations(page);
+  await readDialog.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.getByText('Read state of 2 bookmarks changed.')).toBeVisible();
+  expect(await readStates()).toEqual(['read', 'read']);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByText('Undone: 2 bookmarks restored.')).toBeVisible();
+  expect(await readStates()).toEqual(['unread', 'unread']);
+
+  // Place both in a cockpit group, then undo.
+  await bar.getByRole('button', { name: 'Select all (2)' }).click();
+  await bar.getByRole('button', { name: 'To cockpit…' }).click();
+  const cockpitDialog = page.getByRole('dialog', { name: 'Place 2 bookmarks in the cockpit' });
+  await cockpitDialog.getByLabel('Group').selectOption({ label: 'Bulk Group' });
+  await expectNoA11yViolations(page);
+  await cockpitDialog.getByRole('button', { name: 'Add' }).click();
+  await expect(cockpitDialog).toBeHidden();
+  await expect(page.getByText('2 bookmarks placed in the cockpit.')).toBeVisible();
+  expect((await groupLinks())?.toSorted()).toEqual(['Bulk Delta', 'Bulk Echo']);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByText('Undone: 2 bookmarks restored.')).toBeVisible();
+  expect(await groupLinks()).toEqual([]);
+});

@@ -6,6 +6,7 @@ import { bookmarkKeys, bulkAction, undoBulk, type LibraryView } from '../api/boo
 import { collectionKeys, collectionsQuery, isSmartList } from '../api/collections.js';
 import { dashboardKeys } from '../api/dashboard.js';
 import { tagKeys } from '../api/tags.js';
+import { AddToCockpitForm } from './AddToCockpitForm.js';
 import { Button } from './Button.js';
 import { Dialog, DIALOG_ACTIONS } from './Dialog.js';
 import { ErrorAlert } from './ErrorAlert.js';
@@ -21,6 +22,8 @@ type DoneKey =
   | 'bulk.doneCatalog'
   | 'bulk.doneLibrary'
   | 'bulk.doneRestore'
+  | 'bulk.doneReadState'
+  | 'bulk.doneAddToGroup'
   | 'bulk.doneTrash'
   | 'bulk.doneDeleted';
 
@@ -39,6 +42,10 @@ function doneMessage(action: BulkAction, view: LibraryView): DoneKey {
     case 'setStatus':
       if (view === 'trash') return 'bulk.doneRestore';
       return action.status === 'catalog' ? 'bulk.doneCatalog' : 'bulk.doneLibrary';
+    case 'setReadState':
+      return 'bulk.doneReadState';
+    case 'addToGroup':
+      return 'bulk.doneAddToGroup';
     case 'trash':
       return 'bulk.doneTrash';
     case 'deleteForever':
@@ -69,7 +76,9 @@ export function BulkBar({
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const toast = useToast();
-  const [dialog, setDialog] = useState<'tags' | 'move' | 'delete' | null>(null);
+  const [dialog, setDialog] = useState<'tags' | 'move' | 'readState' | 'cockpit' | 'delete' | null>(
+    null,
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const closeDialog = useCallback(() => {
@@ -84,37 +93,42 @@ export function BulkBar({
       ),
     );
 
+  /** Runs an action and reports it with an undo button; throws when it failed. */
+  const perform = async (action: BulkAction) => {
+    const result = await bulkAction(selected, action);
+    onSelectNone();
+    await refresh();
+    if (result.affected === 0) {
+      toast(t('bulk.nothingChanged'));
+    } else if (result.operationId) {
+      const { operationId } = result;
+      toast(t(doneMessage(action, view), { count: result.affected }), {
+        action: {
+          label: t('bookmarks.undo'),
+          onClick: () => {
+            undoBulk(operationId).then(
+              async (restored) => {
+                await refresh();
+                toast(t('bulk.undone', { count: restored }));
+              },
+              (caught: unknown) => {
+                setError(caught);
+              },
+            );
+          },
+        },
+      });
+    } else {
+      toast(t(doneMessage(action, view), { count: result.affected }));
+    }
+  };
+
   /** Runs an action; returns false when it failed (the dialog then stays open). */
   const run = async (action: BulkAction): Promise<boolean> => {
     setBusy(true);
     setError(null);
     try {
-      const result = await bulkAction(selected, action);
-      onSelectNone();
-      await refresh();
-      if (result.affected === 0) {
-        toast(t('bulk.nothingChanged'));
-      } else if (result.operationId) {
-        const { operationId } = result;
-        toast(t(doneMessage(action, view), { count: result.affected }), {
-          action: {
-            label: t('bookmarks.undo'),
-            onClick: () => {
-              undoBulk(operationId).then(
-                async (restored) => {
-                  await refresh();
-                  toast(t('bulk.undone', { count: restored }));
-                },
-                (caught: unknown) => {
-                  setError(caught);
-                },
-              );
-            },
-          },
-        });
-      } else {
-        toast(t(doneMessage(action, view), { count: result.affected }));
-      }
+      await perform(action);
       return true;
     } catch (caught) {
       setError(caught);
@@ -211,6 +225,29 @@ export function BulkBar({
                 variant="secondary"
                 className={actionClass}
                 disabled={disabled}
+                aria-haspopup="dialog"
+                onClick={() => {
+                  setDialog('readState');
+                }}
+              >
+                {t('bulk.readState')}
+              </Button>
+              <Button
+                variant="secondary"
+                className={actionClass}
+                disabled={disabled}
+                aria-haspopup="dialog"
+                onClick={() => {
+                  setError(null);
+                  setDialog('cockpit');
+                }}
+              >
+                {t('bulk.toCockpit')}
+              </Button>
+              <Button
+                variant="secondary"
+                className={actionClass}
+                disabled={disabled}
                 onClick={() => {
                   runFromBar({
                     type: 'setStatus',
@@ -241,6 +278,26 @@ export function BulkBar({
       </Dialog>
       <Dialog open={dialog === 'move'} onClose={closeDialog} title={t('bulk.moveTitle', { count })}>
         <MoveForm busy={busy} error={error} onCancel={closeDialog} onSubmit={runFromDialog} />
+      </Dialog>
+      <Dialog
+        open={dialog === 'readState'}
+        onClose={closeDialog}
+        title={t('bulk.readStateTitle', { count })}
+      >
+        <ReadStateForm busy={busy} error={error} onCancel={closeDialog} onSubmit={runFromDialog} />
+      </Dialog>
+      <Dialog
+        open={dialog === 'cockpit'}
+        onClose={closeDialog}
+        title={t('bulk.cockpitTitle', { count })}
+      >
+        <p className="text-sm text-muted">{t('bulk.cockpitHint')}</p>
+        {/* The form shows its own errors; on success the selection is gone. */}
+        <AddToCockpitForm
+          place={(groupId) => perform({ type: 'addToGroup', groupId })}
+          onAdded={closeDialog}
+          onCancel={closeDialog}
+        />
       </Dialog>
       <Dialog
         open={dialog === 'delete'}
@@ -323,6 +380,50 @@ function TagsForm({ busy, error, onCancel, onSubmit }: FormProps) {
           {t('bulk.cancel')}
         </Button>
         <Button type="submit" disabled={busy || (mode !== 'setTags' && tags.length === 0)}>
+          {t('bulk.apply')}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+const READ_STATES = ['unread', 'reading', 'read'] as const;
+
+function ReadStateForm({ busy, error, onCancel, onSubmit }: FormProps) {
+  const { t } = useTranslation();
+  const [readState, setReadState] = useState<(typeof READ_STATES)[number]>('read');
+
+  return (
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        void onSubmit({ type: 'setReadState', readState });
+      }}
+    >
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1 text-sm font-medium">{t('filters.readState')}</legend>
+        {READ_STATES.map((value) => (
+          <label key={value} className="flex items-center gap-2 text-sm">
+            <input
+              type="radio"
+              name="bulk-read-state"
+              value={value}
+              checked={readState === value}
+              onChange={() => {
+                setReadState(value);
+              }}
+            />
+            {t(`filters.readStates.${value}`)}
+          </label>
+        ))}
+      </fieldset>
+      <ErrorAlert error={error} />
+      <div className={DIALOG_ACTIONS}>
+        <Button variant="secondary" onClick={onCancel}>
+          {t('bulk.cancel')}
+        </Button>
+        <Button type="submit" disabled={busy}>
           {t('bulk.apply')}
         </Button>
       </div>

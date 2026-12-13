@@ -256,9 +256,10 @@ lassen sich von dort wiederherstellen).
 ### Vieles auf einmal
 
 **Auswählen** über jeder Liste, Lesezeichen anhaken (Umschalt+Klick für einen Bereich) und dann
-Tags hinzufügen, entfernen oder ersetzen, in eine Sammlung verschieben, in den Katalog oder den
-Papierkorb legen. Jede Mehrfachänderung lässt sich in der folgenden Meldung **rückgängig**
-machen.
+Tags hinzufügen, entfernen oder ersetzen, in eine Sammlung verschieben, den **Lesestatus…**
+setzen, mit **Ins Cockpit…** in eine Cockpit-Gruppe legen oder in den Katalog oder den Papierkorb
+legen. Ins Cockpit kommen nur Weblinks; Lesezeichen aus dem Katalog wandern zurück in die
+Bibliothek. Jede Mehrfachänderung lässt sich in der folgenden Meldung **rückgängig** machen.
 
 ### Duplikate
 

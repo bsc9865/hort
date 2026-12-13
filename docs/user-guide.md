@@ -244,8 +244,10 @@ them).
 ### Doing many things at once
 
 **Select** above any list, tick bookmarks (Shift+click for a range) and then add, remove or
-replace tags, move them to a collection, send them to the catalog or the trash. Every bulk
-change can be **undone** from the message that follows.
+replace tags, move them to a collection, set their **Read state…**, place them in a cockpit
+group with **To cockpit…**, or send them to the catalog or the trash. Only web links go into the
+cockpit; bookmarks from the catalog move back to the library. Every bulk change can be
+**undone** from the message that follows.
 
 ### Duplicates
 

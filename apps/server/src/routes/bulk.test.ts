@@ -199,6 +199,98 @@ describe('bulk status', () => {
   });
 });
 
+describe('bulk read state', () => {
+  it('sets the read state of the bookmarks that differ; undo restores each one', async () => {
+    const { client, save, bulk, get, undo } = await setup();
+    const a = await save('a');
+    const b = await save('b');
+    const c = await save('c');
+    await client.patch(`/api/bookmarks/${b.id}`, { readState: 'reading' });
+    await client.patch(`/api/bookmarks/${c.id}`, { readState: 'read' });
+    const result = await bulk([a.id, b.id, c.id], { type: 'setReadState', readState: 'read' });
+    expect(result.affected).toBe(2);
+    expect((await get(a.id)).readState).toBe('read');
+    expect((await get(b.id)).readState).toBe('read');
+    expect((await undo(result.operationId)).restored).toBe(2);
+    expect((await get(a.id)).readState).toBe('unread');
+    expect((await get(b.id)).readState).toBe('reading');
+    expect((await get(c.id)).readState).toBe('read');
+  });
+});
+
+describe('bulk cockpit', () => {
+  async function withGroup() {
+    const ctx = await setup();
+    const tab = (await (await ctx.client.post('/api/dashboard/tabs', { name: 'Work' })).json()) as {
+      id: string;
+    };
+    const group = (await (
+      await ctx.client.post('/api/dashboard/groups', { tabId: tab.id, name: 'Tools' })
+    ).json()) as { id: string };
+    const items = async () =>
+      (
+        (await (await ctx.client.get('/api/dashboard')).json()) as {
+          tabs: { groups: { id: string; items: { bookmark: { id: string } }[] }[] }[];
+        }
+      ).tabs
+        .flatMap((t) => t.groups)
+        .find((g) => g.id === group.id)
+        ?.items.map((item) => item.bookmark.id);
+    return { ...ctx, groupId: group.id, items };
+  }
+
+  it('appends links to a group in order, skipping ones already in it, notes and the trash', async () => {
+    const { client, save, bulk, undo, groupId, items } = await withGroup();
+    const a = await save('a');
+    const b = await save('b');
+    const c = await save('c');
+    const gone = await save('gone');
+    await client.delete(`/api/bookmarks/${gone.id}`);
+    const note = bookmarkSchema.parse(
+      await (await client.post('/api/notes', { title: 'Memo', note: 'x' })).json(),
+    );
+    await client.post('/api/dashboard/items', { groupId, bookmarkId: b.id });
+
+    const result = await bulk([c.id, a.id, b.id, note.id, gone.id], {
+      type: 'addToGroup',
+      groupId,
+    });
+    expect(result.affected).toBe(2);
+    expect(await items()).toEqual([b.id, c.id, a.id]);
+
+    expect((await undo(result.operationId)).restored).toBe(2);
+    expect(await items()).toEqual([b.id]);
+  });
+
+  it('makes catalog bookmarks active, and undo puts them back into the catalog', async () => {
+    const { client, save, bulk, get, undo, groupId, items } = await withGroup();
+    const a = await save('a');
+    await client.patch(`/api/bookmarks/${a.id}`, { status: 'catalog' });
+    const result = await bulk([a.id], { type: 'addToGroup', groupId });
+    expect((await get(a.id)).status).toBe('active');
+    expect(await items()).toEqual([a.id]);
+    expect((await undo(result.operationId)).restored).toBe(1);
+    expect((await get(a.id)).status).toBe('catalog');
+    expect(await items()).toEqual([]);
+  });
+
+  it('rejects groups of other users', async () => {
+    const { app, db, save, groupId } = await withGroup();
+    const a = await save('a');
+    setRegistrationOpen(db, true);
+    const bob = createClient(app);
+    await bob.post('/api/auth/register', { email: 'bob@example.org', password: 'correct horse' });
+    await expectApiError(
+      await bob.post('/api/bookmarks/bulk', {
+        ids: [a.id],
+        action: { type: 'addToGroup', groupId },
+      }),
+      400,
+      'VALIDATION_FAILED',
+    );
+  });
+});
+
 describe('undo', () => {
   it('works once and skips bookmarks deleted in the meantime', async () => {
     const { client, save, bulk, undo } = await setup();

@@ -14,6 +14,8 @@ export const BULK_ACTION_TYPES = [
   'move',
   'addToCollection',
   'setStatus',
+  'setReadState',
+  'addToGroup',
   'trash',
   'deleteForever',
 ] as const;
@@ -60,6 +62,12 @@ export const bulkActionSchema = z
       type: z.literal('setStatus'),
       /** `active` = library, `catalog` = catalog; trashed bookmarks are restored. */
       status: z.enum(['active', 'catalog']),
+    }),
+    z.object({ type: z.literal('setReadState'), readState: z.enum(['unread', 'reading', 'read']) }),
+    z.object({
+      type: z.literal('addToGroup'),
+      /** Cockpit group the bookmarks are appended to; ones already in it are skipped. */
+      groupId: z.string().min(1).max(64),
     }),
     z.object({ type: z.literal('trash') }),
     z.object({
@@ -119,7 +127,7 @@ export const auditSnapshotSchema = z.array(
     collections: z
       .array(z.object({ collectionId: z.string(), sortOrder: z.number(), createdAt: z.number() }))
       .optional(),
-    /** Rule runs (ADR 0045) also record read state and pin, and the cockpit links they added. */
+    /** Read state and pin before the operation, and the cockpit links it added (ADR 0045, 0101). */
     readState: z.enum(['unread', 'reading', 'read']).optional(),
     pinned: z.boolean().optional(),
     addedDashboardItems: z.array(z.string()).optional(),

@@ -1994,6 +1994,49 @@
               "type": {
                 "type": "string",
                 "enum": [
+                  "setReadState"
+                ]
+              },
+              "readState": {
+                "type": "string",
+                "enum": [
+                  "unread",
+                  "reading",
+                  "read"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "readState"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "addToGroup"
+                ]
+              },
+              "groupId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "type",
+              "groupId"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
                   "trash"
                 ]
               }
