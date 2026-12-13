@@ -798,7 +798,12 @@
     "mcpExample": "Zum Beispiel in Claude Code (Token oben erstellen):",
     "floccusTitle": "Mit dem Browser synchronisieren (Floccus)",
     "floccusIntro": "Floccus gleicht die Lesezeichen deines Browsers mit Hort ab: Ordner werden zu Sammlungen. Wähle in Floccus „XBEL in WebDAV“ und trage ein:",
-    "floccusHow": "Server-URL: die Adresse ohne „/bookmarks.xbel“, Dateipfad: bookmarks.xbel, Benutzername: beliebig, Passwort: ein Token mit Schreibzugriff von oben. Lass die Verschlüsselung (Passphrase) in Floccus leer. Im Browser Gelöschtes landet in Horts Papierkorb."
+    "floccusHow": "Server-URL: die Adresse ohne „/bookmarks.xbel“, Dateipfad: bookmarks.xbel, Benutzername: beliebig, Passwort: ein Token mit Schreibzugriff von oben. Lass die Verschlüsselung (Passphrase) in Floccus leer. Im Browser Gelöschtes landet in Horts Papierkorb.",
+    "opdsTitle": "Auf dem E-Reader lesen (OPDS)",
+    "opdsIntro": "E-Reader-Apps wie KOReader, Thorium oder Moon+ Reader können deine Artikel mit Lese-Ansicht durchsuchen und als E-Book laden. Trag in der App diese Katalog-Adresse ein:",
+    "opdsHow": "Benutzername: beliebig, Passwort: ein Token nur mit Lesezugriff. Erstell hier einen für deinen E-Reader – du kannst ihn jederzeit widerrufen.",
+    "opdsCreate": "Token für den E-Reader erstellen",
+    "opdsTokenName": "E-Reader"
   },
   "save": {
     "title": "In Hort speichern",
@@ -2404,5 +2409,17 @@
       "private_address": "Diese Adresse liegt in einem privaten Netz (z. B. Heimnetz). Das hat dein Administrator nicht erlaubt.",
       "already_following": "Diesen Feed hast du schon abonniert."
     }
+  },
+  "opdsText": {
+    "catalog": "Hort",
+    "recent": "Neueste Artikel",
+    "recentHint": "Alles mit Lese-Ansicht, das Neueste zuerst",
+    "unread": "Ungelesen",
+    "unreadHint": "Artikel, die du noch nicht gelesen hast",
+    "collections": "Sammlungen",
+    "collectionsHint": "Deine Sammlungen und intelligenten Listen",
+    "search": "Suche: {{query}}",
+    "wholeCollection": "Ganz „{{name}}“ als ein Buch",
+    "wholeCollectionHint": "Alle Artikel der Sammlung mit Lese-Ansicht, das Neueste zuerst"
   }
 }

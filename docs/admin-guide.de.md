@@ -433,6 +433,9 @@ Update ein Backup; zurück auf eine ältere Version nach einer Migration wird ni
   Lesezeichen anlegen ([MCP](mcp.md)).
 - **Floccus**: Lesezeichen-Sync über mehrere Browser hinweg über Horts WebDAV-Endpunkt `/dav/`
   ([Floccus](floccus.md)).
+- **OPDS**: E-Reader-Apps durchsuchen die Artikel jeder Person und laden sie als E-Book über
+  `/opds/`, angemeldet mit einem API-Token ([OPDS](opds.md)). Wie `/dav/` muss es über deinen
+  Reverse Proxy bei Hort ankommen.
 - **RSS**-Feeds von Sammlungen und **öffentliche Links**.
 - **Browser-Erweiterung** für Chrome, Edge und Firefox ([Erweiterung](extension.md)).
 

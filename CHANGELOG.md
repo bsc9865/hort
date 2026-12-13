@@ -6,6 +6,19 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Added
+
+- OPDS catalog for e-reader apps (KOReader, Thorium, Moon+ Reader …) at `/opds`: newest and
+  unread articles, collections, smart lists and search, each article – or a whole collection –
+  as an EPUB download. Sign-in is HTTP Basic with a read-only API token as password; **Settings
+  → Security & API → API tokens → Read on an e-reader (OPDS)** shows the address and creates the
+  token in one click.
+
+### Security
+
+- HTTP Basic sign-in (Floccus at `/dav` and the new `/opds`) refuses further wrong tokens from an
+  address after 20 failures within 15 minutes.
+
 ## [1.13.0] – 2026-12-13
 
 ### Added

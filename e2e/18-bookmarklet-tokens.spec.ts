@@ -104,3 +104,35 @@ test('API tokens are created once, work and can be revoked', async ({ page, play
   expect((await api.get('/api/bookmarks')).status()).toBe(401);
   await api.dispose();
 });
+
+test('an e-reader browses the OPDS catalog with a read token (ADR 0103)', async ({
+  page,
+  playwright,
+}) => {
+  await page.goto('/settings?section=security');
+  const section = page.getByRole('region', { name: 'API tokens' });
+  await section.getByText('Read on an e-reader (OPDS)').click();
+  await expect(section.getByText(/\/opds$/)).toBeVisible();
+  await section.getByRole('button', { name: 'Create a token for the e-reader' }).click();
+  const token = await section.getByLabel('New token').inputValue();
+  expect(token).toMatch(/^hort_/);
+  await expectNoA11yViolations(page);
+  await section.getByRole('button', { name: 'Done' }).click();
+  // A read-only token named after the e-reader.
+  await expect(
+    section
+      .getByRole('listitem')
+      .filter({ hasText: /^E-reader/ })
+      .filter({ hasText: 'Read only' }),
+  ).toBeVisible();
+
+  const reader = await playwright.request.newContext({ baseURL: new URL(page.url()).origin });
+  expect((await reader.get('/opds')).status()).toBe(401);
+  const catalog = await reader.get('/opds', {
+    headers: { authorization: `Basic ${Buffer.from(`koreader:${token}`).toString('base64')}` },
+  });
+  expect(catalog.status()).toBe(200);
+  expect(catalog.headers()['content-type']).toContain('profile=opds-catalog');
+  expect(await catalog.text()).toContain('/opds/recent');
+  await reader.dispose();
+});

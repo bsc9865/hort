@@ -2,8 +2,8 @@ import { and, eq, floccusFiles } from '@hort/db';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import type { AppEnv } from '../app.js';
-import { tokenAllows } from '../auth/middleware.js';
-import { validateApiToken } from '../auth/api-tokens.js';
+import { basicTokenAuth } from '../auth/basic.js';
+import { RateLimiter } from '../auth/rate-limit.js';
 import { AppError } from '../errors.js';
 import { applyTree, buildTree } from './sync.js';
 import { readXbel, writeXbel, XbelError } from './xbel.js';
@@ -14,6 +14,9 @@ const XBEL_MAX_BYTES = 20 * 1024 * 1024;
 const SMALL_FILE_MAX = 16 * 1024;
 /** Floccus writes one lock file; a few more are tolerated. */
 const SMALL_FILES_MAX = 20;
+/** Wrong tokens per client address and quarter hour. */
+const BASIC_FAILURES = 20;
+const FIFTEEN_MINUTES = 15 * 60 * 1000;
 
 const unauthorized = () =>
   new Response('Authentication required', {
@@ -40,22 +43,7 @@ export function floccusRoutes() {
     }),
   );
 
-  router.use('*', async (c, next) => {
-    const header = c.req.header('authorization') ?? '';
-    const match = /^Basic\s+(\S+)$/i.exec(header);
-    if (!match?.[1]) return unauthorized();
-    const decoded = Buffer.from(match[1], 'base64').toString('utf8');
-    const password = decoded.slice(decoded.indexOf(':') + 1);
-    const result = validateApiToken(c.var.deps.db, password);
-    if (!result) return unauthorized();
-    // Reading methods only for read tokens; the API's write rules apply as for /bookmarks.
-    if (!tokenAllows(result.token.scope, c.req.method, '/bookmarks')) {
-      throw new AppError('FORBIDDEN', 'Not allowed with this API token');
-    }
-    c.set('user', result.user);
-    c.set('apiToken', result.token);
-    await next();
-  });
+  router.use('*', basicTokenAuth(new RateLimiter(BASIC_FAILURES, FIFTEEN_MINUTES)));
 
   router.on(['OPTIONS'], '*', (c) =>
     c.body(null, 200, { DAV: '1', Allow: 'OPTIONS, GET, HEAD, PUT, DELETE' }),

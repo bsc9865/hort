@@ -25,7 +25,8 @@ Hort keeps a clean reader view of every archived page but could only show it in 
 ## Not done (yet)
 
 - **OPDS** (an e-reader browsing Hort's catalog itself) needs an authentication e-readers
-  support, typically HTTP Basic – a new way to sign in, to be decided separately.
+  support, typically HTTP Basic – a new way to sign in, to be decided separately. Done in
+  ADR 0103.
 - Sending to e-mail-based services (Send to Kindle) – the e-mail feature could do it later.
 
 ## Consequences

@@ -412,6 +412,9 @@ before updating; going back to an older version after a migration is not support
   ([MCP guide](mcp.md)).
 - **Floccus**: browser bookmark sync across browsers via Hort's WebDAV endpoint `/dav/`
   ([Floccus guide](floccus.md)).
+- **OPDS**: e-reader apps browse each person's articles and download them as e-books from
+  `/opds/`, signed in with an API token ([OPDS guide](opds.md)). Like `/dav/`, it must reach Hort
+  through your reverse proxy.
 - **RSS** feeds of collections and **public share links**.
 - **Browser extension** for Chrome, Edge and Firefox ([extension guide](extension.md)).
 

@@ -36,6 +36,14 @@ export class RateLimiter {
     return { allowed: window.count <= this.limit, retryAfterMs: window.resetAt - now };
   }
 
+  /** Whether `key` may go on, without counting a hit. */
+  peek(key: string): RateLimitResult {
+    const now = this.now();
+    const window = this.windows.get(key);
+    if (!window || window.resetAt <= now) return { allowed: true, retryAfterMs: 0 };
+    return { allowed: window.count < this.limit, retryAfterMs: window.resetAt - now };
+  }
+
   reset(key: string): void {
     this.windows.delete(key);
   }

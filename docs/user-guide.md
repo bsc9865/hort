@@ -560,6 +560,10 @@ Importing twice does not create duplicates. Details: [import guide](import.md).
 - **Markdown** and **Obsidian** – one note per bookmark, with highlights.
 - **E-book (EPUB)** for e-readers: in the reader view for one article, or in a collection's
   **…** menu for all its articles with a reader view (newest first, sub-collections included).
+- **E-reader apps** (KOReader, Thorium, Moon+ Reader …) can browse your articles themselves
+  through Hort's OPDS catalog: **Settings → Security & API → API tokens → Read on an e-reader
+  (OPDS)** shows the address and **Create a token for the e-reader** makes the password.
+  Details: [OPDS guide](opds.md).
 
 ### Subscribing to feeds (Settings → Import & export)
 

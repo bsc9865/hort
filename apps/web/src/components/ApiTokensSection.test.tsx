@@ -44,6 +44,23 @@ describe('ApiTokensSection', () => {
     expect(screen.getByRole('button', { name: 'Create token' })).toBeInTheDocument();
   });
 
+  it('creates a read-only token for an e-reader in one click (OPDS)', async () => {
+    let sent: unknown;
+    mockFetchRoutes({
+      'GET /api/tokens': () => ({ status: 200, body: { items: [] } }),
+      'POST /api/tokens': async (request) => {
+        sent = await request.json();
+        return { status: 201, body: { ...token, name: 'E-reader', token: 'hort_reader' } };
+      },
+    });
+    renderWithQuery(<ApiTokensSection />);
+    await userEvent.click(await screen.findByText('Read on an e-reader (OPDS)'));
+    expect(screen.getByText(`${window.location.origin}/opds`)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Create a token for the e-reader' }));
+    expect(await screen.findByLabelText('New token')).toHaveValue('hort_reader');
+    expect(sent).toEqual({ name: 'E-reader', scope: 'read', expiresInDays: null });
+  });
+
   it('revokes after confirmation', async () => {
     let revoked = false;
     mockFetchRoutes({

@@ -35,6 +35,19 @@ export function ApiTokensSection() {
       toast(t('tokens.created'));
     },
   });
+  // E-readers (OPDS, ADR 0103) only need to read: one click makes such a token.
+  const createReader = useMutation({
+    mutationFn: () =>
+      tokenApi.create({ name: t('tokens.opdsTokenName'), scope: 'read', expiresInDays: null }),
+    onSuccess: (token) => {
+      setCreated(token);
+      void queryClient.invalidateQueries({ queryKey: tokenKeys.all });
+      toast(t('tokens.created'));
+      // The new token shows at the top of the section, far above this button.
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- jsdom (tests) has no scrollIntoView
+      document.getElementById('api-tokens-title')?.scrollIntoView?.({ block: 'nearest' });
+    },
+  });
   const formatDate = (value: string) =>
     new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(value));
   const control = 'rounded-md border border-border bg-surface px-2 py-2 text-sm';
@@ -52,7 +65,7 @@ export function ApiTokensSection() {
       <a href="/api-docs" className="self-start text-sm underline">
         {t('apiDocs.navLink')}
       </a>
-      <ErrorAlert error={tokens.error ?? create.error} />
+      <ErrorAlert error={tokens.error ?? create.error ?? createReader.error} />
 
       {created ? (
         <NewToken
@@ -136,6 +149,26 @@ export function ApiTokensSection() {
             {`${window.location.origin}/dav/bookmarks.xbel`}
           </code>
           <p>{t('tokens.floccusHow')}</p>
+        </div>
+      </details>
+      <details className="text-sm">
+        <summary className="cursor-pointer font-medium">{t('tokens.opdsTitle')}</summary>
+        <div className="mt-2 flex flex-col gap-2 text-muted">
+          <p>{t('tokens.opdsIntro')}</p>
+          <code className="block overflow-x-auto rounded bg-bg px-2 py-1 text-xs text-fg">
+            {`${window.location.origin}/opds`}
+          </code>
+          <p>{t('tokens.opdsHow')}</p>
+          <Button
+            variant="secondary"
+            className="self-start"
+            disabled={createReader.isPending || created !== null}
+            onClick={() => {
+              createReader.mutate();
+            }}
+          >
+            {t('tokens.opdsCreate')}
+          </Button>
         </div>
       </details>
       <details className="text-sm">

@@ -105,7 +105,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 - [x] P2 Multi-user instance; shared collections with roles (viewer, editor, admin)
 - [x] P4 RSS feed per collection / smart list
 - [x] P4 Subscribe to RSS/Atom feeds – new entries become bookmarks (ADR 0094)
-- [x] P4 E-books (EPUB) of an article or a collection for e-readers (ADR 0096); OPDS still open
+- [x] P4 E-books (EPUB) of an article or a collection for e-readers (ADR 0096); OPDS catalog for e-reader apps (ADR 0103)
 - [x] P4 Archive pages behind a login from the browser extension (ADR 0095)
 - [x] P4 Move collections by drag and drop and with Alt + arrow keys (ADR 0098; asked for by the maintainer)
 - [x] P4 Drag bookmarks from the list onto a collection, with the selection and Undo (ADR 0100; asked for by the maintainer)

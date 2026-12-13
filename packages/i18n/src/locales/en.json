@@ -798,7 +798,12 @@
     "mcpExample": "For example in Claude Code (create a token above):",
     "floccusTitle": "Sync with your browser (Floccus)",
     "floccusIntro": "Floccus keeps your browser's bookmarks in sync with Hort: folders become collections. In Floccus choose “XBEL in WebDAV” and enter:",
-    "floccusHow": "Server URL: the address without “/bookmarks.xbel”, file path: bookmarks.xbel, user name: anything, password: a read-and-write token from above. Leave Floccus' encryption (passphrase) empty. Bookmarks deleted in the browser go to Hort's trash."
+    "floccusHow": "Server URL: the address without “/bookmarks.xbel”, file path: bookmarks.xbel, user name: anything, password: a read-and-write token from above. Leave Floccus' encryption (passphrase) empty. Bookmarks deleted in the browser go to Hort's trash.",
+    "opdsTitle": "Read on an e-reader (OPDS)",
+    "opdsIntro": "E-reader apps such as KOReader, Thorium or Moon+ Reader can browse your articles with a reader view and download them as e-books. Add this catalog address in the app:",
+    "opdsHow": "User name: anything, password: a read-only token. Create one here for your e-reader – you can revoke it at any time.",
+    "opdsCreate": "Create a token for the e-reader",
+    "opdsTokenName": "E-reader"
   },
   "save": {
     "title": "Save to Hort",
@@ -2404,5 +2409,17 @@
       "private_address": "This address is in a private network (e.g. a home network). Your administrator has not allowed that.",
       "already_following": "You already follow this feed."
     }
+  },
+  "opdsText": {
+    "catalog": "Hort",
+    "recent": "Newest articles",
+    "recentHint": "Everything with a reader view, newest first",
+    "unread": "Unread",
+    "unreadHint": "Articles you have not read yet",
+    "collections": "Collections",
+    "collectionsHint": "Your collections and smart lists",
+    "search": "Search: {{query}}",
+    "wholeCollection": "All of “{{name}}” as one book",
+    "wholeCollectionHint": "Every article of the collection with a reader view, newest first"
   }
 }

@@ -22,6 +22,20 @@ describe('RateLimiter', () => {
     expect(limiter.hit('a').allowed).toBe(true);
   });
 
+  it('peeks without counting', () => {
+    let now = 0;
+    const limiter = new RateLimiter(2, 1000, () => now);
+    expect(limiter.peek('a')).toEqual({ allowed: true, retryAfterMs: 0 });
+    limiter.hit('a');
+    expect(limiter.peek('a').allowed).toBe(true);
+    expect(limiter.peek('a').allowed).toBe(true);
+    limiter.hit('a');
+    now = 300;
+    expect(limiter.peek('a')).toEqual({ allowed: false, retryAfterMs: 700 });
+    now = 1000;
+    expect(limiter.peek('a').allowed).toBe(true);
+  });
+
   it('can be reset for a key', () => {
     const limiter = new RateLimiter(1, 1000);
     limiter.hit('a');

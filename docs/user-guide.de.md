@@ -586,6 +586,10 @@ Zweimal importieren erzeugt keine Duplikate. Einzelheiten: [Import](import.md) (
 - **Markdown** und **Obsidian** – eine Notiz je Lesezeichen, mit Markierungen.
 - **E-Book (EPUB)** für E-Reader: in der Leseansicht für einen Artikel, oder im **…**-Menü einer
   Sammlung für alle ihre Artikel mit Leseansicht (neueste zuerst, mit Unter-Sammlungen).
+- **E-Reader-Apps** (KOReader, Thorium, Moon+ Reader …) können deine Artikel über Horts
+  OPDS-Katalog selbst durchsuchen: **Einstellungen → Sicherheit & API → API-Tokens → Auf dem
+  E-Reader lesen (OPDS)** zeigt die Adresse, und **Token für den E-Reader erstellen** erzeugt das
+  Passwort. Details: [OPDS](opds.md) (englisch).
 
 ### Feeds abonnieren (Einstellungen → Import & Export)
 

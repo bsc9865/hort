@@ -34,6 +34,7 @@ import { watchRoutes } from './routes/watch.js';
 import { feedRoutes } from './routes/feeds.js';
 import { fileCsp, uploadRoutes } from './routes/uploads.js';
 import { mailRoutes } from './routes/mail.js';
+import { opdsRoutes } from './opds/routes.js';
 import { floccusRoutes } from './floccus/routes.js';
 import { ruleRoutes } from './routes/rules.js';
 import { webhookRoutes } from './routes/webhooks.js';
@@ -212,6 +213,8 @@ export function createApp(deps: AppDeps) {
   app.route('/api', api);
   // Floccus syncs over WebDAV (ADR 0069), outside the cookie-based API.
   app.route('/dav', floccusRoutes());
+  // E-reader apps browse the catalog with Basic auth (ADR 0103), also outside the API.
+  app.route('/opds', opdsRoutes());
 
   if (mountWebApp(app, deps.config.webDir)) {
     logger.info('Serving web app', { dir: deps.config.webDir });

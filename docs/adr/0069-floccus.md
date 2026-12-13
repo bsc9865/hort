@@ -30,3 +30,5 @@ in the browser and uploaded again.
 
 - docs/floccus.md describes the setup; the API token settings show the address.
 - Basic auth is only accepted on `/dav`; the rest of the API keeps tokens as Bearer and cookies.
+  Since ADR 0103 it is shared with the OPDS catalog (`/opds`), including its limit on wrong
+  tokens.
