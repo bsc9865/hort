@@ -30,8 +30,7 @@ import { requireUser } from '../auth/require-user.js';
 import { chunks, runBulkAction } from '../bookmarks/bulk.js';
 import { loadCollectionTree } from '../bookmarks/collections.js';
 import { emitBookmarkEvent } from '../webhooks/service.js';
-import { buildEpub } from '../export/epub.js';
-import { EPUB_CHAPTERS_MAX, epubFileName, readerChapters } from '../export/epub-service.js';
+import { collectionBook, EPUB_CHAPTERS_MAX } from '../export/epub-service.js';
 import { searchBookmarks } from '../search/execute.js';
 import { AppError } from '../errors.js';
 import { memberCounts } from '../collections/sharing.js';
@@ -333,36 +332,18 @@ export function collectionRoutes() {
   router.openapi(collectionEpub, (c) => {
     const user = requireUser(c);
     const { db, services } = c.var.deps;
-    const tree = loadCollectionTree(db, user.id);
-    const node = tree.byId.get(c.req.valid('param').id);
-    if (!node) throw new AppError('NOT_FOUND', 'Collection not found');
-    const ids = db
-      .selectDistinct({ id: bookmarks.id, createdAt: bookmarks.createdAt })
-      .from(bookmarkCollections)
-      .innerJoin(bookmarks, eq(bookmarks.id, bookmarkCollections.bookmarkId))
-      .where(
-        and(
-          inArray(bookmarkCollections.collectionId, tree.descendants(node.id)),
-          ne(bookmarks.status, 'trashed'),
-        ),
-      )
-      .all()
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-      .map((row) => row.id);
-    const chapters = readerChapters(db, services.archive.files, user.id, ids).slice(
-      0,
-      EPUB_CHAPTERS_MAX,
-    );
-    if (chapters.length === 0)
-      throw new AppError('NOT_FOUND', 'No reader views in this collection');
-    const title = summaryOf(db, user.id, node.id).path;
-    const book = buildEpub({ title, lang: user.locale, chapters });
-    return c.body(new Uint8Array(book), 200, {
+    const id = c.req.valid('param').id;
+    if (!loadCollectionTree(db, user.id).byId.has(id)) {
+      throw new AppError('NOT_FOUND', 'Collection not found');
+    }
+    const result = collectionBook(db, services.archive.files, user, id);
+    if (!result) throw new AppError('NOT_FOUND', 'No reader views in this collection');
+    return c.body(new Uint8Array(result.book), 200, {
       'Content-Type': 'application/epub+zip',
-      'Content-Disposition': `attachment; filename="${epubFileName(node.name)}"`,
+      'Content-Disposition': `attachment; filename="${result.fileName}"`,
       // How many of the collection's bookmarks made it in (the others have no reader view).
-      'X-Hort-Epub-Articles': String(chapters.length),
-      'X-Hort-Epub-Bookmarks': String(ids.length),
+      'X-Hort-Epub-Articles': String(result.articles),
+      'X-Hort-Epub-Bookmarks': String(result.bookmarks),
     });
   });
 

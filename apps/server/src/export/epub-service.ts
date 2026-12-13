@@ -1,8 +1,19 @@
 import { readFileSync } from 'node:fs';
-import { and, archives, bookmarks, eq, inArray, snapshots, type DbExecutor } from '@hort/db';
+import {
+  and,
+  archives,
+  bookmarkCollections,
+  bookmarks,
+  eq,
+  inArray,
+  ne,
+  snapshots,
+  type DbExecutor,
+} from '@hort/db';
 import type { ArchiveFiles } from '../archive/files.js';
 import { parseReaderDocument, sanitizeArticle } from '../archive/sanitize.js';
-import type { EpubChapter } from './epub.js';
+import { loadCollectionTree } from '../bookmarks/collections.js';
+import { buildEpub, type EpubChapter } from './epub.js';
 
 /** Most articles in one book (a collection export). */
 export const EPUB_CHAPTERS_MAX = 300;
@@ -63,4 +74,49 @@ export function epubFileName(title: string): string {
     .replace(/^-+|-+$/g, '')
     .slice(0, 60);
   return `${base || 'hort'}.epub`;
+}
+
+export interface CollectionBook {
+  book: Buffer;
+  fileName: string;
+  /** Chapters in the book. */
+  articles: number;
+  /** Bookmarks of the collection (with sub-collections, trash excluded). */
+  bookmarks: number;
+}
+
+/**
+ * A collection with its sub-collections as one book, newest first (ADR 0096); `null` when the
+ * collection is not the user's or none of its bookmarks has a reader view.
+ */
+export function collectionBook(
+  db: DbExecutor,
+  files: ArchiveFiles,
+  user: { id: string; locale: string },
+  collectionId: string,
+): CollectionBook | null {
+  const tree = loadCollectionTree(db, user.id);
+  const node = tree.ordered().find((item) => item.id === collectionId);
+  if (!node) return null;
+  const ids = db
+    .selectDistinct({ id: bookmarks.id, createdAt: bookmarks.createdAt })
+    .from(bookmarkCollections)
+    .innerJoin(bookmarks, eq(bookmarks.id, bookmarkCollections.bookmarkId))
+    .where(
+      and(
+        inArray(bookmarkCollections.collectionId, tree.descendants(node.id)),
+        ne(bookmarks.status, 'trashed'),
+      ),
+    )
+    .all()
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+    .map((row) => row.id);
+  const chapters = readerChapters(db, files, user.id, ids).slice(0, EPUB_CHAPTERS_MAX);
+  if (chapters.length === 0) return null;
+  return {
+    book: buildEpub({ title: node.path, lang: user.locale, chapters }),
+    fileName: epubFileName(node.name),
+    articles: chapters.length,
+    bookmarks: ids.length,
+  };
 }
