@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hort – der selbst gehostete Lesezeichen-Manager</title>
+    <meta
+      name="description"
+      content="Hort vereint Startseite, Lesezeichen-Bibliothek, Seitenarchiv und Suche in einem Werkzeug. Frei, quelloffen und auf deinem eigenen Server."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E7C6B'/%3E%3Cpath d='M9.5 22V10M22.5 22V10M9.5 16h13' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='16' cy='16' r='2.8' fill='%23F2B33D'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="site.css" />
+    <link rel="alternate" hreflang="en" href="en.html" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Zum Inhalt springen</a>
+
+    <header class="site-header">
+      <div class="wrap nav">
+        <a class="logo" href="#top" aria-label="Hort, zum Seitenanfang">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#0E7C6B" />
+            <path
+              d="M9.5 22V10M22.5 22V10M9.5 16h13"
+              stroke="#FFFFFF"
+              stroke-width="3.2"
+              stroke-linecap="round"
+              fill="none"
+            />
+            <circle cx="16" cy="16" r="2.8" fill="#F2B33D" />
+          </svg>
+          hort
+        </a>
+        <nav class="nav-links" aria-label="Hauptnavigation">
+          <a href="#funktionen">Funktionen</a>
+          <a href="#ueberall">Überall</a>
+          <a href="#vergleich">Vergleich</a>
+          <a href="#installieren">Installieren</a>
+          <a href="#fragen">Fragen</a>
+        </nav>
+        <div class="nav-actions">
+          <a class="lang" href="en.html" hreflang="en" lang="en">English</a>
+          <button
+            class="icon-btn"
+            id="theme"
+            type="button"
+            aria-label="Hell oder dunkel umschalten"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z" />
+            </svg>
+          </button>
+          <a class="btn btn-primary" href="#installieren"
+            ><span class="btn-label">Jetzt starten</span
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14M13 6l6 6-6 6" /></svg
+          ></a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="wrap">
+          <a class="badge" href="#neu"><b>Neu</b> Version 1.14 mit E-Reader-Katalog (OPDS)</a>
+          <h1>Alles, was du je gespeichert hast. <em>Gefunden</em></h1>
+          <p class="lead">
+            Hort ist Startseite, Lesezeichen-Bibliothek, Seitenarchiv und Suchmaschine in einem.
+            Frei, quelloffen und auf deinem eigenen Server. Deine Daten bleiben deine.
+          </p>
+          <div class="cta">
+            <a class="btn btn-primary" href="#installieren">In fünf Minuten installieren</a>
+            <a class="btn btn-ghost" href="https://github.com/bsc9865/hort">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.34-1.28-1.7-1.28-1.7-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.26 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"
+                />
+              </svg>
+              Auf GitHub ansehen
+            </a>
+          </div>
+          <div class="trust">
+            <span>Kostenlos, ohne Bezahlstufen</span>
+            <span>Open Source (AGPL-3.0)</span>
+            <span>Keine Werbung, kein Tracking</span>
+            <span>Deutsch &amp; Englisch</span>
+          </div>
+
+          <div class="gallery">
+            <div class="tabs" role="tablist" aria-label="Bildschirme von Hort">
+              <button
+                role="tab"
+                id="tab-cockpit"
+                aria-controls="panel-cockpit"
+                aria-selected="true"
+              >
+                Cockpit
+              </button>
+              <button
+                role="tab"
+                id="tab-library"
+                aria-controls="panel-library"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Bibliothek
+              </button>
+              <button
+                role="tab"
+                id="tab-search"
+                aria-controls="panel-search"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Suche
+              </button>
+              <button
+                role="tab"
+                id="tab-reader"
+                aria-controls="panel-reader"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Leseansicht
+              </button>
+              <button
+                role="tab"
+                id="tab-phone"
+                aria-controls="panel-phone"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Handy
+              </button>
+            </div>
+            <div class="frame">
+              <div class="frame-bar" aria-hidden="true">
+                <i></i><i></i><i></i><span id="address">hort.example.org</span>
+              </div>
+              <div
+                class="panel"
+                role="tabpanel"
+                id="panel-cockpit"
+                aria-labelledby="tab-cockpit"
+                data-path=""
+                data-caption="Das Cockpit: deine Startseite mit Tabs, farbigen Gruppen und den Links, die du jeden Tag brauchst."
+              >
+                <img
+                  src="img/de/cockpit.jpg"
+                  alt="Das Cockpit von Hort mit Tabs und farbigen Gruppen von Links"
+                  width="1600"
+                  height="1000"
+                />
+              </div>
+              <div
+                class="panel"
+                role="tabpanel"
+                id="panel-library"
+                aria-labelledby="tab-library"
+                data-path="/library"
+                data-caption="Die Bibliothek: Sammlungen, Tags und Vorschaubilder, als Liste, Karten oder Pinnwand."
+                hidden
+              >
+                <img
+                  src="img/de/library.jpg"
+                  alt="Die Bibliothek in der Kartenansicht mit Sammlungen links"
+                  width="1600"
+                  height="1000"
+                  loading="lazy"
+                />
+              </div>
+              <div
+                class="panel"
+                role="tabpanel"
+                id="panel-search"
+                aria-labelledby="tab-search"
+                data-path="/library?q=tag:rezept is:unread"
+                data-caption="Die Suche versteht Operatoren wie tag: und is:unread und findet auch Text in archivierten Seiten."
+                hidden
+              >
+                <img
+                  src="img/de/search.jpg"
+                  alt="Suchergebnisse für tag:rezept is:unread mit Filtern"
+                  width="1600"
+                  height="1000"
+                  loading="lazy"
+                />
+              </div>
+              <div
+                class="panel"
+                role="tabpanel"
+                id="panel-reader"
+                aria-labelledby="tab-reader"
+                data-path="/read"
+                data-caption="Die Leseansicht: ohne Werbung, mit Markierungen in Farbe und Notizen."
+                hidden
+              >
+                <img
+                  src="img/de/reader.jpg"
+                  alt="Ein archivierter Artikel in der Leseansicht mit gelben und grünen Markierungen"
+                  width="1600"
+                  height="1000"
+                  loading="lazy"
+                />
+              </div>
+              <div
+                class="panel phone-panel"
+                role="tabpanel"
+                id="panel-phone"
+                aria-labelledby="tab-phone"
+                data-path=""
+                data-caption="Auf dem Handy als App installierbar, hier im dunklen Design."
+                hidden
+              >
+                <img
+                  src="img/de/phone.jpg"
+                  alt="Das Cockpit auf einem Handy im dunklen Design"
+                  width="900"
+                  height="1950"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+            <p class="caption" id="caption" aria-live="polite">
+              Das Cockpit: deine Startseite mit Tabs, farbigen Gruppen und den Links, die du jeden
+              Tag brauchst.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="funktionen">
+        <div class="wrap">
+          <div class="section-head center">
+            <p class="eyebrow">Vier Werkzeuge, ein Ort</p>
+            <h2>Schluss mit dem Werkzeug-Zoo.</h2>
+            <p class="lead">
+              Für eine Startseite, eine Lesezeichen-Sammlung, ein Archiv und eine gute Suche
+              brauchst du heute vier Programme. Hort macht alles, und die Teile greifen ineinander.
+            </p>
+          </div>
+          <div class="pillars">
+            <article class="pillar">
+              <div class="ico">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                  <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                  <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                  <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                </svg>
+              </div>
+              <h3>Cockpit</h3>
+              <p>Deine Startseite mit Tabs, Gruppen und Spalten. Als Neuer-Tab-Seite im Browser.</p>
+              <p class="replaces">statt start.me oder Bookmark Ninja</p>
+            </article>
+            <article class="pillar">
+              <div class="ico">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M6 3h12v18l-6-4-6 4z" />
+                </svg>
+              </div>
+              <h3>Bibliothek</h3>
+              <p>
+                Jedes Lesezeichen mit Tags, Sammlungen, Notizen, intelligenten Listen und Regeln.
+              </p>
+              <p class="replaces">statt Raindrop.io</p>
+            </article>
+            <article class="pillar">
+              <div class="ico">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="4" width="18" height="5" rx="1.5" />
+                  <path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4" />
+                </svg>
+              </div>
+              <h3>Archiv</h3>
+              <p>Eine Kopie jeder Seite. Wenn der Link stirbt, bleibt der Inhalt.</p>
+              <p class="replaces">statt Linkwarden oder Pocket</p>
+            </article>
+            <article class="pillar">
+              <div class="ico">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5" />
+                </svg>
+              </div>
+              <h3>Finder</h3>
+              <p>Eine Suche über Titel, Notizen und den Text jeder archivierten Seite.</p>
+              <p class="replaces">statt Suchen in fünf Apps</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" style="padding-top: 0">
+        <div class="wrap">
+          <div class="feature">
+            <div class="feature-text">
+              <p class="eyebrow">Cockpit</p>
+              <h3>Die Links für jeden Tag, einen Klick entfernt.</h3>
+              <p class="lead">
+                Ordne deine wichtigsten Seiten in Tabs und farbigen Gruppen. Hort lernt mit und
+                schlägt vor, was ins Cockpit gehört und was in den Katalog darf.
+              </p>
+              <ul class="checks">
+                <li>
+                  <span><b>1 bis 6 Spalten</b> pro Tab, Farben, Ziehen und Ablegen</span>
+                </li>
+                <li>
+                  <span><b>Schnellfilter</b> mit <kbd>F</kbd>, Enter öffnet den Treffer</span>
+                </li>
+                <li>
+                  <span><b>Als Neuer-Tab-Seite</b> über die Browser-Erweiterung</span>
+                </li>
+                <li>
+                  <span><b>Alles per Tastatur</b>, auch das Verschieben</span>
+                </li>
+              </ul>
+            </div>
+            <div class="shot">
+              <img src="img/de/cockpit.jpg" alt="" width="1600" height="1000" loading="lazy" />
+            </div>
+          </div>
+
+          <div class="feature flip">
+            <div class="feature-text">
+              <p class="eyebrow">Archiv &amp; Lesen</p>
+              <h3>Kein toter Link mehr. Und lesen ohne Ablenkung.</h3>
+              <p class="lead">
+                Hort speichert von jeder Seite eine Kopie, einen Screenshot und auf Wunsch ein PDF.
+                Stirbt die Seite, springt die Kopie ein.
+              </p>
+              <ul class="checks">
+                <li>
+                  <span
+                    ><b>Ruhige Leseansicht</b> mit Schrift, Zeilenbreite und hellem, Sepia- oder
+                    dunklem Design</span
+                  >
+                </li>
+                <li>
+                  <span
+                    ><b>Markierungen in fünf Farben</b> mit Notizen, auch direkt auf der
+                    Webseite</span
+                  >
+                </li>
+                <li>
+                  <span><b>Offline lesen</b> und Lesefortschritt auf allen Geräten</span>
+                </li>
+                <li>
+                  <span
+                    ><b>Auf den E-Reader</b> als EPUB, oder direkt aus KOReader &amp; Co. über
+                    OPDS</span
+                  >
+                </li>
+              </ul>
+            </div>
+            <div class="shot">
+              <img src="img/de/reader.jpg" alt="" width="1600" height="1000" loading="lazy" />
+            </div>
+          </div>
+
+          <div class="feature">
+            <div class="feature-text">
+              <p class="eyebrow">Finder</p>
+              <h3>Du weißt noch ungefähr, worum es ging? Reicht.</h3>
+              <p class="lead">
+                Die Suche kennt den Inhalt jeder archivierten Seite, jedes PDFs und jedes E-Books.
+                Über 10.000 Lesezeichen antwortet sie in unter 100 Millisekunden.
+              </p>
+              <div class="query" aria-label="Beispiele für Suchoperatoren">
+                <span>tag:rezept</span><span>site:github.com</span><span>is:unread</span
+                ><span>in:"Arbeit / Tools"</span><span>is:broken</span><span>after:2026-01-01</span>
+              </div>
+              <ul class="checks">
+                <li>
+                  <span
+                    ><b>Befehlspalette</b> mit <kbd>Strg</kbd> <kbd>K</kbd> für Suche und jede
+                    Aktion</span
+                  >
+                </li>
+                <li>
+                  <span
+                    ><b>Suche nach Bedeutung</b> und „Ähnliche finden“, wenn du KI
+                    einschaltest</span
+                  >
+                </li>
+                <li>
+                  <span
+                    ><b>Globales Tastenkürzel</b> in der Desktop-App, Suche aus der
+                    Adresszeile</span
+                  >
+                </li>
+              </ul>
+            </div>
+            <div class="shot">
+              <img src="img/de/palette.jpg" alt="" width="1600" height="1000" loading="lazy" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section band">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Deine Daten, deine Regeln</p>
+            <h2>Kein Abo. Kein Lock-in. Kein Lesezeichen-Friedhof.</h2>
+          </div>
+          <div class="band-grid">
+            <div>
+              <span class="big">0 €</span>
+              <h3>Alles drin, für immer</h3>
+              <p>
+                Keine Bezahlstufen, keine Funktionen hinter einer Schranke. Hort ist Open Source
+                unter AGPL-3.0.
+              </p>
+            </div>
+            <div>
+              <span class="big">1 Datei</span>
+              <h3>Dein Server, deine Datenbank</h3>
+              <p>
+                Ein Container, eine SQLite-Datei. Export jederzeit als HTML, JSON, CSV, Markdown
+                oder Obsidian. Automatische Backups.
+              </p>
+            </div>
+            <div>
+              <span class="big">Aus</span>
+              <h3>KI nur, wenn du willst</h3>
+              <p>
+                Ab Werk ausgeschaltet. Lokal mit Ollama oder mit deinem eigenen Schlüssel. Sie
+                schlägt vor, du entscheidest.
+              </p>
+            </div>
+            <div>
+              <span class="big">↺</span>
+              <h3>Wiederentdecken</h3>
+              <p>
+                Erinnerungen, „An diesem Tag“, Zufallsfunde und ein Wochenüberblick holen
+                Vergessenes zurück.
+              </p>
+            </div>
+            <div>
+              <span class="big">2FA</span>
+              <h3>Sicher angemeldet</h3>
+              <p>
+                Zwei-Faktor-Anmeldung, Single Sign-on mit OpenID Connect, Tokens mit genauen
+                Rechten.
+              </p>
+            </div>
+            <div>
+              <span class="big">0</span>
+              <h3>Anfragen an Dritte</h3>
+              <p>
+                Keine Telemetrie, kein Tracking. Vorschaubilder und Icons holt dein Server, nicht
+                dein Browser.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="ueberall">
+        <div class="wrap">
+          <div class="section-head center">
+            <p class="eyebrow">Überall dabei</p>
+            <h2>Speichern, wo du gerade bist.</h2>
+            <p class="lead">
+              Ein Klick im Browser, das Teilen-Menü am Handy, eine weitergeleitete E-Mail. Alles
+              landet im selben Hort.
+            </p>
+          </div>
+          <div class="everywhere">
+            <div class="place">
+              <span class="tag">Browser</span>
+              <h3>Chrome, Edge, Firefox, Safari</h3>
+              <p>
+                Erweiterung mit Ein-Klick-Verbindung, Neuer-Tab-Cockpit und Sync der
+                Browser-Lesezeichen.
+              </p>
+            </div>
+            <div class="place">
+              <span class="tag">Desktop</span>
+              <h3>Windows, macOS, Linux</h3>
+              <p>Eigene App mit globalem Tastenkürzel, Taskleiste und mehreren Servern.</p>
+            </div>
+            <div class="place">
+              <span class="tag">Handy</span>
+              <h3>iPhone und Android</h3>
+              <p>
+                iPhone-App im TestFlight-Test, auf Android als installierbare App mit Teilen-Menü.
+              </p>
+            </div>
+            <div class="place">
+              <span class="tag">Unterwegs</span>
+              <h3>E-Mail &amp; E-Reader</h3>
+              <p>
+                Links per E-Mail an Hort schicken, Artikel auf Kobo, PocketBook oder KOReader lesen.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="neu" style="padding-top: 0">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Und noch viel mehr</p>
+            <h2>Alles, was ein Lesezeichen-Manager können sollte.</h2>
+          </div>
+          <div class="more">
+            <div>
+              <h3>Ordnen</h3>
+              <ul>
+                <li>Verschachtelte Sammlungen mit Symbolen und Farben</li>
+                <li>Hierarchische Tags, Tag-Verwaltung</li>
+                <li>Intelligente Listen aus gespeicherten Suchen</li>
+                <li>Regeln beim Speichern oder nach Zeitplan</li>
+                <li>Mehrfachaktionen mit Rückgängig</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Pflegen</h3>
+              <ul>
+                <li>Duplikate finden und zusammenführen</li>
+                <li>Tote Links und Weiterleitungen prüfen</li>
+                <li>Seitenänderungen erkennen</li>
+                <li>Aufräum-Vorschläge nach Nutzung</li>
+                <li>Papierkorb mit Wiederherstellen</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Teilen</h3>
+              <ul>
+                <li>Mehrere Konten auf einem Server</li>
+                <li>Geteilte Sammlungen mit Rollen</li>
+                <li>Öffentliche Links mit Passwort und Ablauf</li>
+                <li>RSS-Feed jeder Sammlung</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Sammeln</h3>
+              <ul>
+                <li>Notizen, Bilder, PDFs und Dateien</li>
+                <li>Feeds abonnieren: neue Artikel werden Lesezeichen</li>
+                <li>Gespeichertes aus X, Reddit, YouTube, Hacker News</li>
+                <li>Bildersuche nach Farbe, Pinnwand-Ansicht</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Verbinden</h3>
+              <ul>
+                <li>REST-API mit OpenAPI-Beschreibung</li>
+                <li>Webhooks für eigene Abläufe</li>
+                <li>MCP-Server für KI-Assistenten wie Claude</li>
+                <li>Floccus-Sync über WebDAV</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Für alle</h3>
+              <ul>
+                <li>Komplett per Tastatur bedienbar</li>
+                <li>Barrierearm nach WCAG 2.2 AA</li>
+                <li>Hell, dunkel, eigene Themes und CSS</li>
+                <li>Deutsch und Englisch, weitere Sprachen willkommen</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="vergleich" style="padding-top: 0">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Im Vergleich</p>
+            <h2>Was andere aufteilen oder verkaufen, ist bei Hort dabei.</h2>
+          </div>
+          <div
+            class="table-wrap"
+            role="region"
+            aria-label="Vergleich mit anderen Lesezeichen-Managern"
+            tabindex="0"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Funktion</th>
+                  <th scope="col" class="hort">Hort</th>
+                  <th scope="col">Raindrop.io</th>
+                  <th scope="col">Karakeep</th>
+                  <th scope="col">Linkwarden</th>
+                  <th scope="col">Bookmark Ninja</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Quelloffen &amp; selbst betreibbar</th>
+                  <td class="hort y">✓</td>
+                  <td class="n">–</td>
+                  <td class="y">✓</td>
+                  <td class="y">✓</td>
+                  <td class="n">–</td>
+                </tr>
+                <tr>
+                  <th scope="row">Alle Funktionen ohne Bezahlplan</th>
+                  <td class="hort y">✓</td>
+                  <td>
+                    <span class="half" role="img" aria-label="eingeschränkt"></span
+                    ><small>Pro ca. 3 $/Monat</small>
+                  </td>
+                  <td class="y">✓</td>
+                  <td class="y">✓</td>
+                  <td class="n">–<small>ca. 2 $/Monat</small></td>
+                </tr>
+                <tr>
+                  <th scope="row">Visuelle Startseite mit Tabs und Gruppen</th>
+                  <td class="hort y">✓</td>
+                  <td class="n">–</td>
+                  <td class="n">–</td>
+                  <td class="n">–</td>
+                  <td class="y">✓</td>
+                </tr>
+                <tr>
+                  <th scope="row">Kopie jeder Seite, Volltextsuche</th>
+                  <td class="hort y">✓</td>
+                  <td>
+                    <span class="half" role="img" aria-label="eingeschränkt"></span
+                    ><small>Pro</small>
+                  </td>
+                  <td class="y">✓</td>
+                  <td class="y">✓</td>
+                  <td class="n">–</td>
+                </tr>
+                <tr>
+                  <th scope="row">KI optional und lokal</th>
+                  <td class="hort y">✓</td>
+                  <td>
+                    <span class="half" role="img" aria-label="eingeschränkt"></span
+                    ><small>Cloud, Pro</small>
+                  </td>
+                  <td class="y">✓</td>
+                  <td>
+                    <span class="half" role="img" aria-label="eingeschränkt"></span
+                    ><small>Tagging</small>
+                  </td>
+                  <td class="n">–</td>
+                </tr>
+                <tr>
+                  <th scope="row">Wiederentdecken und Aufräumen nach Nutzung</th>
+                  <td class="hort y">✓</td>
+                  <td>
+                    <span class="half" role="img" aria-label="eingeschränkt"></span
+                    ><small>Erinnerungen, Pro</small>
+                  </td>
+                  <td class="n">–</td>
+                  <td class="n">–</td>
+                  <td class="n">–</td>
+                </tr>
+                <tr>
+                  <th scope="row">E-Reader: EPUB und OPDS</th>
+                  <td class="hort y">✓</td>
+                  <td class="n">–</td>
+                  <td class="n">–</td>
+                  <td class="n">–</td>
+                  <td class="n">–</td>
+                </tr>
+                <tr>
+                  <th scope="row">Gemieteter Dienst ohne eigenen Server</th>
+                  <td class="hort n">–</td>
+                  <td class="y">✓</td>
+                  <td class="y">✓</td>
+                  <td class="y">✓</td>
+                  <td class="y">✓</td>
+                </tr>
+                <tr>
+                  <th scope="row">Ausgereifte Handy-Apps</th>
+                  <td class="hort">
+                    <span class="half" role="img" aria-label="eingeschränkt"></span
+                    ><small>iPhone im Test</small>
+                  </td>
+                  <td class="y">✓</td>
+                  <td class="y">✓</td>
+                  <td class="y">✓</td>
+                  <td class="n">–</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="legend">
+            <span><b class="y">✓</b> enthalten</span>
+            <span
+              ><span class="half" aria-hidden="true"></span> eingeschränkt oder nur im
+              Bezahlplan</span
+            >
+            <span><b class="n">–</b> nicht enthalten oder uns nicht bekannt</span>
+          </div>
+          <p class="fine">
+            Nach öffentlichen Angaben der Anbieter, Stand Dezember 2026, ohne Gewähr. Die letzten
+            beiden Zeilen zeigen ehrlich, wo andere heute vorn liegen.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="installieren" style="padding-top: 0">
+        <div class="wrap install">
+          <div class="section-head" style="margin: 0">
+            <p class="eyebrow">Installieren</p>
+            <h2>Drei Zeilen, und dein Hort läuft.</h2>
+            <ol class="steps">
+              <li>
+                <p>
+                  <b>Starten</b>Mit Docker Compose auf PC, Mac, NAS, Raspberry Pi oder VPS.
+                  Datenbank, Suche und Archiv sind schon drin.
+                </p>
+              </li>
+              <li>
+                <p>
+                  <b>Konto anlegen</b>Das erste Konto wird Administrator. Weitere Personen kommen
+                  per Einladungslink.
+                </p>
+              </li>
+              <li>
+                <p>
+                  <b>Lesezeichen holen</b>Aus dem Browser, Bookmark Ninja, Raindrop, Pocket,
+                  Pinboard, Instapaper, Linkwarden, Karakeep oder Omnivore.
+                </p>
+              </li>
+            </ol>
+          </div>
+          <div>
+            <div class="terminal">
+              <div class="terminal-bar">
+                <span>Terminal</span>
+                <button
+                  class="copy"
+                  type="button"
+                  id="copy"
+                  data-label="Kopieren"
+                  data-copied="Kopiert"
+                  data-selected="Markiert – jetzt Strg/⌘ C"
+                >
+                  Kopieren
+                </button>
+              </div>
+              <pre id="commands"><span class="c"># Hort holen und starten</span>
+<span class="p">$ </span>git clone https://github.com/bsc9865/hort.git
+<span class="p">$ </span>cd hort
+<span class="p">$ </span>docker compose up -d
+
+<span class="c"># Dann http://localhost:3000 öffnen</span></pre>
+            </div>
+            <div class="downloads">
+              <a class="btn btn-ghost" href="https://github.com/bsc9865/hort/releases/latest"
+                >Desktop-App &amp; Erweiterung laden</a
+              >
+              <a
+                class="btn btn-ghost"
+                href="https://github.com/bsc9865/hort/blob/main/docs/user-guide.de.md"
+                >Handbuch lesen</a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="fragen" style="padding-top: 0">
+        <div class="wrap">
+          <div class="section-head center">
+            <p class="eyebrow">Häufige Fragen</p>
+            <h2>Gut zu wissen.</h2>
+          </div>
+          <div class="faq">
+            <details>
+              <summary>Kostet Hort wirklich nichts?</summary>
+              <p>
+                Ja. Hort ist Open Source unter der AGPL-3.0. Es gibt keine Bezahlstufen, keine
+                Werbung und kein Tracking. Du brauchst nur einen Rechner, auf dem Docker läuft.
+              </p>
+            </details>
+            <details>
+              <summary>Brauche ich einen eigenen Server?</summary>
+              <p>
+                Ein eigener Server ist nötig, aber er muss nicht groß sein: ein PC, ein Mac, ein
+                NAS, ein Raspberry Pi oder ein kleiner gemieteter VPS reichen. Einen gemieteten
+                Hort-Dienst gibt es nicht.
+              </p>
+            </details>
+            <details>
+              <summary>Kann ich von Bookmark Ninja, Raindrop oder Pocket umziehen?</summary>
+              <p>
+                Ja. Hort liest die Exporte von Browsern, Bookmark Ninja, Raindrop.io, Pocket,
+                Pinboard, Instapaper, Linkwarden, Karakeep und Omnivore. Mehrfaches Importieren
+                erzeugt keine Doppelten.
+              </p>
+            </details>
+            <details>
+              <summary>Was passiert mit meinen Daten?</summary>
+              <p>
+                Sie bleiben auf deinem Server, in einer einzigen Datenbankdatei. Du kannst jederzeit
+                alles exportieren und automatische Backups lokal, per WebDAV oder auf S3 anlegen.
+              </p>
+            </details>
+            <details>
+              <summary>Muss ich KI benutzen?</summary>
+              <p>
+                Nein. KI ist ab Werk aus. Wenn du sie willst, läuft sie lokal mit Ollama oder mit
+                deinem eigenen Schlüssel bei einem OpenAI-kompatiblen Dienst. Ein Schalter entfernt
+                sie vollständig.
+              </p>
+            </details>
+            <details>
+              <summary>Können mehrere Personen einen Hort nutzen?</summary>
+              <p>
+                Ja. Jede Person hat ein eigenes Konto. Sammlungen lassen sich mit Rollen teilen,
+                Firmen melden sich per Single Sign-on an.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="section final">
+        <div class="wrap">
+          <div class="section-head center" style="margin-bottom: 0">
+            <h2>Dein Wissen verdient einen Hort.</h2>
+            <p class="lead">
+              Ein Schatz und ein sicherer Zufluchtsort, so heißt Hort auf Deutsch. Fang heute an.
+            </p>
+          </div>
+          <div class="cta">
+            <a class="btn btn-primary" href="#installieren">Jetzt installieren</a>
+            <a class="btn btn-ghost" href="https://github.com/bsc9865/hort">Quellcode auf GitHub</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <span><b>Hort</b> · frei, quelloffen, selbst gehostet · Version 1.14</span>
+        <nav aria-label="Fußzeile">
+          <a href="https://github.com/bsc9865/hort">GitHub</a>
+          <a href="https://github.com/bsc9865/hort/releases">Releases</a>
+          <a href="https://github.com/bsc9865/hort/blob/main/docs/user-guide.de.md">Handbuch</a>
+          <a href="https://github.com/bsc9865/hort/blob/main/docs/admin-guide.de.md"
+            >Administration</a
+          >
+        </nav>
+      </div>
+    </footer>
+
+    <script src="site.js"></script>
+  </body>
+</html>

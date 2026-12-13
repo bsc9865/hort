@@ -44,6 +44,11 @@ export default tseslint.config(
     },
   },
   {
+    // The static product website runs as a plain script in the browser (docs/website).
+    files: ['docs/website/**/*.js'],
+    languageOptions: { globals: { ...globals.browser }, sourceType: 'script' },
+  },
+  {
     files: ['**/*.tsx'],
     ...jsxA11y.flatConfigs.strict,
     languageOptions: {
