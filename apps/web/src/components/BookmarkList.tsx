@@ -52,7 +52,7 @@ import { PALETTE_BG } from '../lib/palette.js';
 import { Markdown } from '../lib/markdown.js';
 import { FaviconTile, tintFor } from './FaviconTile.js';
 import { hostname, siteLetter } from '../lib/url.js';
-import { AddToCockpitForm } from './AddToCockpitForm.js';
+import { AddToCockpitForm, placeBookmark } from './AddToCockpitForm.js';
 import { TrashActions } from './TrashActions.js';
 import { BookmarkForm } from './BookmarkForm.js';
 import { BulkBar } from './BulkBar.js';
@@ -1639,7 +1639,7 @@ export function BookmarkList({
           >
             {placing ? (
               <AddToCockpitForm
-                bookmark={placing}
+                place={placeBookmark(placing.id)}
                 onCancel={closePlace}
                 onAdded={() => {
                   closePlace();

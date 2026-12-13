@@ -1,4 +1,3 @@
-import type { Bookmark } from '@hort/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -10,7 +9,8 @@ import { ErrorAlert } from './ErrorAlert.js';
 import { TextField } from './TextField.js';
 
 interface AddToCockpitFormProps {
-  bookmark: Bookmark;
+  /** Places the bookmark(s) into the chosen group, e.g. `placeBookmark(id)`. */
+  place: (groupId: string) => Promise<unknown>;
   onAdded: () => void;
   onCancel: () => void;
 }
@@ -19,11 +19,16 @@ interface AddToCockpitFormProps {
 const NEW = '__new';
 const selectClass = 'min-h-11 rounded-md border border-border bg-surface px-3 py-2 text-sm';
 
+/** Places one bookmark into a cockpit group. */
+export function placeBookmark(bookmarkId: string) {
+  return (groupId: string) => dashboardApi.createItem({ groupId, bookmarkId });
+}
+
 /**
- * Places a library or catalog bookmark into a cockpit group (catalog bookmarks become active).
+ * Places library or catalog bookmarks into a cockpit group (catalog bookmarks become active).
  * The group – and, if needed, its tab – can be created right here.
  */
-export function AddToCockpitForm({ bookmark, onAdded, onCancel }: AddToCockpitFormProps) {
+export function AddToCockpitForm({ place, onAdded, onCancel }: AddToCockpitFormProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const dashboard = useQuery(dashboardQuery);
@@ -50,7 +55,7 @@ export function AddToCockpitForm({ bookmark, onAdded, onCancel }: AddToCockpitFo
           : tab;
         groupId = (await dashboardApi.createGroup({ tabId, name: groupName.trim() })).id;
       }
-      return dashboardApi.createItem({ groupId, bookmarkId: bookmark.id });
+      return place(groupId);
     },
     onSuccess: async () => {
       await Promise.all([

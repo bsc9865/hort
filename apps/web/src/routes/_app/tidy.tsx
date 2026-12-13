@@ -5,7 +5,7 @@ import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { bookmarkKeys, bulkAction, undoBulk } from '../../api/bookmarks.js';
 import { dismissUsageSuggestion, usageKeys, usageSuggestionsQuery } from '../../api/usage.js';
-import { AddToCockpitForm } from '../../components/AddToCockpitForm.js';
+import { AddToCockpitForm, placeBookmark } from '../../components/AddToCockpitForm.js';
 import { Button } from '../../components/Button.js';
 import { CleanupSection } from '../../components/CleanupSection.js';
 import { OrganizeSection } from '../../components/OrganizeSection.js';
@@ -235,7 +235,7 @@ function TidyPage() {
       <Dialog open={placing !== null} onClose={closePlace} title={t('catalog.addToCockpitTitle')}>
         {placing ? (
           <AddToCockpitForm
-            bookmark={placing}
+            place={placeBookmark(placing.id)}
             onAdded={() => {
               closePlace();
               void refresh();
