@@ -6,6 +6,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+## [1.14.0] – 2026-12-13
+
 ### Added
 
 - OPDS catalog for e-reader apps (KOReader, Thorium, Moon+ Reader …) at `/opds`: newest and
@@ -427,7 +429,8 @@ archive and a finder.
   English interface.
 - One Docker image (amd64 and arm64), SQLite in one data volume.
 
-[Unreleased]: https://github.com/bsc9865/hort/compare/v1.13.0...HEAD
+[Unreleased]: https://github.com/bsc9865/hort/compare/v1.14.0...HEAD
+[1.14.0]: https://github.com/bsc9865/hort/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/bsc9865/hort/compare/v1.12.1...v1.13.0
 [1.12.1]: https://github.com/bsc9865/hort/compare/v1.12.0...v1.12.1
 [1.12.0]: https://github.com/bsc9865/hort/compare/v1.11.1...v1.12.0
