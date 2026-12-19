@@ -6,6 +6,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+## [1.15.0] – 2026-12-19
+
 ### Added
 
 - **Help in the app:** the user guide – and for administrators the administrator guide – is
@@ -450,7 +452,8 @@ archive and a finder.
   English interface.
 - One Docker image (amd64 and arm64), SQLite in one data volume.
 
-[Unreleased]: https://github.com/bsc9865/hort/compare/v1.14.1...HEAD
+[Unreleased]: https://github.com/bsc9865/hort/compare/v1.15.0...HEAD
+[1.15.0]: https://github.com/bsc9865/hort/compare/v1.14.1...v1.15.0
 [1.14.1]: https://github.com/bsc9865/hort/compare/v1.14.0...v1.14.1
 [1.14.0]: https://github.com/bsc9865/hort/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/bsc9865/hort/compare/v1.12.1...v1.13.0
