@@ -1754,6 +1754,7 @@ export interface paths {
                     q?: string;
                     similarTo?: string;
                     mode?: "all" | "text" | "content" | "meaning";
+                    sort?: "newest" | "oldest" | "title" | "site" | "mostOpened" | "lastOpened";
                 };
                 header?: never;
                 path?: never;
@@ -12587,6 +12588,22 @@ export interface components {
              * @enum {string}
              */
             tour: "pending" | "done";
+            /** @default {} */
+            libraryView: {
+                /** @enum {string} */
+                layout?: "compact" | "list" | "cards" | "moodboard";
+                /** @enum {string} */
+                sort?: "newest" | "oldest" | "title" | "site" | "mostOpened" | "lastOpened";
+            };
+            /** @default {} */
+            collectionViews: {
+                [key: string]: {
+                    /** @enum {string} */
+                    layout?: "compact" | "list" | "cards" | "moodboard";
+                    /** @enum {string} */
+                    sort?: "newest" | "oldest" | "title" | "site" | "mostOpened" | "lastOpened";
+                };
+            };
         };
         UpdateUserSettingsRequest: {
             trashRetentionDays?: number;
@@ -12616,6 +12633,20 @@ export interface components {
             mailDigest?: "off" | "daily" | "weekly";
             /** @enum {string} */
             tour?: "pending" | "done";
+            libraryView?: {
+                /** @enum {string} */
+                layout?: "compact" | "list" | "cards" | "moodboard";
+                /** @enum {string} */
+                sort?: "newest" | "oldest" | "title" | "site" | "mostOpened" | "lastOpened";
+            };
+            collectionViews?: {
+                [key: string]: {
+                    /** @enum {string} */
+                    layout?: "compact" | "list" | "cards" | "moodboard";
+                    /** @enum {string} */
+                    sort?: "newest" | "oldest" | "title" | "site" | "mostOpened" | "lastOpened";
+                };
+            };
         };
         ApiTokenListResponse: {
             items: components["schemas"]["ApiToken"][];

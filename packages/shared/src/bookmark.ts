@@ -198,6 +198,21 @@ export const MATCH_KINDS = ['text', 'content', 'meaning'] as const;
 export const matchKindSchema = z.enum(MATCH_KINDS);
 export type MatchKind = z.infer<typeof matchKindSchema>;
 
+/**
+ * Orders of a library listing (ADR 0106): newest or oldest saved first, by title or website
+ * (A–Z), or most often / most recently opened first (the open counter, ADR 0049).
+ */
+export const BOOKMARK_SORTS = [
+  'newest',
+  'oldest',
+  'title',
+  'site',
+  'mostOpened',
+  'lastOpened',
+] as const;
+export const bookmarkSortSchema = z.enum(BOOKMARK_SORTS);
+export type BookmarkSort = z.infer<typeof bookmarkSortSchema>;
+
 export const bookmarkListQuerySchema = z.object({
   /** Opaque: pass `nextCursor` of the previous page. */
   cursor: z.string().optional(),
@@ -231,6 +246,11 @@ export const bookmarkListQuerySchema = z.object({
    * only; empty without it).
    */
   mode: searchModeSchema.optional(),
+  /**
+   * Order of a listing (library, catalog, trash, collection); default `newest`. Search results
+   * keep their relevance order and smart lists their own.
+   */
+  sort: bookmarkSortSchema.optional(),
 });
 export type BookmarkListQuery = z.infer<typeof bookmarkListQuerySchema>;
 

@@ -198,8 +198,14 @@ Die **Bibliothek** zeigt alles, was du gespeichert hast, das Neueste zuerst. Unt
 **Darstellung** wählst du, wie: **Kompakt** (Standard: eine Zeile pro Lesezeichen – Titel,
 Beschreibung, Website, Datum, Sammlungen und Tags), **Liste** (alles auf einen Blick: Hinweise,
 Notizen, Zusammenfassungen, Linkprüfung), **Karten** (mit Vorschaubildern) oder **Pinnwand**
-(Vorschaubilder in voller Größe, in Spalten – gut für Bilder und visuelle Seiten). Jede Sammlung
-merkt sich ihre eigene Darstellung; die übrigen folgen der allgemeinen. **Filter** öffnet
+(Vorschaubilder in voller Größe, in Spalten – gut für Bilder und visuelle Seiten). **Sortierung**
+ordnet die Liste: **Neueste zuerst** (Standard), **Älteste zuerst**, **Titel A–Z**, **Website A–Z**,
+**Am häufigsten geöffnet** oder **Zuletzt geöffnet** (die letzten beiden zählen, wie oft du ein
+Lesezeichen aus Hort heraus öffnest, siehe [Abschnitt 7](#7-die-bibliothek-lebendig-halten));
+Suchen behalten ihre eigene Reihenfolge. Jede Sammlung merkt sich ihre eigene Darstellung und
+Sortierung, die übrigen folgen der allgemeinen – in deinem Konto, also auf jedem Gerät. **Für
+alle Sammlungen übernehmen** (in einer Sammlung) macht ihre Darstellung und Sortierung zur
+allgemeinen und entfernt die eigenen Einstellungen der anderen Sammlungen. **Filter** öffnet
 die Filter (Tag, Website, Typ, Lesestatus, Datum …); sie bleiben offen, solange einer gesetzt
 ist. Ein Klick irgendwo auf einen Eintrag öffnet seinen Link in einem neuen Tab. In der
 kompakten Darstellung erscheinen die häufigen Aktionen (Bearbeiten, Ins Cockpit, Archiv,

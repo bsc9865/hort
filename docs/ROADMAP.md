@@ -113,6 +113,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 - [x] P4 Connect the browser extension with one click instead of pasting a token (ADR 0102; asked for by the maintainer)
 - [x] P4 Safari extension on the Mac, carried by the desktop app (ADR 0099)
 - [x] P4 Help in the app: built-in guides, ? buttons with a side panel and a quick tour for new accounts (ADR 0104; asked for by the maintainer)
+- [x] P4 Sorting listings (also by use) and remembering layout and order per collection in the account, with "apply to all" (ADR 0106, issue #6)
 
 **Platform & integration**
 

@@ -4,6 +4,7 @@ import {
   isEntryPageRedirect,
   tagKey,
   type Bookmark,
+  type BookmarkSort,
   type BookmarkListResponse,
   type MatchKind,
   type SearchHighlight,
@@ -1212,6 +1213,8 @@ interface BookmarkListProps {
   similarTo?: string;
   /** Where the search looks for the words (ADR 0089). */
   mode?: SearchMode;
+  /** Order of a plain listing (ADR 0106); searches keep their relevance order. */
+  sort?: BookmarkSort;
   /**
    * Selecting for bulk actions, controlled by the page (which shows the "Select" button in its
    * toolbar); without it the list shows its own button.
@@ -1235,6 +1238,7 @@ export function BookmarkList({
   layout: chosenLayout = 'compact',
   similarTo = '',
   mode = 'all',
+  sort = 'newest',
   selection: controlled,
 }: BookmarkListProps) {
   const { t } = useTranslation();
@@ -1244,7 +1248,7 @@ export function BookmarkList({
     view === 'trash' && (chosenLayout === 'compact' || chosenLayout === 'moodboard')
       ? 'list'
       : chosenLayout;
-  const query = useInfiniteQuery(bookmarkListQuery(q, view, collectionId, similarTo, mode));
+  const query = useInfiniteQuery(bookmarkListQuery(q, view, collectionId, similarTo, mode, sort));
   const canFindSimilar = useQuery(aiStatusQuery).data?.features.semanticSearch ?? false;
   const queryClient = useQueryClient();
   // Older images get their main color measured once they are listed (ADR 0072).
@@ -1281,7 +1285,7 @@ export function BookmarkList({
 
   const removeFromList = (id: string) => {
     queryClient.setQueryData<ListData>(
-      bookmarkKeys.list(q.trim(), view, collectionId, similarTo),
+      bookmarkKeys.list(q.trim(), view, collectionId, similarTo, mode, sort),
       (data) =>
         data
           ? {

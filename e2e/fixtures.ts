@@ -84,6 +84,17 @@ export async function disableAutoArchive(request: APIRequestContext): Promise<vo
   expect(res.ok()).toBe(true);
 }
 
+/**
+ * Views live in the account (ADR 0106), so a layout or order chosen by one test would carry
+ * over to the next: tests about views start from the defaults.
+ */
+export async function resetViews(request: APIRequestContext): Promise<void> {
+  const res = await request.patch('/api/settings', {
+    data: { libraryView: {}, collectionViews: {} },
+  });
+  expect(res.ok()).toBe(true);
+}
+
 export async function login(page: Page, user = ADMIN): Promise<void> {
   await page.goto('/login');
   await page.getByLabel('Email').fill(user.email);

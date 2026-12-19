@@ -5,12 +5,14 @@ import {
   expect,
   expectNoA11yViolations,
   login,
+  resetViews,
   test,
 } from './fixtures.js';
 
 test.beforeEach(async ({ request, page }) => {
   await ensureAdmin(request);
   await login(page);
+  await resetViews(page.request);
 });
 
 async function seed(page: Page) {

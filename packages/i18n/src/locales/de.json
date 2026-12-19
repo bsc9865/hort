@@ -2503,5 +2503,20 @@
     "hintText": "Das Handbuch ist jetzt eingebaut (Hilfe oder die Taste ?), und eine einminütige Einführung zeigt das Wichtigste.",
     "hintStart": "Einführung starten",
     "hintLater": "Nicht jetzt"
+  },
+  "sort": {
+    "label": "Sortierung",
+    "newest": "Neueste zuerst",
+    "oldest": "Älteste zuerst",
+    "title": "Titel A–Z",
+    "site": "Website A–Z",
+    "mostOpened": "Am häufigsten geöffnet",
+    "lastOpened": "Zuletzt geöffnet",
+    "applyToAll": "Für alle Sammlungen übernehmen",
+    "applyTitle": "Diese Ansicht überall verwenden?",
+    "applyText": "„{{layout}}“ und „{{sort}}“ werden zur Ansicht deiner ganzen Bibliothek. Sammlungen mit eigener Darstellung oder Sortierung verlieren sie.",
+    "applyCancel": "Abbrechen",
+    "applyConfirm": "Für alle übernehmen",
+    "applied": "Die ganze Bibliothek nutzt jetzt diese Ansicht."
   }
 }

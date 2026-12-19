@@ -1,6 +1,7 @@
 import type {
   Bookmark,
   BookmarkListResponse,
+  BookmarkSort,
   BulkAction,
   BulkResponse,
   DuplicateListResponse,
@@ -22,7 +23,8 @@ export const bookmarkKeys = {
     collectionId = '',
     similarTo = '',
     mode: SearchMode = 'all',
-  ) => [...bookmarkKeys.all, 'list', view, collectionId, q, similarTo, mode] as const,
+    sort: BookmarkSort = 'newest',
+  ) => [...bookmarkKeys.all, 'list', view, collectionId, q, similarTo, mode, sort] as const,
   duplicates: () => [...bookmarkKeys.all, 'duplicates'] as const,
 };
 
@@ -39,10 +41,11 @@ export function bookmarkListQuery(
   collectionId = '',
   similarTo = '',
   mode: SearchMode = 'all',
+  sort: BookmarkSort = 'newest',
 ) {
   const search = q.trim();
   return infiniteQueryOptions({
-    queryKey: bookmarkKeys.list(search, view, collectionId, similarTo, mode),
+    queryKey: bookmarkKeys.list(search, view, collectionId, similarTo, mode, sort),
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam, signal }): Promise<BookmarkListResponse> =>
       unwrap(
@@ -55,6 +58,8 @@ export function bookmarkListQuery(
               ...(!search && !similarTo && collectionId ? { collectionId } : {}),
               // Where the words are looked for (ADR 0089).
               ...(search && !similarTo && mode !== 'all' ? { mode } : {}),
+              // The order of a plain listing (ADR 0106); search keeps its relevance order.
+              ...(!search && !similarTo && sort !== 'newest' ? { sort } : {}),
             },
           },
           signal,

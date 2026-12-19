@@ -125,6 +125,8 @@ describe('settings and auto-empty', () => {
       mailDigest: 'off',
       customCss: '',
       tour: 'pending',
+      libraryView: {},
+      collectionViews: {},
     });
     expect((await client.patch('/api/settings', { trashRetentionDays: -1 })).status).toBe(400);
     expect((await client.patch('/api/settings', { unknown: 1 })).status).toBe(400);

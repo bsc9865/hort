@@ -8,7 +8,6 @@ import {
   desc,
   eq,
   linkChecks,
-  lt,
   ne,
   type BookmarkRow,
   type Db,
@@ -55,6 +54,7 @@ import { loadCollectionTree, setBookmarkCollections } from '../bookmarks/collect
 import { setBookmarkTags } from '../bookmarks/tags.js';
 import { toApiBookmark } from '../bookmarks/serialize.js';
 import { AppError } from '../errors.js';
+import { afterCursor, cursorAfter, orderBy, sortKeyOf } from '../bookmarks/sort.js';
 import { searchBookmarks, type SearchHit } from '../search/execute.js';
 import { hybridSearch, meaningSearch, similarBookmarks } from '../ai/search.js';
 import { userFeatures } from '../ai/settings.js';
@@ -467,7 +467,17 @@ export function bookmarkRoutes() {
   router.openapi(listBookmarksRoute, async (c) => {
     const user = requireUser(c);
     const { db, config, services } = c.var.deps;
-    const { cursor, limit, status, view, collectionId, q, similarTo, mode } = c.req.valid('query');
+    const {
+      cursor,
+      limit,
+      status,
+      view,
+      collectionId,
+      q,
+      similarTo,
+      mode,
+      sort = 'newest',
+    } = c.req.valid('query');
     const started = performance.now();
     const tookMs = () => Math.round(performance.now() - started);
     const ai = { db, config, cache: services.ai.cache };
@@ -634,20 +644,17 @@ export function bookmarkRoutes() {
           )
         : undefined,
     );
+    // The chosen order (ADR 0106); its key is read along, so the cursor can continue after it.
+    const sortKey = sortKeyOf(sort);
     const rows = db
-      .select()
+      .select({ row: bookmarks, key: sortKey ?? sql<null>`null` })
       .from(bookmarks)
-      .where(
-        and(
-          inListing,
-          // UUIDv7 ids are time-ordered, so the id doubles as a stable cursor.
-          cursor ? lt(bookmarks.id, cursor) : undefined,
-        ),
-      )
-      .orderBy(desc(bookmarks.id))
+      .where(and(inListing, afterCursor(sort, cursor)))
+      .orderBy(...orderBy(sort))
       .limit(limit + 1)
       .all();
-    const page = rows.slice(0, limit);
+    const page = rows.slice(0, limit).map((entry) => entry.row);
+    const last = rows.length > limit ? rows[limit - 1] : undefined;
     const relations = loadRelations(
       db,
       user.id,
@@ -656,7 +663,7 @@ export function bookmarkRoutes() {
     return c.json(
       {
         items: page.map((row) => toApiBookmark(row, relations.get(row.id))),
-        nextCursor: rows.length > limit ? (page.at(-1)?.id ?? null) : null,
+        nextCursor: last ? cursorAfter(sort, last.row.id, last.key) : null,
         // Cheap on the (user, status) index; lets clients show counts like "12 in the trash".
         total:
           db

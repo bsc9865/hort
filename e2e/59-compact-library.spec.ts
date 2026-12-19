@@ -4,6 +4,7 @@ import {
   expect,
   expectNoA11yViolations,
   login,
+  resetViews,
   test,
 } from './fixtures.js';
 
@@ -13,6 +14,7 @@ test.use({ libraryLayout: 'compact' });
 test.beforeEach(async ({ request, page }) => {
   await ensureAdmin(request);
   await login(page);
+  await resetViews(page.request);
 });
 
 test('compact library: one line per bookmark, actions on hover and in the menu', async ({

@@ -1,6 +1,10 @@
 import { bookmarks, eq } from '@hort/db';
 import { parseQuery } from '@hort/search';
-import { bookmarkListResponseSchema, type BookmarkListResponse } from '@hort/shared';
+import {
+  BOOKMARK_SORTS,
+  bookmarkListResponseSchema,
+  type BookmarkListResponse,
+} from '@hort/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { setRegistrationOpen } from '../auth/instance.js';
 import { searchBookmarks } from '../search/execute.js';
@@ -278,6 +282,27 @@ describe('performance budget', () => {
       `Search p95 over 10,000 bookmarks: ${p95.toFixed(1)} ms (max ${(timings.at(-1) ?? 0).toFixed(1)} ms)`,
     );
     expect(p95).toBeLessThan(100);
+
+    // Sorted listings (ADR 0106), first and second page, over the same 10,000 bookmarks.
+    const listing: number[] = [];
+    for (let round = 0; round < 3; round++) {
+      for (const sort of BOOKMARK_SORTS) {
+        let started = performance.now();
+        const first = (await (
+          await perfClient.get(`/api/bookmarks?sort=${sort}&limit=50`)
+        ).json()) as { nextCursor: string | null };
+        listing.push(performance.now() - started);
+        started = performance.now();
+        await perfClient.get(
+          `/api/bookmarks?sort=${sort}&limit=50&cursor=${encodeURIComponent(first.nextCursor ?? '')}`,
+        );
+        listing.push(performance.now() - started);
+      }
+    }
+    listing.sort((a, b) => a - b);
+    const listingP95 = listing[Math.floor(listing.length * 0.95)] ?? Number.POSITIVE_INFINITY;
+    console.info(`Sorted listing p95 over 10,000 bookmarks: ${listingP95.toFixed(1)} ms`);
+    expect(listingP95).toBeLessThan(100);
   }, 120_000);
 });
 

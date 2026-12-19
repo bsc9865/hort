@@ -1,5 +1,11 @@
 import { formatOperator } from '@hort/search';
-import { SEARCH_MODES, type CollectionSummary, type SearchMode } from '@hort/shared';
+import {
+  BOOKMARK_SORTS,
+  SEARCH_MODES,
+  type BookmarkSort,
+  type CollectionSummary,
+  type SearchMode,
+} from '@hort/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useCallback, useState } from 'react';
@@ -10,7 +16,7 @@ import { bookmarkQuery } from '../../api/bookmarks.js';
 import { aiStatusQuery } from '../../api/ai.js';
 import { collectionApi, collectionKeys, collectionsQuery } from '../../api/collections.js';
 import { settingsQuery } from '../../api/settings.js';
-import { useLibraryLayout } from '../../lib/use-layout.js';
+import { useListingView } from '../../lib/use-listing-view.js';
 import { BookmarkList } from '../../components/BookmarkList.js';
 import { Button } from '../../components/Button.js';
 import { CollectionForm } from '../../components/CollectionForm.js';
@@ -113,8 +119,17 @@ function LibraryPage() {
   }, [setEditing]);
 
   const scope = collectionId ? { collection: collectionId } : {};
-  // Each collection can keep its own layout; elsewhere the general one applies.
-  const [layout, setLayout] = useLibraryLayout(collectionId);
+  // Each collection can keep its own layout and order; elsewhere the general one applies
+  // (ADR 0106, kept in the account).
+  const { layout, setLayout, sort, setSort, applyToAll, canApplyToAll } =
+    useListingView(collectionId);
+  const [confirmApply, setConfirmApply] = useState(false);
+  const closeApply = useCallback(() => {
+    setConfirmApply(false);
+  }, []);
+  const tracksOpens = useQuery(settingsQuery).data?.trackOpens ?? true;
+  // Searches and smart lists keep their own order.
+  const sortable = !searching && smartQuery === null;
   const [selecting, setSelecting] = useState(false);
   // Filters are search operators; the first filter keeps the current context.
   const context =
@@ -428,9 +443,11 @@ function LibraryPage() {
                 </li>
                 <li>
                   {/* Tools work on the whole library; they live in one menu (ADR 0091). */}
+                  {/* Opens toward the left: to the right it would cover the layout and sort
+                      controls of the toolbar below. */}
                   <Menu
                     label={t('catalog.tools')}
-                    align="start"
+                    align="end"
                     button={
                       <>
                         {t('catalog.tools')}
@@ -557,6 +574,45 @@ function LibraryPage() {
                       </button>
                     ))}
                   </div>
+                  {sortable ? (
+                    <span className="flex items-center gap-2">
+                      <label htmlFor="listing-sort" className="text-sm sm:text-muted">
+                        {t('sort.label')}
+                      </label>
+                      <select
+                        id="listing-sort"
+                        value={sort}
+                        onChange={(event) => {
+                          setSort(event.target.value as BookmarkSort);
+                        }}
+                        className="min-h-9 rounded-md border border-border bg-surface px-2 text-sm"
+                      >
+                        {BOOKMARK_SORTS.map((value) => (
+                          <option
+                            key={value}
+                            value={value}
+                            // Without the open counter there is nothing to sort by.
+                            disabled={
+                              !tracksOpens && (value === 'mostOpened' || value === 'lastOpened')
+                            }
+                          >
+                            {t(`sort.${value}`)}
+                          </option>
+                        ))}
+                      </select>
+                    </span>
+                  ) : null}
+                  {collectionId && canApplyToAll ? (
+                    <Button
+                      variant="ghost"
+                      className="px-3 py-1.5"
+                      onClick={() => {
+                        setConfirmApply(true);
+                      }}
+                    >
+                      {t('sort.applyToAll')}
+                    </Button>
+                  ) : null}
                   {selecting ? null : (
                     <span className="hidden sm:contents">
                       <Button
@@ -593,10 +649,34 @@ function LibraryPage() {
             {...(collectionId ? { collectionId } : {})}
             mode={searching ? mode : 'all'}
             layout={layout}
+            {...(sortable ? { sort } : {})}
             selection={{ selecting, onChange: setSelecting }}
           />
         </div>
       )}
+
+      <Dialog open={confirmApply} onClose={closeApply} title={t('sort.applyTitle')}>
+        <p className="text-sm">
+          {t('sort.applyText', {
+            layout: t(`layout.${layout}`),
+            sort: t(`sort.${sort}`),
+          })}
+        </p>
+        <div className="flex justify-end gap-2">
+          <Button variant="secondary" onClick={closeApply}>
+            {t('sort.applyCancel')}
+          </Button>
+          <Button
+            onClick={() => {
+              applyToAll();
+              closeApply();
+              toast(t('sort.applied'));
+            }}
+          >
+            {t('sort.applyConfirm')}
+          </Button>
+        </div>
+      </Dialog>
 
       <Dialog
         open={sharing && current !== undefined}

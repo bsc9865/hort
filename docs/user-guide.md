@@ -192,8 +192,13 @@ Deleting a tab or group never deletes bookmarks – they stay in your library.
 **Compact** (the default: one line per bookmark – title, description, site, date, collections
 and tags), **List** (everything at a glance: badges, notes, summaries, link checks),
 **Cards** (with preview images) or **Moodboard** (preview images as large as they come, in
-columns – good for pictures and visual sites). Each collection remembers its own layout; the
-others follow the general one. **Filters** opens the filters (tag, site, type, read state,
+columns – good for pictures and visual sites). **Sort** orders the list: **Newest first** (the
+default), **Oldest first**, **Title A–Z**, **Website A–Z**, **Most opened** or **Last opened**
+(the last two count how often you open a bookmark from Hort, see
+[section 7](#7-keeping-the-library-alive)); searches keep their own order. Each collection
+remembers its own layout and order, the others follow the general one – in your account, so on
+every device. **Apply to all collections** (inside a collection) makes its layout and order the
+general one and drops the other collections' own choices. **Filters** opens the filters (tag, site, type, read state,
 dates …); they stay open while one is set. A click anywhere on an entry opens its link in a new
 tab. In the compact layout, the frequent actions (edit, add to cockpit, archive, trash) appear
 when you point at an entry or move to it with the keyboard; the **…** button next to it holds

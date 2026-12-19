@@ -7,6 +7,7 @@ import {
   readerThemeSchema,
   readerWidthSchema,
 } from './reader.js';
+import { bookmarkSortSchema } from './bookmark.js';
 import { mailDigestSchema } from './mail.js';
 import { CATALOG_SUGGEST_MONTHS_DEFAULT, CATALOG_SUGGEST_MONTHS_MAX } from './usage.js';
 
@@ -22,6 +23,27 @@ export const CUSTOM_CSS_MAX = 20_000;
  * Per-user settings stored on the server (users.settings JSON). Unknown keys in the stored JSON
  * are kept but not exposed; missing keys fall back to their defaults.
  */
+/** Layouts of the library list (ADR 0091). */
+export const LIBRARY_LAYOUTS = ['compact', 'list', 'cards', 'moodboard'] as const;
+export const libraryLayoutSchema = z.enum(LIBRARY_LAYOUTS);
+export type LibraryLayout = z.infer<typeof libraryLayoutSchema>;
+
+/** How a listing is shown and ordered (ADR 0106); unset parts follow the general view. */
+export const listingViewSchema = z
+  .object({
+    layout: libraryLayoutSchema.optional(),
+    sort: bookmarkSortSchema.optional(),
+  })
+  .strict();
+export type ListingView = z.infer<typeof listingViewSchema>;
+/** Collections with a view of their own; more are not kept. */
+export const COLLECTION_VIEWS_MAX = 2000;
+const collectionViewsSchema = z
+  .record(z.string().min(1).max(64), listingViewSchema)
+  .refine((views) => Object.keys(views).length <= COLLECTION_VIEWS_MAX, {
+    error: `At most ${String(COLLECTION_VIEWS_MAX)} collections`,
+  });
+
 export const tourStateSchema = z.enum(['pending', 'done']);
 export type TourState = z.infer<typeof tourStateSchema>;
 
@@ -78,6 +100,10 @@ export const userSettingsSchema = z
     customCss: z.string().max(CUSTOM_CSS_MAX).default(''),
     /** The short introduction (ADR 0104): offered until it was taken or skipped once. */
     tour: tourStateSchema.default('pending'),
+    /** The general layout and order of library listings (ADR 0106), on every device. */
+    libraryView: listingViewSchema.default({}),
+    /** Collections shown their own way, by collection id. */
+    collectionViews: collectionViewsSchema.default({}),
   })
   .meta({ id: 'UserSettings' });
 export type UserSettings = z.infer<typeof userSettingsSchema>;
@@ -117,6 +143,9 @@ export const updateUserSettingsSchema = z
     customCss: z.string().max(CUSTOM_CSS_MAX).optional(),
     mailDigest: mailDigestSchema.optional(),
     tour: tourStateSchema.optional(),
+    libraryView: listingViewSchema.optional(),
+    /** Replaces all collection views (send the whole map). */
+    collectionViews: collectionViewsSchema.optional(),
   })
   .strict()
   .meta({ id: 'UpdateUserSettingsRequest' });

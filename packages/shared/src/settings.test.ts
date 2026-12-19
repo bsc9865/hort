@@ -24,6 +24,8 @@ const defaults = {
   mailDigest: 'off',
   customCss: '',
   tour: 'pending',
+  libraryView: {},
+  collectionViews: {},
 };
 
 describe('parseUserSettings', () => {

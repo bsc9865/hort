@@ -7516,6 +7516,63 @@
               "done"
             ],
             "default": "pending"
+          },
+          "libraryView": {
+            "type": "object",
+            "properties": {
+              "layout": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "list",
+                  "cards",
+                  "moodboard"
+                ]
+              },
+              "sort": {
+                "type": "string",
+                "enum": [
+                  "newest",
+                  "oldest",
+                  "title",
+                  "site",
+                  "mostOpened",
+                  "lastOpened"
+                ]
+              }
+            },
+            "default": {},
+            "additionalProperties": false
+          },
+          "collectionViews": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "layout": {
+                  "type": "string",
+                  "enum": [
+                    "compact",
+                    "list",
+                    "cards",
+                    "moodboard"
+                  ]
+                },
+                "sort": {
+                  "type": "string",
+                  "enum": [
+                    "newest",
+                    "oldest",
+                    "title",
+                    "site",
+                    "mostOpened",
+                    "lastOpened"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "default": {}
           }
         }
       },
@@ -7625,6 +7682,61 @@
               "pending",
               "done"
             ]
+          },
+          "libraryView": {
+            "type": "object",
+            "properties": {
+              "layout": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "list",
+                  "cards",
+                  "moodboard"
+                ]
+              },
+              "sort": {
+                "type": "string",
+                "enum": [
+                  "newest",
+                  "oldest",
+                  "title",
+                  "site",
+                  "mostOpened",
+                  "lastOpened"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "collectionViews": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "layout": {
+                  "type": "string",
+                  "enum": [
+                    "compact",
+                    "list",
+                    "cards",
+                    "moodboard"
+                  ]
+                },
+                "sort": {
+                  "type": "string",
+                  "enum": [
+                    "newest",
+                    "oldest",
+                    "title",
+                    "site",
+                    "mostOpened",
+                    "lastOpened"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
           }
         },
         "additionalProperties": false
@@ -9834,6 +9946,22 @@
             },
             "required": false,
             "name": "mode",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "newest",
+                "oldest",
+                "title",
+                "site",
+                "mostOpened",
+                "lastOpened"
+              ]
+            },
+            "required": false,
+            "name": "sort",
             "in": "query"
           }
         ],

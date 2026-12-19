@@ -2503,5 +2503,20 @@
     "hintText": "The guide is now built in (Help, or the ? key), and a one-minute tour shows the basics.",
     "hintStart": "Take the tour",
     "hintLater": "Not now"
+  },
+  "sort": {
+    "label": "Sort",
+    "newest": "Newest first",
+    "oldest": "Oldest first",
+    "title": "Title A–Z",
+    "site": "Website A–Z",
+    "mostOpened": "Most opened",
+    "lastOpened": "Last opened",
+    "applyToAll": "Apply to all collections",
+    "applyTitle": "Use this view everywhere?",
+    "applyText": "“{{layout}}” and “{{sort}}” become the view of your whole library. Collections with their own layout or order lose it.",
+    "applyCancel": "Cancel",
+    "applyConfirm": "Apply to all",
+    "applied": "The whole library now uses this view."
   }
 }

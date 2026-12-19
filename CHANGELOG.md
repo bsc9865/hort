@@ -6,6 +6,14 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Added
+
+- **Sorting** in the library, catalog, trash and every collection (#6): newest or oldest first,
+  title A–Z, website A–Z, most opened or last opened. `GET /bookmarks` takes `sort`.
+- **Views remembered in your account:** each collection keeps its own layout and order on every
+  device; **Apply to all collections** makes one collection's view the general one (#6). New user
+  settings `libraryView` and `collectionViews`; layouts kept in a browser before are taken over.
+
 ## [1.15.2] – 2026-12-19
 
 ### Fixed
