@@ -725,7 +725,29 @@
     "bookmarksAdded_one": "{{count}} Lesezeichen liegt jetzt auch in „{{name}}“.",
     "bookmarksAdded_other": "{{count}} Lesezeichen liegen jetzt auch in „{{name}}“.",
     "moveHint": "Zum Verschieben ziehen, oder Alt und Pfeiltasten: hoch und runter zum Umsortieren, rechts in die Sammlung darüber, links heraus.",
-    "dropTopLevel": "Hierher: oberste Ebene"
+    "dropTopLevel": "Hierher: oberste Ebene",
+    "iconSearch": "Symbol suchen",
+    "iconSearchPlaceholder": "Suchen, z. B. Hund",
+    "iconGroup": "Kategorie",
+    "iconGroups": {
+      "suggested": "Vorschläge",
+      "smileys": "Smileys & Gefühle",
+      "people": "Menschen & Körper",
+      "nature": "Tiere & Natur",
+      "food": "Essen & Trinken",
+      "travel": "Reisen & Orte",
+      "activities": "Aktivitäten",
+      "objects": "Gegenstände",
+      "symbols": "Symbole",
+      "flags": "Flaggen"
+    },
+    "iconChosen": "Gewählt: {{icon}} {{name}}",
+    "iconNoneChosen": "Kein Symbol gewählt.",
+    "iconFound_one": "{{count}} gefunden",
+    "iconFound_other": "{{count}} gefunden",
+    "iconCustomHint": "Emoji-Auswahl deines Systems: {{keys}}",
+    "iconKeysMac": "Ctrl + ⌘ + Leertaste",
+    "iconKeysWindows": "Windows-Taste + ."
   },
   "filters": {
     "label": "Filter",

@@ -82,6 +82,15 @@ describe('collections', () => {
     expect(set.icon).toBe('📚');
     expect((await patch({ icon: 'books' })).status).toBe(400);
     expect((await patch({ icon: '📚📚📚📚📚📚📚📚📚' })).status).toBe(400);
+    // Flags and keycaps are emoji too (ADR 0105); two flags are not one symbol.
+    expect(collectionSummarySchema.parse(await (await patch({ icon: '🇮🇹' })).json()).icon).toBe(
+      '🇮🇹',
+    );
+    expect(collectionSummarySchema.parse(await (await patch({ icon: '1️⃣' })).json()).icon).toBe(
+      '1️⃣',
+    );
+    expect((await patch({ icon: '🇮🇹🇩🇪' })).status).toBe(400);
+    expect((await patch({ icon: '1' })).status).toBe(400);
     const cleared = collectionSummarySchema.parse(await (await patch({ icon: null })).json());
     expect(cleared.icon).toBeNull();
     const created = await client.post('/api/collections', { name: 'B', icon: '👩‍💻' });

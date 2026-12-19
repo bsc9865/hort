@@ -725,7 +725,29 @@
     "bookmarksAdded_one": "{{count}} bookmark is now also in “{{name}}”.",
     "bookmarksAdded_other": "{{count}} bookmarks are now also in “{{name}}”.",
     "moveHint": "Drag to move, or use Alt and the arrow keys: up and down to reorder, right into the collection above, left out of its parent.",
-    "dropTopLevel": "Drop here: top level"
+    "dropTopLevel": "Drop here: top level",
+    "iconSearch": "Search symbols",
+    "iconSearchPlaceholder": "Search, e.g. dog",
+    "iconGroup": "Category",
+    "iconGroups": {
+      "suggested": "Suggested",
+      "smileys": "Smileys & emotion",
+      "people": "People & body",
+      "nature": "Animals & nature",
+      "food": "Food & drink",
+      "travel": "Travel & places",
+      "activities": "Activities",
+      "objects": "Objects",
+      "symbols": "Symbols",
+      "flags": "Flags"
+    },
+    "iconChosen": "Chosen: {{icon}} {{name}}",
+    "iconNoneChosen": "No symbol chosen.",
+    "iconFound_one": "{{count}} found",
+    "iconFound_other": "{{count}} found",
+    "iconCustomHint": "Your system's emoji picker: {{keys}}",
+    "iconKeysMac": "Ctrl + ⌘ + Space",
+    "iconKeysWindows": "Windows key + ."
   },
   "filters": {
     "label": "Filters",

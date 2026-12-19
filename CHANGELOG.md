@@ -6,6 +6,12 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Added
+
+- **Collection symbols by name:** **Search symbols** finds any of about 1,900 emoji by its English
+  or German name ("dog" or "Hund" finds 🐕 🐶 🦮 🐩); without a search, the suggestions and a
+  **Category** list show them all. Flags (🇮🇹) and keycaps (1️⃣) now count as symbols too.
+
 ## [1.15.0] – 2026-12-19
 
 ### Added

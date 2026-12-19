@@ -240,9 +240,16 @@ Link-Prüfung und Markierungen.
 ### Sammlungen
 
 Sammlungen sind Ordner, die sich verschachteln lassen – und anders als Ordner kann ein
-Lesezeichen in mehreren davon liegen. Leg sie in der Seitenleiste an, gib ihnen ein **Symbol** (eines der vorgeschlagenen
-Emojis oder ein beliebiges anderes) und eine Farbe und zieh Lesezeichen hinein. **Intelligente Listen** sind Sammlungen, die durch eine Suche
-festgelegt sind (z. B. `tag:rezept is:unread`) und sich selbst füllen.
+Lesezeichen in mehreren davon liegen. Leg sie in der Seitenleiste an, gib ihnen ein **Symbol** und
+eine Farbe und zieh Lesezeichen hinein. **Intelligente Listen** sind Sammlungen, die durch eine
+Suche festgelegt sind (z. B. `tag:rezept is:unread`) und sich selbst füllen.
+
+Für das **Symbol** findet **Symbol suchen** jedes Emoji über seinen deutschen oder englischen
+Namen – „Hund“ oder „dog“ findet 🐕 🐶 🦮 🐩, „Italien“ die Flagge. Ohne Suche zeigt **Vorschläge**
+gängige Symbole und die Liste **Kategorie** alle anderen (Tiere, Essen, Reisen, Flaggen …).
+**Oder ein anderes Emoji** nimmt eines aus der Emoji-Auswahl deines Systems
+(<kbd>Ctrl</kbd>+<kbd>⌘</kbd>+<kbd>Leertaste</kbd> am Mac, <kbd>Windows</kbd>+<kbd>.</kbd> unter
+Windows).
 
 **…** (neben **Teilen**) **→ Mit anderer Sammlung zusammenführen …** verschiebt alle Lesezeichen
 und Unter-Sammlungen in die gewählte und löscht sie danach – praktisch nach einem Import mit

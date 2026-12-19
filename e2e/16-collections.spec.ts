@@ -283,3 +283,32 @@ test('bookmarks are dragged from the list onto a collection (ADR 0100)', async (
   await expect.poll(collectionsOf).toEqual([from]);
   await expect(titleLink()).toBeVisible();
 });
+
+test('a collection symbol is found by name, in categories or typed in (ADR 0105)', async ({
+  page,
+}) => {
+  await page.goto('/library');
+  await page.getByRole('button', { name: 'New collection' }).click();
+  const dialog = page.getByRole('dialog', { name: 'New collection' });
+  await dialog.getByLabel('Name').fill('Dogs');
+  const symbol = dialog.getByRole('group', { name: 'Symbol' });
+  await symbol.getByRole('searchbox', { name: 'Search symbols' }).fill('dog');
+  await expect(symbol.getByText(/\d+ found/)).toBeVisible();
+  // People click the emoji; the radio button inside its label is only for assistive technology.
+  const choose = (name: string) =>
+    symbol.locator('label', { has: page.getByRole('radio', { name, exact: true }) }).click();
+  await choose('🐕 dog');
+  await expect(symbol.getByRole('radio', { name: '🐕 dog', exact: true })).toBeChecked();
+  await expect(symbol.getByText('Chosen: 🐕 dog')).toBeVisible();
+  await expectNoA11yViolations(page);
+  await dialog.getByRole('button', { name: 'Create' }).click();
+  await expect(tree(page).getByRole('link', { name: /Dogs/ })).toContainText('🐕');
+
+  // Flags count as one symbol, too; the categories list everything.
+  await page.getByRole('button', { name: 'New collection' }).click();
+  await dialog.getByLabel('Name').fill('Italy');
+  await symbol.getByLabel('Category').selectOption({ label: 'Flags' });
+  await choose('🇮🇹 flag: Italy');
+  await dialog.getByRole('button', { name: 'Create' }).click();
+  await expect(tree(page).getByRole('link', { name: /Italy/ })).toContainText('🇮🇹');
+});

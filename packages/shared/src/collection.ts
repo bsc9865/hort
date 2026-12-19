@@ -9,7 +9,8 @@ const collectionNameSchema = z.string().trim().min(1).max(COLLECTION_NAME_MAX);
 
 /** An emoji as a collection's symbol (one grapheme, e.g. "📚" or "👩‍💻"). */
 export const COLLECTION_ICON_MAX = 16;
-const PICTOGRAPHIC = /\p{Extended_Pictographic}/u;
+/** Pictographs, flags (regional indicator pairs) and keycaps such as 1️⃣. */
+const PICTOGRAPHIC = /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3/u;
 /** True for a stored icon that is an emoji (older or imported values may be words). */
 const graphemes = (value: string) =>
   [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(value)].length;

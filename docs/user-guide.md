@@ -229,9 +229,15 @@ also shows its cockpit places, archive state, link check result and highlights.
 ### Collections
 
 Collections are folders that can be nested and – unlike folders – a bookmark can be in several
-of them. Create them in the sidebar, give them a **Symbol** (one of the suggested emoji or any other)
-and a color, and drag bookmarks onto them. **Smart lists** are collections defined by a search (e.g. `tag:recipe is:unread`) and
-fill themselves.
+of them. Create them in the sidebar, give them a **Symbol** and a color, and drag bookmarks onto
+them. **Smart lists** are collections defined by a search (e.g. `tag:recipe is:unread`) and fill
+themselves.
+
+For the **Symbol**, **Search symbols** finds every emoji by its English or German name – "dog"
+or "Hund" finds 🐕 🐶 🦮 🐩, "italy" the flag. Without a search, **Suggested** shows common ones and
+the **Category** list everything else (animals, food, travel, flags …). **Or another emoji** takes
+one from your system's emoji picker (<kbd>Ctrl</kbd>+<kbd>⌘</kbd>+<kbd>Space</kbd> on a Mac,
+<kbd>Windows</kbd>+<kbd>.</kbd> on Windows).
 
 **…** (next to **Share**) **→ Merge with another collection…** moves all its bookmarks and sub-collections
 into the chosen one and then deletes it – handy after an import with similar folders. The **…**
