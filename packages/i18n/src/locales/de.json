@@ -206,7 +206,11 @@
     "restoreExisting": "Wiederherstellen und ergänzen",
     "updateExisting": "Vorhandenes Lesezeichen ergänzen",
     "saveAgainHint": "„Speichern“ legt ein zweites an.",
-    "existingUpdated": "Vorhandenes Lesezeichen ergänzt."
+    "existingUpdated": "Vorhandenes Lesezeichen ergänzt.",
+    "dropToTrash": "Hier ablegen: in den Papierkorb",
+    "droppedInTrash_one": "{{count}} Lesezeichen in den Papierkorb gelegt.",
+    "droppedInTrash_other": "{{count}} Lesezeichen in den Papierkorb gelegt.",
+    "dropTrashFailed": "Konnte nicht in den Papierkorb legen. Bitte versuch es noch einmal."
   },
   "import": {
     "title": "Import",
@@ -1167,7 +1171,8 @@
     "doneDeleted_other": "{{count}} Lesezeichen endgültig gelöscht.",
     "nothingChanged": "Nichts zu ändern.",
     "undone_one": "Rückgängig gemacht: {{count}} Lesezeichen wiederhergestellt.",
-    "undone_other": "Rückgängig gemacht: {{count}} Lesezeichen wiederhergestellt."
+    "undone_other": "Rückgängig gemacht: {{count}} Lesezeichen wiederhergestellt.",
+    "undoFailed": "Rückgängig machen hat nicht geklappt. Bitte versuch es noch einmal."
   },
   "duplicates": {
     "title": "Duplikate",

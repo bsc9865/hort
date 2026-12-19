@@ -28,6 +28,7 @@ import { FeedManager } from '../../components/FeedManager.js';
 import { FilterBar } from '../../components/FilterBar.js';
 import { AddIcon, ChevronDownIcon, MoreIcon } from '../../components/icons.js';
 import { useToast } from '../../components/Toast.js';
+import { TrashDropZone } from '../../components/TrashDropZone.js';
 import { downloadCollectionEpub } from '../../lib/download-epub.js';
 import { Menu, MENU_ITEM } from '../../components/Menu.js';
 import { SearchAlso } from '../../components/SearchAlso.js';
@@ -654,6 +655,9 @@ function LibraryPage() {
           />
         </div>
       )}
+
+      {/* Dragging bookmarks shows a trash drop zone (issue #7); not in the trash itself. */}
+      {view === 'trash' ? null : <TrashDropZone />}
 
       <Dialog open={confirmApply} onClose={closeApply} title={t('sort.applyTitle')}>
         <p className="text-sm">

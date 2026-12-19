@@ -8,6 +8,9 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ### Added
 
+- **Delete by dragging** (#7): while a bookmark or a selection is dragged from the list, a
+  **Drop here: move to the trash** zone appears at the bottom of the window, in every layout;
+  **Undo** brings them back.
 - **Sorting** in the library, catalog, trash and every collection (#6): newest or oldest first,
   title A–Z, website A–Z, most opened or last opened. `GET /bookmarks` takes `sort`.
 - **Views remembered in your account:** each collection keeps its own layout and order on every

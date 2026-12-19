@@ -206,7 +206,11 @@
     "restoreExisting": "Restore and complete it",
     "updateExisting": "Complete the saved bookmark",
     "saveAgainHint": "“Save” makes a second one.",
-    "existingUpdated": "Saved bookmark completed."
+    "existingUpdated": "Saved bookmark completed.",
+    "dropToTrash": "Drop here: move to the trash",
+    "droppedInTrash_one": "Moved {{count}} bookmark to the trash.",
+    "droppedInTrash_other": "Moved {{count}} bookmarks to the trash.",
+    "dropTrashFailed": "Could not move to the trash. Please try again."
   },
   "import": {
     "title": "Import",
@@ -1167,7 +1171,8 @@
     "doneDeleted_other": "{{count}} bookmarks deleted for good.",
     "nothingChanged": "Nothing to change.",
     "undone_one": "Undone: {{count}} bookmark restored.",
-    "undone_other": "Undone: {{count}} bookmarks restored."
+    "undone_other": "Undone: {{count}} bookmarks restored.",
+    "undoFailed": "Could not undo. Please try again."
   },
   "duplicates": {
     "title": "Duplicates",

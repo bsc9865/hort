@@ -277,6 +277,11 @@ Sammlungen. Während du auswählst (**Auswählen**), nimmt das Ziehen eines ausg
 alle ausgewählten mit. Verweilst du auf einer zugeklappten Sammlung, klappt sie auf. **Rückgängig**
 in der Meldung legt sie zurück. Ohne Maus: **Auswählen**, dann **Sammlung…**.
 
+Zum Löschen per Ziehen zieh ein Lesezeichen (oder die ausgewählten) auf **Hier ablegen: in den
+Papierkorb** – die Fläche erscheint unten im Fenster, sobald du zu ziehen beginnst, in jeder
+Darstellung. **Rückgängig** in der Meldung holt sie zurück; ohne Maus geht es mit **In den
+Papierkorb** oder **Auswählen**.
+
 **Sammlung löschen** (im **…** über der Liste, wenn eine Sammlung gewählt ist) löscht sie mit allen
 Unter-Sammlungen. Du wählst, was mit den Lesezeichen passiert: **Lesezeichen behalten** (sie
 bleiben in der Bibliothek) oder **Lesezeichen auch löschen** (sie kommen in den Papierkorb und

@@ -263,6 +263,10 @@ selecting (**Select**), dragging one of the selected bookmarks takes all of them
 a closed collection opens it. **Undo** in the message puts them back. Without a mouse: **Select**,
 then **Collection…**.
 
+To delete by dragging, drag a bookmark (or the selected ones) onto **Drop here: move to the trash**
+– the zone appears at the bottom of the window as soon as you start dragging, in every layout.
+**Undo** in the message brings them back; without a mouse use **Move to trash** or **Select**.
+
 **Delete collection** (in the **…** above the list when a collection is selected) deletes it with all its
 sub-collections. You choose what happens to the bookmarks: **Keep the bookmarks** (they stay in
 the library) or **Delete the bookmarks too** (they go to the trash, where you can restore
