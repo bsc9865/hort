@@ -29,6 +29,7 @@ import {
   type ActionDraft,
 } from '../../lib/rule-actions.js';
 import { validateRequired } from '../../lib/validation.js';
+import { HelpButton } from '../../help/HelpButton.js';
 
 /** Automation rules: a search as condition, actions on save or once a day (ADR 0045). */
 export const Route = createFileRoute('/_app/rules')({ component: RulesPage });
@@ -107,7 +108,10 @@ function RulesPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">{t('rules.title')}</h1>
+        <div className="flex items-center gap-2">
+          <h1 className="text-2xl font-semibold">{t('rules.title')}</h1>
+          <HelpButton topic="rules" label={t('rules.title')} />
+        </div>
         <Button
           onClick={() => {
             setEditing({ mode: 'create' });

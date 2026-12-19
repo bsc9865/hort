@@ -90,12 +90,12 @@ test('subscribe to a feed: its entries arrive as bookmarks', async ({ page, cons
   // A page without a feed: said at the field, in plain words (the API answers 400).
   consoleGuard.allow(/status of 400/);
   await section.getByLabel('Feed address').fill(`${FIXTURE_ORIGIN}/article?no-feed=1`);
-  await section.getByRole('button', { name: 'Subscribe' }).click();
+  await section.getByRole('button', { name: 'Subscribe', exact: true }).click();
   await expect(section.getByLabel('Feed address')).toHaveAccessibleDescription(
     /There is no RSS or Atom feed at this address/,
   );
   await section.getByLabel('Feed address').fill(`${FIXTURE_ORIGIN}/feed.xml`);
-  await section.getByRole('button', { name: 'Subscribe' }).click();
+  await section.getByRole('button', { name: 'Subscribe', exact: true }).click();
   await expect(page.getByText('Subscribed to “Fixture Feed” – 2 articles saved.')).toBeVisible();
   const list = section.getByRole('list', { name: 'Subscribed feeds' });
   await expect(list).toContainText('Fixture Feed');

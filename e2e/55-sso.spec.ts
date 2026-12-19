@@ -45,6 +45,11 @@ test('single sign-on: set up, join with an invite, sign in again, unknown people
     await guest.goto(path);
     await viaProvider(guest, email);
     await expect(guest.getByRole('heading', { name: 'Cockpit', exact: true })).toBeVisible();
+    // A new account gets the quick tour first (ADR 0104).
+    await guest
+      .getByRole('dialog', { name: 'A quick tour of Hort' })
+      .getByRole('button', { name: 'Skip' })
+      .click();
 
     // Signing in again finds the linked account.
     await signOut(guest);

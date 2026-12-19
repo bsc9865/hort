@@ -17,7 +17,8 @@
     "skipToContent": "Zum Inhalt springen",
     "main": "Hauptnavigation",
     "notFoundBack": "Zurück zum Cockpit",
-    "add": "Hinzufügen"
+    "add": "Hinzufügen",
+    "help": "Hilfe"
   },
   "auth": {
     "email": "E-Mail",
@@ -1072,7 +1073,10 @@
     "ctrlK": "Strg K",
     "fromCollections": "Cockpit aus Sammlungen erstellen",
     "switchServer": "Zu Server „{{name}}“ wechseln",
-    "serverKeywords": "server wechseln umschalten firma privat arbeitsbereich"
+    "serverKeywords": "server wechseln umschalten firma privat arbeitsbereich",
+    "goHelp": "Hilfe öffnen",
+    "helpKeywords": "anleitung handbuch hilfe wie fragen",
+    "startTour": "Kurze Einführung starten"
   },
   "bulk": {
     "select": "Auswählen",
@@ -2421,5 +2425,61 @@
     "search": "Suche: {{query}}",
     "wholeCollection": "Ganz „{{name}}“ als ein Buch",
     "wholeCollectionHint": "Alle Artikel der Sammlung mit Lese-Ansicht, das Neueste zuerst"
+  },
+  "help": {
+    "title": "Hilfe",
+    "guides": "Handbücher",
+    "user": "Benutzerhandbuch",
+    "admin": "Administrationshandbuch",
+    "contents": "Inhalt",
+    "searchLabel": "Im Handbuch suchen",
+    "searchPlaceholder": "Im Handbuch suchen …",
+    "results_one": "{{count}} Abschnitt zu „{{query}}“",
+    "results_other": "{{count}} Abschnitte zu „{{query}}“",
+    "noResults": "Nichts gefunden. Versuch andere Wörter oder blättere im Inhalt.",
+    "loading": "Handbuch wird geladen …",
+    "about": "Hilfe: {{topic}}",
+    "close": "Schließen",
+    "openGuide": "Im Handbuch öffnen",
+    "startTour": "Kurze Einführung starten"
+  },
+  "tour": {
+    "progress": "Schritt {{step}} von {{total}}",
+    "skip": "Überspringen",
+    "back": "Zurück",
+    "next": "Weiter",
+    "start": "Zeig's mir",
+    "done": "Fertig",
+    "ctrl": "Strg",
+    "steps": {
+      "welcome": {
+        "title": "Eine kurze Einführung",
+        "text": "Sechs kurze Schritte zeigen dir das Wichtigste: speichern, dein Cockpit, sortieren und finden. Das dauert eine Minute – du kannst sie überspringen und jederzeit unter Hilfe neu starten."
+      },
+      "add": {
+        "title": "Alles speichern",
+        "text": "Lesezeichen hinzufügen – oder die Taste N – speichert einen Link, eine Notiz oder eine Datei. Noch schneller: die Browser-Erweiterung, das Teilen-Menü am Handy oder eine E-Mail an Hort."
+      },
+      "cockpit": {
+        "title": "Dein Cockpit",
+        "text": "Tabs enthalten Gruppen, Gruppen die Links, die du jeden Tag brauchst. Zieh einen Link in eine andere Gruppe oder eine Gruppe in eine andere Spalte. Ohne Maus: Verschieben im Bearbeiten-Dialog des Links."
+      },
+      "library": {
+        "title": "Sortieren in der Bibliothek",
+        "text": "Sammlungen links: zum Umsortieren oder Verschachteln ziehen – per Tastatur mit Alt und den Pfeiltasten. Zieh Lesezeichen aus der Liste auf eine Sammlung, um sie einzuordnen."
+      },
+      "search": {
+        "title": "Alles finden",
+        "text": "Drück / zum Suchen. Wörter finden Titel, Notizen und den Text archivierter Seiten; tag:rezept, site:github.com oder is:unread grenzen ein."
+      },
+      "palette": {
+        "title": "Alles griffbereit",
+        "text": "{{mod}} K öffnet die Befehlspalette für jede Aktion. Das ? neben einem Titel erklärt die Seite, die Taste ? öffnet das ganze Handbuch."
+      }
+    },
+    "hintTitle": "Neu: Hilfe und eine kurze Einführung",
+    "hintText": "Das Handbuch ist jetzt eingebaut (Hilfe oder die Taste ?), und eine einminütige Einführung zeigt das Wichtigste.",
+    "hintStart": "Einführung starten",
+    "hintLater": "Nicht jetzt"
   }
 }

@@ -23,6 +23,7 @@ const defaults = {
   catalogSuggestMonths: 6,
   mailDigest: 'off',
   customCss: '',
+  tour: 'pending',
 };
 
 describe('parseUserSettings', () => {

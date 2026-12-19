@@ -15,6 +15,8 @@ interface DialogProps {
   onClose: () => void;
   title: string;
   children: ReactNode;
+  /** A panel at the right edge from md up (help), instead of a centered card. */
+  side?: boolean;
 }
 
 /**
@@ -22,7 +24,7 @@ interface DialogProps {
  * Escape handling and an inert background. No inline <style> injection (strict CSP).
  * Content is only mounted while open, so forms start fresh each time.
  */
-export function Dialog({ open, onClose, title, children }: DialogProps) {
+export function Dialog({ open, onClose, title, children, side = false }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const titleId = useId();
@@ -77,11 +79,17 @@ export function Dialog({ open, onClose, title, children }: DialogProps) {
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      // Full screen on phones, a centered card from md up.
-      className="m-0 h-dvh max-h-none w-screen max-w-none border-border bg-surface p-0 text-fg shadow-lg backdrop:bg-overlay md:m-auto md:h-fit md:max-h-[85vh] md:w-[min(36rem,calc(100vw-2rem))] md:rounded-2xl md:border"
+      // Full screen on phones; from md up a centered card, or a panel at the right edge.
+      className={`m-0 h-dvh max-h-none w-screen max-w-none border-border bg-surface p-0 text-fg shadow-lg backdrop:bg-overlay ${
+        side
+          ? 'md:mr-0 md:ml-auto md:w-[min(34rem,calc(100vw-2rem))] md:border-l'
+          : 'md:m-auto md:h-fit md:max-h-[85vh] md:w-[min(36rem,calc(100vw-2rem))] md:rounded-2xl md:border'
+      }`}
     >
       {open ? (
-        <div className="flex h-full flex-col gap-4 overflow-y-auto p-4 pt-[max(1rem,env(safe-area-inset-top))] md:max-h-[85vh] md:p-6">
+        <div
+          className={`flex h-full flex-col gap-4 overflow-y-auto p-4 pt-[max(1rem,env(safe-area-inset-top))] md:p-6 ${side ? '' : 'md:max-h-[85vh]'}`}
+        >
           <h2 id={titleId} className="font-display text-xl font-bold tracking-[-0.01em]">
             {title}
           </h2>

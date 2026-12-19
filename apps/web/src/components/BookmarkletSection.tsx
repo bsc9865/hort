@@ -4,6 +4,7 @@ import { bookmarkletCode } from '../lib/bookmarklet.js';
 import { Button } from './Button.js';
 import { useToast } from './Toast.js';
 import { useServerOrigin } from '../lib/server-origin.js';
+import { HelpButton } from '../help/HelpButton.js';
 
 /** Settings section: the bookmarklet to drag into the bookmarks bar, and its code to copy. */
 export function BookmarkletSection() {
@@ -25,9 +26,12 @@ export function BookmarkletSection() {
       aria-labelledby="bookmarklet-title"
       className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-6"
     >
-      <h2 id="bookmarklet-title" className="text-lg font-semibold">
-        {t('bookmarklet.title')}
-      </h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="bookmarklet-title" className="text-lg font-semibold">
+          {t('bookmarklet.title')}
+        </h2>
+        <HelpButton topic="bookmarklet" label={t('bookmarklet.title')} />
+      </div>
       <p id={hintId} className="text-sm text-muted">
         {t('bookmarklet.intro')}
       </p>

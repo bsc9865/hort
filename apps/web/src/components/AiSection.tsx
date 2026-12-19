@@ -9,6 +9,7 @@ import { Button } from './Button.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { TextField } from './TextField.js';
 import { useToast } from './Toast.js';
+import { HelpButton } from '../help/HelpButton.js';
 
 const box = 'flex flex-col gap-4 rounded-xl border border-border bg-surface p-6';
 
@@ -167,9 +168,12 @@ export function AiAdminSection() {
   if (disabled) return null;
   return (
     <section aria-labelledby="ai-admin-title" className={box}>
-      <h2 id="ai-admin-title" className="text-lg font-semibold">
-        {t('ai.adminTitle')}
-      </h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="ai-admin-title" className="text-lg font-semibold">
+          {t('ai.adminTitle')}
+        </h2>
+        <HelpButton topic="adminAi" label={t('ai.adminTitle')} />
+      </div>
       <p className="text-sm text-muted">{t('ai.adminIntro')}</p>
       <ErrorAlert error={settings.error} />
       {settings.data ? <AiAdminForm settings={settings.data} /> : null}

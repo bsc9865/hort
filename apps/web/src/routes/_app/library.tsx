@@ -29,6 +29,7 @@ import { SearchHelp } from '../../components/SearchHelp.js';
 import { CollectionShareTabs } from '../../components/CollectionShareTabs.js';
 import { MergeCollection } from '../../components/MergeCollection.js';
 import { TrashHeader } from '../../components/TrashHeader.js';
+import { HelpButton } from '../../help/HelpButton.js';
 
 const TOOLS = [
   { key: 'duplicates', to: '/duplicates' },
@@ -246,14 +247,20 @@ function LibraryPage() {
         </div>
       ) : (
         <div className="flex min-w-0 flex-col gap-4">
-          <h1 className="text-3xl md:text-[1.875rem]">
-            {!searching && current?.icon ? (
-              <span aria-hidden="true" className="me-2">
-                {current.icon}
-              </span>
-            ) : null}
-            {searching ? t('search.resultsTitle') : current ? current.path : viewTitle}
-          </h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-3xl md:text-[1.875rem]">
+              {!searching && current?.icon ? (
+                <span aria-hidden="true" className="me-2">
+                  {current.icon}
+                </span>
+              ) : null}
+              {searching ? t('search.resultsTitle') : current ? current.path : viewTitle}
+            </h1>
+            <HelpButton
+              topic={searching ? 'search' : 'library'}
+              label={searching ? t('search.resultsTitle') : t('nav.library')}
+            />
+          </div>
           {searching ? (
             <SearchModes
               mode={mode}

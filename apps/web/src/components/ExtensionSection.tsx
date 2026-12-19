@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { isDesktop } from '../lib/desktop.js';
 import { useServerOrigin } from '../lib/server-origin.js';
+import { HelpButton } from '../help/HelpButton.js';
 
 const DOWNLOAD = 'https://github.com/bsc9865/hort/releases/latest';
 const GUIDE = 'https://github.com/bsc9865/hort/blob/main/docs/extension.md';
@@ -22,9 +23,12 @@ export function ExtensionSection() {
       aria-labelledby="extension-title"
       className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-6"
     >
-      <h2 id="extension-title" className="text-lg font-semibold">
-        {t('extensionSection.title')}
-      </h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="extension-title" className="text-lg font-semibold">
+          {t('extensionSection.title')}
+        </h2>
+        <HelpButton topic="extension" label={t('extensionSection.title')} />
+      </div>
       <p className="text-sm text-muted">{t('extensionSection.intro')}</p>
       <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm">
         <li>

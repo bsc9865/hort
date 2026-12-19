@@ -78,6 +78,22 @@ oder einem anderen Werkzeug? **Einstellungen → Import & Export → Import** ni
 Lesezeichenleiste werden zu obersten Sammlungen), Tags und Notizen bleiben erhalten, Duplikate
 werden zusammengeführt.
 
+### Hilfe
+
+Dieses Handbuch ist in Hort eingebaut: **Hilfe** im Kontomenü, oben in den **Einstellungen**, mit
+<kbd>?</kbd> überall oder <kbd>Strg</kbd>+<kbd>K</kbd> → „Hilfe öffnen“. Es funktioniert offline und
+in der Desktop- und iPhone-App. **Im Handbuch suchen** findet jeden Abschnitt mit deinen Wörtern;
+Administratoren finden dort auch das **Administrationshandbuch**.
+
+Das kleine **?** neben einem Seitentitel oder einer Einstellung öffnet den passenden Teil dieses
+Handbuchs in einer Leiste am Rand – du bleibst, wo du bist; **Im Handbuch öffnen** zeigt das ganze
+Kapitel. In der Leseansicht steckt es im **…**-Menü.
+
+Ein neues Konto beginnt mit einer **kurzen Einführung**: sechs kurze Schritte auf der echten
+Oberfläche – speichern, Cockpit, sortieren, suchen, Befehlspalette – mit kleinen Animationen zum
+Ziehen und Ablegen. **Überspringen** oder <kbd>Esc</kbd> beendet sie, die Pfeiltasten blättern;
+**Kurze Einführung starten** auf der Seite **Hilfe** (oder in der Befehlspalette) zeigt sie erneut.
+
 ---
 
 ## 2. Speichern
@@ -632,6 +648,7 @@ Administratoren können eigene Sicherungen abschalten.
 | <kbd>Strg</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd>              | überall                   | Befehlspalette                           |
 | <kbd>/</kbd>                                             | überall                   | zur Suche                                |
 | <kbd>N</kbd>                                             | überall                   | Lesezeichen, Notiz oder Datei hinzufügen |
+| <kbd>?</kbd>                                             | überall                   | Hilfe öffnen                             |
 | <kbd>F</kbd>                                             | Cockpit                   | Links filtern                            |
 | <kbd>Enter</kbd> / <kbd>Esc</kbd>                        | Cockpit-Filter            | ersten Treffer öffnen / leeren           |
 | <kbd>H</kbd>                                             | Leseansicht               | Markierungen anzeigen                    |

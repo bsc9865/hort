@@ -17,7 +17,8 @@
     "skipToContent": "Skip to content",
     "main": "Main navigation",
     "notFoundBack": "Back to the cockpit",
-    "add": "Add"
+    "add": "Add",
+    "help": "Help"
   },
   "auth": {
     "email": "Email",
@@ -1072,7 +1073,10 @@
     "ctrlK": "Ctrl K",
     "fromCollections": "Create cockpit from collections",
     "switchServer": "Switch to server “{{name}}”",
-    "serverKeywords": "server switch change work home workspace"
+    "serverKeywords": "server switch change work home workspace",
+    "goHelp": "Open help",
+    "helpKeywords": "guide manual handbook how faq",
+    "startTour": "Start the quick tour"
   },
   "bulk": {
     "select": "Select",
@@ -2421,5 +2425,61 @@
     "search": "Search: {{query}}",
     "wholeCollection": "All of “{{name}}” as one book",
     "wholeCollectionHint": "Every article of the collection with a reader view, newest first"
+  },
+  "help": {
+    "title": "Help",
+    "guides": "Guides",
+    "user": "User guide",
+    "admin": "Administrator guide",
+    "contents": "Contents",
+    "searchLabel": "Search the guide",
+    "searchPlaceholder": "Search the guide …",
+    "results_one": "{{count}} section for “{{query}}”",
+    "results_other": "{{count}} sections for “{{query}}”",
+    "noResults": "Nothing found. Try other words or browse the contents.",
+    "loading": "Loading the guide …",
+    "about": "Help: {{topic}}",
+    "close": "Close",
+    "openGuide": "Open in the guide",
+    "startTour": "Start the quick tour"
+  },
+  "tour": {
+    "progress": "Step {{step}} of {{total}}",
+    "skip": "Skip",
+    "back": "Back",
+    "next": "Next",
+    "start": "Show me",
+    "done": "Done",
+    "ctrl": "Ctrl",
+    "steps": {
+      "welcome": {
+        "title": "A quick tour of Hort",
+        "text": "Six short steps show you the basics: saving, your cockpit, sorting and finding. It takes a minute – you can skip it and start it again any time under Help."
+      },
+      "add": {
+        "title": "Save anything",
+        "text": "Add bookmark – or the N key – saves a link, a note or a file. Even quicker: the browser extension, the share menu on your phone or an e-mail to Hort."
+      },
+      "cockpit": {
+        "title": "Your cockpit",
+        "text": "Tabs hold groups, groups hold the links you use every day. Drag a link into another group, or a group to another column. Without a mouse: Move in a link's edit dialog."
+      },
+      "library": {
+        "title": "Sorting in the library",
+        "text": "Collections on the left: drag them to reorder or nest them – with the keyboard Alt and the arrow keys. Drag bookmarks from the list onto a collection to file them."
+      },
+      "search": {
+        "title": "Find anything",
+        "text": "Press / to search. Words find titles, notes and the text of archived pages; tag:recipe, site:github.com or is:unread narrow it down."
+      },
+      "palette": {
+        "title": "Everything at hand",
+        "text": "{{mod}} K opens the command palette for every action. The ? next to a title explains that page, and the ? key opens the whole guide."
+      }
+    },
+    "hintTitle": "New: help and a quick tour",
+    "hintText": "The guide is now built in (Help, or the ? key), and a one-minute tour shows the basics.",
+    "hintStart": "Take the tour",
+    "hintLater": "Not now"
   }
 }

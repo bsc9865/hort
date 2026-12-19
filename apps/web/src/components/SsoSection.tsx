@@ -8,6 +8,7 @@ import { Button } from './Button.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { TextField } from './TextField.js';
 import { useToast } from './Toast.js';
+import { HelpButton } from '../help/HelpButton.js';
 
 const box = 'flex flex-col gap-4 rounded-xl border border-border bg-surface p-6';
 const oidcSettingsQuery = queryOptions({
@@ -67,9 +68,12 @@ function SsoAdminForm({ settings }: { settings: OidcSettings }) {
 
   return (
     <form onSubmit={submit} aria-labelledby="sso-admin-title" className={box} noValidate>
-      <h2 id="sso-admin-title" className="text-lg font-semibold">
-        {t('sso.adminTitle')}
-      </h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="sso-admin-title" className="text-lg font-semibold">
+          {t('sso.adminTitle')}
+        </h2>
+        <HelpButton topic="adminSso" label={t('sso.adminTitle')} />
+      </div>
       <p className="text-sm text-muted">{t('sso.adminIntro')}</p>
       <ErrorAlert error={error} />
       <div className="flex flex-col gap-1">

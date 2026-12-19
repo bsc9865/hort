@@ -9,6 +9,7 @@ import { ErrorAlert } from '../../components/ErrorAlert.js';
 import { Markdown } from '../../lib/markdown.js';
 import { reviewQueueQuery } from '../../api/review.js';
 import { useDebounced } from '../../lib/use-debounced.js';
+import { HelpButton } from '../../help/HelpButton.js';
 
 /** All highlights across the library, newest first (ADR 0035). */
 export const Route = createFileRoute('/_app/highlights')({ component: HighlightsPage });
@@ -30,7 +31,10 @@ function HighlightsPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">{t('highlights.title')}</h1>
+        <div className="flex items-center gap-2">
+          <h1 className="text-2xl font-semibold">{t('highlights.title')}</h1>
+          <HelpButton topic="highlights" label={t('highlights.title')} />
+        </div>
         <Link
           to="/review"
           className="rounded-md border border-border px-3 py-1.5 text-sm font-medium hover:bg-bg"

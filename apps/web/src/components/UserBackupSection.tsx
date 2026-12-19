@@ -7,6 +7,7 @@ import { Button } from './Button.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { TextField } from './TextField.js';
 import { useToast } from './Toast.js';
+import { HelpButton } from '../help/HelpButton.js';
 
 const backupQuery = queryOptions({
   queryKey: ['user-backup'] as const,
@@ -22,9 +23,12 @@ export function UserBackupSection() {
   if (!data) return null;
   return (
     <section aria-labelledby="user-backup-title" className={box}>
-      <h2 id="user-backup-title" className="text-lg font-semibold">
-        {t('userBackup.title')}
-      </h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="user-backup-title" className="text-lg font-semibold">
+          {t('userBackup.title')}
+        </h2>
+        <HelpButton topic="backup" label={t('userBackup.title')} />
+      </div>
       {data.allowed ? (
         <UserBackupForm data={data} />
       ) : (
@@ -228,9 +232,12 @@ export function UserBackupAdminSection() {
   if (!policy) return null;
   return (
     <section aria-labelledby="user-backup-admin-title" className={box}>
-      <h2 id="user-backup-admin-title" className="text-lg font-semibold">
-        {t('userBackup.adminTitle')}
-      </h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="user-backup-admin-title" className="text-lg font-semibold">
+          {t('userBackup.adminTitle')}
+        </h2>
+        <HelpButton topic="adminBackup" label={t('userBackup.adminTitle')} />
+      </div>
       <ErrorAlert error={save.error} />
       <label className="flex items-start gap-2 text-sm">
         <input

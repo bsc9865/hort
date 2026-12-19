@@ -112,6 +112,7 @@ Goal: everything needed to replace Bookmark Ninja in daily use.
 - [x] P4 Bulk read state and placing in the cockpit, with Undo (ADR 0101; asked for by the maintainer)
 - [x] P4 Connect the browser extension with one click instead of pasting a token (ADR 0102; asked for by the maintainer)
 - [x] P4 Safari extension on the Mac, carried by the desktop app (ADR 0099)
+- [x] P4 Help in the app: built-in guides, ? buttons with a side panel and a quick tour for new accounts (ADR 0104; asked for by the maintainer)
 
 **Platform & integration**
 

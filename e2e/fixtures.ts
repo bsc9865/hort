@@ -73,10 +73,14 @@ export async function ensureAdmin(request: APIRequestContext): Promise<void> {
 
 /**
  * The shared test instance would otherwise archive every bookmark the tests save (a browser
- * running in the background, badges appearing). The archive test archives explicitly.
+ * running in the background, badges appearing). The archive test archives explicitly. The
+ * introduction (ADR 0104) is settled too: it would cover the page of a fresh account;
+ * 01-setup and 60-help test it.
  */
 export async function disableAutoArchive(request: APIRequestContext): Promise<void> {
-  const res = await request.patch('/api/settings', { data: { archiveOnSave: false } });
+  const res = await request.patch('/api/settings', {
+    data: { archiveOnSave: false, tour: 'done' },
+  });
   expect(res.ok()).toBe(true);
 }
 

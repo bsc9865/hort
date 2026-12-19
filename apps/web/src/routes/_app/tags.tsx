@@ -30,6 +30,7 @@ import { useToast } from '../../components/Toast.js';
 import { PALETTE_BG } from '../../lib/palette.js';
 import { filterTree, flatten, subtreeIds, tagTree, type TagNode } from '../../lib/tag-tree.js';
 import { validateRequired } from '../../lib/validation.js';
+import { HelpButton } from '../../help/HelpButton.js';
 
 /** Tag manager: hierarchy, rename, color, merge and delete with undo (ADR 0036). */
 export const Route = createFileRoute('/_app/tags')({ component: TagsPage });
@@ -125,9 +126,12 @@ function TagsPage() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 tabIndex={-1} className="text-2xl font-semibold outline-none">
-          {t('tags.title')}
-        </h1>
+        <div className="flex items-center gap-2">
+          <h1 tabIndex={-1} className="text-2xl font-semibold outline-none">
+            {t('tags.title')}
+          </h1>
+          <HelpButton topic="tags" label={t('tags.title')} />
+        </div>
         <Button
           onClick={() => {
             setEditing({ mode: 'create' });

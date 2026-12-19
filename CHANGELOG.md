@@ -6,6 +6,18 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Added
+
+- **Help in the app:** the user guide – and for administrators the administrator guide – is
+  built into Hort, with contents, chapters and search, in your language, offline and in the
+  desktop and iPhone app. Open it with **Help** in the account menu or in Settings, with <kbd>?</kbd>
+  or from the command palette.
+- **? buttons** next to page titles and settings open the matching part of the guide in a side
+  panel, so you stay where you are.
+- **A quick tour** for new accounts: six steps on the real interface with small animations for
+  drag and drop and sorting; accounts already in use get a one-time note. Start it again from
+  **Help**. The user setting `tour` (`pending` / `done`) remembers it per account.
+
 ## [1.14.1] – 2026-12-19
 
 ### Fixed

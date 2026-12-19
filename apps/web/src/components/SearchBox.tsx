@@ -78,6 +78,7 @@ export function SearchBox() {
       <input
         ref={input}
         id="global-search"
+        data-tour="search"
         type="search"
         value={value}
         // The "/" shortcut needs a keyboard: phones and tablets get the plain hint.

@@ -39,6 +39,7 @@ import {
   NotificationSettings,
 } from '../../components/MailSection.js';
 import { AppearanceOptions, CustomCssEditor } from '../../components/AppearanceOptions.js';
+import { HelpButton } from '../../help/HelpButton.js';
 
 /**
  * Settings in categories (ADR 0090): a list on the left (on phones an overview first), the
@@ -212,7 +213,12 @@ function SettingsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-3xl md:text-[1.875rem]">{t('pages.settings.title')}</h1>
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h1 className="text-3xl md:text-[1.875rem]">{t('pages.settings.title')}</h1>
+        <Link to="/help" className="text-sm text-accent-ink underline">
+          {t('nav.help')}
+        </Link>
+      </div>
       <div className="grid gap-8 md:grid-cols-[15rem_minmax(0,1fr)]">
         <nav
           aria-label={t('pages.settings.sectionsLabel')}
@@ -237,9 +243,18 @@ function SettingsPage() {
           </ul>
         </nav>
         <div className={`${picked ? '' : 'hidden md:flex'} flex max-w-2xl min-w-0 flex-col gap-6`}>
-          <Link to="/settings" className="self-start text-sm text-accent-ink underline md:hidden">
-            ← {t('pages.settings.allSections')}
-          </Link>
+          <div className="flex items-center justify-between gap-2">
+            <Link to="/settings" className="text-sm text-accent-ink underline md:hidden">
+              ← {t('pages.settings.allSections')}
+            </Link>
+            <span className="ml-auto flex items-center gap-1 text-sm text-muted">
+              {t(`pages.settings.sections.${section}`)}
+              <HelpButton
+                topic={section === 'admin' ? 'adminUsers' : section}
+                label={t(`pages.settings.sections.${section}`)}
+              />
+            </span>
+          </div>
           {content[section]}
         </div>
       </div>

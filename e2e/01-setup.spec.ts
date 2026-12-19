@@ -25,6 +25,33 @@ test.describe('first-run setup', () => {
 
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole('heading', { name: 'Cockpit', exact: true })).toBeVisible();
+
+    // A brand-new account gets the quick tour (ADR 0104); it lights up the real controls.
+    const tour = page.getByRole('dialog', { name: 'A quick tour of Hort' });
+    await expect(tour).toBeVisible();
+    await expect(tour).toContainText('Step 1 of 6');
+    await expectNoA11yViolations(page);
+    await tour.getByRole('button', { name: 'Show me' }).click();
+    const saving = page.getByRole('dialog', { name: 'Save anything' });
+    await expect(saving).toBeVisible();
+    await page.keyboard.press('ArrowRight');
+    const cockpit = page.getByRole('dialog', { name: 'Your cockpit' });
+    await expect(cockpit.locator('svg .tour-drag')).toHaveCount(1);
+    await page.keyboard.press('ArrowLeft');
+    await expect(saving).toBeVisible();
+    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
+    const last = page.getByRole('dialog', { name: 'Everything at hand' });
+    await expect(last).toContainText('Step 6 of 6');
+    await last.getByRole('button', { name: 'Done' }).click();
+    await expect(last).toBeHidden();
+    // Taken once: settled for the account.
+    await expect
+      .poll(
+        async () =>
+          ((await (await page.request.get('/api/settings')).json()) as { tour: string }).tour,
+      )
+      .toBe('done');
+
     // A brand-new account is welcomed with three ways to start.
     const welcome = page.getByRole('region', { name: 'Welcome to Hort' });
     await expect(welcome.getByRole('link', { name: /Bring your browser bookmarks/ })).toBeVisible();

@@ -22,6 +22,9 @@ export const CUSTOM_CSS_MAX = 20_000;
  * Per-user settings stored on the server (users.settings JSON). Unknown keys in the stored JSON
  * are kept but not exposed; missing keys fall back to their defaults.
  */
+export const tourStateSchema = z.enum(['pending', 'done']);
+export type TourState = z.infer<typeof tourStateSchema>;
+
 export const userSettingsSchema = z
   .object({
     trashRetentionDays: z
@@ -73,6 +76,8 @@ export const userSettingsSchema = z
     mailDigest: mailDigestSchema.default('off'),
     /** Own CSS loaded after Hort's styles (ADR 0059); empty = none. */
     customCss: z.string().max(CUSTOM_CSS_MAX).default(''),
+    /** The short introduction (ADR 0104): offered until it was taken or skipped once. */
+    tour: tourStateSchema.default('pending'),
   })
   .meta({ id: 'UserSettings' });
 export type UserSettings = z.infer<typeof userSettingsSchema>;
@@ -111,6 +116,7 @@ export const updateUserSettingsSchema = z
     catalogSuggestMonths: z.number().int().min(0).max(CATALOG_SUGGEST_MONTHS_MAX).optional(),
     customCss: z.string().max(CUSTOM_CSS_MAX).optional(),
     mailDigest: mailDigestSchema.optional(),
+    tour: tourStateSchema.optional(),
   })
   .strict()
   .meta({ id: 'UpdateUserSettingsRequest' });

@@ -8,6 +8,7 @@ import { Button } from './Button.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { useToast } from './Toast.js';
 import { EXCLUDED_DOMAINS_ID } from './ArchiveSettings.js';
+import { HelpButton } from '../help/HelpButton.js';
 
 const STATES = ['ok', 'broken', 'redirect', 'failing', 'blocked', 'unchecked'] as const;
 
@@ -50,9 +51,12 @@ export function LinkCheckSettings() {
       aria-labelledby="link-check-title"
       className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-6"
     >
-      <h2 id="link-check-title" className="text-lg font-semibold">
-        {t('linkCheck.title')}
-      </h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="link-check-title" className="text-lg font-semibold">
+          {t('linkCheck.title')}
+        </h2>
+        <HelpButton topic="deadLinks" label={t('linkCheck.title')} />
+      </div>
       <ErrorAlert error={summary.error ?? toggle.error ?? run.error} />
       {data && !data.available ? (
         <p className="text-sm text-muted">{t('linkCheck.unavailable')}</p>

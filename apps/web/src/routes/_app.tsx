@@ -19,6 +19,7 @@ import { CustomCssLoader } from '../components/AppearanceOptions.js';
 import { refreshOfflineIfDue } from '../lib/offline.js';
 import { useLogout } from '../lib/use-logout.js';
 import { desktopNeedsServer } from '../lib/desktop.js';
+import { TourHost } from '../help/TourHost.js';
 
 /** Layout for all signed-in pages; redirects to the login page when there is no session. */
 export const Route = createFileRoute('/_app')({
@@ -66,6 +67,10 @@ function AppLayout() {
     setAdding(false);
   }, []);
   useHotkey('n', openAdd);
+  const openHelp = useCallback(() => {
+    void navigate({ to: '/help' });
+  }, [navigate]);
+  useHotkey('?', openHelp);
   useAddBookmarkRequests(openAdd);
   const [palette, setPalette] = useState(false);
   const togglePalette = useCallback(() => {
@@ -95,7 +100,7 @@ function AppLayout() {
             >
               {t('nav.cockpit')}
             </Link>
-            <Link to="/library" className={navLinkClass}>
+            <Link to="/library" className={navLinkClass} data-tour="library">
               {t('nav.library')}
             </Link>
             <Link to="/settings" className={navLinkClass}>
@@ -108,6 +113,7 @@ function AppLayout() {
               variant="ghost"
               aria-keyshortcuts="Control+K Meta+K"
               aria-haspopup="dialog"
+              data-tour="palette"
               onClick={togglePalette}
             >
               {t('palette.open')}
@@ -118,7 +124,12 @@ function AppLayout() {
                 {isApple() ? '⌘K' : t('palette.ctrlK')}
               </kbd>
             </Button>
-            <Button aria-keyshortcuts="n" title={t('bookmarks.shortcutHint')} onClick={openAdd}>
+            <Button
+              aria-keyshortcuts="n"
+              title={t('bookmarks.shortcutHint')}
+              data-tour="add"
+              onClick={openAdd}
+            >
               <AddIcon className="size-4" />
               {t('bookmarks.add')}
             </Button>
@@ -135,6 +146,7 @@ function AppLayout() {
         </div>
       </header>
       <main id="main" className="mx-auto max-w-[85rem] px-4 pt-6 pb-28 md:px-10 md:pt-8 md:pb-12">
+        <TourHost />
         <Outlet />
       </main>
       <nav
@@ -149,11 +161,11 @@ function AppLayout() {
           <CockpitIcon />
           {t('nav.cockpit')}
         </Link>
-        <Link to="/library" className={bottomItemClass}>
+        <Link to="/library" className={bottomItemClass} data-tour="library">
           <LibraryIcon />
           {t('nav.library')}
         </Link>
-        <button type="button" className={bottomItemClass} onClick={openAdd}>
+        <button type="button" className={bottomItemClass} data-tour="add" onClick={openAdd}>
           <AddIcon />
           {t('nav.add')}
         </button>

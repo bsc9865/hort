@@ -9,6 +9,7 @@ import { collectionKeys } from '../api/collections.js';
 import { importBookmarks } from '../api/imports.js';
 import { Button } from './Button.js';
 import { ErrorAlert } from './ErrorAlert.js';
+import { HelpButton } from '../help/HelpButton.js';
 
 const RESULT_KEYS = [
   'created',
@@ -89,9 +90,12 @@ export function ImportSection() {
       aria-labelledby="import-title"
       className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-6"
     >
-      <h2 id="import-title" className="text-lg font-semibold">
-        {t('import.title')}
-      </h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="import-title" className="text-lg font-semibold">
+          {t('import.title')}
+        </h2>
+        <HelpButton topic="import" label={t('import.title')} />
+      </div>
       <p className="text-sm text-muted">{t('import.intro')}</p>
       <details className="rounded-lg border border-border px-4 py-2 text-sm">
         <summary className="cursor-pointer py-1 font-medium">{t('import.howTo.title')}</summary>

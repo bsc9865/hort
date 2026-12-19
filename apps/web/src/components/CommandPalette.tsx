@@ -17,6 +17,7 @@ import { hostname } from '../lib/url.js';
 import { useChooseLocale } from '../lib/use-choose-locale.js';
 import { useDesktopInfo } from '../lib/use-desktop-info.js';
 import { useSwitchServer } from './ServerSwitcher.js';
+import { startTour } from '../lib/tour.js';
 
 type GroupKey = 'actions' | 'collections' | 'tabs' | 'bookmarks' | 'didYouMean';
 
@@ -186,6 +187,18 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
       run: go('/tidy'),
     },
     { id: 'go-settings', label: t('palette.goSettings'), run: go('/settings') },
+    {
+      id: 'start-tour',
+      label: t('palette.startTour'),
+      keywords: t('palette.helpKeywords'),
+      run: run(startTour),
+    },
+    {
+      id: 'go-help',
+      label: t('palette.goHelp'),
+      keywords: t('palette.helpKeywords'),
+      run: go('/help'),
+    },
     {
       id: 'add',
       label: t('palette.addBookmark'),

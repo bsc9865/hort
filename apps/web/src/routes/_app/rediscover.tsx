@@ -12,6 +12,7 @@ import { useToast } from '../../components/Toast.js';
 import { openTracking } from '../../lib/opens.js';
 import { inDays } from '../../lib/reminder.js';
 import { hostname } from '../../lib/url.js';
+import { HelpButton } from '../../help/HelpButton.js';
 
 /** Reminders, "on this day", a random pick and the week in numbers (ADR 0051). */
 export const Route = createFileRoute('/_app/rediscover')({ component: RediscoverPage });
@@ -70,7 +71,10 @@ function RediscoverPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{t('rediscover.title')}</h1>
+        <div className="flex items-center gap-2">
+          <h1 className="text-2xl font-semibold">{t('rediscover.title')}</h1>
+          <HelpButton topic="rediscover" label={t('rediscover.title')} />
+        </div>
         <p className="text-sm text-muted">{t('rediscover.intro')}</p>
       </div>
       <ErrorAlert error={data.error ?? error} />

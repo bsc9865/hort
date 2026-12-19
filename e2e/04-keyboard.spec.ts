@@ -57,10 +57,12 @@ test('the whole sign-in flow works with the keyboard only', async ({ page }) => 
     'Account',
   ]);
 
-  // The account menu opens with Enter; signing out is next in the tab order.
+  // The account menu opens with Enter: settings, help, then signing out.
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
   expect(await focusedName(page)).toBe('Settings');
+  await page.keyboard.press('Tab');
+  expect(await focusedName(page)).toBe('Help');
   await page.keyboard.press('Tab');
   expect(await focusedName(page)).toBe('Sign out');
   await page.keyboard.press('Enter');

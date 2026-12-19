@@ -7,6 +7,7 @@ import { gradeReview, reviewKeys, reviewQueueQuery } from '../../api/review.js';
 import { Button } from '../../components/Button.js';
 import { ErrorAlert } from '../../components/ErrorAlert.js';
 import { Markdown } from '../../lib/markdown.js';
+import { HelpButton } from '../../help/HelpButton.js';
 
 /** Spaced repetition of highlights (ADR 0058): one card at a time, keys 1–4 grade it. */
 export const Route = createFileRoute('/_app/review')({ component: ReviewPage });
@@ -68,7 +69,10 @@ function ReviewPage() {
   return (
     <div className="flex max-w-2xl flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{t('review.title')}</h1>
+        <div className="flex items-center gap-2">
+          <h1 className="text-2xl font-semibold">{t('review.title')}</h1>
+          <HelpButton topic="review" label={t('review.title')} />
+        </div>
         <p className="text-sm text-muted">{t('review.intro')}</p>
       </div>
       <ErrorAlert error={queue.error ?? error} />

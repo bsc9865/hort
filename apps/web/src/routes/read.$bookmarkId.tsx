@@ -17,6 +17,8 @@ import { settingsKeys, settingsQuery, updateSettings } from '../api/settings.js'
 import { ApiRequestError } from '../api/client.js';
 import { ErrorAlert } from '../components/ErrorAlert.js';
 import { MoreIcon } from '../components/icons.js';
+import { guideLang } from '../help/sources.js';
+import { HELP_TOPICS } from '../help/topics.js';
 import { Menu, MENU_ITEM } from '../components/Menu.js';
 import { HighlightedArticle } from '../components/HighlightedArticle.js';
 import { highlightsQuery } from '../api/highlights.js';
@@ -376,6 +378,17 @@ function Reader({ bookmarkId, data }: { bookmarkId: string; data: ReaderResponse
               >
                 {t('reader.epub')}
               </a>
+              <Link
+                role="menuitem"
+                to="/help"
+                search={{ section: HELP_TOPICS.reader.section[guideLang(i18n.resolvedLanguage)] }}
+                className={MENU_ITEM}
+                onClick={() => {
+                  close();
+                }}
+              >
+                {t('help.about', { topic: t('reader.title') })}
+              </Link>
             </>
           )}
         </Menu>

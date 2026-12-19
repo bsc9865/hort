@@ -7508,6 +7508,14 @@
             "type": "string",
             "maxLength": 20000,
             "default": ""
+          },
+          "tour": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "done"
+            ],
+            "default": "pending"
           }
         }
       },
@@ -7609,6 +7617,13 @@
               "off",
               "daily",
               "weekly"
+            ]
+          },
+          "tour": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "done"
             ]
           }
         },

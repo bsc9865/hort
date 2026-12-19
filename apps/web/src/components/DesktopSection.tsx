@@ -19,6 +19,7 @@ import { desktopInfoKey } from '../lib/use-desktop-info.js';
 import { Button } from './Button.js';
 import { ServerList } from './ServerList.js';
 import { useToast } from './Toast.js';
+import { HelpButton } from '../help/HelpButton.js';
 
 const infoKey = desktopInfoKey;
 
@@ -94,9 +95,15 @@ function DesktopSettings() {
       aria-labelledby="desktop-title"
       className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-6"
     >
-      <h2 id="desktop-title" className="text-lg font-semibold">
-        {mobile ? t('desktop.settings.titleMobile') : t('desktop.settings.title')}
-      </h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="desktop-title" className="text-lg font-semibold">
+          {mobile ? t('desktop.settings.titleMobile') : t('desktop.settings.title')}
+        </h2>
+        <HelpButton
+          topic="desktop"
+          label={mobile ? t('desktop.settings.titleMobile') : t('desktop.settings.title')}
+        />
+      </div>
       <ServerList servers={servers} />
       {/* Computers only: the iPhone app has no hotkey, autostart or self-updates (ADR 0087). */}
       {mobile ? null : (

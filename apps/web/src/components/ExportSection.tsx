@@ -1,6 +1,7 @@
 import type { ExportFormat, HtmlExportStructure } from '@hort/shared';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { HelpButton } from '../help/HelpButton.js';
 
 /** Same-origin download URL; the session cookie authorizes it like any API call. */
 function exportUrl(format: ExportFormat, structure: HtmlExportStructure): string {
@@ -30,9 +31,12 @@ export function ExportSection() {
       aria-labelledby="export-title"
       className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-6"
     >
-      <h2 id="export-title" className="text-lg font-semibold">
-        {t('export.title')}
-      </h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="export-title" className="text-lg font-semibold">
+          {t('export.title')}
+        </h2>
+        <HelpButton topic="export" label={t('export.title')} />
+      </div>
       <p className="text-sm text-muted">{t('export.intro')}</p>
       <ul className="flex flex-col gap-4">
         {formats.map(({ format, label, hint }) => (

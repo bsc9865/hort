@@ -21,6 +21,7 @@ import { Dialog, DIALOG_ACTIONS } from '../../components/Dialog.js';
 import { ErrorAlert } from '../../components/ErrorAlert.js';
 import { useToast } from '../../components/Toast.js';
 import { serverOrigin } from '../../lib/server-origin.js';
+import { HelpButton } from '../../help/HelpButton.js';
 
 /** User administration: accounts, roles, invite and reset links, registration (ADR 0042). */
 export const Route = createFileRoute('/_app/admin')({
@@ -75,9 +76,12 @@ function AdminPage() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-6">
-      <h1 tabIndex={-1} className="text-2xl font-semibold outline-none">
-        {t('admin.title')}
-      </h1>
+      <div className="flex items-center gap-2">
+        <h1 tabIndex={-1} className="text-2xl font-semibold outline-none">
+          {t('admin.title')}
+        </h1>
+        <HelpButton topic="adminUsers" label={t('admin.title')} />
+      </div>
       <p className="text-sm text-muted">{t('admin.intro')}</p>
       <ErrorAlert error={error ?? users.error ?? invites.error ?? registration.error} />
 

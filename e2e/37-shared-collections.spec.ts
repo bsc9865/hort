@@ -1,5 +1,6 @@
 import {
   FIXTURE_ORIGIN,
+  disableAutoArchive,
   ensureAdmin,
   expect,
   expectNoA11yViolations,
@@ -38,6 +39,7 @@ test('share a collection with an editor who adds a bookmark, then leaves', async
   await guestPage.request.post('/api/auth/register', {
     data: { email: 'member@example.org', password: 'member password 1', invite },
   });
+  await disableAutoArchive(guestPage.request);
 
   // The owner shares the collection under "Share" → "With people" (review 3, N-M4).
   await page.goto(`/library?collection=${collection.id}`);

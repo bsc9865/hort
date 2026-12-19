@@ -74,6 +74,22 @@ another tool? **Settings → Import & export → Import** takes their export fil
 [section 13](#13-your-data-import-and-export). Folders become collections (the folders in your
 browser's bookmarks bar become top-level ones), tags and notes are kept, duplicates are merged.
 
+### Help
+
+This guide is built into Hort: **Help** in the account menu, at the top of **Settings**, with
+<kbd>?</kbd> anywhere or <kbd>Ctrl</kbd>+<kbd>K</kbd> → "Open help". It works offline and in the
+desktop and iPhone app. **Search the guide** finds every section that contains your words;
+administrators also find the **Administrator guide** there.
+
+The small **?** next to a page title or a setting opens the matching part of this guide in a
+panel at the side – you stay where you are; **Open in the guide** shows the whole chapter. In the
+reader view it is in the **…** menu.
+
+A new account starts with a **quick tour**: six short steps on the real interface – saving, the
+cockpit, sorting, searching, the command palette – with small animations for drag and drop.
+**Skip** or <kbd>Esc</kbd> ends it, the arrow keys page through; **Start the quick tour** on the
+**Help** page (or in the command palette) shows it again.
+
 ---
 
 ## 2. Saving things
@@ -604,6 +620,7 @@ work if your administrator allows them, and administrators can switch personal b
 | <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd>       | everywhere              | command palette            |
 | <kbd>/</kbd>                                      | everywhere              | jump to search             |
 | <kbd>N</kbd>                                      | everywhere              | add bookmark, note or file |
+| <kbd>?</kbd>                                      | everywhere              | open help                  |
 | <kbd>F</kbd>                                      | cockpit                 | filter links               |
 | <kbd>Enter</kbd> / <kbd>Esc</kbd>                 | cockpit filter          | open first match / clear   |
 | <kbd>H</kbd>                                      | reader                  | show highlights            |

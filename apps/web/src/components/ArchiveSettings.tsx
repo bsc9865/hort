@@ -12,6 +12,7 @@ import { settingsKeys, settingsQuery, updateSettings } from '../api/settings.js'
 import { Button } from './Button.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { useToast } from './Toast.js';
+import { HelpButton } from '../help/HelpButton.js';
 
 /** The "never archive" field; the Wayback setting links to it. */
 export const EXCLUDED_DOMAINS_ID = 'archive-excluded-domains';
@@ -71,9 +72,12 @@ export function ArchiveSettings() {
       aria-labelledby="archive-settings-title"
       className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-6"
     >
-      <h2 id="archive-settings-title" className="text-lg font-semibold">
-        {t('archive.settingsTitle')}
-      </h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="archive-settings-title" className="text-lg font-semibold">
+          {t('archive.settingsTitle')}
+        </h2>
+        <HelpButton topic="archive" label={t('archive.settingsTitle')} />
+      </div>
       <ErrorAlert error={summary.error ?? settings.error ?? save.error ?? run.error} />
       {data && !data.available ? (
         <p className="text-sm text-muted">{t('archive.unavailable')}</p>

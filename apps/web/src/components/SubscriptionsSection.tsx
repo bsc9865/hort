@@ -11,6 +11,7 @@ import { ApiRequestError } from '../api/client.js';
 import { TagInput } from './TagInput.js';
 import { TextField } from './TextField.js';
 import { useToast } from './Toast.js';
+import { HelpButton } from '../help/HelpButton.js';
 
 const subscriptionsQuery = queryOptions({
   queryKey: ['subscriptions'] as const,
@@ -102,9 +103,12 @@ export function SubscriptionsSection() {
       aria-labelledby="subscriptions-title"
       className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-6"
     >
-      <h2 id="subscriptions-title" className="text-lg font-semibold">
-        {t('subscriptions.title')}
-      </h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="subscriptions-title" className="text-lg font-semibold">
+          {t('subscriptions.title')}
+        </h2>
+        <HelpButton topic="feeds" label={t('subscriptions.title')} />
+      </div>
       <p className="text-sm text-muted">{t('subscriptions.intro')}</p>
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-3">
         {urlIssue ? null : <ErrorAlert error={add.error} />}

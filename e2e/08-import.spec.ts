@@ -22,7 +22,7 @@ test('import a bookmarks file, then re-import without duplicates', async ({ page
   await section
     .getByLabel('File with your bookmarks (HTML, CSV, JSON or ZIP)')
     .setInputFiles(EXPORT_FILE);
-  await section.getByRole('button', { name: 'Import' }).click();
+  await section.getByRole('button', { name: 'Import', exact: true }).click();
 
   const status = section.getByRole('status');
   await expect(status).toContainText('Import finished');
@@ -41,7 +41,7 @@ test('import a bookmarks file, then re-import without duplicates', async ({ page
   await section
     .getByLabel('File with your bookmarks (HTML, CSV, JSON or ZIP)')
     .setInputFiles(EXPORT_FILE);
-  await section.getByRole('button', { name: 'Import' }).click();
+  await section.getByRole('button', { name: 'Import', exact: true }).click();
   await expect(status).toContainText('0 bookmarks imported');
   await expect(status).toContainText('2 already saved – skipped');
 
@@ -70,7 +70,7 @@ test('a Raindrop.io CSV export keeps collections, tags and favorites', async ({ 
       ].join('\n'),
     ),
   });
-  await section.getByRole('button', { name: 'Import' }).click();
+  await section.getByRole('button', { name: 'Import', exact: true }).click();
   const status = section.getByRole('status');
   await expect(status).toContainText('Recognized format: Raindrop.io');
   await expect(status).toContainText('2 bookmarks imported');
@@ -101,13 +101,13 @@ test('a file that is not a bookmarks export shows a translated error', async ({
     mimeType: 'text/html',
     buffer: Buffer.from('<html><body><p>Just notes</p></body></html>'),
   });
-  await section.getByRole('button', { name: 'Import' }).click();
+  await section.getByRole('button', { name: 'Import', exact: true }).click();
   await expect(section.getByRole('alert')).toContainText('This file is not a bookmarks export.');
 });
 
 test('the import section is accessible', async ({ page }) => {
   const section = page.getByRole('region', { name: 'Import', exact: true });
-  await section.getByRole('button', { name: 'Import' }).click();
+  await section.getByRole('button', { name: 'Import', exact: true }).click();
   await expect(
     section.getByLabel('File with your bookmarks (HTML, CSV, JSON or ZIP)'),
   ).toHaveAccessibleDescription('Please choose a file.');
@@ -196,7 +196,7 @@ test('after an import, the next steps lead to the cockpit and the library', asyn
     mimeType: 'text/html',
     buffer: Buffer.from(file),
   });
-  await section.getByRole('button', { name: 'Import' }).click();
+  await section.getByRole('button', { name: 'Import', exact: true }).click();
   await expect(section.getByRole('link', { name: 'Show in the library' })).toBeVisible();
   await section.getByRole('link', { name: 'Build your cockpit from them' }).click();
   const dialog = page.getByRole('dialog', { name: 'Create cockpit from collections' });

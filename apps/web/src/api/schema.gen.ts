@@ -12582,6 +12582,11 @@ export interface components {
             mailDigest: "off" | "daily" | "weekly";
             /** @default  */
             customCss: string;
+            /**
+             * @default pending
+             * @enum {string}
+             */
+            tour: "pending" | "done";
         };
         UpdateUserSettingsRequest: {
             trashRetentionDays?: number;
@@ -12609,6 +12614,8 @@ export interface components {
             customCss?: string;
             /** @enum {string} */
             mailDigest?: "off" | "daily" | "weekly";
+            /** @enum {string} */
+            tour?: "pending" | "done";
         };
         ApiTokenListResponse: {
             items: components["schemas"]["ApiToken"][];

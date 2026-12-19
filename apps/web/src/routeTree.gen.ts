@@ -25,6 +25,7 @@ import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAdminRouteImport } from './routes/_app/admin'
 import { Route as AppAskRouteImport } from './routes/_app/ask'
 import { Route as AppDuplicatesRouteImport } from './routes/_app/duplicates'
+import { Route as AppHelpRouteImport } from './routes/_app/help'
 import { Route as AppHighlightsRouteImport } from './routes/_app/highlights'
 import { Route as AppLibraryRouteImport } from './routes/_app/library'
 import { Route as AppRediscoverRouteImport } from './routes/_app/rediscover'
@@ -117,6 +118,11 @@ const AppDuplicatesRoute = AppDuplicatesRouteImport.update({
   path: '/duplicates',
   getParentRoute: () => AppRoute,
 } as any)
+const AppHelpRoute = AppHelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppHighlightsRoute = AppHighlightsRouteImport.update({
   id: '/highlights',
   path: '/highlights',
@@ -194,6 +200,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AppAdminRoute
   '/ask': typeof AppAskRoute
   '/duplicates': typeof AppDuplicatesRoute
+  '/help': typeof AppHelpRoute
   '/highlights': typeof AppHighlightsRoute
   '/library': typeof AppLibraryRoute
   '/rediscover': typeof AppRediscoverRoute
@@ -222,6 +229,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AppAdminRoute
   '/ask': typeof AppAskRoute
   '/duplicates': typeof AppDuplicatesRoute
+  '/help': typeof AppHelpRoute
   '/highlights': typeof AppHighlightsRoute
   '/library': typeof AppLibraryRoute
   '/rediscover': typeof AppRediscoverRoute
@@ -253,6 +261,7 @@ export interface FileRoutesById {
   '/_app/admin': typeof AppAdminRoute
   '/_app/ask': typeof AppAskRoute
   '/_app/duplicates': typeof AppDuplicatesRoute
+  '/_app/help': typeof AppHelpRoute
   '/_app/highlights': typeof AppHighlightsRoute
   '/_app/library': typeof AppLibraryRoute
   '/_app/rediscover': typeof AppRediscoverRoute
@@ -285,6 +294,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/ask'
     | '/duplicates'
+    | '/help'
     | '/highlights'
     | '/library'
     | '/rediscover'
@@ -313,6 +323,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/ask'
     | '/duplicates'
+    | '/help'
     | '/highlights'
     | '/library'
     | '/rediscover'
@@ -343,6 +354,7 @@ export interface FileRouteTypes {
     | '/_app/admin'
     | '/_app/ask'
     | '/_app/duplicates'
+    | '/_app/help'
     | '/_app/highlights'
     | '/_app/library'
     | '/_app/rediscover'
@@ -489,6 +501,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDuplicatesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/help': {
+      id: '/_app/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof AppHelpRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/highlights': {
       id: '/_app/highlights'
       path: '/highlights'
@@ -580,6 +599,7 @@ interface AppRouteChildren {
   AppAdminRoute: typeof AppAdminRoute
   AppAskRoute: typeof AppAskRoute
   AppDuplicatesRoute: typeof AppDuplicatesRoute
+  AppHelpRoute: typeof AppHelpRoute
   AppHighlightsRoute: typeof AppHighlightsRoute
   AppLibraryRoute: typeof AppLibraryRoute
   AppRediscoverRoute: typeof AppRediscoverRoute
@@ -597,6 +617,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAdminRoute: AppAdminRoute,
   AppAskRoute: AppAskRoute,
   AppDuplicatesRoute: AppDuplicatesRoute,
+  AppHelpRoute: AppHelpRoute,
   AppHighlightsRoute: AppHighlightsRoute,
   AppLibraryRoute: AppLibraryRoute,
   AppRediscoverRoute: AppRediscoverRoute,

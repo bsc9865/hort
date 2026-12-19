@@ -26,6 +26,7 @@ import { CockpitBoard } from './CockpitBoard.js';
 import { FromCollectionsForm } from './FromCollectionsForm.js';
 import { GroupForm } from './GroupForm.js';
 import { TabForm } from './TabForm.js';
+import { HelpButton } from '../../help/HelpButton.js';
 
 const TOOLBAR_MENU =
   'inline-flex min-h-11 items-center rounded-md border border-border bg-surface px-4 text-sm font-medium hover:bg-surface-muted';
@@ -284,7 +285,10 @@ export function Cockpit({
       <div className="flex flex-wrap items-center gap-2">
         {/* Phones: heading on its own row, the compact actions fit in one row below. */}
         <div className="w-full md:mr-auto md:w-auto">
-          <h1 className="text-3xl md:text-[2.25rem]">{t('pages.cockpit.title')}</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-3xl md:text-[2.25rem]">{t('pages.cockpit.title')}</h1>
+            <HelpButton topic="cockpit" label={t('pages.cockpit.title')} />
+          </div>
           <CockpitGreeting />
         </div>
         {/* Computers: the actions side by side; phones: one menu, so the links start sooner. */}

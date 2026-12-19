@@ -78,7 +78,7 @@ test('a downloaded JSON export can be imported again', async ({ page }) => {
     mimeType: 'application/json',
     buffer: Buffer.from(json.content),
   });
-  await section.getByRole('button', { name: 'Import' }).click();
+  await section.getByRole('button', { name: 'Import', exact: true }).click();
   // Same account: everything is already there, only the structure is merged.
   await expect(section.getByRole('status')).toContainText('Import finished');
   await expect(section.getByRole('status')).toContainText('already saved – skipped');

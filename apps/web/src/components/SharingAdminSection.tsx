@@ -6,6 +6,7 @@ import { authKeys } from '../api/auth.js';
 import { api, unwrap } from '../api/client.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { useToast } from './Toast.js';
+import { HelpButton } from '../help/HelpButton.js';
 
 const sharingQuery = queryOptions({
   queryKey: ['admin-sharing'] as const,
@@ -43,9 +44,12 @@ export function SharingAdminSection() {
       aria-labelledby="sharing-admin-title"
       className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-6"
     >
-      <h2 id="sharing-admin-title" className="text-lg font-semibold">
-        {t('sharing.adminTitle')}
-      </h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="sharing-admin-title" className="text-lg font-semibold">
+          {t('sharing.adminTitle')}
+        </h2>
+        <HelpButton topic="adminSharing" label={t('sharing.adminTitle')} />
+      </div>
       <p className="text-sm text-muted">{t('sharing.adminIntro')}</p>
       <ErrorAlert error={save.error} />
       <label className="flex items-center gap-2 text-sm">

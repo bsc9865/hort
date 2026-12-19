@@ -12,6 +12,7 @@ import { Dialog, DIALOG_ACTIONS } from '../../components/Dialog.js';
 import { ErrorAlert } from '../../components/ErrorAlert.js';
 import { useToast } from '../../components/Toast.js';
 import { hostname } from '../../lib/url.js';
+import { HelpButton } from '../../help/HelpButton.js';
 
 /** Duplicate finder: bookmarks with the same normalized address, merged into one (ADR 0028). */
 export const Route = createFileRoute('/_app/duplicates')({ component: DuplicatesPage });
@@ -106,7 +107,10 @@ function DuplicatesPage() {
       <Link to="/library" className="self-start text-sm text-accent underline">
         {t('catalog.library')}
       </Link>
-      <h1 className="text-2xl font-semibold">{t('duplicates.title')}</h1>
+      <div className="flex items-center gap-2">
+        <h1 className="text-2xl font-semibold">{t('duplicates.title')}</h1>
+        <HelpButton topic="duplicates" label={t('duplicates.title')} />
+      </div>
       <p className="text-sm text-muted">{t('duplicates.intro')}</p>
       {query.isPending ? <p className="text-muted">{t('common.loading')}</p> : null}
       <ErrorAlert error={query.error ?? error} />

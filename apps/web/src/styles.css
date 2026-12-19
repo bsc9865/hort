@@ -444,3 +444,56 @@ mark[data-color='purple'],
 :is(input, select, textarea).border-border[aria-invalid='true'] {
   border-color: var(--danger);
 }
+
+/* Introduction (ADR 0104): small drawn loops for drag and drop and sorting; still frames when
+   the system asks for reduced motion. */
+@keyframes tour-drag {
+  0%,
+  15% {
+    transform: translate(0, 0);
+  }
+  55%,
+  80% {
+    transform: translate(118px, 34px);
+  }
+  100% {
+    transform: translate(118px, 34px);
+    opacity: 0;
+  }
+}
+@keyframes tour-rise {
+  0%,
+  20% {
+    transform: translate(0, 0);
+  }
+  55%,
+  100% {
+    transform: translate(0, -56px);
+  }
+}
+@keyframes tour-sink {
+  0%,
+  20% {
+    transform: translate(0, 0);
+  }
+  55%,
+  100% {
+    transform: translate(0, 28px);
+  }
+}
+.tour-drag {
+  animation: tour-drag 3.2s ease-in-out infinite;
+}
+.tour-rise {
+  animation: tour-rise 3.2s ease-in-out infinite;
+}
+.tour-sink {
+  animation: tour-sink 3.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-drag,
+  .tour-rise,
+  .tour-sink {
+    animation: none;
+  }
+}

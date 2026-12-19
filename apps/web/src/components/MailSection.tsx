@@ -15,6 +15,7 @@ import { Button } from './Button.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { TextField } from './TextField.js';
 import { useToast } from './Toast.js';
+import { HelpButton } from '../help/HelpButton.js';
 
 const box = 'flex flex-col gap-4 rounded-xl border border-border bg-surface p-6';
 const mailSettingsQuery = queryOptions({
@@ -122,9 +123,12 @@ function MailAdminForm({ settings }: { settings: MailSettings }) {
 
   return (
     <form onSubmit={submit} aria-labelledby="mail-admin-title" className={box} noValidate>
-      <h2 id="mail-admin-title" className="text-lg font-semibold">
-        {t('mail.adminTitle')}
-      </h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="mail-admin-title" className="text-lg font-semibold">
+          {t('mail.adminTitle')}
+        </h2>
+        <HelpButton topic="adminMail" label={t('mail.adminTitle')} />
+      </div>
       <p className="text-sm text-muted">{t('mail.adminIntro')}</p>
       <ErrorAlert error={error} />
       <label className="flex items-center gap-2 text-sm">

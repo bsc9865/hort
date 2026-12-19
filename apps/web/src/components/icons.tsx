@@ -77,3 +77,11 @@ export const ChevronDownIcon = ({ className = 'size-3.5' }: { className?: string
     <path d="M7 10l5 5 5-5" />
   </svg>
 );
+
+export const HelpIcon = ({ className = 'size-4' }: { className?: string }) => (
+  <svg {...base} className={className}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8" />
+    <path d="M12 17.2v.1" />
+  </svg>
+);

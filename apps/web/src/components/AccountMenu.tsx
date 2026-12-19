@@ -72,6 +72,16 @@ export function AccountMenu({
           >
             {t('nav.settings')}
           </Link>
+          <Link
+            to="/help"
+            className={item}
+            aria-keyshortcuts="Shift+?"
+            onClick={() => {
+              setOpen(false);
+            }}
+          >
+            {t('nav.help')}
+          </Link>
           <button type="button" className={item} disabled={signingOut} onClick={onSignOut}>
             {t('auth.logout')}
           </button>
