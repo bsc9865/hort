@@ -40,11 +40,15 @@
           },
           "version": {
             "type": "string"
+          },
+          "origin": {
+            "type": "string"
           }
         },
         "required": [
           "status",
-          "version"
+          "version",
+          "origin"
         ]
       },
       "SharingSettings": {
@@ -8074,6 +8078,7 @@
           "System"
         ],
         "summary": "Liveness check",
+        "description": "`origin` is the address this Hort is reached at (`PUBLIC_URL` when set). Apps that show the web interface from their own address (the desktop and iPhone app) build links from it.",
         "responses": {
           "200": {
             "description": "The server is running.",

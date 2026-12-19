@@ -51,7 +51,8 @@ function pick(
 }
 
 /** The public link of a share on this instance. */
-export const shareUrl = (token: string) => `${window.location.origin}/s/${token}`;
+/** The public address of a share; `origin` from {@link serverOrigin} (not the app's own address). */
+export const shareUrl = (origin: string, token: string) => `${origin}/s/${token}`;
 
 export const publicShareQuery = (token: string, access: string | null) =>
   queryOptions({

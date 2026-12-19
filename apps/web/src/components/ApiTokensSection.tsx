@@ -7,6 +7,7 @@ import { Button } from './Button.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { TextField } from './TextField.js';
 import { useToast } from './Toast.js';
+import { useServerOrigin } from '../lib/server-origin.js';
 
 const EXPIRY_CHOICES = [0, 30, 90, 365] as const;
 
@@ -17,6 +18,7 @@ export function ApiTokensSection() {
   const toast = useToast();
   const id = useId();
   const tokens = useQuery(tokensQuery);
+  const origin = useServerOrigin();
   const [name, setName] = useState('');
   const [scope, setScope] = useState<TokenScope>('write');
   const [expiry, setExpiry] = useState(0);
@@ -146,7 +148,7 @@ export function ApiTokensSection() {
         <div className="mt-2 flex flex-col gap-2 text-muted">
           <p>{t('tokens.floccusIntro')}</p>
           <code className="block overflow-x-auto rounded bg-bg px-2 py-1 text-xs text-fg">
-            {`${window.location.origin}/dav/bookmarks.xbel`}
+            {`${origin}/dav/bookmarks.xbel`}
           </code>
           <p>{t('tokens.floccusHow')}</p>
         </div>
@@ -156,7 +158,7 @@ export function ApiTokensSection() {
         <div className="mt-2 flex flex-col gap-2 text-muted">
           <p>{t('tokens.opdsIntro')}</p>
           <code className="block overflow-x-auto rounded bg-bg px-2 py-1 text-xs text-fg">
-            {`${window.location.origin}/opds`}
+            {`${origin}/opds`}
           </code>
           <p>{t('tokens.opdsHow')}</p>
           <Button
@@ -176,11 +178,11 @@ export function ApiTokensSection() {
         <div className="mt-2 flex flex-col gap-2 text-muted">
           <p>{t('tokens.mcpIntro')}</p>
           <code className="block overflow-x-auto rounded bg-bg px-2 py-1 text-xs text-fg">
-            {`${window.location.origin}/api/mcp`}
+            {`${origin}/api/mcp`}
           </code>
           <p>{t('tokens.mcpExample')}</p>
           <code className="block overflow-x-auto rounded bg-bg px-2 py-1 text-xs whitespace-pre text-fg">
-            {`claude mcp add --transport http hort ${window.location.origin}/api/mcp --header "Authorization: Bearer hort_…"`}
+            {`claude mcp add --transport http hort ${origin}/api/mcp --header "Authorization: Bearer hort_…"`}
           </code>
         </div>
       </details>

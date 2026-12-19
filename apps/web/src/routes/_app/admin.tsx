@@ -20,6 +20,7 @@ import { Button } from '../../components/Button.js';
 import { Dialog, DIALOG_ACTIONS } from '../../components/Dialog.js';
 import { ErrorAlert } from '../../components/ErrorAlert.js';
 import { useToast } from '../../components/Toast.js';
+import { serverOrigin } from '../../lib/server-origin.js';
 
 /** User administration: accounts, roles, invite and reset links, registration (ADR 0042). */
 export const Route = createFileRoute('/_app/admin')({
@@ -192,7 +193,7 @@ function AdminPage() {
                 const link = await createInvite({ role: inviteRole, expiresInDays: inviteDays });
                 setShown({
                   text: t('admin.inviteCreated', { time: time(link.expiresAt) }),
-                  url: `${window.location.origin}${link.path}`,
+                  url: `${await serverOrigin()}${link.path}`,
                 });
               });
             }}
@@ -282,7 +283,7 @@ function AdminPage() {
                           email: user.email,
                           time: time(link.expiresAt),
                         }),
-                        url: `${window.location.origin}${link.path}`,
+                        url: `${await serverOrigin()}${link.path}`,
                       });
                     });
                   }}

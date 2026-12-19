@@ -11,7 +11,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Liveness check */
+        /**
+         * Liveness check
+         * @description `origin` is the address this Hort is reached at (`PUBLIC_URL` when set). Apps that show the web interface from their own address (the desktop and iPhone app) build links from it.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -10883,6 +10886,7 @@ export interface components {
             /** @enum {string} */
             status: "ok";
             version: string;
+            origin: string;
         };
         SharingSettings: {
             publicLinks: boolean;

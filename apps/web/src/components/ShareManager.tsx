@@ -8,6 +8,7 @@ import { ErrorAlert } from './ErrorAlert.js';
 import { TextField } from './TextField.js';
 import { authStatusQuery } from '../api/auth.js';
 import { useToast } from './Toast.js';
+import { serverOrigin, useServerOrigin } from '../lib/server-origin.js';
 
 const EXPIRY_CHOICES = [0, 1, 7, 30, 90] as const;
 
@@ -47,7 +48,9 @@ export function ShareManager({ kind, targetId, targetName }: ShareManagerProps) 
       await queryClient.invalidateQueries({ queryKey: shareKeys.all });
       toast(t('shares.created'));
       // Ready to paste right away (ignored when the browser refuses).
-      void navigator.clipboard.writeText(shareUrl(share.token)).catch(() => undefined);
+      void serverOrigin()
+        .then((origin) => navigator.clipboard.writeText(shareUrl(origin, share.token)))
+        .catch(() => undefined);
     },
   });
 
@@ -165,7 +168,8 @@ export function ShareItem({
   const queryClient = useQueryClient();
   const toast = useToast();
   const [asking, setAsking] = useState(false);
-  const url = shareUrl(share.token);
+  const origin = useServerOrigin();
+  const url = shareUrl(origin, share.token);
   const formatDate = (value: string) =>
     new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(value));
   const done = (message: string) => async () => {

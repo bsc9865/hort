@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { isDesktop } from '../lib/desktop.js';
+import { useServerOrigin } from '../lib/server-origin.js';
 
 const DOWNLOAD = 'https://github.com/bsc9865/hort/releases/latest';
 const GUIDE = 'https://github.com/bsc9865/hort/blob/main/docs/extension.md';
@@ -12,6 +13,7 @@ const GUIDE = 'https://github.com/bsc9865/hort/blob/main/docs/extension.md';
  */
 export function ExtensionSection() {
   const { t } = useTranslation();
+  const origin = useServerOrigin();
   if (isDesktop) return null;
   const link = 'text-accent-ink underline';
   return (
@@ -33,9 +35,7 @@ export function ExtensionSection() {
         </li>
         <li>
           {t('extensionSection.stepConnect')}{' '}
-          <code className="rounded bg-surface-muted px-1.5 py-0.5 break-all">
-            {window.location.origin}
-          </code>
+          <code className="rounded bg-surface-muted px-1.5 py-0.5 break-all">{origin}</code>
         </li>
       </ol>
       <p className="text-sm text-muted">

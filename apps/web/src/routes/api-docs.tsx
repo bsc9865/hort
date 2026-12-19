@@ -19,6 +19,7 @@ import {
   type Schema,
   type Spec,
 } from '../lib/openapi.js';
+import { useServerOrigin } from '../lib/server-origin.js';
 
 /** Public reference of the REST API, rendered from the server's OpenAPI document (ADR 0040). */
 export const Route = createFileRoute('/api-docs')({ component: ApiDocsPage });
@@ -141,12 +142,13 @@ function ApiDocsPage() {
 
 function Intro({ spec }: { spec: Spec }) {
   const { t } = useTranslation();
+  const origin = useServerOrigin();
   return (
     <div className="flex flex-col gap-2 text-sm">
       {spec.info.description ? <p>{spec.info.description}</p> : null}
       <p>{t('apiDocs.auth')}</p>
       <pre className="overflow-x-auto rounded-md bg-surface p-3 font-mono text-xs">
-        {`curl -H "Authorization: Bearer $HORT_TOKEN" ${window.location.origin}/api/bookmarks`}
+        {`curl -H "Authorization: Bearer $HORT_TOKEN" ${origin}/api/bookmarks`}
       </pre>
       <p className="text-muted">{t('apiDocs.version', { version: spec.info.version })}</p>
     </div>
@@ -154,6 +156,7 @@ function Intro({ spec }: { spec: Spec }) {
 }
 
 function OperationView({ spec, op }: { spec: Spec; op: DocOperation }) {
+  const origin = useServerOrigin();
   const { t } = useTranslation();
   const { operation } = op;
   const parameters = (operation.parameters ?? []).map((p) => resolveParameter(spec, p));
@@ -262,7 +265,7 @@ function OperationView({ spec, op }: { spec: Spec; op: DocOperation }) {
       <details>
         <summary className="cursor-pointer text-sm">{t('apiDocs.example')}</summary>
         <pre className="mt-1 overflow-x-auto rounded-md bg-bg p-3 font-mono text-xs">
-          {curlFor(spec, op, window.location.origin)}
+          {curlFor(spec, op, origin)}
         </pre>
       </details>
     </article>

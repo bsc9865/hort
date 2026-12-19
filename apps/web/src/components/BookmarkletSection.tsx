@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { bookmarkletCode } from '../lib/bookmarklet.js';
 import { Button } from './Button.js';
 import { useToast } from './Toast.js';
+import { useServerOrigin } from '../lib/server-origin.js';
 
 /** Settings section: the bookmarklet to drag into the bookmarks bar, and its code to copy. */
 export function BookmarkletSection() {
@@ -11,7 +12,7 @@ export function BookmarkletSection() {
   const codeId = useId();
   const hintId = useId();
   const linkRef = useRef<HTMLAnchorElement>(null);
-  const code = bookmarkletCode(window.location.origin);
+  const code = bookmarkletCode(useServerOrigin());
 
   // React refuses javascript: URLs in JSX (a safety measure), so the href is set directly.
   useEffect(() => {

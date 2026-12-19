@@ -13,7 +13,20 @@ describe('GET /api/health', () => {
     expect(healthResponseSchema.parse(await res.json())).toEqual({
       status: 'ok',
       version: '1.2.3',
+      origin: 'http://localhost',
     });
+  });
+
+  it('names the public address, so apps can build links that work elsewhere', async () => {
+    // The desktop app shows the interface from hort://localhost; links must use the server.
+    const byHost = await setup().app.request('http://192.168.1.20:3000/api/health');
+    expect(((await byHost.json()) as { origin: string }).origin).toBe('http://192.168.1.20:3000');
+    const configured = await setup({ PUBLIC_URL: 'https://hort.example.org/' }).app.request(
+      'http://192.168.1.20:3000/api/health',
+    );
+    expect(((await configured.json()) as { origin: string }).origin).toBe(
+      'https://hort.example.org',
+    );
   });
 });
 

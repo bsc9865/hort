@@ -6,6 +6,13 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Fixed
+
+- **Links from the desktop and iPhone app started with `hort://localhost`:** invite and
+  password reset links, share links, the bookmarklet and the addresses shown for the extension,
+  OPDS, Floccus, MCP and the API examples now use the server's address (`PUBLIC_URL` when set).
+  `GET /api/health` names it as `origin`.
+
 ## [1.14.0] – 2026-12-13
 
 ### Added
