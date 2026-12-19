@@ -1,4 +1,12 @@
+import type { Page } from '@playwright/test';
 import { ensureAdmin, expect, expectNoA11yViolations, login, test } from './fixtures.js';
+
+/** The page is not locked: a long page moves when scrolled. */
+async function expectScrolls(page: Page) {
+  await expect(page.locator('html')).not.toHaveClass(/overflow-hidden/);
+  await page.mouse.wheel(0, 600);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+}
 
 test.beforeEach(async ({ request, page }) => {
   await ensureAdmin(request);
@@ -70,6 +78,11 @@ test('a ? next to a setting opens its part of the guide in a side panel (ADR 010
   await category.getByRole('link', { name: 'Open in the guide' }).click();
   await expect(category).toBeHidden();
   await expect(page).toHaveURL(/\/help\?.*section=13-your-data-import-and-export/);
+  // The guide – and every page after it – still scrolls (issue #5: the panel's scroll lock
+  // stayed behind when following a link out of it).
+  await expectScrolls(page);
+  await page.goto('/library');
+  await expect(page.locator('html')).not.toHaveClass(/overflow-hidden/);
 
   // Pages have theirs next to the title.
   await page.goto('/library');
@@ -79,4 +92,24 @@ test('a ? next to a setting opens its part of the guide in a side panel (ADR 010
       .getByRole('dialog', { name: 'Help: Library' })
       .getByRole('heading', { name: '4. The library' }),
   ).toBeVisible();
+});
+
+test('leaving through a link in the side panel keeps every page scrollable (issue #5)', async ({
+  page,
+}) => {
+  // The help page has been open before: following a link from the panel then switches pages
+  // before the panel has closed – which used to leave the panel's scroll lock behind.
+  await page.goto('/help');
+  await expect(page.getByRole('heading', { level: 1, name: 'Help' })).toBeVisible();
+  await page
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('link', { name: 'Library' })
+    .click();
+  await page.getByRole('button', { name: 'Help: Library' }).click();
+  await page
+    .getByRole('dialog', { name: 'Help: Library' })
+    .getByRole('link', { name: 'Open in the guide' })
+    .click();
+  await expect(page).toHaveURL(/section=4-the-library/);
+  await expectScrolls(page);
 });

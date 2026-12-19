@@ -10,6 +10,16 @@ export const DIALOG_ACTIONS =
   // so no content shows below the bar; the safe area keeps it above the iPhone home indicator.
   'sticky -bottom-4 -mb-4 flex justify-end gap-2 border-t border-border bg-surface pt-3 pb-[calc(1.75rem+env(safe-area-inset-bottom))] md:-bottom-6 md:-mb-6 md:pb-6';
 
+/**
+ * The page behind an open dialog does not scroll. The lock goes once no dialog is open any more –
+ * also when one disappears while open (a link in it changed the page, issue #5).
+ */
+function releaseScrollLock(): void {
+  if (!document.querySelector('dialog[open]')) {
+    document.documentElement.classList.remove('overflow-hidden');
+  }
+}
+
 interface DialogProps {
   open: boolean;
   onClose: () => void;
@@ -48,13 +58,23 @@ export function Dialog({ open, onClose, title, children, side = false }: DialogP
     }
   }, [open]);
 
+  // Removed while open (the page changed under it): no close event will come, so close it and
+  // release the lock here.
+  useEffect(() => {
+    const dialog = ref.current;
+    return () => {
+      if (dialog?.open) dialog.close();
+      releaseScrollLock();
+    };
+  }, []);
+
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
     const handleClose = () => {
       // The close event fires a task later; if the dialog was reopened meanwhile, it is stale.
       if (dialog.open) return;
-      document.documentElement.classList.remove('overflow-hidden');
+      releaseScrollLock();
       // The close event fires a task later; never steal focus the user has moved meanwhile.
       const active = document.activeElement;
       if (!active || active === document.body || dialog.contains(active)) {

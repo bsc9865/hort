@@ -6,6 +6,12 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Fixed
+
+- **Pages stopped scrolling after following a link out of the help panel** (#5): when the page
+  changed before the panel had closed, its scroll lock stayed until the app was reloaded. A
+  dialog that disappears while open now closes and releases the lock.
+
 ## [1.15.1] – 2026-12-19
 
 ### Added
