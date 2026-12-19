@@ -38,7 +38,10 @@ describe('TourHost', () => {
     let saved: unknown;
     mockFetchRoutes({
       'GET /api/settings': () => settings('pending'),
-      'GET /api/bookmarks': () => ({ status: 200, body: { items: [], nextCursor: null, total: 0 } }),
+      'GET /api/bookmarks': () => ({
+        status: 200,
+        body: { items: [], nextCursor: null, total: 0 },
+      }),
       'PATCH /api/settings': async (request) => {
         saved = await request.json();
         return settings('done');
@@ -61,7 +64,9 @@ describe('TourHost', () => {
       }),
     });
     renderWithQuery(<TourHost />);
-    expect(await screen.findByRole('heading', { name: 'New: help and a quick tour' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'New: help and a quick tour' }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Take the tour' }));
     expect(screen.getByRole('dialog', { name: 'A quick tour of Hort' })).toBeInTheDocument();

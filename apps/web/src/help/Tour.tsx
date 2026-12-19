@@ -24,7 +24,8 @@ const CARD_WIDTH = 352; // 22rem
 
 /** From md up the card sits next to its element; below it sits at the bottom. */
 const isWide = () =>
-  typeof globalThis.matchMedia === 'function' && globalThis.matchMedia('(min-width: 48rem)').matches;
+  typeof globalThis.matchMedia === 'function' &&
+  globalThis.matchMedia('(min-width: 48rem)').matches;
 const GAP = 12;
 const PAD = 6;
 
