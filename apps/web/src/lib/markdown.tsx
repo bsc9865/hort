@@ -6,7 +6,8 @@ import type { ReactNode } from 'react';
  *
  * Supported: paragraphs, line breaks, headings (#–######), blockquotes (>), unordered (-, *, +)
  * and ordered (1.) lists, fenced code blocks (```), horizontal rules, inline `code`, **bold**,
- * *italic* / _italic_, ~~strikethrough~~, [text](url) and bare http(s) URLs.
+ * *italic* / _italic_, ~~strikethrough~~, [text](url) and bare http(s) URLs. The in-app guides
+ * (ADR 0104) also use tables, real headings, <kbd> and their own links (see {@link MarkdownOptions}).
  */
 
 const SAFE_URL = /^(https?:\/\/|mailto:)/i;
@@ -21,6 +22,24 @@ interface InlineRule {
   render: (match: RegExpExecArray, key: string) => ReactNode;
 }
 
+/** Inline extras for trusted text (the guides); notes use none of them. */
+export interface InlineOptions {
+  /** Renders a [text](href) link; `null` leaves it as plain text. Without it: http(s) only. */
+  link?: (href: string, label: ReactNode[], key: string) => ReactNode;
+  /** `<kbd>Ctrl</kbd>` becomes a key cap (every other tag stays text). */
+  kbd?: boolean;
+}
+
+export interface MarkdownOptions {
+  inline?: InlineOptions;
+  /** Real heading elements; without it headings are bold text (notes live inside cards). */
+  heading?: (level: number, content: ReactNode[], key: string) => ReactNode;
+  /** GitHub-style tables (`| a | b |` with a `| --- |` line below the header). */
+  tables?: boolean;
+  /** A single line break is a space, as on GitHub (notes keep it as a line break). */
+  softBreaks?: boolean;
+}
+
 const link = (href: string, children: ReactNode, key: string) => (
   <a key={key} href={href} target="_blank" rel="noopener noreferrer" className="underline">
     {children}
@@ -28,50 +47,74 @@ const link = (href: string, children: ReactNode, key: string) => (
 );
 
 // Order matters: code first (its content is literal), then links, then emphasis.
-const INLINE_RULES: InlineRule[] = [
-  {
-    pattern: /`([^`\n]+)`/,
-    render: (m, key) => (
-      <code key={key} className="rounded bg-bg px-1 font-mono text-[0.9em]">
-        {m[1]}
-      </code>
-    ),
-  },
-  {
-    pattern: /\[([^\]\n]+)\]\(([^)\s]+)\)/,
-    render: (m, key) => {
-      const href = safeHref(m[2] ?? '');
-      const label = renderInline(m[1] ?? '', `${key}l`);
-      // Unsafe targets (javascript:, data:, …) stay plain text.
-      return href ? link(href, label, key) : m[0];
+function inlineRules(options: InlineOptions): InlineRule[] {
+  const inner = (text: string, key: string) => renderInline(text, key, options);
+  return [
+    {
+      pattern: /`([^`\n]+)`/,
+      render: (m, key) => (
+        <code key={key} className="rounded bg-bg px-1 font-mono text-[0.9em]">
+          {m[1]}
+        </code>
+      ),
     },
-  },
-  {
-    pattern: /\bhttps?:\/\/[^\s<>()]+[^\s<>().,;:!?'"]/,
-    render: (m, key) => link(m[0], m[0], key),
-  },
-  {
-    pattern: /\*\*([^*\n]+)\*\*|__([^_\n]+)__/,
-    render: (m, key) => <strong key={key}>{renderInline(m[1] ?? m[2] ?? '', `${key}b`)}</strong>,
-  },
-  {
-    pattern: /~~([^~\n]+)~~/,
-    render: (m, key) => <del key={key}>{renderInline(m[1] ?? '', `${key}s`)}</del>,
-  },
-  {
-    pattern: /\*([^*\n]+)\*|\b_([^_\n]+)_\b/,
-    render: (m, key) => <em key={key}>{renderInline(m[1] ?? m[2] ?? '', `${key}i`)}</em>,
-  },
-];
+    ...(options.kbd
+      ? [
+          {
+            pattern: /<kbd>([^<\n]+)<\/kbd>/,
+            render: (m: RegExpExecArray, key: string) => (
+              <kbd
+                key={key}
+                className="rounded border border-border bg-surface px-1.5 font-mono text-[0.85em]"
+              >
+                {m[1]}
+              </kbd>
+            ),
+          },
+        ]
+      : []),
+    {
+      pattern: /\[([^\]\n]+)\]\(([^)\s]+)\)/,
+      render: (m, key) => {
+        const label = inner(m[1] ?? '', `${key}l`);
+        if (options.link) return options.link(m[2] ?? '', label, key) ?? label;
+        const href = safeHref(m[2] ?? '');
+        // Unsafe targets (javascript:, data:, …) stay plain text.
+        return href ? link(href, label, key) : m[0];
+      },
+    },
+    {
+      pattern: /\bhttps?:\/\/[^\s<>()]+[^\s<>().,;:!?'"]/,
+      render: (m, key) => link(m[0], m[0], key),
+    },
+    {
+      pattern: /\*\*([^*\n]+)\*\*|__([^_\n]+)__/,
+      render: (m, key) => <strong key={key}>{inner(m[1] ?? m[2] ?? '', `${key}b`)}</strong>,
+    },
+    {
+      pattern: /~~([^~\n]+)~~/,
+      render: (m, key) => <del key={key}>{inner(m[1] ?? '', `${key}s`)}</del>,
+    },
+    {
+      pattern: /\*([^*\n]+)\*|\b_([^_\n]+)_\b/,
+      render: (m, key) => <em key={key}>{inner(m[1] ?? m[2] ?? '', `${key}i`)}</em>,
+    },
+  ];
+}
 
 /** Inline formatting of one line: the earliest match wins, the rest is processed recursively. */
-export function renderInline(text: string, keyPrefix = 'i'): ReactNode[] {
+export function renderInline(
+  text: string,
+  keyPrefix = 'i',
+  options: InlineOptions = {},
+): ReactNode[] {
+  const rules = inlineRules(options);
   const out: ReactNode[] = [];
   let rest = text;
   let n = 0;
   while (rest !== '') {
     let best: { match: RegExpExecArray; rule: InlineRule } | null = null;
-    for (const rule of INLINE_RULES) {
+    for (const rule of rules) {
       const match = rule.pattern.exec(rest);
       if (match && (best === null || match.index < best.match.index)) best = { match, rule };
     }
@@ -87,11 +130,31 @@ export function renderInline(text: string, keyPrefix = 'i'): ReactNode[] {
 }
 
 /** Lines of a paragraph with line breaks between them. */
-function lines(textLines: string[], key: string): ReactNode[] {
+function lines(
+  textLines: string[],
+  key: string,
+  options: InlineOptions = {},
+  softBreaks = false,
+): ReactNode[] {
+  if (softBreaks)
+    return renderInline(textLines.map((line) => line.trim()).join(' '), `${key}-`, options);
   return textLines.flatMap((line, index) => [
     ...(index > 0 ? [<br key={`${key}br${String(index)}`} />] : []),
-    ...renderInline(line, `${key}-${String(index)}-`),
+    ...renderInline(line, `${key}-${String(index)}-`, options),
   ]);
+}
+
+const TABLE_ROW = /^\s*\|.*\|\s*$/;
+const TABLE_DIVIDER = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
+
+/** The cells of a `| a | b |` row (escaped pipes stay in the cell). */
+function cells(row: string): string[] {
+  return row
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/\|$/, '')
+    .split(/(?<!\\)\|/)
+    .map((cell) => cell.trim().replace(/\\\|/g, '|'));
 }
 
 const LIST_ITEM = /^\s*([-*+]|\d{1,9}[.)])\s+(.*)$/;
@@ -100,7 +163,8 @@ const RULE = /^\s*([-*_])(\s*\1){2,}\s*$/;
 const FENCE = /^\s*```/;
 
 /** Renders Markdown text into React nodes. */
-export function renderMarkdown(source: string): ReactNode[] {
+export function renderMarkdown(source: string, options: MarkdownOptions = {}): ReactNode[] {
+  const inline = options.inline ?? {};
   const input = source.replace(/\r\n?/g, '\n').split('\n');
   const blocks: ReactNode[] = [];
   let i = 0;
@@ -128,13 +192,60 @@ export function renderMarkdown(source: string): ReactNode[] {
 
     const heading = HEADING.exec(line);
     if (heading) {
-      // Rendered as bold text: notes live inside cards, real headings would break the outline.
+      const content = renderInline(heading[2] ?? '', `${key()}h`, inline);
       blocks.push(
-        <p key={key()} className="font-semibold">
-          {renderInline(heading[2] ?? '', `${key()}h`)}
-        </p>,
+        options.heading ? (
+          options.heading((heading[1] ?? '#').length, content, key())
+        ) : (
+          // Bold text: notes live inside cards, real headings would break the outline.
+          <p key={key()} className="font-semibold">
+            {content}
+          </p>
+        ),
       );
       i++;
+      continue;
+    }
+
+    if (options.tables && TABLE_ROW.test(line) && TABLE_DIVIDER.test(input[i + 1] ?? '')) {
+      const head = cells(line);
+      i += 2;
+      const rows: string[][] = [];
+      while (i < input.length && TABLE_ROW.test(input[i] ?? '')) rows.push(cells(input[i++] ?? ''));
+      const k = key();
+      blocks.push(
+        <div key={k} className="overflow-x-auto">
+          <table className="w-full border-collapse text-sm">
+            <thead>
+              <tr>
+                {head.map((cell, c) => (
+                  <th
+                    key={`${k}h${String(c)}`}
+                    scope="col"
+                    className="border-b border-border px-2 py-1.5 text-left font-semibold"
+                  >
+                    {renderInline(cell, `${k}h${String(c)}-`, inline)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, r) => (
+                <tr key={`${k}r${String(r)}`}>
+                  {row.map((cell, c) => (
+                    <td
+                      key={`${k}r${String(r)}c${String(c)}`}
+                      className="border-b border-border px-2 py-1.5 align-top"
+                    >
+                      {renderInline(cell, `${k}r${String(r)}c${String(c)}-`, inline)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>,
+      );
       continue;
     }
 
@@ -152,7 +263,7 @@ export function renderMarkdown(source: string): ReactNode[] {
       }
       blocks.push(
         <blockquote key={key()} className="border-l-4 border-border pl-3 text-muted">
-          {renderMarkdown(quoted.join('\n'))}
+          {renderMarkdown(quoted.join('\n'), options)}
         </blockquote>,
       );
       continue;
@@ -175,7 +286,9 @@ export function renderMarkdown(source: string): ReactNode[] {
         i++;
       }
       const children = items.map((itemLines, index) => (
-        <li key={`${key()}li${String(index)}`}>{lines(itemLines, `${key()}li${String(index)}`)}</li>
+        <li key={`${key()}li${String(index)}`}>
+          {lines(itemLines, `${key()}li${String(index)}`, inline, options.softBreaks)}
+        </li>
       ));
       blocks.push(
         ordered ? (
@@ -206,7 +319,7 @@ export function renderMarkdown(source: string): ReactNode[] {
       paragraph.push(current);
       i++;
     }
-    blocks.push(<p key={key()}>{lines(paragraph, key())}</p>);
+    blocks.push(<p key={key()}>{lines(paragraph, key(), inline, options.softBreaks)}</p>);
   }
   return blocks;
 }

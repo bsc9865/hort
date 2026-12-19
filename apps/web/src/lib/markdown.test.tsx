@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Markdown } from './markdown.js';
+import { Markdown, renderMarkdown } from './markdown.js';
 
 const html = (text: string) =>
   render(<Markdown text={text} />).container.firstElementChild?.innerHTML;
@@ -42,5 +42,47 @@ describe('Markdown', () => {
     expect(out).not.toContain('<img');
     expect(out).not.toContain('<script');
     expect(out).toContain('&lt;img src=x onerror=alert(1)&gt;');
+  });
+});
+
+describe('renderMarkdown for the guides', () => {
+  const guideHtml = (text: string) =>
+    render(
+      <div>
+        {renderMarkdown(text, {
+          tables: true,
+          heading: (level, content, key) => <h4 key={key}>{content}</h4>,
+          inline: {
+            kbd: true,
+            link: (href, label, key) =>
+              href === 'nowhere' ? null : (
+                <span key={key} data-to={href}>
+                  {label}
+                </span>
+              ),
+          },
+        })}
+      </div>,
+    ).container.firstElementChild?.innerHTML;
+
+  it('renders tables, real headings, key caps and its own links', () => {
+    const out = guideHtml(
+      '#### Keys\n\n| Key | Does |\n| --- | :--: |\n| <kbd>N</kbd> | [Add](#2-saving) |\n| a \\| b | [x](nowhere) |',
+    );
+    expect(out).toContain('<h4>Keys</h4>');
+    expect(out).toContain('<th scope="col"');
+    expect(out).toContain('<kbd');
+    expect(out).toContain('>N</kbd>');
+    expect(out).toContain('<span data-to="#2-saving">Add</span>');
+    expect(out).toContain('a | b');
+    // A link the guide refuses stays text.
+    expect(out).toContain('>x</td>');
+  });
+
+  it('leaves notes as they were: no tables, no key caps, headings as bold text', () => {
+    const out = html('| a | b |\n| --- | --- |\n\n<kbd>N</kbd>\n\n## Head');
+    expect(out).not.toContain('<table');
+    expect(out).toContain('&lt;kbd&gt;N&lt;/kbd&gt;');
+    expect(out).toContain('<p class="font-semibold">Head</p>');
   });
 });
