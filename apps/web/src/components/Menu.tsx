@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
@@ -23,6 +24,8 @@ interface MenuProps {
 }
 
 const ITEM = '[role="menuitem"]:not([aria-disabled="true"])';
+/** Distance the menu keeps from the window's edges, in px. */
+const EDGE = 8;
 
 /**
  * Class for menu items (buttons or links), so all menus look alike. No text colour of its own:
@@ -69,6 +72,47 @@ export function Menu({
       document.removeEventListener('pointerdown', onPointer);
     };
   }, [open, close]);
+
+  // The menu floats above the page (fixed), so a card that clips its content (cards, moodboard)
+  // does not cut it off, and it stays inside the window: it moves sideways or opens upwards when
+  // there is no room.
+  useLayoutEffect(() => {
+    const menu = list.current;
+    const button = trigger.current;
+    if (!open || !menu || !button) return;
+    const place = () => {
+      const anchor = button.getBoundingClientRect();
+      const { offsetWidth: width, offsetHeight: height } = menu;
+      const viewWidth = document.documentElement.clientWidth;
+      const viewHeight = window.innerHeight;
+      const preferred = align === 'end' ? anchor.right - width : anchor.left;
+      const left = Math.max(EDGE, Math.min(preferred, viewWidth - width - EDGE));
+      const below = anchor.bottom + 4;
+      const above = anchor.top - 4 - height;
+      const fitsBelow = below + height <= viewHeight - EDGE;
+      const fitsAbove = above >= EDGE;
+      const top = (up ? fitsAbove || !fitsBelow : !fitsBelow && fitsAbove) ? above : below;
+      Object.assign(menu.style, {
+        position: 'fixed',
+        left: `${String(left)}px`,
+        top: `${String(top)}px`,
+        right: 'auto',
+        bottom: 'auto',
+        margin: '0',
+      });
+      // A transformed ancestor would make `fixed` relative to it: correct by the difference.
+      const actual = menu.getBoundingClientRect();
+      menu.style.left = `${String(2 * left - actual.left)}px`;
+      menu.style.top = `${String(2 * top - actual.top)}px`;
+    };
+    place();
+    window.addEventListener('resize', place);
+    document.addEventListener('scroll', place, true);
+    return () => {
+      window.removeEventListener('resize', place);
+      document.removeEventListener('scroll', place, true);
+    };
+  }, [open, align, up]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const items = [...(list.current?.querySelectorAll<HTMLElement>(ITEM) ?? [])];

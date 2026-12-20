@@ -6,6 +6,12 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Fixed
+
+- **"…" menu cut off in the cards and moodboard layouts**: the menu was clipped by the card. It
+  now floats above the page and stays inside the window, moving sideways or opening upwards when
+  there is no room.
+
 ## [1.16.0] – 2026-12-20
 
 ### Added
