@@ -5,5 +5,12 @@
 	<!-- macOS 15 asks before an app reaches devices in the home network (ADR 0083). -->
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Hort connects to your Hort server, which may be in your home network.</string>
+	<!-- Without these, macOS shows WebKit's own texts (right-click: Back, Reload) in English
+	     only (issue #7). The app's own texts follow the account's language. -->
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>de</string>
+		<string>en</string>
+	</array>
 </dict>
 </plist>

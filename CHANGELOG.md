@@ -17,6 +17,11 @@ changes that break the REST API, the JSON export format or an upgrade without ma
   device; **Apply to all collections** makes one collection's view the general one (#6). New user
   settings `libraryView` and `collectionViews`; layouts kept in a browser before are taken over.
 
+### Fixed
+
+- **English right-click menu in the Mac app** (#7): the menu WebKit shows (Back, Reload …) now
+  follows the system language, German included.
+
 ## [1.15.2] – 2026-12-19
 
 ### Fixed
