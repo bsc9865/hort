@@ -9,6 +9,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, Link, redirect } from '@tanstack/react-router';
 import { useEffect, useId, useRef, useState } from 'react';
+import { useFloating } from '../lib/use-floating.js';
 import { useTranslation } from 'react-i18next';
 import { readerQuery, saveProgress } from '../api/archive.js';
 import { meQuery } from '../api/auth.js';
@@ -187,6 +188,8 @@ function Reader({ bookmarkId, data }: { bookmarkId: string; data: ReaderResponse
 
   // Escape closes the display panel and returns focus to its button (native listener).
   const panelButton = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useFloating(panel, panelButton, panelRef);
   useEffect(() => {
     if (!panel) return undefined;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -269,6 +272,7 @@ function Reader({ bookmarkId, data }: { bookmarkId: string; data: ReaderResponse
             {t('reader.settings')}
           </button>
           <div
+            ref={panelRef}
             id={panelId}
             hidden={!panel}
             role="group"

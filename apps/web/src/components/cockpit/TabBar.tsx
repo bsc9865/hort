@@ -2,6 +2,7 @@ import { SortableContext, horizontalListSortingStrategy, useSortable } from '@dn
 import { CSS } from '@dnd-kit/utilities';
 import type { DashboardTab } from '@hort/shared';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useFloating } from '../../lib/use-floating.js';
 import { useTranslation } from 'react-i18next';
 import { fold } from '../../lib/fuzzy.js';
 import { PALETTE_BG } from '../../lib/palette.js';
@@ -93,7 +94,9 @@ function AllTabsMenu({
   const [query, setQuery] = useState('');
   const buttonRef = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const shown = tabs.filter((tab) => fold(tab.name).includes(fold(query.trim())));
+  useFloating(open, buttonRef, panelRef, { contentKey: shown.length });
 
   // Close on a click outside, and on Escape without closing a surrounding dialog (native
   // listeners: dismissal, not an interaction with one element).
@@ -141,6 +144,7 @@ function AllTabsMenu({
         <span aria-hidden="true">▾</span>
       </button>
       <div
+        ref={panelRef}
         id={panelId}
         hidden={!open}
         className="absolute top-full right-0 z-30 mt-1 flex w-72 max-w-[calc(100vw-2rem)] flex-col gap-2 rounded-lg border border-border bg-surface p-2 shadow-lg"

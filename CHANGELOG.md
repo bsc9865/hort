@@ -11,6 +11,10 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 - **"…" menu cut off in the cards and moodboard layouts**: the menu was clipped by the card. It
   now floats above the page and stays inside the window, moving sideways or opening upwards when
   there is no room.
+- **Popups leaving a small window:** the Tools menu, the collection and tag suggestions in the
+  edit dialog, the cockpit's **All tabs** list and the account menu stay inside the window (they
+  scroll when neither side has room); the reader's **Display** panel no longer leaves a phone
+  screen on the left.
 
 ## [1.16.0] – 2026-12-20
 

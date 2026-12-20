@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useFloating } from '../lib/use-floating.js';
 
 export interface ChipOption {
   key: string;
@@ -64,6 +65,8 @@ export function ChipCombobox({
   const listId = useId();
   const hintId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const fieldRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const [text, setTextState] = useState('');
   const [open, setOpenState] = useState(false);
   const [active, setActive] = useState(-1);
@@ -72,6 +75,12 @@ export function ChipCombobox({
   const options = allOptions.filter((option) => !selectedKeys.has(option.key));
   // Inline suggestions only show while typing, so the layout does not jump after adding a chip.
   const expanded = open && options.length > 0 && (!inlineSuggestions || text.trim() !== '');
+  // Inline suggestions are part of the field; the others float under (or above) it.
+  useFloating(expanded && !inlineSuggestions, fieldRef, listRef, {
+    align: 'start',
+    matchWidth: true,
+    contentKey: options.length,
+  });
 
   const setText = (value: string) => {
     setTextState(value);
@@ -148,7 +157,10 @@ export function ChipCombobox({
         {label}
       </label>
       {/* A field edge like the plain inputs (WCAG 1.4.11; review 3, N-K15). */}
-      <div className="relative flex flex-wrap items-center gap-1.5 rounded-md border border-border-field bg-surface px-2 py-1.5 focus-within:ring-2 focus-within:ring-accent">
+      <div
+        ref={fieldRef}
+        className="relative flex flex-wrap items-center gap-1.5 rounded-md border border-border-field bg-surface px-2 py-1.5 focus-within:ring-2 focus-within:ring-accent"
+      >
         {selected.length > 0 ? (
           <ul aria-label={chipsLabel} className="flex flex-wrap gap-1.5">
             {selected.map((option) => (
@@ -212,6 +224,7 @@ export function ChipCombobox({
           className="min-w-32 flex-1 bg-transparent py-0.5 text-base outline-none"
         />
         <div
+          ref={listRef}
           id={listId}
           role="listbox"
           aria-label={suggestionsLabel}

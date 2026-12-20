@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { useEffect, useId, useRef, useState } from 'react';
+import { useFloating } from '../lib/use-floating.js';
 import { useTranslation } from 'react-i18next';
 
 /**
@@ -20,6 +21,8 @@ export function AccountMenu({
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  useFloating(open, button, panel);
 
   useEffect(() => {
     if (!open) return;
@@ -59,6 +62,7 @@ export function AccountMenu({
       </button>
       {open ? (
         <div
+          ref={panel}
           id={id}
           className="absolute right-0 z-30 mt-2 flex w-64 flex-col gap-1 rounded-xl border border-border bg-surface p-2 shadow-lg"
         >
