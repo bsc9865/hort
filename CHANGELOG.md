@@ -28,6 +28,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 - **One message for every failed import:** a damaged JSON file, an unknown JSON or CSV export, a
   Hort export from a newer version, a broken ZIP archive and a file without bookmarks now each get
   their own message, instead of "This file is not a bookmarks export" for all of them.
+- **Importing a backup twice doubled the cockpit:** with "Skip addresses that are already saved",
+  cockpit tabs that are already there unchanged are no longer added again.
 
 ## [1.16.2] – 2026-12-27
 

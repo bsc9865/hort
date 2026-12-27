@@ -60,7 +60,9 @@ Colors in the cockpit are one of `slate`, `red`, `orange`, `amber`, `green`, `te
   importing into an account that already has them does not duplicate them.
 - Bookmarks whose URL is already saved are skipped by default (normalized comparison); cockpit
   links then point to the existing bookmark. Bookmarks in the trash are restored to the trash.
-- Cockpit tabs are appended after existing tabs. Account settings are not changed.
+- Cockpit tabs are appended after existing tabs; with `skipDuplicates`, a tab equal to one that is
+  already there (same name, groups and links) is left out, so importing a backup twice does not
+  double the cockpit. Account settings are not changed.
 
 ## Other formats
 

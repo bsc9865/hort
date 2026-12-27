@@ -354,13 +354,15 @@ describe('JSON round trip (export → import → export)', () => {
     const original = buildExport(db, alice, '1.0.0');
 
     const result = applyHortImport(db, alice, original, { skipDuplicates: true });
-    // The trashed bookmark is not a duplicate of anything visible, so it is restored again.
+    // The trashed bookmark is not a duplicate of anything visible, so it is restored again –
+    // which makes "Daily" (it links to it) a different tab: it is added, the unchanged empty
+    // tab is not.
     expect(result).toMatchObject({
       created: 1,
       duplicatesSkipped: 3,
       collectionsCreated: 0,
       tagsCreated: 0,
-      tabsCreated: 2,
+      tabsCreated: 1,
     });
 
     const after = buildExport(db, alice, '1.0.0');
@@ -374,6 +376,50 @@ describe('JSON round trip (export → import → export)', () => {
     expect(after.highlights).toHaveLength(3);
     // Rules are not repeated either.
     expect(after.rules).toHaveLength(2);
+  });
+});
+
+describe('importing the same backup twice', () => {
+  function account() {
+    const { db } = createTestApp();
+    const userId = createUser(db, 'carol@example.org');
+    const bookmarkId = uuidv7();
+    db.insert(bookmarks)
+      .values({
+        id: bookmarkId,
+        userId,
+        url: 'https://once.example/',
+        normalizedUrl: normalizeUrl('https://once.example/'),
+        title: 'Once',
+      })
+      .run();
+    const tabId = uuidv7();
+    db.insert(dashboardTabs).values({ id: tabId, userId, name: 'Work', sortOrder: 0 }).run();
+    const groupId = uuidv7();
+    db.insert(dashboardGroups)
+      .values({ id: groupId, userId, tabId, name: 'Tools', column: 1, sortOrder: 0 })
+      .run();
+    db.insert(dashboardItems)
+      .values({ id: uuidv7(), userId, groupId, bookmarkId, sortOrder: 0 })
+      .run();
+    return { db, userId };
+  }
+
+  it('does not double the cockpit when duplicates are skipped', () => {
+    const { db, userId } = account();
+    const backup = buildExport(db, userId, '1.0.0');
+    expect(applyHortImport(db, userId, backup, { skipDuplicates: true }).tabsCreated).toBe(0);
+    expect(buildExport(db, userId, '1.0.0').dashboard.tabs).toHaveLength(1);
+  });
+
+  it('still adds a tab that only shares the name, and everything without skipping', () => {
+    const { db, userId } = account();
+    const backup = buildExport(db, userId, '1.0.0');
+    const renamedGroup = structuredClone(backup);
+    const group = renamedGroup.dashboard.tabs[0]?.groups[0];
+    if (group) group.name = 'Other tools';
+    expect(applyHortImport(db, userId, renamedGroup, { skipDuplicates: true }).tabsCreated).toBe(1);
+    expect(applyHortImport(db, userId, backup, { skipDuplicates: false }).tabsCreated).toBe(1);
   });
 });
 

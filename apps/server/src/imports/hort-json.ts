@@ -17,6 +17,7 @@ import {
   tags,
   uuidv7,
   type Db,
+  type DbExecutor,
 } from '@hort/db';
 import { enqueueJobs } from '@hort/jobs';
 import {
@@ -57,6 +58,77 @@ function topological<T extends { id: string; parentId: string | null }>(rows: T[
   };
   for (const row of rows) visit(row, new Set());
   return result;
+}
+
+interface TabShape {
+  name: string;
+  groups: {
+    name: string;
+    column: number;
+    sortOrder: number;
+    items: { bookmarkId: string; sortOrder: number }[];
+  }[];
+}
+
+/** What makes two cockpit tabs the same: name, groups in order and the links in each. */
+function tabSignature(tab: TabShape, bookmarkId: (id: string) => string | undefined): string {
+  const groups = [...tab.groups].sort(
+    (a, b) => a.column - b.column || a.sortOrder - b.sortOrder || a.name.localeCompare(b.name),
+  );
+  return JSON.stringify([
+    tab.name,
+    groups.map((group) => [
+      group.name,
+      group.column,
+      [...group.items]
+        .sort((a, b) => a.sortOrder - b.sortOrder)
+        .map((item) => bookmarkId(item.bookmarkId) ?? null),
+    ]),
+  ]);
+}
+
+function existingTabSignatures(tx: DbExecutor, userId: string): Set<string> {
+  const tabRows = tx
+    .select({ id: dashboardTabs.id, name: dashboardTabs.name })
+    .from(dashboardTabs)
+    .where(eq(dashboardTabs.userId, userId))
+    .all();
+  const groupRows = tx
+    .select({
+      id: dashboardGroups.id,
+      tabId: dashboardGroups.tabId,
+      name: dashboardGroups.name,
+      column: dashboardGroups.column,
+      sortOrder: dashboardGroups.sortOrder,
+    })
+    .from(dashboardGroups)
+    .where(eq(dashboardGroups.userId, userId))
+    .all();
+  const itemRows = tx
+    .select({
+      groupId: dashboardItems.groupId,
+      bookmarkId: dashboardItems.bookmarkId,
+      sortOrder: dashboardItems.sortOrder,
+    })
+    .from(dashboardItems)
+    .where(eq(dashboardItems.userId, userId))
+    .all();
+  return new Set(
+    tabRows.map((tab) =>
+      tabSignature(
+        {
+          name: tab.name,
+          groups: groupRows
+            .filter((group) => group.tabId === tab.id)
+            .map((group) => ({
+              ...group,
+              items: itemRows.filter((item) => item.groupId === group.id),
+            })),
+        },
+        (id) => id,
+      ),
+    ),
+  );
 }
 
 /**
@@ -302,7 +374,15 @@ export function applyHortImport(
     // ---- cockpit (appended after existing tabs) ----
     const groupMap = new Map<string, string>();
     let tabOrder = nextSortOrder(tx, dashboardTabs, eq(dashboardTabs.userId, userId));
-    const tabs = [...data.dashboard.tabs].sort((a, b) => a.sortOrder - b.sortOrder);
+    // Importing the same backup again must not double the cockpit: with "skip duplicates", a
+    // tab equal to one already there (name, groups, links) is left out. A tab that only shares
+    // the name is still added, so nothing of the file is lost.
+    const existingTabs = options.skipDuplicates
+      ? existingTabSignatures(tx, userId)
+      : new Set<string>();
+    const tabs = [...data.dashboard.tabs]
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .filter((tab) => !existingTabs.has(tabSignature(tab, (id) => bookmarkMap.get(id))));
     for (const tab of tabs) {
       const tabId = uuidv7();
       tx.insert(dashboardTabs)
