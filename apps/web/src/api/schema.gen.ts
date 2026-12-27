@@ -11346,7 +11346,7 @@ export interface components {
         };
         ImportResult: {
             /** @enum {string} */
-            format: "netscape" | "hort" | "raindrop" | "pocket" | "pinboard" | "instapaper" | "linkwarden" | "karakeep" | "omnivore" | "twitter" | "reddit" | "youtube" | "hackernews";
+            format: "netscape" | "hort" | "raindrop" | "pocket" | "pinboard" | "instapaper" | "csv" | "linkwarden" | "karakeep" | "omnivore" | "twitter" | "reddit" | "youtube" | "hackernews";
             created: number;
             duplicatesSkipped: number;
             merged: number;

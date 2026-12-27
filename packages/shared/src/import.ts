@@ -11,6 +11,8 @@ export const IMPORT_FORMATS = [
   'pocket',
   'pinboard',
   'instapaper',
+  /** Any CSV with a "url" column, Hort's own CSV export included. */
+  'csv',
   'linkwarden',
   'karakeep',
   'omnivore',

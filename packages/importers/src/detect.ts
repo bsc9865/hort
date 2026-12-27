@@ -2,6 +2,7 @@ import type { ExportV1, ImportFormat } from '@hort/shared';
 import {
   detectCsv,
   parseInstapaperCsv,
+  parseGenericCsv,
   parsePocketCsv,
   parseRaindropCsv,
 } from './formats/csv-formats.js';
@@ -87,13 +88,24 @@ export function parseImportFile(data: Buffer, decodeHtml: HtmlDecoder): Detected
       return { format: 'instapaper', parsed: parseInstapaperCsv(text) };
     case 'pocket':
       return { format: 'pocket', parsed: parsePocketCsv(text) };
+    case 'csv':
+      return { format: 'csv', parsed: parseGenericCsv(text) };
     case null:
+      if (looksLikeCsv(text)) {
+        throw new InvalidImportFileError('No "url" column in the CSV file', 'unknown_csv');
+      }
       break;
   }
 
   const html = decodeHtml(data);
   if (looksLikePocketHtml(html)) return { format: 'pocket', parsed: parsePocketHtml(html) };
   return { format: 'netscape', parsed: parseNetscapeBookmarks(html) };
+}
+
+/** A header line of comma-separated names, not HTML: a table whose columns are unknown. */
+function looksLikeCsv(text: string): boolean {
+  const firstLine = text.split(/\r?\n/, 1)[0] ?? '';
+  return firstLine.includes(',') && !firstLine.includes('<');
 }
 
 const junk = (name: string) => /(^|\/)(__MACOSX\/|\.DS_Store$|Thumbs\.db$)/.test(name);

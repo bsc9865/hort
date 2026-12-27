@@ -83,7 +83,50 @@ export function parsePocketCsv(text: string) {
   return builder.result();
 }
 
-export type CsvFormat = 'raindrop' | 'instapaper' | 'pocket';
+/**
+ * Any CSV with a "url" column – Hort's own CSV export first of all (url, title, description,
+ * note, tags, collections, read_state, pinned, created_at), but also a plain url,title table.
+ */
+export function parseGenericCsv(text: string) {
+  const { records } = csvRecords(text);
+  const builder = new ImportBuilder();
+  // Hort's export guards cells against spreadsheet formulas with a leading apostrophe.
+  const cell = (value: string | undefined) => {
+    const text = value ?? '';
+    return /^'[=+\-@\t\r]/.test(text) ? text.slice(1) : text;
+  };
+  for (const r of records) {
+    const readState = cell(r.read_state).trim().toLowerCase();
+    const entry = {
+      url: cell(r.url),
+      title: cell(r.title ?? r.name),
+      description: cell(r.description ?? r.excerpt),
+      note: cell(r.note ?? r.notes),
+      tags: cell(r.tags).split(','),
+      addedAt: parseDate(cell(r.created_at ?? r.created ?? r.date)),
+      readState:
+        readState === 'unread' || readState === 'reading' || readState === 'read'
+          ? readState
+          : null,
+      pinned: ['true', '1', 'yes'].includes(cell(r.pinned).trim().toLowerCase()),
+    } as const;
+    // "A / B; C" – one entry per collection, which the import merges into one bookmark.
+    const paths = cell(r.collections ?? r.folder)
+      .split(';')
+      .map((path) =>
+        path
+          .split(' / ')
+          .map((name) => name.trim())
+          .filter(Boolean),
+      )
+      .filter((path) => path.length > 0);
+    if (paths.length === 0) builder.add(entry);
+    for (const folderPath of paths) builder.add({ ...entry, folderPath });
+  }
+  return builder.result();
+}
+
+export type CsvFormat = 'raindrop' | 'instapaper' | 'pocket' | 'csv';
 
 /** Which service wrote this CSV, by its header line. */
 export function detectCsv(text: string): CsvFormat | null {
@@ -95,5 +138,6 @@ export function detectCsv(text: string): CsvFormat | null {
   if (has(header, 'url', 'folder', 'tags', 'created') && has(header, 'excerpt')) return 'raindrop';
   if (has(header, 'url', 'title', 'selection', 'folder')) return 'instapaper';
   if (has(header, 'url', 'title', 'time_added')) return 'pocket';
+  if (has(header, 'url')) return 'csv';
   return null;
 }

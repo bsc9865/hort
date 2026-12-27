@@ -16,6 +16,7 @@ times in one file becomes one bookmark in several collections.
 | **Karakeep** (Hoarder)                     | Settings → Import/Export → **export JSON**                       | links with title, tags, note, date; archived → read, favourited → pinned               |
 | **Omnivore**                               | the export **ZIP** (or a single `metadata_*.json`)               | labels → tags, description, date, read state, highlights → note                        |
 | **Hort**                                   | Settings → Export → JSON                                         | everything (see [export format](export-format.md))                                     |
+| **Hort CSV**, spreadsheets                 | Settings → Export → **CSV**, or any CSV with a `url` column      | title, description, note, tags, collections (`A / B; C`), read state, pinned, date     |
 
 Notes:
 

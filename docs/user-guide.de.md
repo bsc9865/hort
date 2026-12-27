@@ -609,6 +609,7 @@ die anderen Dienste und die Hacker-News-Favoriten stehen unter **Andere Dienste*
 | X/Twitter, Reddit, YouTube (Takeout)     | Archivdateien (Lesezeichen, gespeicherte Beiträge, „Später ansehen“) |
 | Hacker News                              | **Favoriten holen** mit deinem Benutzernamen                         |
 | Hort                                     | JSON-Export (vollständige Wiederherstellung)                         |
+| Hort, Tabellen                           | CSV mit einer Spalte `url` (auch Horts CSV-Export)                   |
 
 Zweimal importieren erzeugt keine Duplikate. Einzelheiten: [Import](import.md) (englisch).
 

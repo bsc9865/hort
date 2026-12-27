@@ -6,6 +6,12 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Added
+
+- **Import of CSV tables:** any CSV file with a `url` column can be imported, Hort's own CSV
+  export too (title, description, note, tags, collections, read state, favorite and date come
+  along). Before, only the CSV files of Raindrop.io, Pocket and Instapaper were recognized.
+
 ### Fixed
 
 - **Collections missing in the edit dialog:** the collection field offered only the first 50

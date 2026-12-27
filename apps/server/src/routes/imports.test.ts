@@ -95,6 +95,20 @@ describe('POST /api/imports', () => {
     await expectApiError(await upload('{"hello":"world"}'), 422, 'INVALID_IMPORT_FILE');
   });
 
+  it("imports Hort's own CSV export again", async () => {
+    const source = await signedIn();
+    const first = importResultSchema.parse(await (await source.upload(SAMPLE_EXPORT)).json());
+    const csv = await (await source.client.get('/api/export?format=csv')).text();
+    const target = await signedIn();
+    const res = await target.upload(csv);
+    expect(res.status).toBe(200);
+    const again = importResultSchema.parse(await res.json());
+    expect(again.format).toBe('csv');
+    expect(again.created).toBe(first.created);
+    // A CSV has a row per bookmark: the one empty collection of the sample cannot travel along.
+    expect(again.collectionsCreated).toBe(first.collectionsCreated - 1);
+  });
+
   it('names why a file could not be imported', async () => {
     const { upload } = await signedIn();
     const reason = async (content: string) =>

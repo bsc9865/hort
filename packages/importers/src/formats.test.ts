@@ -84,6 +84,46 @@ describe('ZIP', () => {
 });
 
 describe('import formats', () => {
+  it("Hort's own CSV export: tags, several collections, read state, favorite, formula guard", () => {
+    const result = detect(
+      [
+        '\uFEFFurl,title,description,note,tags,collections,status,read_state,pinned,source,created_at,updated_at',
+        'https://example.org/a,Alpha,Desc,"=1+1 is a note","rust, books",Dev / Rust; Reading,active,read,true,import,2023-04-01T10:00:00.000Z,2023-04-02T10:00:00.000Z',
+        "https://example.org/b,'=SUM(A1),,,,,active,unread,false,api,,",
+      ].join('\r\n'),
+    );
+    expect(result.format).toBe('csv');
+    const { bookmarks, folders } = parsed(result);
+    expect(bookmarks).toHaveLength(3);
+    expect(bookmarks[0]).toMatchObject({
+      url: 'https://example.org/a',
+      title: 'Alpha',
+      description: 'Desc',
+      tags: ['rust', 'books'],
+      folderPath: ['Dev', 'Rust'],
+      readState: 'read',
+      pinned: true,
+    });
+    expect(bookmarks[1]).toMatchObject({ url: 'https://example.org/a', folderPath: ['Reading'] });
+    expect(bookmarks[2]).toMatchObject({ title: '=SUM(A1)', folderPath: [], pinned: false });
+    expect(folders).toEqual(expect.arrayContaining([['Dev', 'Rust'], ['Reading']]));
+  });
+
+  it('a plain CSV table with a url column', () => {
+    const result = detect('url,title\nhttps://example.org/x,Example\n');
+    expect(result.format).toBe('csv');
+    expect(parsed(result).bookmarks[0]).toMatchObject({
+      url: 'https://example.org/x',
+      title: 'Example',
+    });
+  });
+
+  it('a CSV table without a url column names its problem', () => {
+    expect(() => detect('link,name\nhttps://example.org/x,Example\n')).toThrow(
+      expect.objectContaining({ reason: 'unknown_csv' }),
+    );
+  });
+
   it('Raindrop.io CSV: collections, tags, notes with highlights, favorites', () => {
     const result = detect(
       [

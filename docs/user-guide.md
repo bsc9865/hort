@@ -580,6 +580,7 @@ the other services and the Hacker News favorites are under **Other services**.
 | X/Twitter, Reddit, YouTube (Takeout)     | archive files (bookmarks, saved posts, Watch later) |
 | Hacker News                              | **Fetch favorites** with your user name             |
 | Hort                                     | JSON export (complete restore)                      |
+| Hort, spreadsheets                       | CSV with a `url` column (Hort's CSV export too)     |
 
 Importing twice does not create duplicates. Details: [import guide](import.md).
 
