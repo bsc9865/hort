@@ -147,10 +147,20 @@ export function addMember(
     .where(eq(collections.id, collectionId))
     .get()?.isSmart;
   // A saved search runs over the owner's whole library (ADR 0044).
-  if (smart) throw new AppError('VALIDATION_FAILED', 'Smart lists cannot be shared');
+  if (smart)
+    throw new AppError('VALIDATION_FAILED', 'Smart lists cannot be shared', [
+      { path: [], code: 'smart_list' },
+    ]);
   const member = db.select().from(users).where(eq(users.email, input.email)).get();
-  if (!member) throw new AppError('NOT_FOUND', 'No account with this email on this instance');
-  if (member.id === ownerId) throw new AppError('CONFLICT', 'The owner has access already');
+  // The reasons (`issues[].code`) let the app say what is wrong in the reader's language.
+  if (!member)
+    throw new AppError('NOT_FOUND', 'No account with this email on this instance', [
+      { path: ['email'], code: 'no_account' },
+    ]);
+  if (member.id === ownerId)
+    throw new AppError('CONFLICT', 'The owner has access already', [
+      { path: ['email'], code: 'is_owner' },
+    ]);
   const existing = db
     .select()
     .from(collectionMembers)
@@ -161,7 +171,10 @@ export function addMember(
       ),
     )
     .get();
-  if (existing) throw new AppError('CONFLICT', 'Already a member');
+  if (existing)
+    throw new AppError('CONFLICT', 'Already a member', [
+      { path: ['email'], code: 'already_member' },
+    ]);
   const now = new Date();
   db.insert(collectionMembers)
     .values({

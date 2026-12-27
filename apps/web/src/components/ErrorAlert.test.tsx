@@ -61,4 +61,21 @@ describe('ErrorAlert for imports', () => {
     render(<ErrorAlert error={new ApiRequestError('INVALID_IMPORT_FILE', 422, [])} />);
     expect(screen.getByRole('alert')).toHaveTextContent('not a bookmarks export');
   });
+
+  it('says what exactly went wrong when the server names a reason', () => {
+    const wrong = new ApiRequestError('INVALID_CREDENTIALS', 401, [
+      { path: ['password'], code: 'wrong_password' },
+    ]);
+    const { unmount } = render(<ErrorAlert error={wrong} />);
+    expect(screen.getByRole('alert')).toHaveTextContent('The password is not correct.');
+    unmount();
+    render(
+      <ErrorAlert
+        error={new ApiRequestError('NOT_FOUND', 404, [{ path: ['email'], code: 'no_account' }])}
+      />,
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'There is no account with this email address on this server.',
+    );
+  });
 });

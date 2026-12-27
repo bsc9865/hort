@@ -25,7 +25,11 @@ export const isTwoFactorEnabled = (user: Pick<UserRow, 'totpEnabledAt' | 'totpSe
 
 async function assertPassword(user: UserRow, password: string) {
   if (!(await verifyPassword(user.passwordHash, password))) {
-    throw new AppError('INVALID_CREDENTIALS', 'Wrong password');
+    // Only the password was asked for: `wrong_password` keeps the app from saying "email or
+    // password".
+    throw new AppError('INVALID_CREDENTIALS', 'Wrong password', [
+      { path: ['password'], code: 'wrong_password' },
+    ]);
   }
 }
 

@@ -91,6 +91,22 @@ export const ERROR_HTTP_STATUS = {
   ID_TAKEN: 409,
 } as const satisfies Record<ErrorCode, number>;
 
+/**
+ * Issue codes that make an error more precise, translated as `errorReason.<code>` (the error
+ * code stays as it was, for older clients): only the password was wrong; no account has this
+ * email; that is the owner, or a member already; smart lists cannot be shared.
+ */
+export const ERROR_REASONS = [
+  'wrong_password',
+  'no_account',
+  'is_owner',
+  'already_member',
+  'smart_list',
+] as const;
+export type ErrorReason = (typeof ERROR_REASONS)[number];
+export const isErrorReason = (value: string): value is ErrorReason =>
+  (ERROR_REASONS as readonly string[]).includes(value);
+
 export const fieldIssueSchema = z.object({
   path: z.array(z.union([z.string(), z.number()])),
   code: z.string(),

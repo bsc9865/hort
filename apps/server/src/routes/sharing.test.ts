@@ -90,21 +90,18 @@ describe('shared collections', () => {
       await (await owner.get('/api/collections')).json(),
     ).items;
     expect(collections.find((c) => c.id === team.id)?.memberCount).toBe(2);
-    await expectApiError(
-      await owner.post(`/api/collections/${team.id}/members`, { email: 'nobody@example.org' }),
-      404,
-      'NOT_FOUND',
-    );
-    await expectApiError(
-      await owner.post(`/api/collections/${team.id}/members`, { email: 'viewer@example.org' }),
-      409,
-      'CONFLICT',
-    );
-    await expectApiError(
-      await owner.post(`/api/collections/${team.id}/members`, { email: 'owner@example.org' }),
-      409,
-      'CONFLICT',
-    );
+    // Each with a reason the app translates (ERROR_REASONS).
+    const reason = async (email: string, status: number, code: string) =>
+      (
+        await expectApiError(
+          await owner.post(`/api/collections/${team.id}/members`, { email }),
+          status,
+          code,
+        )
+      ).error.issues?.map((issue) => issue.code);
+    expect(await reason('nobody@example.org', 404, 'NOT_FOUND')).toEqual(['no_account']);
+    expect(await reason('viewer@example.org', 409, 'CONFLICT')).toEqual(['already_member']);
+    expect(await reason('owner@example.org', 409, 'CONFLICT')).toEqual(['is_owner']);
   });
 
   it('shows members the collection with sub-collections, apart from their own library', async () => {

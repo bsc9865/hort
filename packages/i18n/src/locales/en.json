@@ -2562,5 +2562,12 @@
     "zip_unsupported": "The ZIP archive contains no export Hort knows, or it is encrypted or uses an unsupported compression.",
     "zip_too_large": "The ZIP archive is too large or contains too many files.",
     "no_favorites": "No favorites found for this user name."
+  },
+  "errorReason": {
+    "wrong_password": "The password is not correct.",
+    "no_account": "There is no account with this email address on this server.",
+    "is_owner": "That is your own address: the collection is yours already.",
+    "already_member": "This person has access already.",
+    "smart_list": "Smart lists cannot be shared."
   }
 }

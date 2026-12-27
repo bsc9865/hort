@@ -73,11 +73,13 @@ describe('two-factor sign-in', () => {
 
   it('needs the password to start and the right code to finish the setup', async () => {
     const { client, status } = await setup();
-    await expectApiError(
+    const wrong = await expectApiError(
       await client.post('/api/auth/2fa/setup', { password: 'wrong password' }),
       401,
       'INVALID_CREDENTIALS',
     );
+    // Only the password was asked for, not the email.
+    expect(wrong.error.issues).toEqual([{ path: ['password'], code: 'wrong_password' }]);
     await expectApiError(
       await client.post('/api/auth/2fa/enable', { code: '123456' }),
       409,

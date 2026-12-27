@@ -1,4 +1,9 @@
-import { IMPORT_MAX_BYTES, isImportFailureReason, type FieldIssue } from '@hort/shared';
+import {
+  IMPORT_MAX_BYTES,
+  isErrorReason,
+  isImportFailureReason,
+  type FieldIssue,
+} from '@hort/shared';
 import { useTranslation } from 'react-i18next';
 import { ApiRequestError } from '../api/client.js';
 
@@ -60,10 +65,17 @@ export function ErrorAlert({
     error instanceof ApiRequestError && code === 'INVALID_IMPORT_FILE'
       ? error.issues.find((issue) => issue.path[0] === 'file')?.code
       : undefined;
+  // Other errors may carry a more precise reason (ERROR_REASONS), e.g. "wrong password".
+  const precise =
+    error instanceof ApiRequestError
+      ? error.issues.map((issue) => issue.code).find(isErrorReason)
+      : undefined;
   const message =
     reason !== undefined && isImportFailureReason(reason)
       ? t(`importFailure.${reason}`)
-      : t(`errors.${code}`, { max: IMPORT_MAX_BYTES / 1024 / 1024 });
+      : precise
+        ? t(`errorReason.${precise}`)
+        : t(`errors.${code}`, { max: IMPORT_MAX_BYTES / 1024 / 1024 });
   const problems =
     fields && error instanceof ApiRequestError && code === 'VALIDATION_FAILED'
       ? fieldProblems(error.issues, fields)
