@@ -91,4 +91,14 @@ describe('ImportSection', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('The file is too large (maximum 50 MB).');
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it('says when the chosen file is empty', async () => {
+    const fetchMock = mockFetchRoutes({});
+    renderWithQuery(<ImportSection />);
+    const input = screen.getByLabelText('File with your bookmarks (HTML, CSV, JSON or ZIP)');
+    await userEvent.upload(input, new File([], 'empty.html', { type: 'text/html' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Import' }));
+    expect(input).toHaveAccessibleDescription('This file is empty. Choose the export file again.');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });

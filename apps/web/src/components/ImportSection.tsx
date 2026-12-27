@@ -70,8 +70,12 @@ export function ImportSection() {
     event.preventDefault();
     setClientError(null);
     const file = fileInput.current?.files?.[0];
-    if (!file || file.size === 0) {
+    if (!file) {
       setFileError(t('import.noFile'));
+      return;
+    }
+    if (file.size === 0) {
+      setFileError(t('import.emptyFile'));
       return;
     }
     setFileError(undefined);

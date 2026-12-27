@@ -220,6 +220,7 @@
     "submit": "Importieren",
     "importing": "Wird importiert …",
     "noFile": "Bitte wähle eine Datei aus.",
+    "emptyFile": "Diese Datei ist leer. Wähle die Exportdatei noch einmal aus.",
     "resultTitle": "Import abgeschlossen",
     "created_one": "{{count}} Lesezeichen importiert",
     "created_other": "{{count}} Lesezeichen importiert",

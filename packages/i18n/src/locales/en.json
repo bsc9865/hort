@@ -220,6 +220,7 @@
     "submit": "Import",
     "importing": "Importing…",
     "noFile": "Please choose a file.",
+    "emptyFile": "This file is empty. Choose the export file again.",
     "resultTitle": "Import finished",
     "created_one": "{{count}} bookmark imported",
     "created_other": "{{count}} bookmarks imported",

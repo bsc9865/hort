@@ -50,6 +50,7 @@ changes that break the REST API, the JSON export format or an upgrade without ma
   color instead of adding a second, identical highlight.
 - **Invite links:** a number of days outside 1–30 is explained under the field instead of being
   changed silently.
+- **Import of an empty file** says that the file is empty, instead of asking you to choose one.
 
 ## [1.16.2] – 2026-12-27
 
