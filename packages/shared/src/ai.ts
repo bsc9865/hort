@@ -45,12 +45,30 @@ export const updateAiSettingsSchema = z
   .meta({ id: 'UpdateAiSettings' });
 export type UpdateAiSettings = z.infer<typeof updateAiSettingsSchema>;
 
+/**
+ * The settings to test, as typed in the form (not yet saved); an omitted field uses the saved
+ * value, an omitted `apiKey` the stored key.
+ */
+export const aiTestRequestSchema = z
+  .object({
+    provider: aiProviderSchema,
+    baseUrl: httpUrl,
+    embeddingModel: model,
+    apiKey: z.string().max(500),
+  })
+  .partial()
+  .meta({ id: 'AiTestRequest' });
+export type AiTestRequest = z.infer<typeof aiTestRequestSchema>;
+
 export const aiTestResultSchema = z
   .object({
     ok: z.boolean(),
     /** Size of the embeddings the model returns. */
     dimensions: z.number().int().nullable(),
+    /** The model server's own words (technical, in English). */
     error: z.string().nullable(),
+    /** `no_address`: there is nothing to test yet; `failed`: see `error`. */
+    reason: z.enum(['no_address', 'failed']).nullable(),
     durationMs: z.number().int().nonnegative(),
   })
   .meta({ id: 'AiTestResult' });

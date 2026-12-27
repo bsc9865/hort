@@ -224,7 +224,13 @@ function AiAdminForm({ settings }: { settings: AiSettings }) {
   const runTest = () => {
     setTest(null);
     setError(null);
-    testAi().then(setTest, (caught: unknown) => {
+    // What the form shows, saved or not; a key typed in is tried, otherwise the stored one.
+    testAi({
+      provider: draft.provider,
+      baseUrl: draft.baseUrl,
+      embeddingModel: draft.embeddingModel,
+      ...(removeKey ? { apiKey: '' } : apiKey ? { apiKey } : {}),
+    }).then(setTest, (caught: unknown) => {
       setError(caught);
     });
   };
@@ -375,7 +381,9 @@ function AiAdminForm({ settings }: { settings: AiSettings }) {
         <p role="status" className={test.ok ? 'text-sm' : 'text-sm text-danger'}>
           {test.ok
             ? t('ai.testOk', { dimensions: test.dimensions ?? 0, ms: test.durationMs })
-            : t('ai.testFailed', { error: test.error ?? '' })}
+            : test.reason === 'no_address'
+              ? t('ai.testNoAddress')
+              : t('ai.testFailed', { error: test.error ?? '' })}
         </p>
       ) : null}
       <div className="flex flex-wrap gap-2">

@@ -7109,7 +7109,7 @@ export interface paths {
         put?: never;
         /**
          * Test the model server
-         * @description Asks the saved embedding model for one embedding (also when AI is switched off).
+         * @description Asks the embedding model for one embedding (also when AI is switched off). The body may carry the settings typed in the form; omitted fields (and an omitted API key) use the saved ones.
          */
         post: {
             parameters: {
@@ -7118,7 +7118,11 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["AiTestRequest"];
+                };
+            };
             responses: {
                 /** @description Whether it worked, and why not. */
                 200: {
@@ -12183,7 +12187,16 @@ export interface components {
             ok: boolean;
             dimensions: number | null;
             error: string | null;
+            /** @enum {string|null} */
+            reason: "no_address" | "failed" | null;
             durationMs: number;
+        };
+        AiTestRequest: {
+            /** @enum {string} */
+            provider?: "ollama" | "openai";
+            baseUrl?: string;
+            embeddingModel?: string;
+            apiKey?: string;
         };
         OrganizeResponse: {
             proposals: {

@@ -109,6 +109,17 @@ describe('AI settings', () => {
     const test = aiTestResultSchema.parse(await (await admin.post('/api/admin/ai/test')).json());
     expect(test).toMatchObject({ ok: true, dimensions: 64, error: null });
     expect(ollama.stats.lastAuthorization).toBe('Bearer secret-key');
+    // The form's unsaved values are tested, the stored key with them.
+    const draft = aiTestResultSchema.parse(
+      await (await admin.post('/api/admin/ai/test', { embeddingModel: 'missing' })).json(),
+    );
+    expect(draft).toMatchObject({ ok: false, reason: 'failed' });
+    expect(ollama.stats.lastAuthorization).toBe('Bearer secret-key');
+    expect(
+      aiTestResultSchema.parse(
+        await (await admin.post('/api/admin/ai/test', { baseUrl: '' })).json(),
+      ),
+    ).toMatchObject({ ok: false, reason: 'no_address', error: null });
 
     // Omitting the key keeps it; an empty one removes it.
     await admin.put('/api/admin/ai', settings({ embeddingModel: 'missing' }));

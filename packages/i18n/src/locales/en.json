@@ -1803,6 +1803,7 @@
     "test": "Test connection",
     "testOk": "Connection works: {{dimensions}} dimensions in {{ms}} ms.",
     "testFailed": "Connection failed: {{error}}",
+    "testNoAddress": "Enter the address of the model server first.",
     "tagSuggestions": "Tag suggestions",
     "tagSuggestionsHint": "The language model suggests tags for new bookmarks – preferring the ones you already use. Nothing is applied until you accept it.",
     "suggestedTags": "Suggested:",

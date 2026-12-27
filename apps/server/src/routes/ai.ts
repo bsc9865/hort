@@ -4,7 +4,9 @@ import { and, bookmarks, eq, type Db } from '@hort/db';
 import {
   aiSettingsSchema,
   aiStatusSchema,
+  aiTestRequestSchema,
   aiTestResultSchema,
+  type AiTestRequest,
   askRequestSchema,
   askResponseSchema,
   organizeResponseSchema,
@@ -86,8 +88,12 @@ const testRoute = createRoute({
   path: '/admin/ai/test',
   tags: ['Administration'],
   summary: 'Test the model server',
-  description: 'Asks the saved embedding model for one embedding (also when AI is switched off).',
+  description:
+    'Asks the embedding model for one embedding (also when AI is switched off). The body may carry the settings typed in the form; omitted fields (and an omitted API key) use the saved ones.',
   security,
+  request: {
+    body: { required: false, content: { 'application/json': { schema: aiTestRequestSchema } } },
+  },
   responses: { 200: json(aiTestResultSchema, 'Whether it worked, and why not.'), ...adminErrors },
 });
 
@@ -239,16 +245,31 @@ export function aiRoutes() {
     requireAdminSession(c);
     const { db, config } = c.var.deps;
     if (config.aiDisabled) throw new AppError('CONFLICT', 'AI is disabled on this server');
-    const settings = loadAiSettings(db);
+    // What the form shows right now, not only what was saved.
+    const draft: AiTestRequest = c.req.valid('json');
+    const saved = loadAiSettings(db);
+    const settings = {
+      ...saved,
+      provider: draft.provider ?? saved.provider,
+      baseUrl: draft.baseUrl ?? saved.baseUrl,
+      embeddingModel: draft.embeddingModel ?? saved.embeddingModel,
+      apiKey: draft.apiKey ?? saved.apiKey,
+    };
     const started = Date.now();
+    if (settings.baseUrl === '') {
+      return c.json(
+        { ok: false, dimensions: null, error: null, reason: 'no_address' as const, durationMs: 0 },
+        200,
+      );
+    }
     try {
-      if (settings.baseUrl === '') throw new AiProviderError('No address set');
       const [vector] = await embed(settings, providerPost(30_000), ['Hort connection test']);
       return c.json(
         {
           ok: true,
           dimensions: vector?.length ?? null,
           error: null,
+          reason: null,
           durationMs: Date.now() - started,
         },
         200,
@@ -256,7 +277,13 @@ export function aiRoutes() {
     } catch (error) {
       if (!(error instanceof AiProviderError)) throw error;
       return c.json(
-        { ok: false, dimensions: null, error: error.message, durationMs: Date.now() - started },
+        {
+          ok: false,
+          dimensions: null,
+          error: error.message,
+          reason: 'failed' as const,
+          durationMs: Date.now() - started,
+        },
         200,
       );
     }

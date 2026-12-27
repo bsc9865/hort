@@ -1803,6 +1803,7 @@
     "test": "Verbindung testen",
     "testOk": "Verbindung klappt: {{dimensions}} Dimensionen in {{ms}} ms.",
     "testFailed": "Verbindung fehlgeschlagen: {{error}}",
+    "testNoAddress": "Trag zuerst die Adresse des Modell-Servers ein.",
     "tagSuggestions": "Tag-Vorschläge",
     "tagSuggestionsHint": "Das Sprachmodell schlägt für neue Lesezeichen Tags vor – bevorzugt deine vorhandenen. Nichts wird übernommen, bevor du zustimmst.",
     "suggestedTags": "Vorschlag:",

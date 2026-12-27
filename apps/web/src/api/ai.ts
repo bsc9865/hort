@@ -1,6 +1,13 @@
-import type { AiSettings, AiStatus, AiTestResult, Bookmark, UpdateAiSettings } from '@hort/shared';
+import type {
+  AiSettings,
+  AiStatus,
+  AiTestRequest,
+  AiTestResult,
+  Bookmark,
+  UpdateAiSettings,
+} from '@hort/shared';
 import { queryOptions } from '@tanstack/react-query';
-import { api, unwrap } from './client.js';
+import { api, omitUndefined, unwrap } from './client.js';
 
 export const aiKeys = {
   all: ['ai'] as const,
@@ -27,8 +34,9 @@ export function saveAiSettings(body: UpdateAiSettings): Promise<AiSettings> {
   );
 }
 
-export function testAi(): Promise<AiTestResult> {
-  return unwrap(api.POST('/admin/ai/test'));
+/** Tests the given (unsaved) settings; omitted ones, and an omitted key, are the saved ones. */
+export function testAi(draft: AiTestRequest = {}): Promise<AiTestResult> {
+  return unwrap(api.POST('/admin/ai/test', { body: omitUndefined(draft) }));
 }
 
 /** Asks the model for tags of a bookmark now (ADR 0048); returns it with `suggestedTags`. */

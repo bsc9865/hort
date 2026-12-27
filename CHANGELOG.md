@@ -36,6 +36,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
   for one) got no favicon or preview image, and each was downloaded three times in vain. Hort now
   reads the start of such pages, where these details are. Bookmarks whose details failed to load
   get another try after the update.
+- **AI: Test connection** now tests what the form shows, also before saving, and says in your
+  language when no address is entered yet.
 
 ## [1.16.2] – 2026-12-27
 

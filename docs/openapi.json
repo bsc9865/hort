@@ -5883,6 +5883,17 @@
               "null"
             ]
           },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "no_address",
+              "failed",
+              null
+            ]
+          },
           "durationMs": {
             "type": "integer",
             "minimum": 0
@@ -5892,8 +5903,33 @@
           "ok",
           "dimensions",
           "error",
+          "reason",
           "durationMs"
         ]
+      },
+      "AiTestRequest": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "ollama",
+              "openai"
+            ]
+          },
+          "baseUrl": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "embeddingModel": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "apiKey": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
       },
       "OrganizeResponse": {
         "type": "object",
@@ -15588,7 +15624,7 @@
           "Administration"
         ],
         "summary": "Test the model server",
-        "description": "Asks the saved embedding model for one embedding (also when AI is switched off).",
+        "description": "Asks the embedding model for one embedding (also when AI is switched off). The body may carry the settings typed in the form; omitted fields (and an omitted API key) use the saved ones.",
         "security": [
           {
             "session": []
@@ -15597,6 +15633,16 @@
             "bearer": []
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiTestRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Whether it worked, and why not.",
