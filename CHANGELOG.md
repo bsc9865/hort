@@ -46,6 +46,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
   switching two-factor sign-in on or off no longer speaks of "email or password".
 - **"Hort can’t reach the server" carries on by itself:** the page asks the server again every
   few seconds, and right when the device is back online, as its text promises.
+- **No twin highlights:** highlighting a passage that is highlighted already gives it the new
+  color instead of adding a second, identical highlight.
 
 ## [1.16.2] – 2026-12-27
 

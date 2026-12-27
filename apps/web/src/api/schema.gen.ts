@@ -5312,7 +5312,7 @@ export interface paths {
         put?: never;
         /**
          * Highlight text in the reader view
-         * @description Anchored by the quoted text with up to 64 characters of context before and after, plus its offset in the article text as a hint (W3C text quote and position selectors).
+         * @description Anchored by the quoted text with up to 64 characters of context before and after, plus its offset in the article text as a hint (W3C text quote and position selectors). Highlighting the same passage again does not add a second highlight: the existing one takes the new color (and the note, if one is given) and is returned with 200.
          */
         post: {
             parameters: {
@@ -5329,6 +5329,15 @@ export interface paths {
                 };
             };
             responses: {
+                /** @description The passage was highlighted already: that highlight, updated. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Highlight"];
+                    };
+                };
                 /** @description The new highlight. */
                 201: {
                     headers: {

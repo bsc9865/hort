@@ -60,10 +60,11 @@ const createRouteDef = createRoute({
   tags: ['Highlights'],
   summary: 'Highlight text in the reader view',
   description:
-    'Anchored by the quoted text with up to 64 characters of context before and after, plus its offset in the article text as a hint (W3C text quote and position selectors).',
+    'Anchored by the quoted text with up to 64 characters of context before and after, plus its offset in the article text as a hint (W3C text quote and position selectors). Highlighting the same passage again does not add a second highlight: the existing one takes the new color (and the note, if one is given) and is returned with 200.',
   security,
   request: { params: idParam, ...jsonBody(createHighlightRequestSchema) },
   responses: {
+    200: json(highlightSchema, 'The passage was highlighted already: that highlight, updated.'),
     201: json(highlightSchema, 'The new highlight.'),
     400: jsonError('Invalid input (VALIDATION_FAILED).'),
     401: jsonError('Not signed in (UNAUTHORIZED).'),
@@ -202,12 +203,43 @@ export function highlightRoutes() {
   router.openapi(createRouteDef, (c) => {
     const user = requireUser(c);
     const bookmark = ownBookmark(c, user.id, c.req.valid('param').id);
-    const row = c.var.deps.db
-      .insert(highlights)
-      .values({ ...c.req.valid('json'), userId: user.id, bookmarkId: bookmark.id })
-      .returning()
-      .get();
-    return c.json(toApiHighlight(row), 201);
+    const input = c.req.valid('json');
+    const { db } = c.var.deps;
+    return db.transaction((tx) => {
+      // The same passage selected again (same quote, context and offset): no twin highlight.
+      const same = tx
+        .select({ id: highlights.id })
+        .from(highlights)
+        .where(
+          and(
+            eq(highlights.bookmarkId, bookmark.id),
+            eq(highlights.text, input.text),
+            eq(highlights.prefix, input.prefix),
+            eq(highlights.suffix, input.suffix),
+            eq(highlights.position, input.position),
+          ),
+        )
+        .get();
+      if (same) {
+        const row = tx
+          .update(highlights)
+          .set({
+            color: input.color,
+            ...(input.note ? { note: input.note } : {}),
+            updatedAt: new Date(),
+          })
+          .where(eq(highlights.id, same.id))
+          .returning()
+          .get();
+        return c.json(toApiHighlight(row), 200);
+      }
+      const row = tx
+        .insert(highlights)
+        .values({ ...input, userId: user.id, bookmarkId: bookmark.id })
+        .returning()
+        .get();
+      return c.json(toApiHighlight(row), 201);
+    });
   });
 
   router.openapi(updateRoute, (c) => {

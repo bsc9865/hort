@@ -13756,7 +13756,7 @@
           "Highlights"
         ],
         "summary": "Highlight text in the reader view",
-        "description": "Anchored by the quoted text with up to 64 characters of context before and after, plus its offset in the article text as a hint (W3C text quote and position selectors).",
+        "description": "Anchored by the quoted text with up to 64 characters of context before and after, plus its offset in the article text as a hint (W3C text quote and position selectors). Highlighting the same passage again does not add a second highlight: the existing one takes the new color (and the note, if one is given) and is returned with 200.",
         "security": [
           {
             "session": []
@@ -13787,6 +13787,16 @@
           }
         },
         "responses": {
+          "200": {
+            "description": "The passage was highlighted already: that highlight, updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Highlight"
+                }
+              }
+            }
+          },
           "201": {
             "description": "The new highlight.",
             "content": {

@@ -62,6 +62,29 @@ describe('highlights', () => {
     await expectApiError(await client.delete(`/api/highlights/${first.id}`), 404, 'NOT_FOUND');
   });
 
+  it('does not add a twin when the same passage is highlighted again', async () => {
+    const { client, save, highlight } = await setup();
+    const page = await save('Twice');
+    const passage = { text: 'the point', prefix: 'this is ', suffix: '.', position: 40 };
+    const first = await highlight(page.id, { ...passage, note: 'keep me' });
+    const again = await client.post(`/api/bookmarks/${page.id}/highlights`, {
+      ...passage,
+      color: 'green',
+    });
+    expect(again.status).toBe(200);
+    expect(highlightSchema.parse(await again.json())).toMatchObject({
+      id: first.id,
+      color: 'green',
+      note: 'keep me',
+    });
+    // The same words elsewhere are another passage.
+    await highlight(page.id, { ...passage, prefix: 'not ', position: 90 });
+    const list = highlightListResponseSchema.parse(
+      await (await client.get(`/api/bookmarks/${page.id}/highlights`)).json(),
+    );
+    expect(list.items).toHaveLength(2);
+  });
+
   it('validates input', async () => {
     const { client, save } = await setup();
     const page = await save('Article');
