@@ -346,6 +346,9 @@ Narrow it down with **operators** (combine as many as you like; put a `-` in fro
 | `color:blue` (German: `farbe:blau`)     | images by their main color                            |
 | `source:email`                          | saved by e-mail (also `extension`, `import`, `api` …) |
 
+A command Hort knows under another name, such as `collection:` for `in:`, is searched as plain
+text; a line above the results offers the right one to click.
+
 The full list: [search syntax](search.md). If your administrator switched on AI, search also
 understands meaning ("articles about sleeping better" finds pages that never use those words),
 and **Similar** on any bookmark finds related ones.

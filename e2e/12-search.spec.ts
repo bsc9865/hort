@@ -78,6 +78,18 @@ test('operators and exclusions', async ({ page }) => {
   ]);
 });
 
+test('a familiar name for a command offers the one Hort knows', async ({ page }) => {
+  await searchBox(page).fill('domain:127.0.0.1 quantum');
+  const hint = page.getByRole('status').filter({ hasText: 'is not a search command' });
+  await expect(hint).toBeVisible();
+  await hint.getByRole('button', { name: 'site:127.0.0.1' }).click();
+  await expect(searchBox(page)).toHaveValue('site:127.0.0.1 quantum');
+  await expect(results(page).getByRole('link', { name: /opens in a new tab/ })).toHaveText([
+    /Quantum Computing Primer/,
+  ]);
+  await expect(hint).toBeHidden();
+});
+
 test('no results message and the syntax help', async ({ page }) => {
   await searchBox(page).fill('xylophone-nothing');
   await expect(page.getByText('No bookmarks match “xylophone-nothing”.')).toBeVisible();

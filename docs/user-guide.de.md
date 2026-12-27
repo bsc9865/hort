@@ -362,6 +362,9 @@ Mit **Operatoren** grenzt du ein (beliebig kombinierbar; ein `-` davor schließt
 | `farbe:blau` (englisch: `color:blue`)   | Bilder nach ihrer Hauptfarbe                                 |
 | `source:email`                          | per E-Mail gespeichert (auch `extension`, `import`, `api` …) |
 
+Ein Befehl, den Hort unter einem anderen Namen kennt, etwa `sammlung:` statt `in:`, wird als
+Text gesucht; eine Zeile über den Ergebnissen bietet den richtigen zum Anklicken an.
+
 Die vollständige Liste: [Suchsyntax](search.md) (englisch). Hat dein Administrator die KI
 eingeschaltet, versteht die Suche auch die Bedeutung („Artikel über besseren Schlaf“ findet
 Seiten, die diese Wörter nie benutzen), und **Ähnliche** an jedem Lesezeichen findet verwandte.

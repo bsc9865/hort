@@ -32,6 +32,7 @@ import { TrashDropZone } from '../../components/TrashDropZone.js';
 import { downloadCollectionEpub } from '../../lib/download-epub.js';
 import { useSavedDownloadToast } from '../../components/DesktopDownloads.js';
 import { Menu, MENU_ITEM } from '../../components/Menu.js';
+import { OperatorHint } from '../../components/OperatorHint.js';
 import { SearchAlso } from '../../components/SearchAlso.js';
 import { SearchHelp } from '../../components/SearchHelp.js';
 import { CollectionShareTabs } from '../../components/CollectionShareTabs.js';
@@ -403,6 +404,7 @@ function LibraryPage() {
               </Menu>
             </div>
           ) : null}
+          {searching ? <OperatorHint q={q} onApply={onFilter} /> : null}
           {searching ? <SearchAlso q={q} /> : null}
           {searching ? (
             // Phones: the results start sooner; the syntax help is for keyboards anyway.

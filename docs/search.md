@@ -58,7 +58,10 @@ looked for: `all` (default), `text` (title, tags, address, description, note –
   word (no phrases, no exclusions, not `archive:only`). These hits come after the full-text
   hits, newest first; the comparison ignores case for ASCII letters only. Semantic search is planned for phase 3.
 - Anything the parser does not understand (unknown operators, invalid dates) is searched as
-  plain text – a query never fails.
+  plain text – a query never fails. Familiar names for an operator (`collection:`, `folder:`,
+  `sammlung:` → `in:`; `tags:`, `label:` → `tag:`; `domain:`, `host:` → `site:`; `status:` →
+  `is:`; `since:` → `after:`; `until:` → `before:` …) get a hint above the results with the
+  right one.
 - Archived page text is indexed when a page is archived and replaced when it is archived again
   (see [ADR 0034](adr/0034-search-in-archived-content.md)).
 

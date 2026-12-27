@@ -12,3 +12,4 @@ export {
   type TextTerm,
 } from './parse.js';
 export { formatOperator, getOperatorValues, setOperatorValues } from './edit.js';
+export { suggestOperator, type OperatorSuggestion } from './suggest.js';

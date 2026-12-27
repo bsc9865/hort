@@ -14,6 +14,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
   backup brought its cockpit along, and the cockpit shows it without reloading the page.
 - **One number per collection:** the collection picker and the command palette count a
   collection with its sub-collections, as the sidebar does (it said "YouTube-Abos 0" there).
+- **Search hint for familiar command names:** `collection:"YouTube-Abos"` found nothing, because
+  the command is `in:`. A line above the results now says so and offers the right one.
 
 ## [1.16.3] – 2026-12-27
 

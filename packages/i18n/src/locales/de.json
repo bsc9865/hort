@@ -523,7 +523,8 @@
     },
     "didYouMean": "Meintest du …?",
     "tryHint": "Tipp: weniger Buchstaben probieren – oder",
-    "tryContent": "im Inhalt der Seiten suchen"
+    "tryContent": "im Inhalt der Seiten suchen",
+    "operatorHint": "<code>{{typed}}</code> ist kein Suchbefehl und wurde deshalb als Text gesucht. Meintest du <apply><code>{{suggested}}</code></apply>?"
   },
   "catalog": {
     "viewsLabel": "Ansichten der Bibliothek",

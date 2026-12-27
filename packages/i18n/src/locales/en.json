@@ -523,7 +523,8 @@
     },
     "didYouMean": "Did you mean …?",
     "tryHint": "Tip: try fewer letters – or",
-    "tryContent": "search the content of the pages"
+    "tryContent": "search the content of the pages",
+    "operatorHint": "<code>{{typed}}</code> is not a search command, so it was searched as text. Did you mean <apply><code>{{suggested}}</code></apply>?"
   },
   "catalog": {
     "viewsLabel": "Library views",
