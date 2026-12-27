@@ -3,7 +3,7 @@ import { BOOKMARK_TYPES } from '@hort/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { tagSuggestQuery } from '../api/tags.js';
+import { allTagsQuery } from '../api/tags.js';
 import { Button } from './Button.js';
 import { FilterIcon } from './icons.js';
 
@@ -40,7 +40,8 @@ interface FilterBarProps {
 export function FilterBar({ query, context, onChange, toolbar }: FilterBarProps) {
   const { t } = useTranslation();
   const id = useId();
-  const tags = useQuery(tagSuggestQuery('', 500)).data?.items ?? [];
+  // Every tag: a cut-off list hid the rarest ones without a word.
+  const tags = useQuery(allTagsQuery).data ?? [];
   const sortedTags = [...tags].sort((a, b) => a.name.localeCompare(b.name));
 
   const base = query.trim() === '' ? context : query;

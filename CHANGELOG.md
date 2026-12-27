@@ -17,6 +17,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 - **Collections missing in the edit dialog:** the collection field offered only the first 50
   collections, so with many of them (after a big import, say) later ones could only be found by
   typing. It now lists them all.
+- **Tag filter showed only 500 tags:** in the library's filters, the rarest tags were missing
+  without a hint once you had more than 500. All tags are offered now.
 - **Backup not restorable after "Create cockpit from collections":** collection names may have 200
   characters, cockpit names only had 100. Such a cockpit's groups could not be saved ("Please
   check your input") and its JSON export was rejected on import. Cockpit names now take 200
