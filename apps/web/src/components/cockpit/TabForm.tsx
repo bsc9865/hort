@@ -1,4 +1,9 @@
-import { DASHBOARD_MAX_COLUMNS, type DashboardColor, type DashboardTab } from '@hort/shared';
+import {
+  DASHBOARD_MAX_COLUMNS,
+  DASHBOARD_NAME_MAX,
+  type DashboardColor,
+  type DashboardTab,
+} from '@hort/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -70,7 +75,7 @@ export function TabForm({ tab, tabs, onSaved, onDeleted, onCancel }: TabFormProp
         label={t('cockpit.name')}
         name="name"
         required
-        maxLength={100}
+        maxLength={DASHBOARD_NAME_MAX}
         value={name}
         error={nameError}
         onChange={(event) => {

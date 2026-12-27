@@ -22,7 +22,11 @@ export const dashboardColorSchema = z.enum(DASHBOARD_COLORS);
 export type DashboardColor = z.infer<typeof dashboardColorSchema>;
 
 export const DASHBOARD_MAX_COLUMNS = 6;
-export const DASHBOARD_NAME_MAX = 100;
+/**
+ * As long as a collection name: tabs and groups are made from collections ("from collections"),
+ * so a shorter limit made such a cockpit uneditable and its export unrestorable.
+ */
+export const DASHBOARD_NAME_MAX = 200;
 
 const nameSchema = z.string().trim().min(1).max(DASHBOARD_NAME_MAX);
 const columnsSchema = z.number().int().min(1).max(DASHBOARD_MAX_COLUMNS);

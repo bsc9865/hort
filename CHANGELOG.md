@@ -11,6 +11,10 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 - **Collections missing in the edit dialog:** the collection field offered only the first 50
   collections, so with many of them (after a big import, say) later ones could only be found by
   typing. It now lists them all.
+- **Backup not restorable after "Create cockpit from collections":** collection names may have 200
+  characters, cockpit names only had 100. Such a cockpit's groups could not be saved ("Please
+  check your input") and its JSON export was rejected on import. Cockpit names now take 200
+  characters too, so such backups restore again.
 
 ## [1.16.2] – 2026-12-27
 

@@ -1,5 +1,6 @@
 import {
   DASHBOARD_COLORS,
+  DASHBOARD_NAME_MAX,
   dashboardColorSchema,
   type DashboardColor,
   type DashboardGroup,
@@ -243,7 +244,7 @@ export function GroupForm({ tabs, tabId, group, onSaved, onDeleted, onCancel }: 
         label={t('cockpit.name')}
         name="name"
         required
-        maxLength={100}
+        maxLength={DASHBOARD_NAME_MAX}
         value={name}
         error={nameError}
         onChange={(event) => {

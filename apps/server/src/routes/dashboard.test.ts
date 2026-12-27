@@ -5,6 +5,7 @@ import {
   dashboardSchema,
   dashboardTabSchema,
   fromCollectionsResponseSchema,
+  exportV1Schema,
   type Dashboard,
 } from '@hort/shared';
 import { describe, expect, it } from 'vitest';
@@ -334,6 +335,33 @@ describe('from collections', () => {
       ['More links', 1],
       ['News', 1],
     ]);
+  });
+
+  it('keeps collection-long names editable and exportable', async () => {
+    const { client, getDashboard } = await signedIn();
+    const long = `Long ${'n'.repeat(175)}`;
+    const idOf = async (res: Response) => ((await res.json()) as { id: string }).id;
+    const parent = await idOf(await client.post('/api/collections', { name: long }));
+    const child = await idOf(
+      await client.post('/api/collections', { name: `${long} child`, parentId: parent }),
+    );
+    await client.post('/api/bookmarks', { url: 'https://long.example/', collectionIds: [child] });
+    const created = await client.post('/api/dashboard/from-collections', {
+      collectionIds: [parent],
+    });
+    expect(created.status).toBe(201);
+    const tab = (await getDashboard()).tabs.find((t) => t.name === long);
+    const group = tab?.groups[0];
+    expect(group?.name).toBe(`${long} child`);
+    // Saving the group unchanged (e.g. only a new color) used to fail with VALIDATION_FAILED.
+    const saved = await client.patch(`/api/dashboard/groups/${String(group?.id)}`, {
+      name: group?.name,
+      color: 'green',
+    });
+    expect(saved.status).toBe(200);
+    // And the export of such a cockpit can be restored.
+    const exported: unknown = await (await client.get('/api/export?format=json')).json();
+    expect(exportV1Schema.safeParse(exported).success).toBe(true);
   });
 
   it('can put all collections into one tab, one group each', async () => {

@@ -6,7 +6,7 @@ import {
   readStateSchema,
   tagOriginSchema,
 } from './bookmark.js';
-import { dashboardColorSchema, groupSortModeSchema } from './dashboard.js';
+import { DASHBOARD_NAME_MAX, dashboardColorSchema, groupSortModeSchema } from './dashboard.js';
 import { localeSchema } from './locale.js';
 import { ruleActionSchema } from './rule.js';
 
@@ -153,7 +153,7 @@ export const exportDashboardItemSchema = z.object({
 
 export const exportDashboardGroupSchema = z.object({
   id,
-  name: z.string().min(1).max(100),
+  name: z.string().min(1).max(DASHBOARD_NAME_MAX),
   color: dashboardColorSchema.nullable(),
   column: z.number().int().min(1).max(6),
   sortOrder: z.number().int(),
@@ -163,7 +163,7 @@ export const exportDashboardGroupSchema = z.object({
 
 export const exportDashboardTabSchema = z.object({
   id,
-  name: z.string().min(1).max(100),
+  name: z.string().min(1).max(DASHBOARD_NAME_MAX),
   color: dashboardColorSchema.nullable(),
   columns: z.number().int().min(1).max(6),
   sortOrder: z.number().int(),
