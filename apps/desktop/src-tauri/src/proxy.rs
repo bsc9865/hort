@@ -158,7 +158,7 @@ async fn forward(
     }
     outgoing = outgoing.header(header::USER_AGENT, user_agent());
     if let Some(session) = store.session() {
-        outgoing = outgoing.header(header::COOKIE, format!("{}={session}", SESSION_COOKIES[0]));
+        outgoing = outgoing.header(header::COOKIE, session_cookie(&session));
     }
     if !body.is_empty() {
         outgoing = outgoing.body(body);
@@ -204,6 +204,11 @@ async fn forward(
         *target = headers;
     }
     result.body(bytes).expect("proxied response")
+}
+
+/// The `Cookie` header that signs a request in with the stored session.
+pub fn session_cookie(session: &str) -> String {
+    format!("{}={session}", SESSION_COOKIES[0])
 }
 
 /// Request headers passed on; the server must not see the web view's origin or cookies.

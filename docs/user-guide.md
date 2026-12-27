@@ -543,7 +543,8 @@ anywhere. Your bookmarks stay on your server; the app only keeps a copy of what 
 - Changes made elsewhere (in the browser, with the extension, on another computer) appear
   within a minute.
 - Links to other sites open in your normal browser; exports and other downloads go to your
-  Downloads folder.
+  Downloads folder. A message names the saved file; **Show in Finder** (**Show in folder** on
+  Windows and Linux) opens the folder with the file selected.
 - **Several servers** (e.g. work and home): **Settings → Apps & devices → Desktop app → Add server**,
   then sign in there once. Each server keeps its own sign-in, data and waiting changes. With
   more than one, the header shows **Server: …** – click it to switch; the command palette

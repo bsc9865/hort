@@ -3,6 +3,7 @@
 //! cache – the server stays the only store. The same code is the iPhone app (ADR 0087), without
 //! what only computers have: tray, hotkey and quick-find window, autostart and self-updates.
 
+mod download;
 #[cfg(desktop)]
 mod loopback;
 mod proxy;
@@ -874,6 +875,9 @@ fn handlers() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
         update::update_check,
         update::update_install,
         update::set_update_check,
+        download::download_api,
+        download::save_file,
+        download::reveal_download,
     ]
 }
 
@@ -900,6 +904,9 @@ fn handlers() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
         update::update_check,
         update::update_install,
         update::set_update_check,
+        download::download_api,
+        download::save_file,
+        download::reveal_download,
     ]
 }
 

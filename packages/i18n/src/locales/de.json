@@ -2332,7 +2332,15 @@
         }
       }
     },
-    "offline": "Du bist offline. Du siehst den zuletzt geladenen Stand; deine Änderungen werden aufbewahrt und gesendet, sobald du wieder online bist."
+    "offline": "Du bist offline. Du siehst den zuletzt geladenen Stand; deine Änderungen werden aufbewahrt und gesendet, sobald du wieder online bist.",
+    "download": {
+      "saving": "Wird heruntergeladen …",
+      "saved": "In „Downloads“ gespeichert: {{name}}",
+      "failed": "Der Download ist fehlgeschlagen. Versuch es noch einmal oder lade die Datei im Browser herunter.",
+      "offline": "Der Download ist fehlgeschlagen: Der Server ist nicht erreichbar.",
+      "revealMac": "Im Finder zeigen",
+      "reveal": "Im Ordner zeigen"
+    }
   },
   "account": {
     "menu": "Konto"

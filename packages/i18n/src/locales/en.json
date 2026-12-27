@@ -2332,7 +2332,15 @@
         }
       }
     },
-    "offline": "You are offline. You see the data loaded last; your changes are kept and sent once you are back online."
+    "offline": "You are offline. You see the data loaded last; your changes are kept and sent once you are back online.",
+    "download": {
+      "saving": "Downloading…",
+      "saved": "Saved to Downloads: {{name}}",
+      "failed": "The download failed. Try again, or download it in the browser.",
+      "offline": "The download failed: the server cannot be reached.",
+      "revealMac": "Show in Finder",
+      "reveal": "Show in folder"
+    }
   },
   "account": {
     "menu": "Account"

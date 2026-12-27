@@ -12,6 +12,7 @@ import { ServerSwitcher } from '../components/ServerSwitcher.js';
 import { Dialog } from '../components/Dialog.js';
 import { SearchBox } from '../components/SearchBox.js';
 import { ToastProvider, useToast } from '../components/Toast.js';
+import { DesktopDownloads } from '../components/DesktopDownloads.js';
 import { AddIcon, CockpitIcon, LibraryIcon, SettingsIcon } from '../components/icons.js';
 import { isApple, useHotkey, useModHotkey } from '../lib/hotkeys.js';
 import { CommandPalette } from '../components/CommandPalette.js';
@@ -41,6 +42,7 @@ function AppLayoutWithToasts() {
   return (
     <ToastProvider>
       <CustomCssLoader />
+      <DesktopDownloads />
       <AppLayout />
     </ToastProvider>
   );

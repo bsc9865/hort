@@ -16,6 +16,8 @@ import { Button } from './Button.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { TextField } from './TextField.js';
 import { useToast } from './Toast.js';
+import { downloadErrorKey, useSavedDownloadToast } from './DesktopDownloads.js';
+import { desktop, isDesktop } from '../lib/desktop.js';
 
 type Step =
   | { kind: 'idle' }
@@ -284,8 +286,17 @@ function RecoveryCodesView({ codes, onDone }: { codes: string[]; onDone: () => v
   const { t } = useTranslation();
   const toast = useToast();
   const text = `${codes.join('\n')}\n`;
+  const showSaved = useSavedDownloadToast();
   const download = () => {
-    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+    const blob = new Blob([text], { type: 'text/plain' });
+    if (isDesktop) {
+      desktop.saveFile('hort-recovery-codes.txt', blob).then(showSaved, (error: unknown) => {
+        console.warn('The recovery codes could not be saved', error);
+        toast(t(downloadErrorKey(error)));
+      });
+      return;
+    }
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
     link.download = 'hort-recovery-codes.txt';

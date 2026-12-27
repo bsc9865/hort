@@ -54,6 +54,15 @@ export interface UpdateInfo {
   notes: string | null;
 }
 
+/** A file the app saved in the Downloads folder; `path` is null when the server refused it. */
+export interface SavedDownload {
+  status: number;
+  path: string | null;
+  name: string | null;
+  /** The server's `x-hort-*` headers. */
+  headers: Record<string, string>;
+}
+
 /** Why the server could not be set (the app checks `/api/health` first). */
 export type ServerError = 'invalid' | 'unreachable' | 'not_hort';
 
@@ -94,6 +103,17 @@ export const desktop = {
   checkUpdate: () => call<UpdateInfo | null>('update_check'),
   /** Installs the update found by the last check and restarts the app. */
   installUpdate: () => call<null>('update_install'),
+  /** Saves `GET path` (an `/api/…` address) in the Downloads folder. */
+  downloadApi: (path: string) => call<SavedDownload>('download_api', { path }),
+  /** Saves bytes the page made itself in the Downloads folder. */
+  async saveFile(name: string, data: Blob): Promise<SavedDownload> {
+    const { invoke } = await import('@tauri-apps/api/core');
+    return invoke<SavedDownload>('save_file', new Uint8Array(await data.arrayBuffer()), {
+      headers: { 'x-file-name': encodeURIComponent(name) },
+    });
+  },
+  /** Shows a saved download in the Finder (Explorer, file manager). */
+  revealDownload: (path: string) => call<null>('reveal_download', { path }),
   browserSignIn: (args: { challenge: string; state: string; name: string; page: string }) =>
     call<{ code: string; state: string }>('browser_sign_in', args),
   storage: {

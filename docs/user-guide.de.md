@@ -571,7 +571,8 @@ nur eine Kopie dessen, was du geladen hast.
 - Änderungen von anderswo (im Browser, mit der Erweiterung, an einem anderen Computer)
   erscheinen innerhalb einer Minute.
 - Links zu anderen Seiten öffnen sich in deinem normalen Browser; Exporte und andere Downloads
-  landen in deinem Download-Ordner.
+  landen in deinem Download-Ordner. Eine Meldung nennt die gespeicherte Datei; **Im Finder zeigen**
+  (unter Windows und Linux **Im Ordner zeigen**) öffnet den Ordner mit der Datei.
 - **Mehrere Server** (z. B. Firma und Privat): **Einstellungen → Apps & Geräte → Desktop-App → Server hinzufügen**,
   dann dort einmal anmelden. Jeder Server behält seine eigene Anmeldung, seine Daten und seine
   wartenden Änderungen. Bei mehr als einem zeigt die Kopfzeile **Server: …** – ein Klick darauf

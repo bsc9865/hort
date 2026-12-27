@@ -30,6 +30,7 @@ import { AddIcon, ChevronDownIcon, MoreIcon } from '../../components/icons.js';
 import { useToast } from '../../components/Toast.js';
 import { TrashDropZone } from '../../components/TrashDropZone.js';
 import { downloadCollectionEpub } from '../../lib/download-epub.js';
+import { useSavedDownloadToast } from '../../components/DesktopDownloads.js';
 import { Menu, MENU_ITEM } from '../../components/Menu.js';
 import { SearchAlso } from '../../components/SearchAlso.js';
 import { SearchHelp } from '../../components/SearchHelp.js';
@@ -99,6 +100,7 @@ function LibraryPage() {
   const [treeCommand, setTreeCommand] = useState<{ kind: 'expand' | 'collapse'; at: number }>();
   const queryClient = useQueryClient();
   const toast = useToast();
+  const showSaved = useSavedDownloadToast();
   const sortByName = useMutation({
     mutationFn: collectionApi.sortByName,
     onSuccess: (sorted) => {
@@ -363,6 +365,8 @@ function LibraryPage() {
                                     articles: result.articles,
                                   }),
                                 );
+                              } else if (result.saved) {
+                                showSaved(result.saved);
                               }
                             });
                           }}
