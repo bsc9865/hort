@@ -44,6 +44,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
   email address that has no account said "This item could not be found"; now it says so, as it
   does for your own address and for people who have access already. A wrong password when
   switching two-factor sign-in on or off no longer speaks of "email or password".
+- **"Hort can’t reach the server" carries on by itself:** the page asks the server again every
+  few seconds, and right when the device is back online, as its text promises.
 
 ## [1.16.2] – 2026-12-27
 
