@@ -1,6 +1,6 @@
 {
   "name": "hort",
-  "version": "1.16.3",
+  "version": "1.16.4",
   "private": true,
   "description": "Free, open-source, self-hostable bookmark manager.",
   "license": "AGPL-3.0-only",

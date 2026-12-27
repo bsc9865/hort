@@ -6,6 +6,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+## [1.16.4] – 2026-12-27
+
 ### Changed
 
 - **Users page:** with e-mail set up, the introduction no longer says that Hort sends no email;
@@ -581,7 +583,8 @@ archive and a finder.
   English interface.
 - One Docker image (amd64 and arm64), SQLite in one data volume.
 
-[Unreleased]: https://github.com/bsc9865/hort/compare/v1.16.3...HEAD
+[Unreleased]: https://github.com/bsc9865/hort/compare/v1.16.4...HEAD
+[1.16.4]: https://github.com/bsc9865/hort/compare/v1.16.3...v1.16.4
 [1.16.3]: https://github.com/bsc9865/hort/compare/v1.16.2...v1.16.3
 [1.16.2]: https://github.com/bsc9865/hort/compare/v1.16.1...v1.16.2
 [1.16.1]: https://github.com/bsc9865/hort/compare/v1.16.0...v1.16.1

@@ -109,8 +109,8 @@ targets:
       path: ShareExtension/Info.plist
       properties:
         CFBundleDisplayName: Hort
-        CFBundleShortVersionString: 1.16.3
-        CFBundleVersion: "1.16.3"
+        CFBundleShortVersionString: 1.16.4
+        CFBundleVersion: "1.16.4"
         CFBundleLocalizations: [de, en]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services
