@@ -1571,6 +1571,7 @@
     "title": "Users",
     "navLink": "Users",
     "intro": "Accounts of this instance. Invite people with a link, change roles, remove accounts or create a password reset link – Hort sends no email, so pass links on yourself.",
+    "introMail": "Accounts of this instance. Invite people with a link, change roles, remove accounts or create a password reset link. Pass invite and reset links on yourself; as e-mail is set up, people can also have a reset link sent to them (“Forgot your password?” on the sign-in page).",
     "registration": "Registration",
     "registrationOpen": "Anyone who knows the address can register",
     "registrationHint": "Invite links work also while registration is closed.",

@@ -195,7 +195,7 @@ function SettingsPage() {
           <h2 id="administration" className="text-lg font-semibold">
             {t('admin.title')}
           </h2>
-          <p className="text-sm text-muted">{t('admin.intro')}</p>
+          <p className="text-sm text-muted">{t(mailEnabled ? 'admin.introMail' : 'admin.intro')}</p>
           <Link to="/admin" className="self-start text-sm underline">
             {t('admin.navLink')}
           </Link>

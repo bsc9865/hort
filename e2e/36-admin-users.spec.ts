@@ -12,6 +12,9 @@ test('invite a person, reset their password and remove the account', async ({ pa
   await expect(page.getByLabel('Anyone who knows the address can register')).not.toBeChecked();
   await expectNoA11yViolations(page);
 
+  // Without e-mail set up, links are passed on by hand.
+  await expect(page.getByText(/Hort sends no email, so pass links on yourself/)).toBeVisible();
+
   // Days out of range are explained, not silently corrected.
   const days = page.getByLabel('Valid for (days)');
   await days.fill('0');

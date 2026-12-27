@@ -15,7 +15,7 @@ import {
   setRegistration,
   setRole,
 } from '../../api/admin.js';
-import { meQuery } from '../../api/auth.js';
+import { authStatusQuery, meQuery } from '../../api/auth.js';
 import { Button } from '../../components/Button.js';
 import { Dialog, DIALOG_ACTIONS } from '../../components/Dialog.js';
 import { ErrorAlert } from '../../components/ErrorAlert.js';
@@ -42,6 +42,7 @@ function AdminPage() {
   const queryClient = useQueryClient();
   const toast = useToast();
   const { data: me } = useSuspenseQuery(meQuery);
+  const mailEnabled = useQuery(authStatusQuery).data?.mailEnabled ?? false;
   const users = useQuery(adminUsersQuery);
   const invites = useQuery(invitesQuery);
   const registration = useQuery(registrationQuery);
@@ -85,7 +86,7 @@ function AdminPage() {
         </h1>
         <HelpButton topic="adminUsers" label={t('admin.title')} />
       </div>
-      <p className="text-sm text-muted">{t('admin.intro')}</p>
+      <p className="text-sm text-muted">{t(mailEnabled ? 'admin.introMail' : 'admin.intro')}</p>
       <ErrorAlert error={error ?? users.error ?? invites.error ?? registration.error} />
 
       {shown ? (

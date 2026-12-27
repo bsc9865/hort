@@ -1571,6 +1571,7 @@
     "title": "Nutzer",
     "navLink": "Nutzer",
     "intro": "Die Konten dieser Instanz. Lade Leute per Link ein, ändere Rollen, entferne Konten oder erstelle einen Link zum Zurücksetzen des Passworts – Hort verschickt keine E-Mails, gib Links also selbst weiter.",
+    "introMail": "Die Konten dieser Instanz. Lade Leute per Link ein, ändere Rollen, entferne Konten oder erstelle einen Link zum Zurücksetzen des Passworts. Einladungs- und Rücksetz-Links gibst du selbst weiter; da E-Mail eingerichtet ist, können sich Leute einen Rücksetz-Link auch zuschicken lassen („Passwort vergessen?“ auf der Anmeldeseite).",
     "registration": "Registrierung",
     "registrationOpen": "Jeder, der die Adresse kennt, kann sich registrieren",
     "registrationHint": "Einladungslinks funktionieren auch bei geschlossener Registrierung.",

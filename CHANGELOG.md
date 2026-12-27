@@ -6,6 +6,11 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Changed
+
+- **Users page:** with e-mail set up, the introduction no longer says that Hort sends no email;
+  it points to “Forgot your password?” instead.
+
 ## [1.16.3] – 2026-12-27
 
 ### Added
