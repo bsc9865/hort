@@ -537,11 +537,11 @@ function BookmarkItem({
                   {bookmark.collections
                     .filter((collection) => collection.id !== shownCollection)
                     .map((collection) => (
-                      <li key={collection.id}>
+                      <li key={collection.id} className="max-w-full">
                         <Link
                           to="/library"
                           search={{ collection: collection.id }}
-                          className="block rounded-full border border-border px-2.5 py-0.5 text-xs text-fg-secondary hover:underline"
+                          className="block rounded-full border border-border px-2.5 py-0.5 text-xs wrap-anywhere text-fg-secondary hover:underline"
                         >
                           {collection.path}
                         </Link>
@@ -552,12 +552,12 @@ function BookmarkItem({
               {bookmark.tags.length > 0 ? (
                 <ul aria-label={t('bookmarks.tagsLabel')} className="flex flex-wrap gap-1">
                   {bookmark.tags.map((tag) => (
-                    <li key={tag}>
+                    <li key={tag} className="max-w-full">
                       <Link
                         to="/library"
                         search={{ q: tagQuery(tag) }}
                         aria-label={t('bookmarks.searchTag', { tag })}
-                        className="flex items-center gap-1 rounded-full bg-surface-muted px-2.5 py-0.5 text-xs text-fg-secondary hover:text-fg hover:underline"
+                        className="flex items-center gap-1 rounded-full bg-surface-muted px-2.5 py-0.5 text-xs wrap-anywhere text-fg-secondary hover:text-fg hover:underline"
                       >
                         <TagDot color={tagColors.get(tagKey(tag))} />#{tag}
                       </Link>
@@ -1049,7 +1049,9 @@ function CompactItem({
               target="_blank"
               rel="noopener noreferrer"
               data-bookmark-title=""
-              className="min-w-0 truncate text-[0.9375rem] font-semibold group-hover:underline sm:max-w-[60%] sm:shrink-0"
+              // relative: the screen-reader hint inside is absolutely placed and must stay
+              // inside the truncated link, not widen the page.
+              className="relative min-w-0 truncate text-[0.9375rem] font-semibold group-hover:underline sm:max-w-[60%] sm:shrink-0"
               {...openTracking(bookmark.id)}
             >
               {highlight?.title ? <Highlighted text={highlight.title} /> : name}

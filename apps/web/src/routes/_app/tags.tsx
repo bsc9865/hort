@@ -294,7 +294,7 @@ function TagList({
             <Link
               to="/library"
               search={{ q: tagQuery(tag.name) }}
-              className="font-medium hover:underline"
+              className="min-w-0 font-medium wrap-anywhere hover:underline"
             >
               {tag.name}
             </Link>

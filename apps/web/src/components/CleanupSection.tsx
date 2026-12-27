@@ -118,7 +118,7 @@ export function CleanupSection() {
           <ul aria-labelledby="cleanup-tags" className="flex flex-col divide-y divide-border">
             {data.tagGroups.map(({ target, sources }) => (
               <li key={target.id} className="flex flex-wrap items-center gap-3 py-2 text-sm">
-                <span className="min-w-0 flex-1">
+                <span className="min-w-0 flex-1 wrap-anywhere">
                   {t('cleanup.mergeInto', {
                     sources: sources.map((s) => `#${s.name} (${String(s.count)})`).join(', '),
                     target: `#${target.name} (${String(target.count)})`,
@@ -146,7 +146,7 @@ export function CleanupSection() {
           <h3 id="cleanup-unused" className="text-sm font-semibold">
             {t('cleanup.unusedTags', { count: data.unusedTags.length })}
           </h3>
-          <p className="text-sm text-muted">
+          <p className="text-sm wrap-anywhere text-muted">
             {data.unusedTags.map((tag) => `#${tag.name}`).join(', ')}
           </p>
           <Button
@@ -173,7 +173,7 @@ export function CleanupSection() {
           >
             {data.emptyCollections.map((collection) => (
               <li key={collection.id} className="flex flex-wrap items-center gap-3 py-2 text-sm">
-                <span className="min-w-0 flex-1">{collection.path}</span>
+                <span className="min-w-0 flex-1 wrap-anywhere">{collection.path}</span>
                 <Button
                   variant="ghost"
                   className="px-3 py-1.5"

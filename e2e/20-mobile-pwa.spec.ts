@@ -17,6 +17,48 @@ test.describe('phone layout', () => {
   const { defaultBrowserType: _browser, ...pixel } = devices['Pixel 7'];
   test.use(pixel);
 
+  test('long titles, paths and names never widen the page', async ({ page }) => {
+    await login(page);
+    const create = async (name: string, parentId?: string) =>
+      (
+        (await (
+          await page.request.post('/api/collections', { data: { name, parentId } })
+        ).json()) as {
+          id: string;
+        }
+      ).id;
+    const top = await create('Subscriptions of a long name');
+    const deep = await create('Communication and conversations', await create('Misc', top));
+    const word = 'N'.repeat(90);
+    // A title long enough to be cut off, a tag and an unused tag and collection without spaces.
+    const title = `Wide ${'very long title '.repeat(8)}end`;
+    await page.request.post('/api/bookmarks', {
+      data: {
+        url: `${FIXTURE_ORIGIN}/article?wide=1`,
+        title,
+        collectionIds: [deep],
+        tags: [`tag${'x'.repeat(90)}`],
+      },
+    });
+    await page.request.post('/api/tags', { data: { name: `unused${'y'.repeat(90)}` } });
+    await create(word);
+    const fits = () =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      );
+    const pages: [string, RegExp][] = [
+      [`/library?collection=${deep}`, /^Wide very long/],
+      ['/library', /^Wide very long/],
+      ['/tags', /^tagxxxx/],
+      ['/tidy', /^#unusedyyyy|NNNN/],
+    ];
+    for (const [path, content] of pages) {
+      await page.goto(path);
+      await expect(page.getByText(content).first()).toBeVisible();
+      expect(await fits(), path).toBe(true);
+    }
+  });
+
   test('bottom navigation, collection panel and collapsible filters', async ({ page }) => {
     await login(page);
     const bottom = page.getByRole('navigation', { name: 'Main navigation' });
@@ -165,9 +207,11 @@ test.describe('no sideways scrolling on a phone', () => {
 async function expectFits(page: Page, path: string) {
   await page.goto(path);
   await page.waitForLoadState('networkidle');
-  const [scrollWidth, innerWidth] = await page.evaluate(() => [
+  // clientWidth, not innerWidth: a phone zooms out to show wider content, and innerWidth
+  // grows along with it, so the check never failed.
+  const [scrollWidth, clientWidth] = await page.evaluate(() => [
     document.documentElement.scrollWidth,
-    window.innerWidth,
+    document.documentElement.clientWidth,
   ]);
-  expect(scrollWidth, path).toBeLessThanOrEqual(innerWidth);
+  expect(scrollWidth, path).toBeLessThanOrEqual(clientWidth);
 }

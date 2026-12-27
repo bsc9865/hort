@@ -30,6 +30,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
   their own message, instead of "This file is not a bookmarks export" for all of them.
 - **Importing a backup twice doubled the cockpit:** with "Skip addresses that are already saved",
   cockpit tabs that are already there unchanged are no longer added again.
+- **Sideways scrolling on phones:** a long bookmark title, and long tag or collection names
+  without spaces (on **Tags** and **Tidy up**), made the page wider than the screen.
 
 ## [1.16.2] – 2026-12-27
 

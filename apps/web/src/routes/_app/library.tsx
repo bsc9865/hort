@@ -210,10 +210,11 @@ function LibraryPage() {
   );
 
   return (
-    <div className="grid gap-8 md:grid-cols-[16.5rem_minmax(0,1fr)]">
+    // minmax(0, 1fr): a long collection path must not widen the page on phones.
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[16.5rem_minmax(0,1fr)]">
       <Button
         variant="secondary"
-        className="justify-between md:hidden"
+        className="min-w-0 justify-between md:hidden"
         aria-haspopup="dialog"
         onClick={() => {
           setPickingCollection(true);
