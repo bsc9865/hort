@@ -6,6 +6,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+## [1.16.3] – 2026-12-27
+
 ### Added
 
 - **Import of CSV tables:** any CSV file with a `url` column can be imported, Hort's own CSV
@@ -555,7 +557,8 @@ archive and a finder.
   English interface.
 - One Docker image (amd64 and arm64), SQLite in one data volume.
 
-[Unreleased]: https://github.com/bsc9865/hort/compare/v1.16.2...HEAD
+[Unreleased]: https://github.com/bsc9865/hort/compare/v1.16.3...HEAD
+[1.16.3]: https://github.com/bsc9865/hort/compare/v1.16.2...v1.16.3
 [1.16.2]: https://github.com/bsc9865/hort/compare/v1.16.1...v1.16.2
 [1.16.1]: https://github.com/bsc9865/hort/compare/v1.16.0...v1.16.1
 [1.16.0]: https://github.com/bsc9865/hort/compare/v1.15.2...v1.16.0
