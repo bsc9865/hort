@@ -6,6 +6,17 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+## [1.16.2] – 2026-12-27
+
+### Fixed
+
+- **Downloads in the Mac app did nothing:** export (JSON, HTML, CSV, Markdown, Obsidian),
+  backups and e-books failed without a message. The app now saves them in the Downloads folder
+  itself; a message names the file and offers **Show in Finder** (**Show in folder** on Windows
+  and Linux).
+- **Imports in the Mac app failed** with "Please check your input": the file got lost on its way
+  to the server. File uploads were affected the same way.
+
 ## [1.16.1] – 2026-12-20
 
 ### Fixed
@@ -498,7 +509,8 @@ archive and a finder.
   English interface.
 - One Docker image (amd64 and arm64), SQLite in one data volume.
 
-[Unreleased]: https://github.com/bsc9865/hort/compare/v1.16.1...HEAD
+[Unreleased]: https://github.com/bsc9865/hort/compare/v1.16.2...HEAD
+[1.16.2]: https://github.com/bsc9865/hort/compare/v1.16.1...v1.16.2
 [1.16.1]: https://github.com/bsc9865/hort/compare/v1.16.0...v1.16.1
 [1.16.0]: https://github.com/bsc9865/hort/compare/v1.15.2...v1.16.0
 [1.15.2]: https://github.com/bsc9865/hort/compare/v1.15.1...v1.15.2
