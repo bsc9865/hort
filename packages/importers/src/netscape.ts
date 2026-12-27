@@ -1,4 +1,4 @@
-import { httpUrlSchema } from '@hort/shared';
+import { httpUrlSchema, type ImportFailureReason } from '@hort/shared';
 import { Parser } from 'htmlparser2';
 
 /** One bookmark as read from an export file, before it touches the database. */
@@ -32,7 +32,10 @@ export interface ParsedImport {
 }
 
 export class InvalidImportFileError extends Error {
-  constructor(message = 'Not a Netscape bookmarks file') {
+  constructor(
+    message = 'Not a Netscape bookmarks file',
+    readonly reason: ImportFailureReason = 'not_bookmarks',
+  ) {
     super(message);
     this.name = 'InvalidImportFileError';
   }
@@ -204,7 +207,7 @@ export function parseNetscapeBookmarks(html: string): ParsedImport {
   }
 
   if (bookmarks.length === 0 && folders.length === 0 && skipped.length === 0) {
-    throw new InvalidImportFileError('The file contains no bookmarks');
+    throw new InvalidImportFileError('The file contains no bookmarks', 'no_bookmarks');
   }
   return { bookmarks, folders, skipped };
 }

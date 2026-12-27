@@ -95,6 +95,18 @@ describe('POST /api/imports', () => {
     await expectApiError(await upload('{"hello":"world"}'), 422, 'INVALID_IMPORT_FILE');
   });
 
+  it('names why a file could not be imported', async () => {
+    const { upload } = await signedIn();
+    const reason = async (content: string) =>
+      (await expectApiError(await upload(content), 422, 'INVALID_IMPORT_FILE')).error.issues;
+    expect(await reason('{"hello":"world"}')).toEqual([{ path: ['file'], code: 'unknown_json' }]);
+    expect(await reason('{"broken": ')).toEqual([{ path: ['file'], code: 'invalid_json' }]);
+    expect(await reason('{"format":"hort-export","version":99}')).toEqual([
+      { path: ['file'], code: 'hort_version' },
+    ]);
+    expect(await reason('just some text')).toEqual([{ path: ['file'], code: 'not_bookmarks' }]);
+  });
+
   it('honors skipDuplicates=false', async () => {
     const { upload } = await signedIn();
     await upload(SAMPLE_EXPORT);

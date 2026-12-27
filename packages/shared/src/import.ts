@@ -21,6 +21,35 @@ export const IMPORT_FORMATS = [
   'hackernews',
 ] as const;
 export const importFormatSchema = z.enum(IMPORT_FORMATS);
+
+/**
+ * Why a file could not be imported: sent as the `file` issue of an INVALID_IMPORT_FILE error,
+ * so the app can say what is wrong instead of one message for every case.
+ */
+export const IMPORT_FAILURE_REASONS = [
+  /** Neither a known export nor bookmarks HTML (a picture, a text file …). */
+  'not_bookmarks',
+  /** A recognized export without a single bookmark. */
+  'no_bookmarks',
+  'invalid_json',
+  'unknown_json',
+  /** A CSV file whose columns match no known export. */
+  'unknown_csv',
+  /** A known format, but not the structure that service writes. */
+  'invalid_structure',
+  'hort_version',
+  /** A Hort export that is damaged or incomplete. */
+  'hort_invalid',
+  'zip_unreadable',
+  /** An archive without a supported export, encrypted or with unsupported compression. */
+  'zip_unsupported',
+  'zip_too_large',
+  /** Hacker News: the user has no favorites (or does not exist). */
+  'no_favorites',
+] as const;
+export type ImportFailureReason = (typeof IMPORT_FAILURE_REASONS)[number];
+export const isImportFailureReason = (value: string): value is ImportFailureReason =>
+  (IMPORT_FAILURE_REASONS as readonly string[]).includes(value);
 export type ImportFormat = z.infer<typeof importFormatSchema>;
 
 export const importResultSchema = z

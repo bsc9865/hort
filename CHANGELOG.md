@@ -17,6 +17,9 @@ changes that break the REST API, the JSON export format or an upgrade without ma
   characters too, so such backups restore again.
 - **"Please check your input" without saying what:** the e-mail, saving by e-mail, AI, backup
   and cockpit forms now list the fields that are missing or wrong, e.g. "SMTP server: missing".
+- **One message for every failed import:** a damaged JSON file, an unknown JSON or CSV export, a
+  Hort export from a newer version, a broken ZIP archive and a file without bookmarks now each get
+  their own message, instead of "This file is not a bookmarks export" for all of them.
 
 ## [1.16.2] – 2026-12-27
 

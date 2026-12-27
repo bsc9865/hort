@@ -182,7 +182,10 @@ export function detectJson(data: unknown): JsonFormat | null {
 /** Zod errors of a detected format become a typed import error. */
 export function asImportError(error: unknown): never {
   if (error instanceof z.ZodError) {
-    throw new InvalidImportFileError('The file does not have the expected structure');
+    throw new InvalidImportFileError(
+      'The file does not have the expected structure',
+      'invalid_structure',
+    );
   }
   throw error;
 }

@@ -140,7 +140,8 @@ export function parseHackerNewsFavorites(html: string): {
 
 /** Turns collected Hacker News favorites into an import (collection "Hacker News"). */
 export function hackerNewsImport(items: { url: string; title: string }[]): ParsedImport {
-  if (items.length === 0) throw new InvalidImportFileError('No favorites found for this user');
+  if (items.length === 0)
+    throw new InvalidImportFileError('No favorites found for this user', 'no_favorites');
   const builder = new ImportBuilder();
   for (const item of items) {
     builder.add({ url: item.url, title: item.title, folderPath: ['Hacker News'] });

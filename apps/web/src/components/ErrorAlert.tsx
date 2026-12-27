@@ -1,4 +1,4 @@
-import { IMPORT_MAX_BYTES, type FieldIssue } from '@hort/shared';
+import { IMPORT_MAX_BYTES, isImportFailureReason, type FieldIssue } from '@hort/shared';
 import { useTranslation } from 'react-i18next';
 import { ApiRequestError } from '../api/client.js';
 
@@ -55,6 +55,15 @@ export function ErrorAlert({
   const { t } = useTranslation();
   if (!error) return null;
   const code = error instanceof ApiRequestError ? error.code : 'INTERNAL';
+  // An import names its reason (ADR 0037): a damaged JSON file is not "no bookmarks export".
+  const reason =
+    error instanceof ApiRequestError && code === 'INVALID_IMPORT_FILE'
+      ? error.issues.find((issue) => issue.path[0] === 'file')?.code
+      : undefined;
+  const message =
+    reason !== undefined && isImportFailureReason(reason)
+      ? t(`importFailure.${reason}`)
+      : t(`errors.${code}`, { max: IMPORT_MAX_BYTES / 1024 / 1024 });
   const problems =
     fields && error instanceof ApiRequestError && code === 'VALIDATION_FAILED'
       ? fieldProblems(error.issues, fields)
@@ -64,7 +73,7 @@ export function ErrorAlert({
       role="alert"
       className="rounded-md border border-danger bg-danger-bg px-3 py-2 text-sm text-danger"
     >
-      {t(`errors.${code}`, { max: IMPORT_MAX_BYTES / 1024 / 1024 })}
+      {message}
       {problems.length > 0 ? (
         <ul className="mt-1 list-disc pl-5">
           {problems.map(({ label, kind }) => (

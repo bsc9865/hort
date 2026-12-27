@@ -83,7 +83,7 @@ export class ImportBuilder {
 
   result(): ParsedImport {
     if (this.bookmarks.length === 0 && this.skipped.length === 0) {
-      throw new InvalidImportFileError('The file contains no bookmarks');
+      throw new InvalidImportFileError('The file contains no bookmarks', 'no_bookmarks');
     }
     return { bookmarks: this.bookmarks, folders: this.folders, skipped: this.skipped };
   }

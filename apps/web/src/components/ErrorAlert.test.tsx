@@ -47,3 +47,18 @@ describe('fieldProblems', () => {
     ]);
   });
 });
+
+describe('ErrorAlert for imports', () => {
+  it('says why a file could not be imported', () => {
+    const error = new ApiRequestError('INVALID_IMPORT_FILE', 422, [
+      { path: ['file'], code: 'invalid_json' },
+    ]);
+    render(<ErrorAlert error={error} />);
+    expect(screen.getByRole('alert')).toHaveTextContent('The JSON file is damaged');
+  });
+
+  it('falls back to the general message for an unknown reason', () => {
+    render(<ErrorAlert error={new ApiRequestError('INVALID_IMPORT_FILE', 422, [])} />);
+    expect(screen.getByRole('alert')).toHaveTextContent('not a bookmarks export');
+  });
+});

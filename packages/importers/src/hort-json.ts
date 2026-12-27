@@ -17,6 +17,7 @@ export function parseHortExport(text: string): ExportV1 {
   } catch (cause) {
     throw new InvalidImportFileError(
       `Not valid JSON: ${cause instanceof Error ? cause.message : String(cause)}`,
+      'invalid_json',
     );
   }
   if (
@@ -24,15 +25,19 @@ export function parseHortExport(text: string): ExportV1 {
     raw === null ||
     (raw as { format?: unknown }).format !== EXPORT_FORMAT
   ) {
-    throw new InvalidImportFileError('Not a Hort export file');
+    throw new InvalidImportFileError('Not a Hort export file', 'hort_invalid');
   }
   const version = (raw as { version?: unknown }).version;
   if (version !== 1)
-    throw new InvalidImportFileError(`Unsupported export version ${String(version)}`);
+    throw new InvalidImportFileError(
+      `Unsupported export version ${String(version)}`,
+      'hort_version',
+    );
   const parsed = exportV1Schema.safeParse(raw);
   if (!parsed.success) {
     throw new InvalidImportFileError(
       `Invalid Hort export: ${parsed.error.issues[0]?.message ?? 'unknown error'}`,
+      'hort_invalid',
     );
   }
   return parsed.data;

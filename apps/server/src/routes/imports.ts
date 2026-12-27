@@ -106,7 +106,9 @@ export function importRoutes() {
             };
     } catch (error) {
       if (error instanceof InvalidImportFileError) {
-        throw new AppError('INVALID_IMPORT_FILE', error.message);
+        throw new AppError('INVALID_IMPORT_FILE', error.message, [
+          { path: ['file'], code: error.reason },
+        ]);
       }
       throw error;
     }
@@ -142,7 +144,9 @@ export function importRoutes() {
       });
     } catch (error) {
       if (error instanceof InvalidImportFileError) {
-        throw new AppError('INVALID_IMPORT_FILE', error.message);
+        throw new AppError('INVALID_IMPORT_FILE', error.message, [
+          { path: ['file'], code: error.reason },
+        ]);
       }
       throw error;
     }

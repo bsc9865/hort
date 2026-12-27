@@ -2538,5 +2538,19 @@
     "tooLong": "{{field}}: zu lang",
     "tooShort": "{{field}}: zu kurz oder zu klein",
     "invalid": "{{field}}: ungültig"
+  },
+  "importFailure": {
+    "not_bookmarks": "Diese Datei ist kein Lesezeichen-Export. Exportiere deine Lesezeichen aus dem Browser oder Dienst als HTML-Datei und versuche es erneut.",
+    "no_bookmarks": "Die Datei wurde erkannt, enthält aber keine Lesezeichen.",
+    "invalid_json": "Die JSON-Datei ist beschädigt und lässt sich nicht lesen (vielleicht ist sie unvollständig).",
+    "unknown_json": "Diese JSON-Datei stammt von keinem Dienst, den Hort kennt. Unterstützt werden Hort, Pinboard, Linkwarden, Karakeep und Omnivore.",
+    "unknown_csv": "Die Spalten dieser CSV-Datei wurden nicht erkannt. Hort braucht eine Spalte namens „url“ (Exporte von Hort, Raindrop.io, Pocket und Instapaper funktionieren direkt).",
+    "invalid_structure": "Die Datei sieht aus wie der Export eines bekannten Dienstes, ihr Inhalt hat aber nicht den erwarteten Aufbau.",
+    "hort_version": "Dieser Hort-Export stammt von einer neueren Hort-Version. Aktualisiere Hort und importiere ihn dann.",
+    "hort_invalid": "Dieser Hort-Export ist beschädigt oder unvollständig und lässt sich nicht wiederherstellen.",
+    "zip_unreadable": "Das ZIP-Archiv lässt sich nicht lesen (vielleicht ist es beschädigt oder unvollständig).",
+    "zip_unsupported": "Das ZIP-Archiv enthält keinen Export, den Hort kennt, oder es ist verschlüsselt oder anders komprimiert.",
+    "zip_too_large": "Das ZIP-Archiv ist zu groß oder enthält zu viele Dateien.",
+    "no_favorites": "Für diesen Benutzernamen wurden keine Favoriten gefunden."
   }
 }

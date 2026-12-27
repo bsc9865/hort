@@ -2538,5 +2538,19 @@
     "tooLong": "{{field}}: too long",
     "tooShort": "{{field}}: too short or too small",
     "invalid": "{{field}}: not valid"
+  },
+  "importFailure": {
+    "not_bookmarks": "This file is not a bookmarks export. Export your bookmarks from the browser or service as an HTML file and try again.",
+    "no_bookmarks": "The file was recognized, but it contains no bookmarks.",
+    "invalid_json": "The JSON file is damaged and cannot be read (it may be incomplete).",
+    "unknown_json": "This JSON file comes from no service Hort knows. Supported: Hort, Pinboard, Linkwarden, Karakeep and Omnivore.",
+    "unknown_csv": "The columns of this CSV file were not recognized. Hort needs a column named \"url\" (Hort, Raindrop.io, Pocket and Instapaper exports work as they are).",
+    "invalid_structure": "The file looks like an export of a known service, but its content does not have the expected structure.",
+    "hort_version": "This Hort export comes from a newer version of Hort. Update Hort, then import it.",
+    "hort_invalid": "This Hort export is damaged or incomplete and cannot be restored.",
+    "zip_unreadable": "The ZIP archive cannot be read (it may be damaged or incomplete).",
+    "zip_unsupported": "The ZIP archive contains no export Hort knows, or it is encrypted or uses an unsupported compression.",
+    "zip_too_large": "The ZIP archive is too large or contains too many files.",
+    "no_favorites": "No favorites found for this user name."
   }
 }

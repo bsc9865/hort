@@ -44,6 +44,7 @@ function parseJsonText(text: string): unknown {
   } catch (cause) {
     throw new InvalidImportFileError(
       `Not valid JSON: ${cause instanceof Error ? cause.message : String(cause)}`,
+      'invalid_json',
     );
   }
 }
@@ -72,7 +73,7 @@ export function parseImportFile(data: Buffer, decodeHtml: HtmlDecoder): Detected
         case 'omnivore':
           return { format: 'omnivore', parsed: parseOmnivoreJson([json]) };
         case null:
-          throw new InvalidImportFileError('Unknown JSON format');
+          throw new InvalidImportFileError('Unknown JSON format', 'unknown_json');
       }
     } catch (error) {
       return asImportError(error);
@@ -150,5 +151,8 @@ function parseZipImport(entries: ZipEntry[], decodeHtml: HtmlDecoder): DetectedI
   if (candidates.length === 1 && only && !isZip(only.data)) {
     return parseImportFile(only.data, decodeHtml);
   }
-  throw new InvalidImportFileError('The archive contains no supported export file');
+  throw new InvalidImportFileError(
+    'The archive contains no supported export file',
+    'zip_unsupported',
+  );
 }
