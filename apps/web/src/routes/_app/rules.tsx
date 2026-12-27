@@ -30,6 +30,7 @@ import {
 } from '../../lib/rule-actions.js';
 import { validateRequired } from '../../lib/validation.js';
 import { HelpButton } from '../../help/HelpButton.js';
+import { CollectionSelect } from '../../components/CollectionSelect.js';
 
 /** Automation rules: a search as condition, actions on save or once a day (ADR 0045). */
 export const Route = createFileRoute('/_app/rules')({ component: RulesPage });
@@ -527,27 +528,17 @@ function ActionRow({
           </div>
         ) : null}
         {draft.type === 'addToCollection' || draft.type === 'moveToCollection' ? (
-          <div className="flex flex-col gap-1">
-            <label htmlFor={valueId} className="text-xs font-medium">
-              {t('rules.collection', { number })}
-            </label>
-            <select
-              id={valueId}
-              value={draft.collectionId}
-              onChange={(event) => {
-                onChange({ collectionId: event.target.value });
-              }}
-              className={select}
-              {...invalid}
-            >
-              <option value="">{t('rules.choose')}</option>
-              {collections.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.path}
-                </option>
-              ))}
-            </select>
-          </div>
+          <CollectionSelect
+            id={valueId}
+            label={t('rules.collection', { number })}
+            value={draft.collectionId === '' ? null : draft.collectionId}
+            onChange={(id) => {
+              onChange({ collectionId: id ?? '' });
+            }}
+            collections={collections}
+            placeholder={t('rules.choose')}
+            errorId={error ? errorId : undefined}
+          />
         ) : null}
         {draft.type === 'addToGroup' ? (
           <div className="flex flex-col gap-1">

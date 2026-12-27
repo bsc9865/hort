@@ -20,6 +20,10 @@ changes that break the REST API, the JSON export format or an upgrade without ma
   someone uses Hort, not only when their session is extended.
 - **Tag suggestions:** the tag field suggests up to 20 tags instead of 8, and says when more match
   (type on to narrow them down).
+- **Choosing a collection by typing, everywhere:** moving several bookmarks (**Collection…**),
+  **Inside** for a new collection, **Into the collection** for feeds, rule actions and merging
+  collections now use a field that finds a collection by part of its path, like the edit dialog,
+  instead of a long list without search.
 
 ## [1.16.3] – 2026-12-27
 

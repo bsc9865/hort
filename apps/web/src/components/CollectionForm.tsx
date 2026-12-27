@@ -20,6 +20,7 @@ import { validateRequired } from '../lib/validation.js';
 import { Button } from './Button.js';
 import { ConfirmDelete } from './cockpit/ConfirmDelete.js';
 import { IconPicker } from './IconPicker.js';
+import { CollectionSelect } from './CollectionSelect.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { TextField } from './TextField.js';
 import { useToast } from './Toast.js';
@@ -152,26 +153,15 @@ export function CollectionForm({
           error={searchError}
         />
       ) : null}
-      <div className="flex flex-col gap-1">
-        <label htmlFor={parentSelectId} className="text-sm font-medium">
-          {t('collections.parent')}
-        </label>
-        <select
-          id={parentSelectId}
-          value={parentId ?? ''}
-          onChange={(event) => {
-            setParentId(event.target.value === '' ? null : event.target.value);
-          }}
-          className="rounded-md border border-border bg-surface px-2 py-1.5 text-sm"
-        >
-          <option value="">{t('collections.topLevel')}</option>
-          {parents.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.path}
-            </option>
-          ))}
-        </select>
-      </div>
+      <CollectionSelect
+        id={parentSelectId}
+        label={t('collections.parent')}
+        value={parentId}
+        onChange={setParentId}
+        collections={parents}
+        countFrom={all}
+        noneLabel={t('collections.topLevel')}
+      />
       <div className="flex flex-col gap-1">
         <label htmlFor={colorSelectId} className="text-sm font-medium">
           {t('collections.color')}

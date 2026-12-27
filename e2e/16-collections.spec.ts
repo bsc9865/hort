@@ -85,7 +85,8 @@ test('create nested collections, assign a bookmark, browse, rename and delete', 
   // A symbol from the choice; it shows before the name in the tree.
   await dialog.getByText('📻', { exact: true }).click();
   await expect(dialog.getByLabel('📻')).toBeChecked();
-  await dialog.getByLabel('Inside').selectOption({ label: '(top level)' });
+  await dialog.getByRole('combobox', { name: 'Inside' }).click();
+  await dialog.getByRole('option', { name: '(top level)', exact: true }).click();
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('heading', { name: 'Aerials', level: 1 })).toBeVisible();
   await expect(tree(page).getByRole('link', { name: /^Aerials/ })).toContainText('📻');
@@ -176,7 +177,8 @@ test('merge a collection into another and sort the tree by name', async ({ page 
   await page.getByRole('button', { name: 'Collection actions: Zulu Imports' }).click();
   await page.getByRole('menuitem', { name: 'Merge with another collection…' }).click();
   const dialog = page.getByRole('dialog', { name: 'Merge “Zulu Imports”' });
-  await dialog.getByLabel('Merge with another collection').selectOption({ label: 'Mike Links' });
+  await dialog.getByRole('combobox', { name: 'Merge with another collection' }).fill('mike');
+  await dialog.getByRole('option', { name: 'Mike Links', exact: true }).click();
   await dialog.getByRole('button', { name: 'Merge…' }).click();
   await expect(dialog.getByRole('alert')).toContainText('Merge “Zulu Imports” into “Mike Links”?');
   await dialog.getByRole('button', { name: 'Merge', exact: true }).click();

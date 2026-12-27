@@ -12,6 +12,7 @@ import { TagInput } from './TagInput.js';
 import { TextField } from './TextField.js';
 import { useToast } from './Toast.js';
 import { HelpButton } from '../help/HelpButton.js';
+import { CollectionSelect } from './CollectionSelect.js';
 
 const subscriptionsQuery = queryOptions({
   queryKey: ['subscriptions'] as const,
@@ -26,9 +27,10 @@ export function SubscriptionsSection() {
   const queryClient = useQueryClient();
   const collectionId = useId();
   const subscriptions = useQuery(subscriptionsQuery).data ?? [];
-  const collections = (useQuery(collectionsQuery).data ?? []).filter((c) => !isSmartList(c));
+  const all = useQuery(collectionsQuery).data ?? [];
+  const collections = all.filter((c) => !isSmartList(c));
   const [url, setUrl] = useState('');
-  const [target, setTarget] = useState('');
+  const [target, setTarget] = useState<string | null>(null);
   const [tags, setTags] = useState<string[]>([]);
   const refresh = () =>
     Promise.all([
@@ -39,7 +41,7 @@ export function SubscriptionsSection() {
     mutationFn: () =>
       unwrap(
         api.POST('/subscriptions', {
-          body: { url: url.trim(), collectionId: target === '' ? null : target, tags },
+          body: { url: url.trim(), collectionId: target, tags },
         }),
       ),
     onSuccess: async (created) => {
@@ -126,26 +128,15 @@ export function SubscriptionsSection() {
             add.reset();
           }}
         />
-        <div className="flex flex-col gap-1">
-          <label htmlFor={collectionId} className="text-sm font-medium">
-            {t('subscriptions.collection')}
-          </label>
-          <select
-            id={collectionId}
-            value={target}
-            onChange={(event) => {
-              setTarget(event.target.value);
-            }}
-            className="rounded-md border border-border bg-surface px-2 py-1.5 text-sm"
-          >
-            <option value="">{t('subscriptions.noCollection')}</option>
-            {collections.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.path}
-              </option>
-            ))}
-          </select>
-        </div>
+        <CollectionSelect
+          id={collectionId}
+          label={t('subscriptions.collection')}
+          value={target}
+          onChange={setTarget}
+          collections={collections}
+          countFrom={all}
+          noneLabel={t('subscriptions.noCollection')}
+        />
         <TagInput value={tags} onChange={setTags} />
         <Button type="submit" className="self-start" disabled={add.isPending || url.trim() === ''}>
           {add.isPending ? t('subscriptions.adding') : t('subscriptions.add')}

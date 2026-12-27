@@ -63,7 +63,9 @@ test('bulk actions tag, move and trash several bookmarks, with undo', async ({ p
   await page.getByRole('checkbox', { name: 'Select: Bulk Bravo' }).check();
   await bar.getByRole('button', { name: 'Collection…' }).click();
   const moveDialog = page.getByRole('dialog', { name: 'Collection for 2 bookmarks' });
-  await moveDialog.getByLabel('Collection', { exact: true }).selectOption({ label: 'Bulk Target' });
+  // Typing finds it among many collections.
+  await moveDialog.getByRole('combobox', { name: 'Collection', exact: true }).fill('bulk targ');
+  await moveDialog.getByRole('option', { name: 'Bulk Target', exact: true }).click();
   await moveDialog.getByRole('button', { name: 'Apply' }).click();
   await expect(page.getByText('2 bookmarks moved.')).toBeVisible();
   await expect(items).toHaveCount(1);

@@ -9,6 +9,7 @@ import { tagKeys } from '../api/tags.js';
 import { AddToCockpitForm } from './AddToCockpitForm.js';
 import { Button } from './Button.js';
 import { Dialog, DIALOG_ACTIONS } from './Dialog.js';
+import { CollectionSelect } from './CollectionSelect.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { TagInput } from './TagInput.js';
 import { useToast } from './Toast.js';
@@ -433,11 +434,10 @@ function ReadStateForm({ busy, error, onCancel, onSubmit }: FormProps) {
 
 function MoveForm({ busy, error, onCancel, onSubmit }: FormProps) {
   const { t } = useTranslation();
-  const selectId = useId();
-  const collections = (useQuery(collectionsQuery).data ?? []).filter((c) => !isSmartList(c));
+  const all = useQuery(collectionsQuery).data ?? [];
+  const collections = all.filter((c) => !isSmartList(c));
   const [mode, setMode] = useState<'move' | 'addToCollection'>('move');
-  const [collectionId, setCollectionId] = useState('');
-  const target = collectionId === '' ? null : collectionId;
+  const [target, setTarget] = useState<string | null>(null);
 
   return (
     <form
@@ -447,7 +447,7 @@ function MoveForm({ busy, error, onCancel, onSubmit }: FormProps) {
         void onSubmit(
           mode === 'move'
             ? { type: 'move', collectionId: target }
-            : { type: 'addToCollection', collectionId },
+            : { type: 'addToCollection', collectionId: target ?? '' },
         );
       }}
     >
@@ -468,26 +468,15 @@ function MoveForm({ busy, error, onCancel, onSubmit }: FormProps) {
           </label>
         ))}
       </fieldset>
-      <div className="flex flex-col gap-1">
-        <label htmlFor={selectId} className="text-sm font-medium">
-          {t('bulk.collection')}
-        </label>
-        <select
-          id={selectId}
-          value={collectionId}
-          onChange={(event) => {
-            setCollectionId(event.target.value);
-          }}
-          className="rounded-md border border-border bg-surface px-2 py-2 text-sm"
-        >
-          <option value="">{t('bulk.noCollection')}</option>
-          {collections.map((collection) => (
-            <option key={collection.id} value={collection.id}>
-              {collection.path}
-            </option>
-          ))}
-        </select>
-      </div>
+      <CollectionSelect
+        label={t('bulk.collection')}
+        value={target}
+        onChange={setTarget}
+        collections={collections}
+        countFrom={all}
+        // "No collection" only makes sense for moving: it takes the bookmarks out of all.
+        {...(mode === 'move' ? { noneLabel: t('bulk.noCollection') } : {})}
+      />
       <ErrorAlert error={error} />
       <div className={DIALOG_ACTIONS}>
         <Button variant="secondary" onClick={onCancel}>

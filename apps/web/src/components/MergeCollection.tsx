@@ -7,6 +7,7 @@ import { collectionApi, collectionKeys, isSmartList } from '../api/collections.j
 import { Button } from './Button.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { useToast } from './Toast.js';
+import { CollectionSelect } from './CollectionSelect.js';
 
 /**
  * Merges a collection into another (after an import with similar folders, for instance): its
@@ -47,26 +48,19 @@ export function MergeCollection({
   return (
     <div className="flex flex-col gap-2 border-t border-border pt-3 text-sm">
       <ErrorAlert error={merge.error} />
-      <label htmlFor={selectId} className="font-medium">
-        {t('collections.mergeInto')}
-      </label>
-      <div className="flex flex-wrap items-center gap-2">
-        <select
+      <div className="flex flex-wrap items-end gap-2">
+        <CollectionSelect
           id={selectId}
-          value={targetId}
-          onChange={(event) => {
-            setTargetId(event.target.value);
+          label={t('collections.mergeInto')}
+          value={targetId === '' ? null : targetId}
+          onChange={(id) => {
+            setTargetId(id ?? '');
             setAsking(false);
           }}
-          className="max-w-full rounded-md border border-border bg-surface px-2 py-1.5 text-sm"
-        >
-          <option value="">{t('collections.mergeChoose')}</option>
-          {targets.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.path}
-            </option>
-          ))}
-        </select>
+          collections={targets}
+          countFrom={all}
+          placeholder={t('collections.mergeChoose')}
+        />
         <Button
           variant="secondary"
           disabled={!target}
