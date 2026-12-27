@@ -1,7 +1,8 @@
-import type { CollectionSummary, FromCollectionsResponse } from '@hort/shared';
+import type { FromCollectionsResponse } from '@hort/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { collectionTotals } from '../../lib/collection-totals.js';
 import { collectionsQuery, isSmartList } from '../../api/collections.js';
 import { dashboardApi, dashboardKeys } from '../../api/dashboard.js';
 import { Button } from '../Button.js';
@@ -14,26 +15,13 @@ interface FromCollectionsFormProps {
   onCancel: () => void;
 }
 
-/** Bookmarks in a collection and all its descendants. */
-function totalCounts(collections: CollectionSummary[]): Map<string, number> {
-  const children = new Map<string, CollectionSummary[]>();
-  for (const c of collections) {
-    if (c.parentId) children.set(c.parentId, [...(children.get(c.parentId) ?? []), c]);
-  }
-  const totals = new Map<string, number>();
-  const total = (c: CollectionSummary): number =>
-    c.bookmarkCount + (children.get(c.id) ?? []).reduce((sum, child) => sum + total(child), 0);
-  for (const c of collections) totals.set(c.id, total(c));
-  return totals;
-}
-
 export function FromCollectionsForm({ onCreated, onCancel }: FromCollectionsFormProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const collections = useQuery(collectionsQuery);
   // Smart lists hold no bookmarks to place (ADR 0044).
   const topLevel = (collections.data ?? []).filter((c) => c.parentId === null && !isSmartList(c));
-  const totals = totalCounts(collections.data ?? []);
+  const totals = collectionTotals(collections.data ?? []);
   // All top-level collections are preselected (the usual case after an import).
   const [deselected, setDeselected] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string>();

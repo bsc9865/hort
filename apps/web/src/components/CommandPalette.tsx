@@ -4,6 +4,7 @@ import { meQuery } from '../api/auth.js';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { collectionTotals } from '../lib/collection-totals.js';
 import { api, unwrap } from '../api/client.js';
 import { collectionsQuery } from '../api/collections.js';
 import { dashboardQuery } from '../api/dashboard.js';
@@ -62,6 +63,8 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
   const listRef = useRef<HTMLDivElement>(null);
   const me = useQuery(meQuery).data;
   const collections = useQuery(collectionsQuery).data ?? [];
+  // Counted with their sub-collections, as in the sidebar.
+  const totals = collectionTotals(collections);
   const aiChat = useQuery(aiStatusQuery).data?.features.chat ?? false;
   const tabs = useQuery(dashboardQuery).data?.tabs ?? [];
   const servers = useDesktopInfo().data?.servers ?? [];
@@ -305,7 +308,7 @@ export function CommandPalette({ onClose, onAddBookmark, onSignOut }: CommandPal
             collections.map((collection) => ({
               id: `collection-${collection.id}`,
               label: collection.path,
-              meta: String(collection.bookmarkCount),
+              meta: String(totals.get(collection.id) ?? collection.bookmarkCount),
               run: go('/library', { search: { collection: collection.id } }),
             })),
             PER_GROUP,

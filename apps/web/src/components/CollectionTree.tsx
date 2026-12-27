@@ -25,6 +25,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useTranslation } from 'react-i18next';
+import { collectionTotals } from '../lib/collection-totals.js';
 import { bookmarkKeys, bulkAction, undoBulk, type LibraryView } from '../api/bookmarks.js';
 import { dashboardKeys } from '../api/dashboard.js';
 import { collectionApi, collectionKeys } from '../api/collections.js';
@@ -306,19 +307,7 @@ export function CollectionTree({ collections, selectedId, view, command }: Colle
   const viewSearch = view === 'library' ? {} : { view };
 
   // Bookmarks in a collection including its sub-collections, like the filtered list shows them.
-  const totals = new Map<string, number>();
-  const totalOf = (id: string, count: number, seen = new Set<string>()): number => {
-    const cached = totals.get(id);
-    if (cached !== undefined) return cached;
-    seen.add(id);
-    // Matches of a smart list are not inside its parent (ADR 0044).
-    const sum = (children.get(id) ?? [])
-      .filter((child) => !seen.has(child.id) && child.smartQuery === null)
-      .reduce((acc, child) => acc + totalOf(child.id, child.bookmarkCount, seen), count);
-    totals.set(id, sum);
-    return sum;
-  };
-  for (const c of collections) totalOf(c.id, c.bookmarkCount);
+  const totals = collectionTotals(collections);
 
   const renderLevel = (parentId: string | null) => (
     <ul className={parentId ? 'ml-4 border-l border-border pl-1' : ''}>

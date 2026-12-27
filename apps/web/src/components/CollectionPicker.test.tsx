@@ -23,4 +23,29 @@ describe('CollectionPicker', () => {
     ).toBeInTheDocument();
     expect(screen.getAllByRole('option')).toHaveLength(120);
   });
+
+  it('counts like the sidebar: with the sub-collections', async () => {
+    const tree = [
+      {
+        id: 'yt',
+        name: 'YouTube',
+        path: 'YouTube',
+        parentId: null,
+        smartQuery: null,
+        bookmarkCount: 0,
+      },
+      {
+        id: 'music',
+        name: 'Music',
+        path: 'YouTube / Music',
+        parentId: 'yt',
+        smartQuery: null,
+        bookmarkCount: 7,
+      },
+    ];
+    mockFetchRoutes({ 'GET /api/collections': () => ({ status: 200, body: { items: tree } }) });
+    renderWithQuery(<CollectionPicker value={[]} onChange={vi.fn()} />);
+    await userEvent.click(screen.getByRole('combobox', { name: 'Collections' }));
+    expect(await screen.findByRole('option', { name: 'YouTube' })).toHaveTextContent(/^YouTube7$/);
+  });
 });

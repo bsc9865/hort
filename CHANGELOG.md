@@ -12,6 +12,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
   it points to “Forgot your password?” instead.
 - **After restoring a Hort backup**, **Build your cockpit from them** is no longer offered: the
   backup brought its cockpit along, and the cockpit shows it without reloading the page.
+- **One number per collection:** the collection picker and the command palette count a
+  collection with its sub-collections, as the sidebar does (it said "YouTube-Abos 0" there).
 
 ## [1.16.3] – 2026-12-27
 
