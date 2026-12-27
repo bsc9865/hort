@@ -1,5 +1,5 @@
-import { bookmarks, eq, type Db } from '@hort/db';
-import { PermanentJobError, defineJob } from '@hort/jobs';
+import { and, bookmarks, eq, ne, type Db, type DbExecutor } from '@hort/db';
+import { PermanentJobError, defineJob, enqueueJobs } from '@hort/jobs';
 import { z } from 'zod';
 import { FetchFailedError, UrlNotAllowedError } from '../fetch/safe-fetch.js';
 import type { Logger } from '../logger.js';
@@ -11,9 +11,33 @@ import { enqueueWaybackSave } from '../wayback/save.js';
 
 export const FETCH_METADATA = 'fetch-metadata';
 
-/** Client errors that will not change on retry (gone, forbidden, not found, …). */
+/**
+ * Queues the metadata of every bookmark still waiting for it (run on start): a job lost with a
+ * crash, or fetches reset to try again after an update (migration 0040). Jobs already queued
+ * are kept (dedupe key); low priority, like an import. Returns how many were queued.
+ */
+export function enqueuePendingMetadataJobs(db: DbExecutor): number {
+  const pending = db
+    .select({ id: bookmarks.id })
+    .from(bookmarks)
+    .where(and(eq(bookmarks.metadataState, 'pending'), ne(bookmarks.status, 'trashed')))
+    .all();
+  return enqueueJobs(
+    db,
+    FETCH_METADATA,
+    pending.map(({ id }) => ({
+      payload: { bookmarkId: id },
+      dedupeKey: `${FETCH_METADATA}:${id}`,
+    })),
+    { priority: -10, maxAttempts: 3 },
+  );
+}
+
+/** Errors that will not change on retry (gone, forbidden, not found, too large …). */
 function isPermanent(error: unknown): boolean {
   if (error instanceof UrlNotAllowedError) return true;
+  // The same page is just as large next time; another try only downloads it again.
+  if (error instanceof FetchFailedError && error.kind === 'too_large') return true;
   return (
     error instanceof FetchFailedError &&
     error.kind === 'http_status' &&

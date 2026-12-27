@@ -32,6 +32,10 @@ changes that break the REST API, the JSON export format or an upgrade without ma
   cockpit tabs that are already there unchanged are no longer added again.
 - **Sideways scrolling on phones:** a long bookmark title, and long tag or collection names
   without spaces (on **Tags** and **Tidy up**), made the page wider than the screen.
+- **Missing site icons and previews for large pages:** pages over 2 MB (many YouTube channels,
+  for one) got no favicon or preview image, and each was downloaded three times in vain. Hort now
+  reads the start of such pages, where these details are. Bookmarks whose details failed to load
+  get another try after the update.
 
 ## [1.16.2] – 2026-12-27
 

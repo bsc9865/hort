@@ -30,6 +30,11 @@ export interface SafeFetchOptions {
   allowErrorStatus?: boolean;
   /** Decides whether an IP may be contacted; defaults to blocking private/reserved ranges. */
   isAllowedAddress?: (address: string) => boolean;
+  /**
+   * Keep the first `maxBytes` of a larger body instead of failing: enough for the head of a web
+   * page (title, icons, preview image), which some sites bury under megabytes of inline script.
+   */
+  truncate?: boolean;
 }
 
 export interface SafeResponse {
@@ -39,6 +44,8 @@ export interface SafeResponse {
   headers: IncomingHttpHeaders;
   contentType: string | undefined;
   body: Buffer;
+  /** With `truncate`: the body is only the first `maxBytes` of a larger response. */
+  truncated?: boolean;
 }
 
 /** The URL or one of its redirects targets a forbidden scheme or address. */
@@ -122,7 +129,8 @@ export async function safeFetch(input: string, options: SafeFetchOptions): Promi
     if (
       Number.isFinite(declared) &&
       declared > options.maxBytes &&
-      !response.headers['content-encoding']
+      !response.headers['content-encoding'] &&
+      !options.truncate
     ) {
       response.destroy();
       throw new FetchFailedError(
@@ -132,13 +140,18 @@ export async function safeFetch(input: string, options: SafeFetchOptions): Promi
     }
 
     try {
-      const body = await readBody(response, options.maxBytes);
+      const { body, truncated } = await readBody(
+        response,
+        options.maxBytes,
+        options.truncate ?? false,
+      );
       return {
         url: url.toString(),
         status,
         headers: response.headers,
         contentType: response.headers['content-type']?.split(';')[0]?.trim().toLowerCase(),
         body,
+        ...(truncated ? { truncated } : {}),
       };
     } catch (error) {
       throw toFetchError(error, timeout, timeoutMs);
@@ -261,7 +274,11 @@ async function request(
   });
 }
 
-function readBody(response: IncomingMessage, maxBytes: number): Promise<Buffer> {
+function readBody(
+  response: IncomingMessage,
+  maxBytes: number,
+  truncate: boolean,
+): Promise<{ body: Buffer; truncated: boolean }> {
   const encoding = response.headers['content-encoding']?.trim().toLowerCase();
   let stream: Readable = response;
   if (encoding === 'gzip' || encoding === 'x-gzip') stream = response.pipe(createGunzip());
@@ -277,13 +294,18 @@ function readBody(response: IncomingMessage, maxBytes: number): Promise<Buffer> 
         // Also stops decompression bombs: the limit applies to decompressed bytes.
         response.destroy();
         stream.destroy();
+        if (truncate) {
+          chunks.push(chunk.subarray(0, chunk.length - (size - maxBytes)));
+          resolve({ body: Buffer.concat(chunks), truncated: true });
+          return;
+        }
         reject(new FetchFailedError('too_large', `Response larger than ${String(maxBytes)} bytes`));
         return;
       }
       chunks.push(chunk);
     });
     stream.on('end', () => {
-      resolve(Buffer.concat(chunks));
+      resolve({ body: Buffer.concat(chunks), truncated: false });
     });
     stream.on('error', reject);
     response.on('error', reject);

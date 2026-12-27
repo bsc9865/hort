@@ -281,6 +281,13 @@
       "when": 1797141949973,
       "tag": "0039_bulk_read_cockpit",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "6",
+      "when": 1798360695530,
+      "tag": "0040_retry_failed_metadata",
+      "breakpoints": true
     }
   ]
 }

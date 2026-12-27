@@ -1,5 +1,5 @@
 import { bookmarks, eq, jobs } from '@hort/db';
-import { FETCH_METADATA } from '../bookmarks/fetch-metadata-job.js';
+import { FETCH_METADATA, enqueuePendingMetadataJobs } from '../bookmarks/fetch-metadata-job.js';
 import {
   bookmarkListResponseSchema,
   bookmarkSchema,
@@ -274,6 +274,31 @@ describe('PATCH and DELETE /api/bookmarks/{id}', () => {
     expect(queuedJobs()).toEqual([]);
     await client.patch(`/api/bookmarks/${bookmark.id}`, { status: 'active' });
     expect(queuedJobs()).toHaveLength(1);
+  });
+
+  it('queues waiting metadata on start, once per bookmark and not for the trash', async () => {
+    const { client, db } = await signedIn();
+    const queued = () =>
+      db
+        .select()
+        .from(jobs)
+        .all()
+        .filter((job) => job.type === FETCH_METADATA && job.status === 'queued');
+    const waiting = await create(client, { url: 'https://waiting.example/' });
+    const failed = await create(client, { url: 'https://failed.example/' });
+    const trashed = await create(client, { url: 'https://trashed.example/' });
+    await client.delete(`/api/bookmarks/${trashed.id}`);
+    // As after an update that resets failed fetches (migration 0040), with no job left.
+    db.delete(jobs).run();
+    db.update(bookmarks).set({ metadataState: 'pending' }).where(eq(bookmarks.id, failed.id)).run();
+    expect(enqueuePendingMetadataJobs(db)).toBe(2);
+    expect(
+      queued()
+        .map((job) => (job.payload as { bookmarkId: string }).bookmarkId)
+        .sort(),
+    ).toEqual([waiting.id, failed.id].sort());
+    // A second start keeps the queued jobs and adds none.
+    expect(enqueuePendingMetadataJobs(db)).toBe(0);
   });
 
   it('DELETE moves the bookmark to the trash', async () => {

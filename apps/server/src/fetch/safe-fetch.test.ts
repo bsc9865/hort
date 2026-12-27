@@ -35,11 +35,15 @@ afterAll(async () => {
   await fixture.close();
 });
 
-const fetchFixture = (path: string, extra: { maxBytes?: number; timeoutMs?: number } = {}) =>
+const fetchFixture = (
+  path: string,
+  extra: { maxBytes?: number; timeoutMs?: number; truncate?: boolean } = {},
+) =>
   safeFetch(`${fixture.origin}${path}`, {
     maxBytes: extra.maxBytes ?? 1_000_000,
     isAllowedAddress: onlyLoopbackV4,
     ...(extra.timeoutMs ? { timeoutMs: extra.timeoutMs } : {}),
+    ...(extra.truncate ? { truncate: true } : {}),
   });
 
 async function expectFailure(promise: Promise<unknown>, kind: string) {
@@ -99,6 +103,21 @@ describe('safeFetch', () => {
 
   it('stops reading streamed bodies at the limit', async () => {
     await expectFailure(fetchFixture('/stream', { maxBytes: 500_000 }), 'too_large');
+  });
+
+  it('keeps the first bytes of a larger body when asked to', async () => {
+    const res = await fetchFixture('/stream', { maxBytes: 250_000, truncate: true });
+    expect(res.body.length).toBe(250_000);
+    expect(res.truncated).toBe(true);
+    const whole = await fetchFixture('/stream', { maxBytes: 5_000_000, truncate: true });
+    expect(whole.body.length).toBe(2_000_000);
+    expect(whole.truncated).toBeUndefined();
+  });
+
+  it('truncates decompression bombs as well', async () => {
+    const res = await fetchFixture('/bomb', { maxBytes: 1_000_000, truncate: true });
+    expect(res.body.length).toBe(1_000_000);
+    expect(res.truncated).toBe(true);
   });
 
   it('stops decompression bombs', async () => {

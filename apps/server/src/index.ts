@@ -27,6 +27,7 @@ import { enqueueDueRules } from './rules/job.js';
 import { enqueueWatchPages } from './watch/job.js';
 import { enqueueMailDigest } from './mail/digest.js';
 import { enqueueInbox } from './mail/inbox.js';
+import { enqueuePendingMetadataJobs } from './bookmarks/fetch-metadata-job.js';
 import { proxySettings } from './fetch/proxy.js';
 import { emitBookmarkEvent, snapshotForDelete } from './webhooks/service.js';
 
@@ -60,6 +61,11 @@ function main() {
   const services = createServices(config, database.db, logger);
   const app = createApp({ config, db: database.db, version, logger, services });
   services.worker.start();
+  const pendingMetadata = enqueuePendingMetadataJobs(database.db);
+  if (pendingMetadata > 0) {
+    logger.info('Queued waiting page details (favicons, previews)', { count: pendingMetadata });
+    services.worker.notify();
+  }
 
   const cleanup = () => {
     const removed = deleteExpiredSessions(database.db);

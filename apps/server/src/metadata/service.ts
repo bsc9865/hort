@@ -63,10 +63,16 @@ export class MetadataService {
     return result;
   }
 
-  private fetchOptions(maxBytes: number, accept: string, signal?: AbortSignal): SafeFetchOptions {
+  private fetchOptions(
+    maxBytes: number,
+    accept: string,
+    signal?: AbortSignal,
+    truncate = false,
+  ): SafeFetchOptions {
     return {
       maxBytes,
       accept,
+      truncate,
       ...(this.options.timeoutMs ? { timeoutMs: this.options.timeoutMs } : {}),
       ...(signal ? { signal } : {}),
       ...(this.options.isAllowedAddress ? { isAllowedAddress: this.options.isAllowedAddress } : {}),
@@ -76,7 +82,13 @@ export class MetadataService {
   private async load(url: string, signal?: AbortSignal): Promise<FetchedMetadata> {
     const page = await safeFetch(
       url,
-      this.fetchOptions(HTML_MAX_BYTES, 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8', signal),
+      // The head is what counts: big pages (YouTube channels, 2–3 MB) are read up to the limit.
+      this.fetchOptions(
+        HTML_MAX_BYTES,
+        'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8',
+        signal,
+        true,
+      ),
     );
 
     if (!page.contentType || !HTML_TYPES.has(page.contentType)) {
@@ -93,7 +105,7 @@ export class MetadataService {
         description: null,
         faviconAssetId: favicon,
         previewImageAssetId:
-          imageType && page.body.length <= IMAGE_MAX_BYTES
+          imageType && !page.truncated && page.body.length <= IMAGE_MAX_BYTES
             ? this.options.assets.save(page.body, imageType).id
             : null,
       };

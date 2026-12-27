@@ -26,6 +26,20 @@ beforeAll(async () => {
           <link rel="icon" href="/icon.png" sizes="32x32">
         </head><body>…</body></html>`);
     },
+    // Like a YouTube channel page: the head, then megabytes of inline script.
+    '/huge': (_req, res) => {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      res.write(
+        '<html><head><title>Huge Channel</title><link rel="icon" href="/icon.png"></head><body><script>',
+      );
+      for (let i = 0; i < 30; i++) res.write('x'.repeat(100_000));
+      res.end('</script></body></html>');
+    },
+    // A picture larger than the page limit must not become a cut-off preview.
+    '/big-photo': (_req, res) => {
+      res.writeHead(200, { 'content-type': 'image/png' });
+      res.end(Buffer.concat([PNG_1X1, Buffer.alloc(3 * 1024 * 1024)]));
+    },
     '/plain': (_req, res) =>
       res.writeHead(200, { 'content-type': 'text/html' }).end('<p>no head</p>'),
     '/doc.pdf': (_req, res) =>
@@ -72,6 +86,16 @@ describe('MetadataService', () => {
     // /broken.png is not an image, so the next candidate is used.
     expect(meta.faviconAssetId).toMatch(/^[0-9a-f]{64}$/);
     expect(meta.previewImageAssetId).toBe(meta.faviconAssetId); // same bytes → same asset
+  });
+
+  it('reads the head of pages larger than the limit', async () => {
+    const meta = await service.fetch(`${fixture.origin}/huge`);
+    expect(meta.title).toBe('Huge Channel');
+    expect(meta.faviconAssetId).not.toBeNull();
+  });
+
+  it('does not keep a cut-off picture as preview', async () => {
+    expect((await service.fetch(`${fixture.origin}/big-photo`)).previewImageAssetId).toBeNull();
   });
 
   it('falls back to /favicon.ico', async () => {
