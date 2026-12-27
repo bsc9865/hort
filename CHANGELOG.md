@@ -6,6 +6,12 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 ## [Unreleased]
 
+### Fixed
+
+- **Collections missing in the edit dialog:** the collection field offered only the first 50
+  collections, so with many of them (after a big import, say) later ones could only be found by
+  typing. It now lists them all.
+
 ## [1.16.2] – 2026-12-27
 
 ### Fixed

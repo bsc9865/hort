@@ -5,8 +5,6 @@ import { coarsePointer } from '../lib/pointer.js';
 import { collectionsQuery, isSmartList } from '../api/collections.js';
 import { ChipCombobox } from './ChipCombobox.js';
 
-const MAX_OPTIONS = 50;
-
 interface CollectionPickerProps {
   /** Selected collection ids. */
   value: string[];
@@ -20,9 +18,10 @@ export function CollectionPicker({ value, onChange }: CollectionPickerProps) {
   const collections = (useQuery(collectionsQuery).data ?? []).filter((c) => !isSmartList(c));
   const byId = new Map(collections.map((c) => [c.id, c]));
   const query = text.trim().toLowerCase();
-  const matches = (
-    query === '' ? collections : collections.filter((c) => c.path.toLowerCase().includes(query))
-  ).slice(0, MAX_OPTIONS);
+  // Every match, uncut: the list scrolls, and a cut-off list hid whole subtrees (a big import
+  // puts its collections last).
+  const matches =
+    query === '' ? collections : collections.filter((c) => c.path.toLowerCase().includes(query));
 
   return (
     <ChipCombobox
