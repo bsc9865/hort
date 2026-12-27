@@ -151,8 +151,8 @@ test('works offline: banner while running, app shell on reload', async ({
   await expect(page.getByText(/You are offline/)).toBeVisible();
   await expectNoA11yViolations(page);
 
+  // Back online, the page carries on by itself, without "Try again".
   await context.setOffline(false);
-  await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByRole('heading', { name: 'Cockpit', exact: true })).toBeVisible();
 });
 
