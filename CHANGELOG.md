@@ -38,6 +38,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
   get another try after the update.
 - **AI: Test connection** now tests what the form shows, also before saving, and says in your
   language when no address is entered yet.
+- **Personal backup:** a failed backup now says why in your language (server not reachable, user
+  name or password refused, …) instead of a technical message such as "connect ECONNREFUSED".
 
 ## [1.16.2] – 2026-12-27
 

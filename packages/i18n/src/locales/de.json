@@ -2415,7 +2415,15 @@
     "allow": "Nutzer dürfen eigene Sicherungen einrichten",
     "allowHint": "Jede Person kann ihren Export automatisch in einen WebDAV-Ordner ihrer Wahl legen. Adressen im privaten Netz nur mit ALLOW_PRIVATE_NETWORKS.",
     "policySaved": "Gespeichert.",
-    "runNeedsFolder": "„Jetzt sichern“ geht, sobald ein WebDAV-Ordner gespeichert ist."
+    "runNeedsFolder": "„Jetzt sichern“ geht, sobald ein WebDAV-Ordner gespeichert ist.",
+    "failure": {
+      "unreachable": "Der Server war nicht erreichbar. Prüf die Adresse und ob der Server läuft.",
+      "timeout": "Der Server hat nicht rechtzeitig geantwortet.",
+      "private_address": "Die Adresse liegt in einem privaten Netz, und die Administration hat das nicht erlaubt.",
+      "unauthorized": "Der Server hat Benutzername oder Passwort abgelehnt (HTTP {{status}}).",
+      "http_status": "Der Server hat mit einem Fehler geantwortet (HTTP {{status}}). Prüf die Ordner-Adresse.",
+      "not_set_up": "Es ist kein Sicherungsordner eingerichtet."
+    }
   },
   "subscriptions": {
     "title": "Feeds abonnieren",

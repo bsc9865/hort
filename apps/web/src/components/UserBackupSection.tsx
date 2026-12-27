@@ -1,6 +1,12 @@
-import { BACKUP_FREQUENCIES, type UserBackup, type UserBackupPolicy } from '@hort/shared';
+import {
+  BACKUP_FREQUENCIES,
+  type UserBackup,
+  type UserBackupPolicy,
+  type UserBackupRun,
+} from '@hort/shared';
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type SubmitEvent } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../api/client.js';
 import { Button } from './Button.js';
@@ -13,6 +19,26 @@ const backupQuery = queryOptions({
   queryKey: ['user-backup'] as const,
   queryFn: ({ signal }): Promise<UserBackup> => unwrap(api.GET('/settings/backup', { signal })),
 });
+
+/** Why the last run failed, in the reader's language; the technical text only for the rest. */
+export function failureText(
+  t: TFunction,
+  run: Pick<UserBackupRun, 'error' | 'reason' | 'status'>,
+): string {
+  switch (run.reason) {
+    case 'unreachable':
+    case 'timeout':
+    case 'private_address':
+    case 'not_set_up':
+      return t(`userBackup.failure.${run.reason}`);
+    case 'unauthorized':
+    case 'http_status':
+      return t(`userBackup.failure.${run.reason}`, { status: run.status ?? 0 });
+    case 'other':
+    case null:
+      return run.error ?? '';
+  }
+}
 
 const box = 'flex flex-col gap-4 rounded-xl border border-border bg-surface p-6';
 
@@ -192,7 +218,7 @@ function UserBackupForm({ data }: { data: UserBackup }) {
         {last
           ? last.ok
             ? t('userBackup.lastOk', { when, file: last.file ?? '' })
-            : t('userBackup.lastFailed', { when, error: last.error ?? '' })
+            : t('userBackup.lastFailed', { when, error: failureText(t, last) })
           : t('userBackup.never')}
       </div>
       <div className="flex flex-wrap gap-2">

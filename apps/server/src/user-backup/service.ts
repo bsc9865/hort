@@ -1,5 +1,7 @@
 import { eq, instanceSettings, userBackups, type Db, type DbExecutor } from '@hort/db';
 import {
+  type UserBackupFailureReason,
+  userBackupFailureReasonSchema,
   USER_BACKUP_FILE_PATTERN,
   userBackupPolicySchema,
   type UpdateUserBackup,
@@ -62,6 +64,8 @@ export function toApi(db: DbExecutor, userId: string): UserBackup {
             ok: row.lastOk ?? false,
             file: row.lastFile ?? null,
             error: row.lastError ?? null,
+            reason: parseReason(row.lastReason),
+            status: row.lastStatus ?? null,
           },
   };
 }
@@ -112,15 +116,49 @@ interface RunDeps {
   now?: Date;
 }
 
+interface Failure {
+  reason: UserBackupFailureReason;
+  status: number | null;
+}
+
+/** The WebDAV server answered, but with an error status. */
+class BackupHttpError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
+function failureOf(error: unknown): Failure {
+  if (error instanceof UrlNotAllowedError) return { reason: 'private_address', status: null };
+  if (error instanceof BackupHttpError) {
+    const denied = error.status === 401 || error.status === 403;
+    return { reason: denied ? 'unauthorized' : 'http_status', status: error.status };
+  }
+  if (error instanceof FetchFailedError) {
+    if (error.kind === 'network') return { reason: 'unreachable', status: null };
+    if (error.kind === 'timeout') return { reason: 'timeout', status: null };
+  }
+  return { reason: 'other', status: null };
+}
+
+function parseReason(value: string | null | undefined): UserBackupFailureReason | null {
+  const parsed = userBackupFailureReasonSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
+}
+
 /** Writes the person's JSON export to their WebDAV folder and prunes old exports there. */
 export async function runUserBackup(
   deps: RunDeps,
   userId: string,
-): Promise<{ ok: true; file: string } | { ok: false; error: string }> {
+): Promise<{ ok: true; file: string } | ({ ok: false; error: string } & Failure)> {
   const { db } = deps;
   const now = deps.now ?? new Date();
   const row = rowOf(db, userId);
-  if (!row || row.url === '') return { ok: false, error: 'No backup folder set up' };
+  if (!row || row.url === '')
+    return { ok: false, error: 'No backup folder set up', reason: 'not_set_up', status: null };
   const base = row.url.endsWith('/') ? row.url : `${row.url}/`;
   const auth =
     row.username || row.password
@@ -145,20 +183,21 @@ export async function runUserBackup(
       ...(extra.body ? { body: extra.body } : {}),
       ...(deps.isAllowedAddress ? { isAllowedAddress: deps.isAllowedAddress } : {}),
     });
-  const fail = (what: string, status: number) => `${what} failed: HTTP ${String(status)}`;
-  let result: { ok: true; file: string } | { ok: false; error: string };
+  const fail = (what: string, status: number) =>
+    new BackupHttpError(`${what} failed: HTTP ${String(status)}`, status);
+  let result: { ok: true; file: string } | ({ ok: false; error: string } & Failure);
   try {
     const mkcol = await call('MKCOL', base);
     // 405: the folder exists already.
     if (mkcol.status >= 400 && mkcol.status !== 405)
-      throw new Error(fail('Creating the folder', mkcol.status));
+      throw fail('Creating the folder', mkcol.status);
     const file = userBackupFileName(now);
     const body = Buffer.from(JSON.stringify(buildExport(db, userId, deps.version)));
     const put = await call('PUT', base + encodeURIComponent(file), {
       body,
       headers: { 'content-type': 'application/json' },
     });
-    if (put.status >= 300) throw new Error(fail('Uploading the export', put.status));
+    if (put.status >= 300) throw fail('Uploading the export', put.status);
     const listing = await call('PROPFIND', base, {
       headers: { depth: '1', 'content-type': 'application/xml' },
       body: Buffer.from(
@@ -181,7 +220,7 @@ export async function runUserBackup(
         : error instanceof FetchFailedError || error instanceof Error
           ? error.message
           : String(error);
-    result = { ok: false, error: message };
+    result = { ok: false, error: message, ...failureOf(error) };
   }
   db.update(userBackups)
     .set({
@@ -189,6 +228,8 @@ export async function runUserBackup(
       lastOk: result.ok,
       lastFile: result.ok ? result.file : null,
       lastError: result.ok ? null : result.error,
+      lastReason: result.ok ? null : result.reason,
+      lastStatus: result.ok ? null : result.status,
     })
     .where(eq(userBackups.userId, userId))
     .run();

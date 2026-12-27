@@ -136,6 +136,41 @@ describe('personal backups (ADR 0093)', () => {
     expect(run.ok).toBe(false);
     expect(dav.files.size).toBe(0);
     expect((await settings()).lastRun?.error).toMatch(/private network/);
+    expect((await settings()).lastRun?.reason).toBe('private_address');
+  });
+
+  it('says why a backup failed, for a translated message', async () => {
+    const { client, dav, db, settings } = await setup();
+    const me = (await (await client.get('/api/auth/me')).json()) as { user: { id: string } };
+    const deps = { db, version: '1.2.3', isAllowedAddress: () => true };
+    const useUrl = (url: string) =>
+      client.put('/api/settings/backup', {
+        enabled: true,
+        url,
+        username: '',
+        frequency: 'daily',
+        keep: 7,
+      });
+    // Nothing listens on port 9 (discard): connection refused.
+    await useUrl('http://127.0.0.1:9/dav');
+    await runUserBackup(deps, me.user.id);
+    expect((await settings()).lastRun).toMatchObject({
+      ok: false,
+      reason: 'unreachable',
+      status: null,
+    });
+    // A server that refuses the sign-in.
+    const denied = createServer((_req, res) => res.writeHead(401).end());
+    servers.push(denied);
+    await new Promise<void>((resolve) => denied.listen(0, '127.0.0.1', resolve));
+    const { port } = denied.address() as AddressInfo;
+    await useUrl(`http://127.0.0.1:${String(port)}/dav`);
+    await runUserBackup(deps, me.user.id);
+    expect((await settings()).lastRun).toMatchObject({ reason: 'unauthorized', status: 401 });
+    // A run that works clears the reason.
+    await useUrl(dav.url);
+    await runUserBackup(deps, me.user.id);
+    expect((await settings()).lastRun).toMatchObject({ ok: true, reason: null, status: null });
   });
 
   it('can be switched off by the administrator', async () => {

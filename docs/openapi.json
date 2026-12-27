@@ -217,13 +217,37 @@
               "string",
               "null"
             ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "unreachable",
+              "timeout",
+              "private_address",
+              "unauthorized",
+              "http_status",
+              "not_set_up",
+              "other",
+              null
+            ]
+          },
+          "status": {
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
           "at",
           "ok",
           "file",
-          "error"
+          "error",
+          "reason",
+          "status"
         ]
       },
       "UpdateUserBackup": {

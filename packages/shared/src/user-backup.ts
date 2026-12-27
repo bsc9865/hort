@@ -12,16 +12,38 @@ const httpUrl = z
 /** Backup files a person's own backup writes (and the only ones it ever deletes). */
 export const USER_BACKUP_FILE_PATTERN = /^hort-export-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.json$/;
 
+/**
+ * Why a personal backup failed, for a translated message: the server could not be reached, did
+ * not answer in time, is in a private network the administrator has not allowed, refused the
+ * user name or password, answered with another HTTP error, or something else (see `error`).
+ */
+export const USER_BACKUP_FAILURE_REASONS = [
+  'unreachable',
+  'timeout',
+  'private_address',
+  'unauthorized',
+  'http_status',
+  'not_set_up',
+  'other',
+] as const;
+export const userBackupFailureReasonSchema = z.enum(USER_BACKUP_FAILURE_REASONS);
+export type UserBackupFailureReason = z.infer<typeof userBackupFailureReasonSchema>;
+
 export const userBackupRunSchema = z
   .object({
     at: z.iso.datetime(),
     ok: z.boolean(),
     /** File name of the export (`hort-export-…json`). */
     file: z.string().nullable(),
-    /** English error message when it failed. */
+    /** English error message when it failed (technical detail). */
     error: z.string().nullable(),
+    /** Why it failed; null when it worked, or for runs before 1.16.3. */
+    reason: userBackupFailureReasonSchema.nullable(),
+    /** The HTTP status with `unauthorized` and `http_status`. */
+    status: z.number().int().nullable(),
   })
   .meta({ id: 'UserBackupRun' });
+export type UserBackupRun = z.infer<typeof userBackupRunSchema>;
 
 /** A person's own backup to WebDAV (ADR 0093); the password is never returned. */
 export const userBackupSchema = z

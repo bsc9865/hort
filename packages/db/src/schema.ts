@@ -224,6 +224,9 @@ export const userBackups = sqliteTable('user_backups', {
   lastOk: bool('last_ok'),
   lastFile: text('last_file'),
   lastError: text('last_error'),
+  /** Why the last run failed, for a translated message (`UserBackupFailureReason`). */
+  lastReason: text('last_reason'),
+  lastStatus: integer('last_status'),
   updatedAt: updatedAt(),
 });
 

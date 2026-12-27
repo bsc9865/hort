@@ -2415,7 +2415,15 @@
     "allow": "People may set up their own backups",
     "allowHint": "Everyone can have their export put into a WebDAV folder of their choice automatically. Addresses in private networks only with ALLOW_PRIVATE_NETWORKS.",
     "policySaved": "Saved.",
-    "runNeedsFolder": "“Back up now” works once a WebDAV folder is saved."
+    "runNeedsFolder": "“Back up now” works once a WebDAV folder is saved.",
+    "failure": {
+      "unreachable": "the server could not be reached. Check the address, and that the server is running.",
+      "timeout": "the server did not answer in time.",
+      "private_address": "the address is in a private network, and the administrator has not allowed that.",
+      "unauthorized": "the server refused the user name or password (HTTP {{status}}).",
+      "http_status": "the server answered with an error (HTTP {{status}}). Check the folder address.",
+      "not_set_up": "no backup folder is set up."
+    }
   },
   "subscriptions": {
     "title": "Subscribe to feeds",

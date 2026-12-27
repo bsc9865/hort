@@ -10925,6 +10925,9 @@ export interface components {
             ok: boolean;
             file: string | null;
             error: string | null;
+            /** @enum {string|null} */
+            reason: "unreachable" | "timeout" | "private_address" | "unauthorized" | "http_status" | "not_set_up" | "other" | null;
+            status: number | null;
         } | null;
         UpdateUserBackup: {
             enabled: boolean;
