@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { bookmarkKeys } from '../api/bookmarks.js';
 import { api, ApiRequestError, unwrap } from '../api/client.js';
 import { collectionKeys } from '../api/collections.js';
+import { dashboardKeys } from '../api/dashboard.js';
 import { importBookmarks } from '../api/imports.js';
 import { Button } from './Button.js';
 import { ErrorAlert } from './ErrorAlert.js';
@@ -39,6 +40,8 @@ export function ImportSection() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: bookmarkKeys.all }),
         queryClient.invalidateQueries({ queryKey: collectionKeys.all }),
+        // A Hort backup brings its cockpit along.
+        queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
       ]);
     },
   });
@@ -158,9 +161,10 @@ export function ImportSection() {
             {result.created > 0 ? (
               <>
                 <p className="mt-2 text-sm text-muted">{t('import.backgroundHint')}</p>
-                {/* The next steps after an import (ADR 0091). */}
+                {/* The next steps after an import (ADR 0091). A restored backup brought its
+                    cockpit along: building one from the collections would add a second set. */}
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {result.collectionsCreated > 0 ? (
+                  {result.collectionsCreated > 0 && result.tabsCreated === 0 ? (
                     <Link
                       to="/"
                       search={{ create: 'from-collections' }}

@@ -57,8 +57,43 @@ describe('ImportSection', () => {
     expect(screen.getByText('112 collections created')).toBeInTheDocument();
     expect(screen.getByText('Recognized format: Browser bookmarks (HTML)')).toBeInTheDocument();
     expect(screen.queryByText(/already saved – skipped/)).not.toBeInTheDocument(); // zero counts hidden
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const posts = fetchMock.mock.calls.filter(([input]) => (input as Request).method === 'POST');
+    expect(posts).toHaveLength(1);
   });
+
+  it.each([
+    { tabsCreated: 0, offered: true },
+    { tabsCreated: 11, offered: false },
+  ])(
+    'offers a cockpit from the collections unless the import brought one ($tabsCreated tabs)',
+    async ({ tabsCreated, offered }) => {
+      mockFetchRoutes({
+        'POST /api/imports': () => ({
+          status: 200,
+          body: {
+            format: 'hort',
+            created: 3,
+            duplicatesSkipped: 0,
+            merged: 0,
+            invalidSkipped: 0,
+            collectionsCreated: 2,
+            tagsCreated: 0,
+            tabsCreated,
+          },
+        }),
+      });
+      renderWithQuery(<ImportSection />);
+      await userEvent.upload(
+        screen.getByLabelText('File with your bookmarks (HTML, CSV, JSON or ZIP)'),
+        file(),
+      );
+      await userEvent.click(screen.getByRole('button', { name: 'Import' }));
+      expect(await screen.findByText('3 bookmarks imported')).toBeInTheDocument();
+      const link = screen.queryByRole('link', { name: 'Build your cockpit from them' });
+      if (offered) expect(link).toBeInTheDocument();
+      else expect(link).not.toBeInTheDocument();
+    },
+  );
 
   it('shows server errors translated', async () => {
     mockFetchRoutes({

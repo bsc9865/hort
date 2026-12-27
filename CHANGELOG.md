@@ -10,6 +10,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
 
 - **Users page:** with e-mail set up, the introduction no longer says that Hort sends no email;
   it points to “Forgot your password?” instead.
+- **After restoring a Hort backup**, **Build your cockpit from them** is no longer offered: the
+  backup brought its cockpit along, and the cockpit shows it without reloading the page.
 
 ## [1.16.3] – 2026-12-27
 
