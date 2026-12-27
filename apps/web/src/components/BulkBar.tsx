@@ -1,4 +1,4 @@
-import type { BulkAction } from '@hort/shared';
+import { BULK_IDS_MAX, type BulkAction } from '@hort/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useId, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -60,7 +60,11 @@ interface BulkBarProps {
   selected: string[];
   /** Number of listed (loaded) bookmarks. */
   loaded: number;
+  /** Bookmarks in the whole view (all pages); null when unknown. */
+  total?: number | null;
   onSelectAll: () => void;
+  /** Loads the remaining pages (up to BULK_IDS_MAX) and selects everything in the view. */
+  onSelectEverything?: () => Promise<void>;
   onSelectNone: () => void;
   onFinish: () => void;
 }
@@ -70,13 +74,16 @@ export function BulkBar({
   view,
   selected,
   loaded,
+  total = null,
   onSelectAll,
+  onSelectEverything,
   onSelectNone,
   onFinish,
 }: BulkBarProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const toast = useToast();
+  const [loadingAll, setLoadingAll] = useState(false);
   const [dialog, setDialog] = useState<'tags' | 'move' | 'readState' | 'cockpit' | 'delete' | null>(
     null,
   );
@@ -169,6 +176,26 @@ export function BulkBar({
               ? t('bulk.selectNone')
               : t('bulk.selectAll', { count: loaded })}
           </Button>
+          {/* Everything loaded is selected, but the view holds more: offer all of it. */}
+          {onSelectEverything && count === loaded && total !== null && total > loaded ? (
+            <Button
+              variant="ghost"
+              className={actionClass}
+              disabled={loadingAll || loaded >= BULK_IDS_MAX}
+              onClick={() => {
+                setLoadingAll(true);
+                void onSelectEverything().finally(() => {
+                  setLoadingAll(false);
+                });
+              }}
+            >
+              {loadingAll
+                ? t('bulk.selectingEverything')
+                : total > BULK_IDS_MAX
+                  ? t('bulk.selectFirst', { count: BULK_IDS_MAX })
+                  : t('bulk.selectEverything', { count: total })}
+            </Button>
+          ) : null}
           <Button variant="secondary" className={actionClass} onClick={onFinish}>
             {t('bulk.done')}
           </Button>

@@ -295,6 +295,10 @@ setzen, mit **Ins Cockpit…** in eine Cockpit-Gruppe legen oder in den Katalog 
 legen. Ins Cockpit kommen nur Weblinks; Lesezeichen aus dem Katalog wandern zurück in die
 Bibliothek. Jede Mehrfachänderung lässt sich in der folgenden Meldung **rückgängig** machen.
 
+**Alle auswählen** nimmt die bisher geladenen Lesezeichen (je 50). Enthält die Ansicht mehr,
+wählt der Knopf daneben alle aus (**Alle 400 in dieser Ansicht auswählen**; bis zu 1000 auf
+einmal).
+
 ### Duplikate
 
 <kbd>Strg</kbd>+<kbd>K</kbd> → „Duplikate finden“ listet Lesezeichen mit derselben Adresse

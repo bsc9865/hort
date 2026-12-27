@@ -26,6 +26,9 @@ changes that break the REST API, the JSON export format or an upgrade without ma
   instead of a long list without search.
 - **A grip to drag bookmarks:** list and compact rows have a grip (⋮⋮) at the start to drag
   them onto a collection; grabbing the row elsewhere selected text instead.
+- **Select all in a view:** after **Select all**, which takes the loaded bookmarks, a second
+  button selects everything in the view (**Select all 400 in this view**, up to 1000), without
+  clicking **Load more** again and again.
 
 ## [1.16.3] – 2026-12-27
 

@@ -280,6 +280,9 @@ group with **To cockpit…**, or send them to the catalog or the trash. Only web
 cockpit; bookmarks from the catalog move back to the library. Every bulk change can be
 **undone** from the message that follows.
 
+**Select all** takes the bookmarks loaded so far (50 at a time). When the view holds more, the
+next button selects all of them (**Select all 400 in this view**; up to 1000 at once).
+
 ### Duplicates
 
 <kbd>Ctrl</kbd>+<kbd>K</kbd> → "Find duplicates" lists bookmarks with the same address (even

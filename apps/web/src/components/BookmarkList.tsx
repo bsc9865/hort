@@ -1,5 +1,6 @@
 import { splitHighlight } from '@hort/search';
 import {
+  BULK_IDS_MAX,
   colorBucket,
   isEntryPageRedirect,
   tagKey,
@@ -1527,8 +1528,21 @@ export function BookmarkList({
                 view={view}
                 selected={selectedIds}
                 loaded={items.length}
+                total={total}
                 onSelectAll={() => {
                   setSelected(new Set(items.map((b) => b.id)));
+                }}
+                onSelectEverything={async () => {
+                  // Load the remaining pages (one bulk action takes BULK_IDS_MAX at most), then
+                  // select what is listed: the selection only ever holds listed bookmarks.
+                  let result = await query.fetchNextPage();
+                  const count = () =>
+                    (result.data?.pages ?? []).reduce((sum, page) => sum + page.items.length, 0);
+                  while (result.hasNextPage && count() < BULK_IDS_MAX && !result.isError) {
+                    result = await query.fetchNextPage();
+                  }
+                  const all = (result.data?.pages ?? []).flatMap((page) => page.items);
+                  setSelected(new Set(all.slice(0, BULK_IDS_MAX).map((b) => b.id)));
                 }}
                 onSelectNone={() => {
                   setSelected(new Set());

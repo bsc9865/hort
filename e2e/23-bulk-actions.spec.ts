@@ -183,3 +183,30 @@ test('bulk actions set the read state and place bookmarks in the cockpit, with u
   await expect(page.getByText('Undone: 2 bookmarks restored.')).toBeVisible();
   expect(await groupLinks()).toEqual([]);
 });
+
+test('"select all" reaches beyond the loaded page', async ({ page }) => {
+  const stamp = String(Date.now());
+  const box = (await (
+    await page.request.post('/api/collections', { data: { name: `Many ${stamp}` } })
+  ).json()) as { id: string };
+  // More than one page (50).
+  await Promise.all(
+    Array.from({ length: 60 }, (_, i) =>
+      page.request.post('/api/bookmarks', {
+        data: {
+          url: `${FIXTURE_ORIGIN}/article?many=${stamp}-${String(i)}`,
+          title: `Many ${String(i)}`,
+          collectionIds: [box.id],
+        },
+      }),
+    ),
+  );
+  await page.goto(`/library?collection=${box.id}`);
+  await page.getByRole('button', { name: 'Select', exact: true }).click();
+  const bar = page.getByRole('region', { name: 'Bulk actions' });
+  await bar.getByRole('button', { name: 'Select all (50)' }).click();
+  await expect(bar.getByRole('status')).toHaveText('50 selected');
+  await bar.getByRole('button', { name: 'Select all 60 in this view' }).click();
+  await expect(bar.getByRole('status')).toHaveText('60 selected');
+  await expect(bar.getByRole('button', { name: /in this view/ })).toBeHidden();
+});
