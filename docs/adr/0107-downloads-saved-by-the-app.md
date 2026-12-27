@@ -23,6 +23,10 @@ the Mac app (reported with 1.16.1).
   instead; a message names the saved file and offers to show it. Browsers are unchanged.
 - The same route on every computer, so Windows and Linux get the same message, though their web
   views could download on their own.
+- Uploads the other way round: WebKit hands a streamed request body (a copied `Request`,
+  `FormData` with a file) to the app's protocol empty, so imports reached the server without
+  their file. In the app, `fetch` sends every body of an `/api` request as finished bytes
+  (`bufferedFetch`); multipart content and boundary stay as they are.
 
 ## Consequences
 

@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query-persist-client';
 import i18next from 'i18next';
 import { meQuery } from '../api/auth.js';
+import { bufferedFetch } from './buffered-fetch.js';
 import { desktop, desktopInfo, openLinksOutside, watchReachability } from './desktop.js';
 import { adoptSharedLinks, flushOutbox, readChangeFeed, startOutbox } from './outbox.js';
 import { watchDesktopUpdates } from './desktop-update.js';
@@ -50,6 +51,7 @@ export async function restoreDesktopCache(queryClient: QueryClient): Promise<voi
 }
 
 export function connectDesktop(queryClient: QueryClient, router: RouterLike): void {
+  globalThis.fetch = bufferedFetch(globalThis.fetch.bind(globalThis), window.location.href);
   // Only the main window keeps the waiting changes (one writer for the stored queue).
   const main = window.location.pathname !== '/quick';
   openLinksOutside();
