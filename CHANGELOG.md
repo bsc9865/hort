@@ -48,6 +48,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
   few seconds, and right when the device is back online, as its text promises.
 - **No twin highlights:** highlighting a passage that is highlighted already gives it the new
   color instead of adding a second, identical highlight.
+- **Invite links:** a number of days outside 1–30 is explained under the field instead of being
+  changed silently.
 
 ## [1.16.2] – 2026-12-27
 

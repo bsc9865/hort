@@ -1601,6 +1601,7 @@
     "invitesNone": "No open invites.",
     "inviteRole": "Role for the new account",
     "inviteDays": "Valid for (days)",
+    "inviteDaysInvalid": "Enter a whole number of days from 1 to {{max}}.",
     "createInvite": "Create invite link",
     "inviteCreated": "Invite link – valid until {{time}}, single use. Copy it now, it is shown only once:",
     "resetCreated": "Reset link for {{email}} – valid until {{time}}, single use. Copy it now:",

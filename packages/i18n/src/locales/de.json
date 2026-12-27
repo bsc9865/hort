@@ -1601,6 +1601,7 @@
     "invitesNone": "Keine offenen Einladungen.",
     "inviteRole": "Rolle des neuen Kontos",
     "inviteDays": "Gültig (Tage)",
+    "inviteDaysInvalid": "Gib eine ganze Zahl von 1 bis {{max}} Tagen ein.",
     "createInvite": "Einladungslink erstellen",
     "inviteCreated": "Einladungslink – gültig bis {{time}}, nur einmal nutzbar. Kopiere ihn jetzt, er wird nur einmal angezeigt:",
     "resetCreated": "Link zum Zurücksetzen für {{email}} – gültig bis {{time}}, nur einmal nutzbar. Kopiere ihn jetzt:",

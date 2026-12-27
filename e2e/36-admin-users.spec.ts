@@ -12,6 +12,13 @@ test('invite a person, reset their password and remove the account', async ({ pa
   await expect(page.getByLabel('Anyone who knows the address can register')).not.toBeChecked();
   await expectNoA11yViolations(page);
 
+  // Days out of range are explained, not silently corrected.
+  const days = page.getByLabel('Valid for (days)');
+  await days.fill('0');
+  await expect(days).toHaveAccessibleDescription('Enter a whole number of days from 1 to 30.');
+  await expect(page.getByRole('button', { name: 'Create invite link' })).toBeDisabled();
+  await days.fill('7');
+
   // Invite link → the new person registers in their own browser.
   await page.getByRole('button', { name: 'Create invite link' }).click();
   const link = page.getByTestId('created-link');

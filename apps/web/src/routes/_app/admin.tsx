@@ -49,7 +49,10 @@ function AdminPage() {
   const [shown, setShown] = useState<ShownLink | null>(null);
   const [deleting, setDeleting] = useState<AdminUser | null>(null);
   const [inviteRole, setInviteRole] = useState<UserRole>('user');
-  const [inviteDays, setInviteDays] = useState(7);
+  // As typed: a number out of range is not corrected silently, but explained (and not sent).
+  const [inviteDays, setInviteDays] = useState('7');
+  const days = Number(inviteDays);
+  const daysValid = Number.isInteger(days) && days >= 1 && days <= INVITE_DAYS_MAX;
   const roleId = useId();
   const daysId = useId();
 
@@ -183,18 +186,24 @@ function AdminPage() {
               min={1}
               max={INVITE_DAYS_MAX}
               value={inviteDays}
+              aria-invalid={!daysValid}
+              {...(daysValid ? {} : { 'aria-describedby': `${daysId}-hint` })}
               onChange={(event) => {
-                setInviteDays(
-                  Math.min(INVITE_DAYS_MAX, Math.max(1, Number(event.target.value) || 1)),
-                );
+                setInviteDays(event.target.value);
               }}
               className="w-24 rounded-md border border-border bg-surface px-2 py-1.5 text-sm"
             />
+            {daysValid ? null : (
+              <p id={`${daysId}-hint`} className="text-sm text-danger">
+                {t('admin.inviteDaysInvalid', { max: INVITE_DAYS_MAX })}
+              </p>
+            )}
           </div>
           <Button
+            disabled={!daysValid}
             onClick={() => {
               act(async () => {
-                const link = await createInvite({ role: inviteRole, expiresInDays: inviteDays });
+                const link = await createInvite({ role: inviteRole, expiresInDays: days });
                 setShown({
                   text: t('admin.inviteCreated', { time: time(link.expiresAt) }),
                   url: `${await serverOrigin()}${link.path}`,
