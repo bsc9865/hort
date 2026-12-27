@@ -1,6 +1,7 @@
 import { eq, openDatabase, runMigrations, sessions, users, type DatabaseHandle } from '@hort/db';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
+  LAST_SEEN_INTERVAL_MS,
   SESSION_TTL_MS,
   createSession,
   deleteExpiredSessions,
@@ -42,6 +43,15 @@ describe('sessions', () => {
     const result = validateSession(handle.db, token, at(DAY));
     expect(result?.user.id).toBe(userId);
     expect(result?.refreshed).toBe(false);
+  });
+
+  it('keeps "last active" current, writing at most every few minutes', () => {
+    const { token } = createSession(handle.db, userId, undefined, t0);
+    const lastSeen = () => handle.db.select().from(sessions).get()?.lastSeenAt.getTime();
+    validateSession(handle.db, token, at(LAST_SEEN_INTERVAL_MS - 1000));
+    expect(lastSeen()).toBe(t0.getTime());
+    validateSession(handle.db, token, at(LAST_SEEN_INTERVAL_MS));
+    expect(lastSeen()).toBe(at(LAST_SEEN_INTERVAL_MS).getTime());
   });
 
   it('rejects unknown tokens', () => {
