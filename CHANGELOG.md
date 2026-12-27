@@ -15,6 +15,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
   characters, cockpit names only had 100. Such a cockpit's groups could not be saved ("Please
   check your input") and its JSON export was rejected on import. Cockpit names now take 200
   characters too, so such backups restore again.
+- **"Please check your input" without saying what:** the e-mail, saving by e-mail, AI, backup
+  and cockpit forms now list the fields that are missing or wrong, e.g. "SMTP server: missing".
 
 ## [1.16.2] – 2026-12-27
 

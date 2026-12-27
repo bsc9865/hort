@@ -239,7 +239,10 @@ export function GroupForm({ tabs, tabId, group, onSaved, onDeleted, onCancel }: 
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
-      <ErrorAlert error={save.error ?? remove.error ?? moves.error} />
+      <ErrorAlert
+        error={save.error ?? remove.error ?? moves.error}
+        fields={{ name: t('cockpit.name') }}
+      />
       <TextField
         label={t('cockpit.name')}
         name="name"

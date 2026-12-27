@@ -231,7 +231,15 @@ function AiAdminForm({ settings }: { settings: AiSettings }) {
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
-      <ErrorAlert error={error} />
+      <ErrorAlert
+        error={error}
+        fields={{
+          baseUrl: t('ai.baseUrl'),
+          apiKey: t('ai.apiKey'),
+          embeddingModel: t('ai.embeddingModel'),
+          chatModel: t('ai.chatModel'),
+        }}
+      />
       <label className="flex items-center gap-2 text-sm font-medium">
         <input
           type="checkbox"

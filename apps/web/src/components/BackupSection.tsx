@@ -198,7 +198,24 @@ function BackupForm({ status }: { status: BackupStatus }) {
         onSubmit={onSubmit}
         className="flex flex-col gap-4 border-t border-border pt-4"
       >
-        <ErrorAlert error={error} />
+        <ErrorAlert
+          error={error}
+          fields={{
+            hour: t('backup.hour'),
+            weekday: t('backup.weekday'),
+            keep: t('backup.keep'),
+            'local.path': t('backup.localPath'),
+            'webdav.url': t('backup.webdavUrl'),
+            'webdav.username': t('backup.username'),
+            'webdav.password': t('backup.password'),
+            's3.endpoint': t('backup.s3Endpoint'),
+            's3.bucket': t('backup.s3Bucket'),
+            's3.region': t('backup.s3Region'),
+            's3.prefix': t('backup.s3Prefix'),
+            's3.accessKeyId': t('backup.s3AccessKey'),
+            's3.secretAccessKey': t('backup.s3SecretKey'),
+          }}
+        />
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"

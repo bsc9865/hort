@@ -2531,5 +2531,12 @@
     "applyCancel": "Cancel",
     "applyConfirm": "Apply to all",
     "applied": "The whole library now uses this view."
+  },
+  "fieldIssue": {
+    "required": "{{field}}: missing",
+    "notAbsolute": "{{field}}: must be an absolute path (starting with /)",
+    "tooLong": "{{field}}: too long",
+    "tooShort": "{{field}}: too short or too small",
+    "invalid": "{{field}}: not valid"
   }
 }

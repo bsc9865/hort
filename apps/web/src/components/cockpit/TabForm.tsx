@@ -70,7 +70,7 @@ export function TabForm({ tab, tabs, onSaved, onDeleted, onCancel }: TabFormProp
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
-      <ErrorAlert error={save.error ?? remove.error} />
+      <ErrorAlert error={save.error ?? remove.error} fields={{ name: t('cockpit.name') }} />
       <TextField
         label={t('cockpit.name')}
         name="name"

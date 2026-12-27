@@ -130,7 +130,16 @@ function MailAdminForm({ settings }: { settings: MailSettings }) {
         <HelpButton topic="adminMail" label={t('mail.adminTitle')} />
       </div>
       <p className="text-sm text-muted">{t('mail.adminIntro')}</p>
-      <ErrorAlert error={error} />
+      <ErrorAlert
+        error={error}
+        fields={{
+          host: t('mail.host'),
+          port: t('mail.port'),
+          username: t('mail.username'),
+          password: t('mail.password'),
+          from: t('mail.from'),
+        }}
+      />
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"
@@ -334,7 +343,17 @@ function InboxAdminForm({ settings }: { settings: InboxSettings }) {
         {t('inbox.adminTitle')}
       </h2>
       <p className="text-sm text-muted">{t('inbox.adminIntro')}</p>
-      <ErrorAlert error={save.error} />
+      <ErrorAlert
+        error={save.error}
+        fields={{
+          host: t('inbox.host'),
+          port: t('mail.port'),
+          username: t('mail.username'),
+          password: t('mail.password'),
+          mailbox: t('inbox.mailbox'),
+          address: t('inbox.addressLabel'),
+        }}
+      />
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"

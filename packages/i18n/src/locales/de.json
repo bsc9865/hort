@@ -2531,5 +2531,12 @@
     "applyCancel": "Abbrechen",
     "applyConfirm": "Für alle übernehmen",
     "applied": "Die ganze Bibliothek nutzt jetzt diese Ansicht."
+  },
+  "fieldIssue": {
+    "required": "{{field}}: fehlt",
+    "notAbsolute": "{{field}}: muss ein absoluter Pfad sein (beginnt mit /)",
+    "tooLong": "{{field}}: zu lang",
+    "tooShort": "{{field}}: zu kurz oder zu klein",
+    "invalid": "{{field}}: ungültig"
   }
 }

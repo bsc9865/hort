@@ -94,7 +94,15 @@ function UserBackupForm({ data }: { data: UserBackup }) {
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
       <p className="text-sm text-muted">{t('userBackup.intro')}</p>
-      <ErrorAlert error={save.error ?? run.error} />
+      <ErrorAlert
+        error={save.error ?? run.error}
+        fields={{
+          url: t('userBackup.url'),
+          username: t('userBackup.username'),
+          password: t('userBackup.password'),
+          keep: t('userBackup.keep'),
+        }}
+      />
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"
