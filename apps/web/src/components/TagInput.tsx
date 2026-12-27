@@ -14,6 +14,9 @@ interface TagInputProps {
   inlineSuggestions?: boolean;
 }
 
+/** Suggestions shown at once; the list scrolls, typing more narrows it down. */
+const SHOWN = 20;
+
 /** Tag editor with suggestions from existing tags; new tags are created by typing them. */
 export function TagInput({ value, onChange, inlineSuggestions = false }: TagInputProps) {
   const { t } = useTranslation();
@@ -21,10 +24,13 @@ export function TagInput({ value, onChange, inlineSuggestions = false }: TagInpu
   const [open, setOpen] = useState(false);
   const query = useDebounced(text.trim(), 150);
   const suggestions = useQuery({
-    ...tagSuggestQuery(query),
+    // One more than shown: then there are more to say so.
+    ...tagSuggestQuery(query, SHOWN + 1),
     enabled: open,
     placeholderData: keepPreviousData,
   });
+
+  const items = suggestions.data?.items ?? [];
 
   const add = (names: string[]) => {
     const next = [...value];
@@ -45,7 +51,8 @@ export function TagInput({ value, onChange, inlineSuggestions = false }: TagInpu
       suggestionsLabel={t('tags.suggestions')}
       removeLabel={(name) => t('tags.remove', { name })}
       selected={value.map((name) => ({ key: tagKey(name), label: name }))}
-      options={(suggestions.data?.items ?? []).map((tag) => ({
+      more={items.length > SHOWN ? t('tags.moreSuggestions', { count: SHOWN }) : undefined}
+      options={items.slice(0, SHOWN).map((tag) => ({
         key: tagKey(tag.name),
         label: tag.name,
         meta: String(tag.count),

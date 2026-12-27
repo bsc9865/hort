@@ -87,4 +87,27 @@ describe('TagInput', () => {
     expect(value()).toBe('keep');
     expect(input).toHaveFocus();
   });
+
+  it('shows twenty suggestions and says when more match', async () => {
+    const many = Array.from({ length: 111 }, (_, i) => ({
+      id: `m${String(i)}`,
+      name: `tag-${String(i)}`,
+      count: 1,
+    }));
+    mockFetchRoutes({
+      'GET /api/tags': (request) => {
+        const limit = Number(new URL(request.url).searchParams.get('limit'));
+        return { status: 200, body: { items: many.slice(0, limit) } };
+      },
+    });
+    renderWithQuery(<Harness />);
+    const input = screen.getByRole('combobox', { name: 'Tags' });
+    await userEvent.type(input, 'tag-');
+    await waitFor(() => {
+      expect(screen.getAllByRole('option')).toHaveLength(20);
+    });
+    expect(input).toHaveAccessibleDescription(
+      /More tags match than these 20: type more to narrow them down\./,
+    );
+  });
 });

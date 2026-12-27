@@ -29,6 +29,8 @@ interface ChipComboboxProps {
    * only while typing.
    */
   inlineSuggestions?: boolean;
+  /** Under the suggestions: that more options match than are shown (and how to reach them). */
+  more?: string | undefined;
 }
 
 /** Splits typed or pasted text into names ("a, b" → ["a", "b"]). */
@@ -60,10 +62,12 @@ export function ChipCombobox({
   onCreate,
   maxLength = 200,
   inlineSuggestions = false,
+  more,
 }: ChipComboboxProps) {
   const inputId = useId();
   const listId = useId();
   const hintId = useId();
+  const moreId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -191,7 +195,7 @@ export function ChipCombobox({
           aria-expanded={expanded}
           aria-controls={listId}
           aria-autocomplete="list"
-          aria-describedby={hintId}
+          aria-describedby={more && expanded ? `${hintId} ${moreId}` : hintId}
           {...(activeOption ? { 'aria-activedescendant': optionId(activeOption) } : {})}
           autoComplete="off"
           value={text}
@@ -225,42 +229,51 @@ export function ChipCombobox({
         />
         <div
           ref={listRef}
-          id={listId}
-          role="listbox"
-          aria-label={suggestionsLabel}
           hidden={!expanded}
           className={
             inlineSuggestions
-              ? '-mx-2 -mb-1.5 max-h-48 basis-[calc(100%+1rem)] overflow-auto border-t border-border py-1'
-              : 'absolute top-full right-0 left-0 z-50 mt-1 max-h-60 overflow-auto rounded-md border border-border bg-surface py-1 shadow-lg'
+              ? '-mx-2 -mb-1.5 basis-[calc(100%+1rem)] border-t border-border'
+              : 'absolute top-full right-0 left-0 z-50 mt-1 rounded-md border border-border bg-surface shadow-lg'
           }
         >
-          {options.map((option, index) => (
-            // Keyboard use goes through the input (aria-activedescendant); the mouse handler is extra.
-            // eslint-disable-next-line jsx-a11y/click-events-have-key-events
-            <div
-              key={option.key}
-              id={`${listId}-${String(index)}`}
-              role="option"
-              tabIndex={-1}
-              aria-selected={index === active}
-              // Keep focus in the input while clicking an option.
-              onMouseDown={(event) => {
-                event.preventDefault();
-              }}
-              onClick={() => {
-                pick(option);
-              }}
-              className="flex cursor-pointer justify-between gap-4 px-3 py-1.5 text-sm aria-selected:bg-accent aria-selected:text-accent-fg"
-            >
-              <span>{option.label}</span>
-              {option.meta ? (
-                <span className="text-muted" aria-hidden="true">
-                  {option.meta}
-                </span>
-              ) : null}
-            </div>
-          ))}
+          <div
+            id={listId}
+            role="listbox"
+            aria-label={suggestionsLabel}
+            className={`${inlineSuggestions ? 'max-h-48' : 'max-h-60'} overflow-auto py-1`}
+          >
+            {options.map((option, index) => (
+              // Keyboard use goes through the input (aria-activedescendant); the mouse handler is extra.
+              // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+              <div
+                key={option.key}
+                id={`${listId}-${String(index)}`}
+                role="option"
+                tabIndex={-1}
+                aria-selected={index === active}
+                // Keep focus in the input while clicking an option.
+                onMouseDown={(event) => {
+                  event.preventDefault();
+                }}
+                onClick={() => {
+                  pick(option);
+                }}
+                className="flex cursor-pointer justify-between gap-4 px-3 py-1.5 text-sm aria-selected:bg-accent aria-selected:text-accent-fg"
+              >
+                <span>{option.label}</span>
+                {option.meta ? (
+                  <span className="text-muted" aria-hidden="true">
+                    {option.meta}
+                  </span>
+                ) : null}
+              </div>
+            ))}
+          </div>
+          {more ? (
+            <p id={moreId} className="border-t border-border px-3 py-1.5 text-sm text-muted">
+              {more}
+            </p>
+          ) : null}
         </div>
       </div>
       <p id={hintId} className="text-sm text-muted">

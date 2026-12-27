@@ -657,7 +657,8 @@
     "merged_other": "{{count}} Tags in „{{name}}“ zusammengeführt ({{bookmarks}} Lesezeichen geändert).",
     "undone_one": "{{count}} Tag wiederhergestellt.",
     "undone_other": "{{count}} Tags wiederhergestellt.",
-    "hintTouch": "Tag eingeben und mit Komma oder der Eingabetaste übernehmen – oder einen Vorschlag antippen."
+    "hintTouch": "Tag eingeben und mit Komma oder der Eingabetaste übernehmen – oder einen Vorschlag antippen.",
+    "moreSuggestions": "Es passen mehr Tags als diese {{count}}: Tipp weiter, um sie einzugrenzen."
   },
   "collections": {
     "mergeAction": "Mit anderer Sammlung zusammenführen …",

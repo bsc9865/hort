@@ -657,7 +657,8 @@
     "merged_other": "Merged {{count}} tags into “{{name}}” ({{bookmarks}} bookmarks changed).",
     "undone_one": "Restored {{count}} tag.",
     "undone_other": "Restored {{count}} tags.",
-    "hintTouch": "Type a tag and add it with a comma or the return key – or tap a suggestion."
+    "hintTouch": "Type a tag and add it with a comma or the return key – or tap a suggestion.",
+    "moreSuggestions": "More tags match than these {{count}}: type more to narrow them down."
   },
   "collections": {
     "mergeAction": "Merge with another collection…",

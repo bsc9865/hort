@@ -18,6 +18,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
   the command is `in:`. A line above the results now says so and offers the right one.
 - **"Last active" in the user list** stays current: it is updated every five minutes while
   someone uses Hort, not only when their session is extended.
+- **Tag suggestions:** the tag field suggests up to 20 tags instead of 8, and says when more match
+  (type on to narrow them down).
 
 ## [1.16.3] – 2026-12-27
 
