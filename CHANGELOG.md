@@ -24,6 +24,8 @@ changes that break the REST API, the JSON export format or an upgrade without ma
   **Inside** for a new collection, **Into the collection** for feeds, rule actions and merging
   collections now use a field that finds a collection by part of its path, like the edit dialog,
   instead of a long list without search.
+- **A grip to drag bookmarks:** list and compact rows have a grip (⋮⋮) at the start to drag
+  them onto a collection; grabbing the row elsewhere selected text instead.
 
 ## [1.16.3] – 2026-12-27
 

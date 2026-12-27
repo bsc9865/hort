@@ -270,8 +270,8 @@ du eine Sammlung aus und drückst <kbd>Alt</kbd> mit den Pfeiltasten: hoch und r
 rechts verschiebt sie in die Sammlung darüber, links holt sie aus ihrer Eltern-Sammlung heraus.
 **Rückgängig** in der Meldung stellt den alten Platz wieder her.
 
-Lesezeichen kommen genauso in eine Sammlung: **Zieh** ein Lesezeichen an seinem Titel oder Bild aus
-der Liste auf eine Sammlung links. Es liegt danach nur noch in dieser Sammlung; hältst du beim
+Lesezeichen kommen genauso in eine Sammlung: **Zieh** ein Lesezeichen an seinem Titel, seinem Bild
+oder dem Griff (⋮⋮) am Zeilenanfang aus der Liste auf eine Sammlung links. Es liegt danach nur noch in dieser Sammlung; hältst du beim
 Loslassen <kbd>Alt</kbd> (am Mac <kbd>⌥</kbd>), wird es hinzugefügt und behält seine anderen
 Sammlungen. Während du auswählst (**Auswählen**), nimmt das Ziehen eines ausgewählten Lesezeichens
 alle ausgewählten mit. Verweilst du auf einer zugeklappten Sammlung, klappt sie auf. **Rückgängig**

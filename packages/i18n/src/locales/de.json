@@ -210,7 +210,8 @@
     "dropToTrash": "Hier ablegen: in den Papierkorb",
     "droppedInTrash_one": "{{count}} Lesezeichen in den Papierkorb gelegt.",
     "droppedInTrash_other": "{{count}} Lesezeichen in den Papierkorb gelegt.",
-    "dropTrashFailed": "Konnte nicht in den Papierkorb legen. Bitte versuch es noch einmal."
+    "dropTrashFailed": "Konnte nicht in den Papierkorb legen. Bitte versuch es noch einmal.",
+    "dragHandle": "Auf eine Sammlung ziehen"
   },
   "import": {
     "title": "Import",

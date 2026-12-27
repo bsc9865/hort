@@ -85,7 +85,7 @@ function focusNeighbour(items: Bookmark[], removedId: string) {
 
 /** Things inside an entry that do something of their own when clicked. */
 const OWN_CLICK =
-  'a, button, input, select, textarea, label, summary, details, [role="button"], [role="menu"]';
+  'a, button, input, select, textarea, label, summary, details, [role="button"], [role="menu"], [data-drag-handle]';
 
 /**
  * Opens an entry's link (in a new tab, counted like a click on the title) when the click lands
@@ -306,6 +306,30 @@ function formatSize(bytes: number, locale: string): string {
 const ShownCollection = createContext('');
 /** While selecting for a bulk action, the per-entry "…" menus step aside. */
 const Selecting = createContext(false);
+/** Whether bookmarks can be dragged onto a collection here (not from the trash; ADR 0100). */
+const DragOut = createContext(false);
+
+/**
+ * A grip to drag the entry onto a collection, besides its title and picture: grabbing the row
+ * elsewhere selects text instead. A mouse shortcut only (hidden from screen readers and on touch
+ * screens); the keyboard moves bookmarks with Select → Collection….
+ */
+function DragHandle({ bookmark }: { bookmark: Bookmark }) {
+  const { t } = useTranslation();
+  if (!useContext(DragOut)) return null;
+  return (
+    <span
+      draggable
+      aria-hidden="true"
+      data-drag-handle=""
+      data-url={bookmark.type === 'note' ? undefined : (bookmark.file?.url ?? bookmark.url)}
+      title={t('bookmarks.dragHandle')}
+      className="-ml-1 hidden w-3 shrink-0 cursor-grab self-center text-center leading-none text-muted opacity-40 select-none group-hover:opacity-100 active:cursor-grabbing pointer-fine:inline-block"
+    >
+      ⋮⋮
+    </span>
+  );
+}
 
 export type Layout = 'compact' | 'list' | 'cards' | 'moodboard';
 
@@ -367,7 +391,7 @@ function BookmarkItem({
       className={`${
         layout === 'cards'
           ? 'flex flex-col overflow-hidden rounded-xl border border-border bg-surface'
-          : 'flex gap-3 rounded-xl border border-border bg-surface p-4'
+          : 'group flex gap-3 rounded-xl border border-border bg-surface p-4'
       } ${bookmark.type === 'note' ? '' : 'cursor-pointer hover:border-border-field'}`}
     >
       {layout === 'cards' && bookmark.previewImageUrl ? (
@@ -387,6 +411,7 @@ function BookmarkItem({
         </div>
       ) : null}
       <div className={layout === 'cards' ? 'flex gap-3 p-4' : 'contents'}>
+        {layout === 'cards' ? null : <DragHandle bookmark={bookmark} />}
         {selection ? (
           <input
             type="checkbox"
@@ -1024,6 +1049,7 @@ function CompactItem({
         bookmark.type === 'note' ? '' : 'cursor-pointer'
       }`}
     >
+      <DragHandle bookmark={bookmark} />
       {selection ? (
         <input
           type="checkbox"
@@ -1494,179 +1520,195 @@ export function BookmarkList({
   return (
     <ShownCollection.Provider value={collectionId}>
       <Selecting.Provider value={selecting}>
-        <div className="flex flex-col gap-4">
-          {selecting ? (
-            <BulkBar
-              view={view}
-              selected={selectedIds}
-              loaded={items.length}
-              onSelectAll={() => {
-                setSelected(new Set(items.map((b) => b.id)));
-              }}
-              onSelectNone={() => {
-                setSelected(new Set());
-              }}
-              onFinish={() => {
-                setSelecting(false);
-                setSelected(new Set());
-                anchor.current = null;
-              }}
-            />
-          ) : items.length > 0 && !controlled ? (
-            <div className="flex justify-end">
+        <DragOut.Provider value={view !== 'trash'}>
+          <div className="flex flex-col gap-4">
+            {selecting ? (
+              <BulkBar
+                view={view}
+                selected={selectedIds}
+                loaded={items.length}
+                onSelectAll={() => {
+                  setSelected(new Set(items.map((b) => b.id)));
+                }}
+                onSelectNone={() => {
+                  setSelected(new Set());
+                }}
+                onFinish={() => {
+                  setSelecting(false);
+                  setSelected(new Set());
+                  anchor.current = null;
+                }}
+              />
+            ) : items.length > 0 && !controlled ? (
+              <div className="flex justify-end">
+                <Button
+                  variant="secondary"
+                  className="px-3 py-1.5"
+                  onClick={() => {
+                    setSelecting(true);
+                  }}
+                >
+                  {t('bulk.select')}
+                </Button>
+              </div>
+            ) : null}
+            {searching ? (
+              // Announced politely, so screen reader users hear how many results their typing found.
+              // The time is for the curious (hover), not part of what everyone reads.
+              <p
+                role="status"
+                className="text-sm text-muted"
+                title={tookMs === undefined ? undefined : t('search.took', { ms: tookMs })}
+              >
+                {t('search.count', { count: total ?? items.length })}
+              </p>
+            ) : null}
+            {items.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-border p-8 text-center text-muted">
+                {searching ? t('search.noResults', { q: q.trim() }) : emptyText}
+              </p>
+            ) : null}
+            {items.length === 0 && searching ? <DidYouMean q={q} mode={mode} /> : null}
+            <ErrorAlert error={actionError} />
+            {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a mouse shortcut only: the keyboard moves bookmarks with Select → Collection… */}
+            <ul
+              // Dragging a bookmark's title or picture onto a collection in the sidebar moves it
+              // there (with the whole selection when it is selected); not from the trash.
+              onDragStart={
+                view === 'trash'
+                  ? undefined
+                  : (event) => {
+                      const entry =
+                        event.target instanceof Element
+                          ? event.target.closest<HTMLElement>('[data-bookmark-id]')
+                          : null;
+                      const id = entry?.dataset.bookmarkId;
+                      if (id) {
+                        writeBookmarkDrag(
+                          event.dataTransfer,
+                          draggedIds(id, selecting ? selectedIds : []),
+                        );
+                      }
+                      // From the grip: the address too (like dragging the title, it drops into
+                      // other apps and tabs), and the whole entry as the picture under the pointer.
+                      const handle =
+                        event.target instanceof HTMLElement && 'dragHandle' in event.target.dataset
+                          ? event.target
+                          : null;
+                      if (handle && entry) {
+                        const url = handle.dataset.url;
+                        if (url) {
+                          event.dataTransfer.setData('text/uri-list', url);
+                          event.dataTransfer.setData('text/plain', url);
+                        }
+                        event.dataTransfer.setDragImage(entry, 16, 16);
+                      }
+                    }
+              }
+              aria-label={searching ? t('search.resultsLabel') : t('bookmarks.listLabel')}
+              aria-busy={query.isFetching && query.isPlaceholderData}
+              className={
+                layout === 'cards'
+                  ? 'grid gap-5 sm:grid-cols-2 xl:grid-cols-3'
+                  : layout === 'moodboard'
+                    ? 'columns-2 gap-4 sm:columns-3 xl:columns-4 [&>li]:mb-4'
+                    : layout === 'compact'
+                      ? items.length > 0
+                        ? 'flex flex-col rounded-xl border border-border bg-surface'
+                        : ''
+                      : 'flex flex-col gap-3'
+              }
+            >
+              {items.map((bookmark) =>
+                layout === 'moodboard' ? (
+                  <MoodboardItem
+                    key={bookmark.id}
+                    bookmark={bookmark}
+                    canFindSimilar={canFindSimilar}
+                    onEdit={setEditing}
+                    onTrash={onTrash}
+                    onSetStatus={onSetStatus}
+                    onAddToCockpit={setPlacing}
+                    onUpdate={onUpdate}
+                  />
+                ) : layout === 'compact' ? (
+                  <CompactItem
+                    key={bookmark.id}
+                    bookmark={bookmark}
+                    highlight={highlights[bookmark.id]}
+                    matchKind={matchKinds[bookmark.id]}
+                    canFindSimilar={canFindSimilar}
+                    onEdit={setEditing}
+                    onTrash={onTrash}
+                    onSetStatus={onSetStatus}
+                    onAddToCockpit={setPlacing}
+                    onUpdate={onUpdate}
+                    selection={selecting ? { checked: selected.has(bookmark.id), onToggle } : null}
+                  />
+                ) : (
+                  <BookmarkItem
+                    key={bookmark.id}
+                    bookmark={bookmark}
+                    highlight={highlights[bookmark.id]}
+                    matchKind={matchKinds[bookmark.id]}
+                    canFindSimilar={canFindSimilar}
+                    onEdit={setEditing}
+                    onTrash={onTrash}
+                    onSetStatus={onSetStatus}
+                    onAddToCockpit={setPlacing}
+                    onDeleteForever={onDeleteForever}
+                    onUpdate={onUpdate}
+                    retentionDays={retentionDays}
+                    layout={layout}
+                    onRecheck={onRecheck}
+                    checking={checking === bookmark.id}
+                    selection={selecting ? { checked: selected.has(bookmark.id), onToggle } : null}
+                  />
+                ),
+              )}
+            </ul>
+            <Dialog open={editing !== null} onClose={closeEdit} title={t('bookmarks.editTitle')}>
+              {editing ? (
+                <BookmarkForm
+                  bookmark={editing}
+                  onCancel={closeEdit}
+                  onSaved={() => {
+                    closeEdit();
+                    toast(t('bookmarks.updated'));
+                  }}
+                />
+              ) : null}
+            </Dialog>
+            <Dialog
+              open={placing !== null}
+              onClose={closePlace}
+              title={t('catalog.addToCockpitTitle')}
+            >
+              {placing ? (
+                <AddToCockpitForm
+                  place={placeBookmark(placing.id)}
+                  onCancel={closePlace}
+                  onAdded={() => {
+                    closePlace();
+                    toast(t('catalog.added'));
+                  }}
+                />
+              ) : null}
+            </Dialog>
+            {query.hasNextPage ? (
               <Button
                 variant="secondary"
-                className="px-3 py-1.5"
+                className="self-center"
+                disabled={query.isFetchingNextPage}
                 onClick={() => {
-                  setSelecting(true);
+                  void query.fetchNextPage();
                 }}
               >
-                {t('bulk.select')}
+                {query.isFetchingNextPage ? t('bookmarks.loadingMore') : t('bookmarks.loadMore')}
               </Button>
-            </div>
-          ) : null}
-          {searching ? (
-            // Announced politely, so screen reader users hear how many results their typing found.
-            // The time is for the curious (hover), not part of what everyone reads.
-            <p
-              role="status"
-              className="text-sm text-muted"
-              title={tookMs === undefined ? undefined : t('search.took', { ms: tookMs })}
-            >
-              {t('search.count', { count: total ?? items.length })}
-            </p>
-          ) : null}
-          {items.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-border p-8 text-center text-muted">
-              {searching ? t('search.noResults', { q: q.trim() }) : emptyText}
-            </p>
-          ) : null}
-          {items.length === 0 && searching ? <DidYouMean q={q} mode={mode} /> : null}
-          <ErrorAlert error={actionError} />
-          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a mouse shortcut only: the keyboard moves bookmarks with Select → Collection… */}
-          <ul
-            // Dragging a bookmark's title or picture onto a collection in the sidebar moves it
-            // there (with the whole selection when it is selected); not from the trash.
-            onDragStart={
-              view === 'trash'
-                ? undefined
-                : (event) => {
-                    const entry =
-                      event.target instanceof Element
-                        ? event.target.closest<HTMLElement>('[data-bookmark-id]')
-                        : null;
-                    const id = entry?.dataset.bookmarkId;
-                    if (id) {
-                      writeBookmarkDrag(
-                        event.dataTransfer,
-                        draggedIds(id, selecting ? selectedIds : []),
-                      );
-                    }
-                  }
-            }
-            aria-label={searching ? t('search.resultsLabel') : t('bookmarks.listLabel')}
-            aria-busy={query.isFetching && query.isPlaceholderData}
-            className={
-              layout === 'cards'
-                ? 'grid gap-5 sm:grid-cols-2 xl:grid-cols-3'
-                : layout === 'moodboard'
-                  ? 'columns-2 gap-4 sm:columns-3 xl:columns-4 [&>li]:mb-4'
-                  : layout === 'compact'
-                    ? items.length > 0
-                      ? 'flex flex-col rounded-xl border border-border bg-surface'
-                      : ''
-                    : 'flex flex-col gap-3'
-            }
-          >
-            {items.map((bookmark) =>
-              layout === 'moodboard' ? (
-                <MoodboardItem
-                  key={bookmark.id}
-                  bookmark={bookmark}
-                  canFindSimilar={canFindSimilar}
-                  onEdit={setEditing}
-                  onTrash={onTrash}
-                  onSetStatus={onSetStatus}
-                  onAddToCockpit={setPlacing}
-                  onUpdate={onUpdate}
-                />
-              ) : layout === 'compact' ? (
-                <CompactItem
-                  key={bookmark.id}
-                  bookmark={bookmark}
-                  highlight={highlights[bookmark.id]}
-                  matchKind={matchKinds[bookmark.id]}
-                  canFindSimilar={canFindSimilar}
-                  onEdit={setEditing}
-                  onTrash={onTrash}
-                  onSetStatus={onSetStatus}
-                  onAddToCockpit={setPlacing}
-                  onUpdate={onUpdate}
-                  selection={selecting ? { checked: selected.has(bookmark.id), onToggle } : null}
-                />
-              ) : (
-                <BookmarkItem
-                  key={bookmark.id}
-                  bookmark={bookmark}
-                  highlight={highlights[bookmark.id]}
-                  matchKind={matchKinds[bookmark.id]}
-                  canFindSimilar={canFindSimilar}
-                  onEdit={setEditing}
-                  onTrash={onTrash}
-                  onSetStatus={onSetStatus}
-                  onAddToCockpit={setPlacing}
-                  onDeleteForever={onDeleteForever}
-                  onUpdate={onUpdate}
-                  retentionDays={retentionDays}
-                  layout={layout}
-                  onRecheck={onRecheck}
-                  checking={checking === bookmark.id}
-                  selection={selecting ? { checked: selected.has(bookmark.id), onToggle } : null}
-                />
-              ),
-            )}
-          </ul>
-          <Dialog open={editing !== null} onClose={closeEdit} title={t('bookmarks.editTitle')}>
-            {editing ? (
-              <BookmarkForm
-                bookmark={editing}
-                onCancel={closeEdit}
-                onSaved={() => {
-                  closeEdit();
-                  toast(t('bookmarks.updated'));
-                }}
-              />
             ) : null}
-          </Dialog>
-          <Dialog
-            open={placing !== null}
-            onClose={closePlace}
-            title={t('catalog.addToCockpitTitle')}
-          >
-            {placing ? (
-              <AddToCockpitForm
-                place={placeBookmark(placing.id)}
-                onCancel={closePlace}
-                onAdded={() => {
-                  closePlace();
-                  toast(t('catalog.added'));
-                }}
-              />
-            ) : null}
-          </Dialog>
-          {query.hasNextPage ? (
-            <Button
-              variant="secondary"
-              className="self-center"
-              disabled={query.isFetchingNextPage}
-              onClick={() => {
-                void query.fetchNextPage();
-              }}
-            >
-              {query.isFetchingNextPage ? t('bookmarks.loadingMore') : t('bookmarks.loadMore')}
-            </Button>
-          ) : null}
-        </div>
+          </div>
+        </DragOut.Provider>
       </Selecting.Provider>
     </ShownCollection.Provider>
   );

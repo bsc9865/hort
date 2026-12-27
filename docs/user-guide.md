@@ -256,8 +256,8 @@ press and hold a collection before dragging. With the keyboard, select a collect
 <kbd>Alt</kbd> with the arrow keys: up and down reorder, right moves it into the collection above,
 left takes it out of its parent. **Undo** in the message puts it back.
 
-Bookmarks go into a collection the same way: **drag** a bookmark by its title or picture from the
-list onto a collection on the left. It then lies only in that collection; hold <kbd>Alt</kbd>
+Bookmarks go into a collection the same way: **drag** a bookmark by its title, its picture or the
+grip (⋮⋮) at the start of its row from the list onto a collection on the left. It then lies only in that collection; hold <kbd>Alt</kbd>
 (<kbd>⌥</kbd> on a Mac) while dropping to add it and keep its other collections. While you are
 selecting (**Select**), dragging one of the selected bookmarks takes all of them along. Resting on
 a closed collection opens it. **Undo** in the message puts them back. Without a mouse: **Select**,

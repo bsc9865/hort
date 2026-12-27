@@ -210,7 +210,8 @@
     "dropToTrash": "Drop here: move to the trash",
     "droppedInTrash_one": "Moved {{count}} bookmark to the trash.",
     "droppedInTrash_other": "Moved {{count}} bookmarks to the trash.",
-    "dropTrashFailed": "Could not move to the trash. Please try again."
+    "dropTrashFailed": "Could not move to the trash. Please try again.",
+    "dragHandle": "Drag onto a collection"
   },
   "import": {
     "title": "Import",

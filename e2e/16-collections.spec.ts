@@ -284,6 +284,12 @@ test('bookmarks are dragged from the list onto a collection (ADR 0100)', async (
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect.poll(collectionsOf).toEqual([from]);
   await expect(titleLink()).toBeVisible();
+
+  // The grip at the start of the row drags it too (grabbing elsewhere selects text).
+  const entry = list(page).locator('[data-bookmark-id]', { hasText: title });
+  await entry.hover();
+  await entry.locator('[data-drag-handle]').dragTo(target);
+  await expect.poll(collectionsOf).toEqual([to]);
 });
 
 test('a collection symbol is found by name, in categories or typed in (ADR 0105)', async ({
